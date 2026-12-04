@@ -193,5 +193,7 @@ GLOBAL_LIST_INIT(jukebox_tracks, list(
 	/decl/audio/track/treacherous_voyage,
 	/decl/audio/track/voidsent,
 	/decl/audio/track/wake,
-	/decl/audio/track/wildencounters
+	/decl/audio/track/wildencounters,
+	/decl/audio/track/bluespace_ocean,
+	/decl/audio/track/this_is_rain
 ))

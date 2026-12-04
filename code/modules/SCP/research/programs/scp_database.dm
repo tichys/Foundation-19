@@ -82,7 +82,7 @@
 			if(get_open_dclass_request(selected_scp))
 				to_chat(usr, SPAN_WARNING("There is already an open D-Class request for SCP-[selected_scp]."))
 				return
-			var/atom/scp_atom = research.parent
+			var/atom/scp_atom = research.parent?.parent
 			if(!scp_atom)
 				return
 			if(research.containment_status == SCP_BREACHED)

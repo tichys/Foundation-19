@@ -22,6 +22,8 @@
 	var/calm_aura_range = 4
 	var/calm_cooldown = 60 SECONDS
 	var/last_calm_attempt = 0
+	/// World time until the candy sugar rush expires (wider aura, faster jiggle).
+	var/sugar_rush_until = 0
 
 /mob/living/scp999/Initialize()
 	. = ..()
@@ -46,7 +48,9 @@
 	if(world.time < last_morale_buff + morale_buff_cooldown)
 		return
 	last_morale_buff = world.time
-	for(var/mob/living/carbon/human/H in range(morale_aura_range, src))
+	// Sugar rush widens the aura for a while.
+	var/range = morale_aura_range + (world.time < sugar_rush_until ? 4 : 0)
+	for(var/mob/living/carbon/human/H in range(range, src))
 		if(H.SCP)
 			continue
 		if(H.stat)
@@ -55,6 +59,9 @@
 		H.adjust_drugginess(-2 SECONDS)
 		H.adjust_confusion(-2 SECONDS)
 		H.adjust_dizzy_up_to(-5 SECONDS, 0)
+		if(H.sanity)
+			H.sanity.apply_medication("scp999_comfort", 15)
+			H.sanity.hallucination_level = max(0, H.sanity.hallucination_level - 10)
 
 /mob/living/scp999/proc/try_calm_nearby_scp()
 	if(world.time < last_calm_attempt + calm_cooldown)
@@ -81,6 +88,73 @@
 					to_chat(M, SPAN_NOTICE("You feel... less hungry. For now."))
 
 //Mechanics
+
+// ---------------------------------------------------------------------------
+// Feeding: anyone may offer SCP-999 food. Any snack gets gobbled up and
+// heals it a little; sugary treats (candy, donuts, sweet fruit...) trigger a
+// sugar rush — a bigger heal, a happy jiggle and a temporarily wider
+// morale aura.
+// ---------------------------------------------------------------------------
+
+/mob/living/scp999/proc/eat_snack(obj/item/reagent_containers/food/snacks/S, mob/user)
+	if(stat == DEAD)
+		to_chat(user, SPAN_WARNING("[src] lies still, unresponsive."))
+		return
+	if(QDELETED(S))
+		return
+	user.visible_message(SPAN_NOTICE("[user] offers \the [S] to [src]..."))
+	if(!do_after(user, 1 SECONDS, src, bonus_percentage = 50))
+		return
+	if(QDELETED(S) || QDELETED(src) || stat == DEAD)
+		return
+
+	var/sugary = S.reagents && (S.reagents.has_reagent(/datum/reagent/sugar) || S.reagents.has_reagent(/datum/reagent/nutriment/cherryjelly) || S.reagents.has_reagent(/datum/reagent/nutriment/honey))
+
+	if(S.eat_sound)
+		playsound(loc, pick(S.eat_sound), 50, TRUE)
+	visible_message(SPAN_NOTICE("[src] gobbles up \the [S][sugary ? " — it wobbles with delight!" : " happily!"]"))
+	qdel(S)
+
+	adjustBruteLoss(-10)
+	adjustFireLoss(-10)
+	adjustToxLoss(-5)
+	// Happy jiggle.
+	animate(src, pixel_y = 8, time = 4, easing = SINE_EASING)
+	animate(pixel_y = 0, time = 4, easing = SINE_EASING)
+
+	if(sugary)
+		sugar_rush_until = world.time + 1 MINUTE
+		adjustToxLoss(-15)
+		adjustOxyLoss(-10)
+		last_morale_buff = 0 // pulse the morale aura right away
+		src.visible_message(SPAN_NOTICE("[src] jiggles excitedly — the whole room seems a little brighter!"))
+		animate(src, pixel_x = 6, time = 3, easing = SINE_EASING)
+		animate(pixel_x = -6, time = 3, easing = SINE_EASING)
+		animate(pixel_x = 0, time = 3, easing = SINE_EASING)
+
+	// Paper trail: feeding the anomaly is an interaction.
+	hook_scp_interaction("999", user, sugary ? "fed SCP-999 candy" : "fed SCP-999 a snack")
+
+/mob/living/scp999/attackby(obj/item/W, mob/user)
+	if(istype(W, /obj/item/reagent_containers/food/snacks))
+		eat_snack(W, user)
+		return
+	return ..()
+
+// Being patted: humans with help intent get a friendly ripple.
+/mob/living/scp999/attack_hand(mob/living/L)
+	if(ishuman(L) && L.a_intent == I_HELP && stat != DEAD)
+		var/mob/living/carbon/human/H = L
+		H.visible_message(\
+			SPAN_NOTICE("[H] pats [src], which ripples happily around their hand!"),\
+			SPAN_NOTICE("You pat [src]. It feels like touching a warm, wobbly pillow."))
+		H.make_reagent(3, /datum/reagent/medicine/antidepressant/anomalous_happiness)
+		H.adjust_sanity(2, "scp999")
+		playsound(loc, 'sounds/effects/refill.ogg', 25, TRUE)
+		animate(src, pixel_y = 4, time = 3, easing = SINE_EASING)
+		animate(pixel_y = 0, time = 3, easing = SINE_EASING)
+		return
+	return ..()
 
 /mob/living/scp999/proc/glubbify(match)
 	. = "gl"
@@ -115,6 +189,7 @@
 			if(I_HELP)
 				H.visible_message(SPAN_NOTICE("[src] gives [a] a big hug!"), SPAN_NOTICE("[src] hugs you, filling you with happiness!"))
 				H.make_reagent(6, /datum/reagent/medicine/antidepressant/anomalous_happiness)
+				H.adjust_sanity(5, "scp999")
 				H.emote(pick("laugh","giggle"))
 			if(I_DISARM)
 				H.visible_message(SPAN_WARNING("[src] begins to wrap around [a]'s legs!"), SPAN_WARNING("[src] begins wrapping around your legs!"))
@@ -128,6 +203,7 @@
 			if(I_HURT)
 				H.visible_message(SPAN_WARNING("[src] gives [a] a tickle attack!"), SPAN_WARNING("[src] gives you a tickle attack, filling you with happiness!"))
 				H.make_reagent(10, /datum/reagent/medicine/antidepressant/anomalous_happiness)
+				H.adjust_sanity(8, "scp999")
 				H.emote("laugh")
 				H.Weaken(6)
 	else

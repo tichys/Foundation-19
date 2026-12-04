@@ -84,6 +84,63 @@
 	emote_message_3p_target = "salutes TARGET."
 	emote_message_3p = "salutes."
 	check_restraints = TRUE
+	/// Played for a salute (i.e; command staff, researchers, civilians.)
+	var/light_sound = 'sounds/misc/salute.ogg'
+	/// Played for a salute in combat gear - please look at [/decl/emote/visible/salute/var/heavy_gear]
+	var/heavy_sound = 'sounds/misc/salute_heavy.ogg'
+	/**
+	 * Worn suits and headgear that make a salute sound heavy, i.e. what security and combat personnel wear.
+	 * Each entry covers its subtypes. FALSE takes a subtree back out, so list a type before its exceptions.
+	 * Armored coats, jackets and caps are taken out so command staff and investigators keep the light sound.
+	 */
+	var/static/list/heavy_gear = list(
+		/obj/item/clothing/suit/armor = TRUE,
+		/obj/item/clothing/suit/storage/vest = TRUE,
+		/obj/item/clothing/head/helmet = TRUE,
+		/obj/item/clothing/suit/hcz_hazmat = TRUE,
+		/obj/item/clothing/head/hcz_hazmat = TRUE,
+		// Coats and jackets
+		/obj/item/clothing/suit/armor/overseer = FALSE,
+		/obj/item/clothing/suit/armor/director_coat = FALSE,
+		/obj/item/clothing/suit/armor/comms = FALSE,
+		/obj/item/clothing/suit/armor/itd = FALSE,
+		/obj/item/clothing/suit/armor/hos = FALSE,
+		/obj/item/clothing/suit/armor/hos/vest = TRUE,
+		/obj/item/clothing/suit/armor/det_suit = FALSE,
+		/obj/item/clothing/suit/armor/swat/officer = FALSE,
+		/obj/item/clothing/suit/armor/vest/warden = FALSE,
+		/obj/item/clothing/suit/armor/vest/scp/isd = FALSE,
+		// Hats and caps that are helmet subtypes, and space helmets
+		/obj/item/clothing/head/helmet/space = FALSE,
+		/obj/item/clothing/head/helmet/scp/security/cadet/hat = FALSE,
+		/obj/item/clothing/head/helmet/scp/chaos/officer = FALSE,
+		/obj/item/clothing/head/helmet/pirate = FALSE,
+		/obj/item/clothing/head/helmet/augment = FALSE,
+		/obj/item/clothing/head/helmet/facecover = FALSE
+	)
+
+/decl/emote/visible/salute/do_sound(atom/user)
+	if(!get_turf(user))
+		return
+	return playsound(user, wears_heavy_gear(user) ? heavy_sound : light_sound, 50, TRUE, ignore_walls = FALSE)
+
+/// Whether the user's outer suit or headgear is listed in [/decl/emote/visible/salute/var/heavy_gear].
+/decl/emote/visible/salute/proc/wears_heavy_gear(atom/user)
+	if(!ishuman(user))
+		return FALSE
+	// heavy_gear expanded to every subtype on first use, so each later check is one associative lookup.
+	var/static/list/heavy_gear_cache
+	if(!heavy_gear_cache)
+		heavy_gear_cache = alist()
+		for(var/path in heavy_gear)
+			var/heavy = heavy_gear[path]
+			for(var/subtype in typesof(path))
+				heavy_gear_cache[subtype] = heavy
+	var/mob/living/carbon/human/H = user
+	for(var/obj/item/worn as anything in list(H.wear_suit, H.head))
+		if(worn && heavy_gear_cache[worn.type])
+			return TRUE
+	return FALSE
 
 /decl/emote/visible/flap
 	key = "flap"
@@ -315,6 +372,10 @@
 	key = "rsalute"
 	check_restraints = TRUE
 	emote_message_3p = "returns the salute."
+
+/decl/emote/visible/rsalute/do_sound(atom/user)
+	var/decl/emote/visible/salute/salute = decls_repository.get_decl(/decl/emote/visible/salute)
+	return salute.do_sound(user)
 
 /decl/emote/visible/rshoulder
 	key = "rshoulder"

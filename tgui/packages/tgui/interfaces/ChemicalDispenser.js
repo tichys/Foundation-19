@@ -45,6 +45,21 @@ export const ChemicalDispenser = (props, context) => {
             </Box>
           </Section>
 
+          <Section title="Chemicals" style={{ border: '1px solid ' + C.border, marginTop: '8px' }}>
+            <Box>
+              {chemicals.map((chemical) => (
+                <Button
+                  key={chemical.label}
+                  inline
+                  mb={0.5}
+                  mr={0.5}
+                  disabled={!isBeakerLoaded}
+                  content={chemical.label}
+                  onClick={() => act('dispense', { dispense: chemical.label })} />
+              ))}
+            </Box>
+          </Section>
+
           <Section title="Beaker" style={{ border: '1px solid ' + C.border, marginTop: '8px' }}>
             {isBeakerLoaded ? (
               <Box>
@@ -73,21 +88,6 @@ export const ChemicalDispenser = (props, context) => {
             ) : (
               <Box color="label">No beaker loaded.</Box>
             )}
-          </Section>
-
-          <Section title="Chemicals" style={{ border: '1px solid ' + C.border, marginTop: '8px' }}>
-            <Box>
-              {chemicals.map((chemical) => (
-                <Button
-                  key={chemical.label}
-                  inline
-                  mb={0.5}
-                  mr={0.5}
-                  disabled={!isBeakerLoaded}
-                  content={chemical.label}
-                  onClick={() => act('dispense', { dispense: chemical.label })} />
-              ))}
-            </Box>
           </Section>
         </Box>
       </Window.Content>

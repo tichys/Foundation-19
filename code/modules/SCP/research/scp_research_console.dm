@@ -210,7 +210,7 @@
 			if(get_open_dclass_request(selected_scp))
 				to_chat(user, SPAN_WARNING("There is already an open D-Class request for SCP-[selected_scp]."))
 				return
-			var/atom/scp_atom = research.parent
+			var/atom/scp_atom = research?.parent?.parent
 			if(!scp_atom)
 				return
 			if(research.containment_status == SCP_BREACHED)
@@ -250,7 +250,7 @@
 				return
 			zone.last_verify_time = world.time
 			var/datum/scp_research/research = GLOB.scp_research_tracker.get_research(selected_scp)
-			var/atom/scp_atom = research ? research.parent : null
+			var/atom/scp_atom = research?.parent?.parent
 			var/in_zone = scp_atom && (get_area(scp_atom) == zone.zone_area)
 			var/report = "VERIFICATION SCAN - SCP-[selected_scp] - [station_time_timestamp()]<br>"
 			report += "Zone: [zone.zone_area ? zone.zone_area.name : "Unknown"]<br>"

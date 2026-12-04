@@ -81,8 +81,20 @@
 // that dealing just enough burn damage to kill the player will cause the given
 // proportion of their max blood volume to be lost
 // (e.g. 0.6 == 60% lost if 200 burn damage is taken).
-#define FLUIDLOSS_WIDE_BURN 0.6 //for burns from heat applied over a wider area, like from fire
-#define FLUIDLOSS_CONC_BURN 0.4 //for concentrated burns, like from lasers
+#define FLUIDLOSS_WIDE_BURN 0.2 //for burns from heat applied over a wider area, like from fire
+#define FLUIDLOSS_CONC_BURN 0.1 //for concentrated burns, like from lasers
+
+// Multiplier for laser damage that armor absorbs fully: the beam is diffused into a wide burn.
+// Kept separate from the FLUIDLOSS defines so tuning blood loss doesn't change laser damage against armor.
+#define LASER_ARMOR_DIFFUSION_MULT (2 / 3)
+
+// External organ damage limits, as multiples of max_damage.
+/// Past max_damage * this, a limb takes no more direct damage; the rest spills over into shock.
+#define ORGAN_DAMAGE_CAP_MULT 4
+/// Past max_damage * config.organ_health_multiplier * this, damage can dismember the limb.
+#define ORGAN_DISMEMBER_MULT 4
+/// Past the dismemberment threshold * this, the limb is always lost.
+#define ORGAN_FORCE_DROPLIMB_MULT 1.5
 
 // Damage above this value must be repaired with surgery.
 #define ROBOLIMB_SELF_REPAIR_CAP 30

@@ -11,7 +11,27 @@
 	layer = BELOW_OBJ_LAYER
 	var/amount = 30					//How much paper is in the bin.
 	var/list/papers = new/list()	//List of papers put in the bin for reference.
+	///The pen stored in the bin, if any. Drawn as an overlay on top of it.
+	var/obj/item/pen/bin_pen
 
+/obj/item/paper_bin/Initialize(mapload)
+	. = ..()
+	if(mapload)
+		var/obj/item/pen/pen = locate(/obj/item/pen) in loc //map making compatibility
+		if(pen)
+			pen.forceMove(src)
+			bin_pen = pen
+	update_icon()
+
+/obj/item/paper_bin/Destroy()
+	QDEL_NULL(bin_pen)
+	return ..()
+
+/obj/item/paper_bin/Exited(atom/movable/gone, atom/new_loc)
+	. = ..()
+	if(gone == bin_pen)
+		bin_pen = null
+		update_icon()
 
 /obj/item/paper_bin/MouseDrop(mob/user as mob)
 	if((user == usr && (!( usr.restrained() ) && (!( usr.stat ) && (list_find(usr.contents, src) || in_range(src, usr))))))
@@ -26,7 +46,7 @@
 					to_chat(user, SPAN_NOTICE("You try to move your [temp.name], but cannot!"))
 					return
 
-				to_chat(user, SPAN_NOTICE("You pick up the [src]."))
+				to_chat(user, SPAN_NOTICE("You pick up \the [src]."))
 				user.put_in_hands(src)
 
 	return
@@ -40,6 +60,14 @@
 		if(temp && !temp.is_usable())
 			to_chat(user, SPAN_NOTICE("You try to move your [temp.name], but cannot!"))
 			return
+	if(bin_pen) //The pen sits on top, so it comes out before any paper.
+		var/obj/item/pen/pen = bin_pen
+		pen.add_fingerprint(user)
+		pen.forceMove(user.loc) //Exited() clears bin_pen and updates the icon
+		user.put_in_hands(pen)
+		to_chat(user, SPAN_NOTICE("You take \the [pen] out of \the [src]."))
+		add_fingerprint(user)
+		return
 	var/response = ""
 	if(!papers.len > 0)
 		response = alert(user, "Do you take regular paper, or Carbon copy paper?", "Paper type request", "Regular", "Carbon-Copy", "Cancel")
@@ -48,7 +76,7 @@
 			return
 	if(amount >= 1)
 		amount--
-		if(amount==0)
+		if(!amount)
 			update_icon()
 
 		var/obj/item/paper/P
@@ -61,7 +89,7 @@
 			else if (response == "Carbon-Copy")
 				P = new /obj/item/paper/carbon
 		user.put_in_hands(P)
-		to_chat(user, SPAN_NOTICE("You take [P] out of the [src]."))
+		to_chat(user, SPAN_NOTICE("You take \the [P] out of \the [src]."))
 	else
 		to_chat(user, SPAN_NOTICE("[src] is empty!"))
 
@@ -73,10 +101,16 @@
 	if(istype(i, /obj/item/paper))
 		if(!user.unEquip(i, src))
 			return
-		to_chat(user, SPAN_NOTICE("You put [i] in [src]."))
+		to_chat(user, SPAN_NOTICE("You put \the [i] in \the [src]."))
 		papers.Add(i)
 		update_icon()
 		amount++
+	else if(istype(i, /obj/item/pen) && !bin_pen)
+		if(!user.unEquip(i, src))
+			return
+		to_chat(user, SPAN_NOTICE("You put \the [i] in \the [src]."))
+		bin_pen = i
+		update_icon()
 	else if(istype(i, /obj/item/paper_bundle))
 		to_chat(user, SPAN_NOTICE("You loosen \the [i] and add its papers into \the [src]."))
 		var/was_there_a_photo = 0
@@ -98,13 +132,16 @@
 	. = ..()
 	if(distance <= 1)
 		if(amount)
-			to_chat(user, SPAN_NOTICE("There " + (amount > 1 ? "are [amount] papers" : "is one paper") + " in the bin."))
+			to_chat(user, SPAN_NOTICE("There " + (bin_pen ? "is \a [bin_pen] and " + (amount > 1 ? "there are [amount] papers" : "there is one paper") : (amount > 1 ? "are [amount] papers" : "is one paper")) + " in the bin."))
 		else
 			to_chat(user, SPAN_NOTICE("There are no papers in the bin."))
 
 
 /obj/item/paper_bin/on_update_icon()
+	cut_overlays()
 	if(amount < 1)
 		icon_state = "paper_bin0"
 	else
 		icon_state = "paper_bin1"
+	if(bin_pen)
+		add_overlay(mutable_appearance(bin_pen.icon, bin_pen.icon_state))

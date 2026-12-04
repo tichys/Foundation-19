@@ -27,15 +27,6 @@
 	var/initial_inline_js
 	var/initial_inline_css
 	var/mouse_event_macro_set = FALSE
-	/// Probe: only the first outgoing update per page is logged.
-	var/sent_probe_update = FALSE
-
-/// Client-side diagnostic probe. Injected into every tgui page: hooks
-/// window.update, reports boot progress, whether the tgui bundle registered
-/// its listeners, and whether React rendered. Reports stop once the UI is
-/// known to render. Set tgui_probe_enabled to FALSE to disable.
-var/tgui_probe_enabled = TRUE
-var/tgui_probe_js = "var __tguiProbe = { updates: 0, rendered: false };\nvar __tguiOrigUpdate = window.update;\nwindow.update = function (rawMessage) { __tguiProbe.updates++; try { return __tguiOrigUpdate(rawMessage); } catch (e) { Byond.sendMessage('probe', { stage: 'update-throw', error: String(e) }); throw e; } };\nvar __tguiProbeRoot = function () { var r = document.getElementById('react-root'); return r ? r.childNodes.length : -1; };\nvar __tguiProbeSend = function (stage) { Byond.sendMessage('probe', { stage: stage, updates: __tguiProbe.updates, queued: window.update.queue ? window.update.queue.length : -1, listeners: window.update.listeners ? window.update.listeners.length : -1, rootNodes: __tguiProbeRoot(), href: String(location.href) }); };\nsetTimeout(function () { __tguiProbeSend('boot-1500ms'); }, 1500);\nsetTimeout(function () { __tguiProbeSend('boot-6000ms'); }, 6000);\nsetInterval(function () { var n = __tguiProbeRoot(); if (n > 0) { if (!__tguiProbe.rendered) { __tguiProbe.rendered = true; __tguiProbeSend('rendered'); } return; } __tguiProbeSend('tick'); }, 5000);\n"
 
 /**
  * public
@@ -95,7 +86,6 @@ var/tgui_probe_js = "var __tguiProbe = { updates: 0, rendered: false };\nvar __t
 	src.initial_inline_css = inline_css
 	status = TGUI_WINDOW_LOADING
 	fatally_errored = FALSE
-	sent_probe_update = FALSE
 	// Build window options
 	var/options = "file=[id].html;can_minimize=0;auto_format=0;"
 	// Remove titlebar and resize handles for a fancy window
@@ -128,18 +118,10 @@ var/tgui_probe_js = "var __tguiProbe = { updates: 0, rendered: false };\nvar __t
 	// Inject inline HTML
 	if (inline_html)
 		html = replacetextEx(html, "<!-- tgui:inline-html -->", isfile(inline_html) ? file2text(inline_html) : inline_html)
-	// Inject inline JS (plus the diagnostic probe, which must be installed
-	// before the bundle's deferred script executes and before the page's
-	// final inline script sends 'ready')
-	var/injected_js = ""
-	if(tgui_probe_enabled)
-		injected_js = tgui_probe_js
+	// Inject inline JS
 	if (inline_js)
-		var/inline_js_text = isfile(inline_js) ? file2text(inline_js) : inline_js
-		injected_js = length(injected_js) ? "[inline_js_text]\n[injected_js]" : inline_js_text
-	if (length(injected_js))
-		injected_js = "<script>\n'use strict';\n[injected_js]\n</script>"
-		html = replacetextEx(html, "<!-- tgui:inline-js -->", injected_js)
+		inline_js = "<script>\n'use strict';\n[isfile(inline_js) ? file2text(inline_js) : inline_js]\n</script>"
+		html = replacetextEx(html, "<!-- tgui:inline-js -->", inline_js)
 	// Inject inline CSS
 	if (inline_css)
 		inline_css = "<style>\n[isfile(inline_css) ? file2text(inline_css) : inline_css]\n</style>"
@@ -156,8 +138,6 @@ var/tgui_probe_js = "var __tguiProbe = { updates: 0, rendered: false };\nvar __t
 		return
 	// Detect whether the control is a browser
 	is_browser = winexists(client, id) == "BROWSER"
-	if(tgui_probe_enabled)
-		log_game("TGUI-WIN PROBE: [id] initialize len=[length(html)] winexists=[winexists(client, id)] is_browser=[is_browser]")
 	// Instruct the client to signal UI when the window is closed.
 	if(!is_browser)
 		winset(client, id, "on-close=\"uiclose [id]\"")
@@ -319,9 +299,6 @@ var/tgui_probe_js = "var __tguiProbe = { updates: 0, rendered: false };\nvar __t
 	if(!client)
 		return
 	var/message = TGUI_CREATE_MESSAGE(type, payload)
-	if(tgui_probe_enabled && type == "update" && !sent_probe_update)
-		sent_probe_update = TRUE
-		log_game("TGUI-WIN PROBE: [id] send=update len=[length(message)] target=[is_browser ? "[id]:update" : "[id].browser:update"] status=[status]")
 	// Place into queue if window is still loading
 	if(!force && status != TGUI_WINDOW_READY)
 		if(!message_queue)
@@ -380,8 +357,6 @@ var/tgui_probe_js = "var __tguiProbe = { updates: 0, rendered: false };\nvar __t
 /datum/tgui_window/proc/flush_message_queue()
 	if(!client || !message_queue)
 		return
-	if(tgui_probe_enabled)
-		log_game("TGUI-WIN PROBE: [id] flush n=[length(message_queue)] is_browser=[is_browser]")
 	for(var/message in message_queue)
 		client << output(message, is_browser \
 			? "[id]:update" \
@@ -414,12 +389,10 @@ var/tgui_probe_js = "var __tguiProbe = { updates: 0, rendered: false };\nvar __t
 		is_browser = TRUE
 		// The original payload (if any) went to a control that didn't exist.
 		// Whatever message just arrived proves the page is alive, so push a
-		// fresh full update even if this wasn't a 'ready' (e.g. a probe or
-		// an act arriving late would otherwise never recover the UI).
+		// fresh full update even if this wasn't a 'ready' (an act arriving
+		// late would otherwise never recover the UI).
 		if(locked_by && !locked_by.initialized)
 			locked_by.send_update(force = TRUE)
-	if(tgui_probe_enabled && (type == "ready" || type == "probe" || type == "log"))
-		log_game("TGUI-WIN PROBE: [id] msg=[type] payload=[islist(payload) ? json_encode(payload) : "-"] is_browser=[is_browser]")
 	// Status can be READY if user has refreshed the window.
 	if(type == "ready" && status == TGUI_WINDOW_READY)
 		// Resend the assets

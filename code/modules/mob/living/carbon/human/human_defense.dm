@@ -505,8 +505,8 @@ meteor_act
 			if (get_sound_volume_multiplier() >= 0.2)
 				ear_damage += 30
 				ear_deaf += 120
-			if (prob(70))
-				Paralyse(10)
+			if (prob(50))
+				Paralyse(6)
 
 			var/atom/target = get_edge_target_turf(src, get_dir(src, get_step_away(src, src)))
 			throw_at(target, 7, 1)
@@ -516,9 +516,9 @@ meteor_act
 			f_loss = 60
 			if (get_sound_volume_multiplier() >= 0.2)
 				ear_damage += 15
-				ear_deaf += 60
-			if (prob(50))
-				Paralyse(10)
+				ear_deaf += 30
+			if (prob(20))
+				Weaken(2)
 
 	// focus most of the blast on one organ
 	apply_damage(0.7 * b_loss, BRUTE, null, DAM_EXPLODE, used_weapon = "Explosive blast")

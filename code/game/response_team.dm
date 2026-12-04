@@ -1,8 +1,12 @@
 //STRIKE TEAMS
-//Thanks to Kilakk for the admin-button portion of this code.
+//MTF dispatch via tgui (formerly input/alert spam). Select a task force,
+//optionally a reason, dispatch; joiners are equipped per the selected MTF.
 
 var/global/send_emergency_team = 0 // Used for automagic response teams
 								   // 'admin_emergency_team' for admin-spawned response teams
+
+/// The task force currently being dispatched (datum/mtf_task_force).
+var/global/datum/mtf_task_force/dispatched_mtf
 
 /client/proc/response_team()
 	set name = "Dispatch Mobile Task Force"
@@ -18,31 +22,93 @@ var/global/send_emergency_team = 0 // Used for automagic response teams
 	if(send_emergency_team)
 		to_chat(usr, SPAN_DANGER("[GLOB.using_map.boss_name] is already currently dispatching an MTF!"))
 		return
-	if(alert("Do you want to dispatch an MTF?",,"Yes","No") != "Yes")
-		return
 
-	var/decl/security_state/security_state = decls_repository.get_decl(GLOB.using_map.security_state)
-	if(security_state.current_security_level_is_lower_than(security_state.severe_security_level)) // Allow admins to reconsider if the alert level is below High
-		switch(alert("Current security level lower than [security_state.severe_security_level.name]. Do you still want to dispatch a response team?",,"Yes","No"))
-			if("No")
-				return
-
-	var/reason = input("What is the reason for dispatching this MTF?", "Dispatching MTF")
-
-	if(!reason && alert("You did not input a reason. Continue anyway?",,"Yes", "No") != "Yes")
-		return
-
-	if(send_emergency_team)
-		to_chat(usr, SPAN_DANGER("Looks like someone beat you to it!"))
-		return
-
-	if(reason)
-		message_staff("[key_name_admin(usr)] is dispatching an MTF squad for the reason: [reason]", 1)
+	if(!mtf_dispatch_menu || QDELETED(mtf_dispatch_menu))
+		mtf_dispatch_menu = new /datum/mtf_dispatch_menu(src)
 	else
-		message_staff("[key_name_admin(usr)] is dispatching an MTF squad.", 1)
+		mtf_dispatch_menu.tgui_interact(mob)
 
-	log_admin("[key_name(usr)] used Dispatch MTF.")
-	trigger_armed_response_team(reason)
+/client/var/datum/mtf_dispatch_menu/mtf_dispatch_menu
+
+/datum/mtf_dispatch_menu
+	/// The admin using the UI.
+	var/client/ui_user
+	/// Selected task force typepath (key of GLOB.mtf_task_forces).
+	var/selected_mtf = /datum/mtf_task_force/epsilon_11
+	/// Reason for dispatch, shown in the announcement.
+	var/reason = ""
+
+/datum/mtf_dispatch_menu/New(client/user)
+	ui_user = user
+	tgui_interact(user.mob)
+
+/datum/mtf_dispatch_menu/tgui_state(mob/user)
+	return GLOB.admin_tgui_state // admin only
+
+/datum/mtf_dispatch_menu/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "MtfDispatch", "Dispatch Mobile Task Force", 420, 560)
+		ui.open()
+
+/datum/mtf_dispatch_menu/tgui_static_data(mob/user)
+	var/list/data = list()
+	data["task_forces"] = list()
+	for(var/type in GLOB.mtf_task_forces)
+		var/datum/mtf_task_force/mtf = GLOB.mtf_task_forces[type]
+		data["task_forces"] += list(list(
+			"id" = "[type]",
+			"name" = mtf.name,
+			"description" = mtf.description,
+		))
+	return data
+
+/datum/mtf_dispatch_menu/tgui_data(mob/user)
+	var/list/data = list()
+	data["selected_mtf"] = "[selected_mtf]"
+	data["reason"] = reason
+	data["already_dispatching"] = send_emergency_team
+	return data
+
+/datum/mtf_dispatch_menu/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	switch(action)
+		if("select_mtf")
+			var/type = text2path(params["mtf"])
+			if(type in GLOB.mtf_task_forces)
+				selected_mtf = type
+			return TRUE
+		if("update_reason")
+			reason = params["reason"]
+			return TRUE
+		if("dispatch")
+			if(send_emergency_team)
+				to_chat(ui_user.mob, SPAN_DANGER("[GLOB.using_map.boss_name] is already currently dispatching an MTF!"))
+				return TRUE
+			var/datum/mtf_task_force/mtf = GLOB.mtf_task_forces[selected_mtf]
+			if(!mtf)
+				return TRUE
+			// Reconsider prompt when security level is below severe.
+			var/decl/security_state/security_state = decls_repository.get_decl(GLOB.using_map.security_state)
+			if(security_state.current_security_level_is_lower_than(security_state.severe_security_level))
+				if(alert(ui_user.mob, "Current security level lower than [security_state.severe_security_level.name]. Do you still want to dispatch a response team?", , "Yes", "No") != "Yes")
+					return TRUE
+			if(send_emergency_team) // someone beat us to it while we thought
+				to_chat(ui_user.mob, SPAN_DANGER("Looks like someone beat you to it!"))
+				return TRUE
+			if(reason)
+				message_staff("[key_name_admin(ui_user)] is dispatching [mtf.announce_text] for the reason: [reason]", 1)
+			else
+				message_staff("[key_name_admin(ui_user)] is dispatching [mtf.announce_text].", 1)
+			log_admin("[key_name(ui_user)] dispatched [mtf.name] via MTF dispatch UI.")
+			ui.close()
+			trigger_armed_response_team(reason, mtf)
+			return TRUE
+
+	return TRUE
 
 /client/verb/JoinResponseTeam()
 
@@ -67,11 +133,15 @@ var/global/send_emergency_team = 0 // Used for automagic response teams
 	else
 		to_chat(usr, "You need to be an observer or new player to use this.")
 
-/proc/trigger_armed_response_team(reason = "")
+/proc/trigger_armed_response_team(reason = "", datum/mtf_task_force/mtf)
 	if(send_emergency_team)
 		return
 
-	command_announcement.Announce("It would appear that an MTF was requested for [station_name()]. We will prepare and send one as soon as possible.", "[GLOB.using_map.boss_name]")
+	if(!mtf)
+		mtf = GLOB.mtf_task_forces[/datum/mtf_task_force/epsilon_11]
+	dispatched_mtf = mtf
+
+	command_announcement.Announce("It would appear that [mtf.announce_text] was requested for [station_name()]. We will prepare and send one as soon as possible.[reason ? " Stated reason: \"[reason]\"." : ""]", "[GLOB.using_map.boss_name]")
 
 	GLOB.ert.reason = reason //Set it even if it's blank to clear a reason from a previous ERT
 
@@ -79,3 +149,4 @@ var/global/send_emergency_team = 0 // Used for automagic response teams
 
 	sleep(600 * 5)
 	send_emergency_team = 0 // Can no longer join the ERT.
+	dispatched_mtf = null

@@ -34,7 +34,7 @@
 	var/armor_border_blocking = 1 - (under_armor_mult * 1/armor_range_mult)
 	if(blocked >= armor_border_blocking)
 		if(damage_flags & DAM_LASER)
-			damage *= FLUIDLOSS_CONC_BURN/FLUIDLOSS_WIDE_BURN
+			damage *= LASER_ARMOR_DIFFUSION_MULT
 		damage_flags &= ~(DAM_SHARP | DAM_EDGE | DAM_LASER)
 	if(damage_type == IRRADIATE)
 		damage = max(0, damage - 100 * blocked)

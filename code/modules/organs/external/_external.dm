@@ -33,7 +33,7 @@
 	var/icon_position = 0              // Used in mob overlay layering calculations.
 	var/model                          // Used when caching robolimb icons.
 	var/force_icon                     // Used to force override of species-specific limb icons (for prosthetics).
-	var/malfunction_threshold = 20     // Damage at which robotic limbs start malfunctioning; from the limb's robolimb datum via ApplyModel.
+	var/malfunction_threshold = 20     /// Minimum amount of damage required for robotic limb to be considered malfunctioning (causes dropping items and such)
 	var/icon/mob_icon                  // Cached icon for use in mob overlays.
 	var/s_tone                         // Skin tone.
 	var/s_base = ""                    // Skin base.

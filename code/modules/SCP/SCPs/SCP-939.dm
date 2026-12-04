@@ -81,6 +81,7 @@
 	var/datum/action/scp939_hibernate/hibernate_action
 	var/datum/action/scp939_adrenaline/adrenaline_action
 	var/datum/action/scp939_detect/detect_action
+	var/datum/action/scp939_devour/devour_action
 
 /mob/living/simple_animal/hostile/scp939/Initialize()
 	. = ..()
@@ -108,12 +109,14 @@
 	hibernate_action = new /datum/action/scp939_hibernate(src)
 	adrenaline_action = new /datum/action/scp939_adrenaline(src)
 	detect_action = new /datum/action/scp939_detect(src)
+	devour_action = new /datum/action/scp939_devour(src)
 	mimic_action.Grant(src)
 	pounce_action.Grant(src)
 	lure_action.Grant(src)
 	hibernate_action.Grant(src)
 	adrenaline_action.Grant(src)
 	detect_action.Grant(src)
+	devour_action.Grant(src)
 
 /mob/living/simple_animal/hostile/scp939/Destroy()
 	QDEL_NULL(mimic_action)
@@ -122,6 +125,7 @@
 	QDEL_NULL(hibernate_action)
 	QDEL_NULL(adrenaline_action)
 	QDEL_NULL(detect_action)
+	QDEL_NULL(devour_action)
 	UnregisterSignal(src, list(COMSIG_MOB_HEARD_SPEECH, COMSIG_MOB_LOGIN, COMSIG_MOB_LOGOUT))
 	return ..()
 
@@ -280,12 +284,15 @@
 	nutrition = nutrition_max * 0.3
 	to_chat(src, SPAN_NOTICE("You wake from your slumber, fully healed."))
 
-/mob/living/simple_animal/hostile/scp939/proc/consume_body(mob/living/carbon/human/target)
+/mob/living/simple_animal/hostile/scp939/proc/consume_body(mob/living/target)
 	if(!istype(target) || target.stat != DEAD)
 		return FALSE
-	var/nutrition_gain = SCP939_FEED_NUTRITION + rand(0, 50)
+	// Carbon bodies are a proper meal; simple critters are a snack.
+	var/is_carbon = iscarbon(target)
+	var/nutrition_gain = (is_carbon ? SCP939_FEED_NUTRITION : SCP939_FEED_NUTRITION / 3) + rand(0, 50)
 	nutrition = min(nutrition_max, nutrition + nutrition_gain)
-	learn_voice(target)
+	if(ishuman(target))
+		learn_voice(target)
 	target.visible_message(SPAN_DANGER("[src] devours [target]'s body!"), SPAN_USERDANGER("[src] devours your body!"))
 	playsound(src, 'sounds/effects/splat.ogg', 50, TRUE)
 	// A meal is the one thing that settles a hungry 939. Feeding resets
@@ -296,6 +303,23 @@
 		begin_healing_sleep()
 	target.gib()
 	return TRUE
+
+// Blind-friendly feeding: 939 cannot see a corpse to click, so the Devour
+// ability sniffs out the nearest dead body within a tile and eats it.
+/mob/living/simple_animal/hostile/scp939/proc/devour_nearby()
+	var/best
+	var/best_dist = 2
+	for(var/mob/living/L in view(1, src))
+		if(L == src || L.stat != DEAD || L.SCP)
+			continue
+		var/d = get_dist(src, L)
+		if(d < best_dist)
+			best_dist = d
+			best = L
+	if(!best)
+		to_chat(src, SPAN_WARNING("There is nothing to eat nearby."))
+		return FALSE
+	return consume_body(best)
 
 // ---------------------------------------------------------------------------
 // Neglect-escape: an unfed 939 grows restless, then desperate enough to
@@ -791,6 +815,24 @@
 	var/mob/living/simple_animal/hostile/scp939/S = owner
 	S.detect_cooldown = world.time + 10 SECONDS
 	S.detect_weakness()
+
+/datum/action/scp939_devour
+	name = "Devour Corpse"
+	action_type = AB_INNATE
+	button_icon = 'icons/hud/actions.dmi'
+	button_icon_state = "spell_mind"
+
+/datum/action/scp939_devour/IsAvailable()
+	var/mob/living/simple_animal/hostile/scp939/S = owner
+	if(!istype(S) || S.stat == DEAD)
+		return FALSE
+	if(S.sleeping_until > world.time)
+		return FALSE
+	return TRUE
+
+/datum/action/scp939_devour/Activate()
+	var/mob/living/simple_animal/hostile/scp939/S = owner
+	S.devour_nearby()
 
 /datum/movespeed_modifier/scp939_adrenaline
 	variable = TRUE

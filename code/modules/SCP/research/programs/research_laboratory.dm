@@ -94,6 +94,12 @@
 		var/datum/scp_research/research = GLOB.scp_research_tracker.get_research(selected_scp)
 		if(research)
 			data["scp_detail"] = research.get_data()
+			data["can_test"] = research.can_test()
+			data["test_cooldown_remaining"] = research.can_test() ? 0 : round((research.last_test_time + research.test_cooldown - world.time) / 10, 1)
+			var/datum/dclass_request/open_request = get_open_dclass_request(selected_scp)
+			if(open_request)
+				data["open_request"] = open_request.get_data()
+				data["dclass_arrived"] = (open_request.status == DCLASS_REQUEST_ARRIVED)
 	return data
 
 /datum/computer_file/program/research_laboratory/tgui_act(act, params, datum/tgui/ui, datum/tgui_state/state)
@@ -107,6 +113,62 @@
 	switch(act)
 		if("PRG_select_scp")
 			selected_scp = params["designation"]
+			return TRUE
+		if("PRG_log_test")
+			if(!selected_scp)
+				return TRUE
+			if(!program_has_access(user, 1, ACCESS_SCIENCE_LVL3))
+				to_chat(user, SPAN_WARNING("Access denied. Level 3 science clearance required to authorize tests."))
+				return TRUE
+			var/datum/scp_research/research = GLOB.scp_research_tracker.get_research(selected_scp)
+			if(!research || !research.can_test())
+				return TRUE
+			var/test_type = params["test_type"] || "observation"
+			var/risk = params["risk"] || "low"
+			if(risk == "extreme" || test_type == "crosstest")
+				var/confirm = alert(user, "This test carries extreme risk. Are you sure?", "Confirm Extreme Test", "Yes", "No")
+				if(confirm != "Yes")
+					return TRUE
+			var/points = research.perform_test(user, test_type, risk)
+			if(points)
+				to_chat(user, SPAN_NOTICE("Test authorized and logged. +[points] research points."))
+				if(test_type == "dclass")
+					var/datum/dclass_request/R = get_open_dclass_request(selected_scp)
+					if(R)
+						R.complete(user)
+			return TRUE
+		if("PRG_request_dclass")
+			if(!selected_scp)
+				return TRUE
+			if(!program_has_access(user, 1, ACCESS_SCIENCE_LVL3))
+				to_chat(user, SPAN_WARNING("Access denied. Level 3 science clearance required to request test subjects."))
+				return TRUE
+			var/datum/scp_research/research = GLOB.scp_research_tracker.get_research(selected_scp)
+			if(!research)
+				return TRUE
+			if(get_open_dclass_request(selected_scp))
+				to_chat(user, SPAN_WARNING("There is already an open D-Class request for SCP-[selected_scp]."))
+				return TRUE
+			var/atom/scp_atom = research.parent?.parent
+			if(!scp_atom)
+				return TRUE
+			if(research.containment_status == SCP_BREACHED)
+				to_chat(user, SPAN_WARNING("SCP-[selected_scp] is breached. Requesting test subjects during a breach is prohibited."))
+				return TRUE
+			var/risk = params["risk"] || "high"
+			new /datum/dclass_request(selected_scp, research, user, "dclass", risk)
+			to_chat(user, SPAN_NOTICE("D-Class request filed for SCP-[selected_scp]. Security has been notified."))
+			return TRUE
+		if("PRG_cancel_dclass")
+			if(!selected_scp)
+				return TRUE
+			if(!can_manage)
+				to_chat(user, SPAN_WARNING("Access denied. Level 3 science clearance required."))
+				return TRUE
+			var/datum/dclass_request/R = get_open_dclass_request(selected_scp)
+			if(!R)
+				return TRUE
+			R.cancel(user)
 			return TRUE
 		if("PRG_unlock_node")
 			if(!can_manage)

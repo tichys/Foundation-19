@@ -21,6 +21,12 @@
 			to_chat(src, SPAN_WARNING("You cannot currently [m_type == AUDIBLE_MESSAGE ? "audibly" : "visually"] emote!"))
 			return
 
+		// Only emotes a player sends by hand are throttled. Automatic ones (coughing, gasping, pain)
+		// come from code running with a different usr, so they're never blocked and never start the cooldown.
+		if(!COOLDOWN_FINISHED(src, emote_spam_cooldown))
+			return
+		COOLDOWN_START(src, emote_spam_cooldown, EMOTE_COOLDOWN)
+
 		if(act == "me")
 			return custom_emote(m_type, message)
 

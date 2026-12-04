@@ -38,11 +38,35 @@ GLOBAL_DATUM_INIT(ert, /datum/antagonist/ert, new)
 	if(!..())
 		return
 	to_chat(player.current, "The Mobile Task Force works for the O5 Council; your job is to contain loose SCPs and eliminate infiltrators. There is a code red alert at [station_name()], you are tasked to go and fix the problem.")
+	// Task-force specific flavor for the dispatched unit.
+	if(dispatched_mtf && dispatched_mtf.welcome_text)
+		to_chat(player.current, SPAN_CLASS("antagdesc", dispatched_mtf.welcome_text))
 	to_chat(player.current, "You should first gear up and discuss a plan with your team. More members may be joining, don't move out before you're ready.")
 
 /datum/antagonist/ert/equip(mob/living/carbon/human/player)
 
 	//Special radio setup
 	player.add_language(LANGUAGE_ENGLISH)
-	dressup_human(player, outfits_decls_by_type_[/decl/hierarchy/outfit/mtf/epsilon_11/agent], TRUE)
+	// The dispatched task force decides the loadout; defaults to Epsilon-11.
+	var/datum/mtf_task_force/mtf = dispatched_mtf
+	if(!mtf)
+		mtf = GLOB.mtf_task_forces[/datum/mtf_task_force/epsilon_11]
+	// The first joiner is the team leader (ANTAG_HAS_LEADER sets leader
+	// before equip runs via add_antagonist -> create_antagonist).
+	var/is_leader = (player.mind == leader)
+	var/decl/hierarchy/outfit/outfit = mtf.get_outfit(is_leader)
+	if(outfit)
+		dressup_human(player, outfit, TRUE)
+	else
+		dressup_human(player, outfits_decls_by_type_[/decl/hierarchy/outfit/mtf/epsilon_11/agent], TRUE)
+	// Match antag role text and ID assignment to the dispatched task force.
+	var/role = mtf.get_role(is_leader)
+	player.mind.assigned_role = role
+	player.mind.role_alt_title = null
+	player.mind.special_role = role
+	role_text = role
+	var/obj/item/card/id/W = player.GetIdCard()
+	if(W)
+		W.assignment = role
+		player.set_id_info(W)
 	return 1

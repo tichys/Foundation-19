@@ -188,11 +188,7 @@
 /mob/living/carbon/human/scp106/proc/CorrodeObject(obj/O)
 	if(QDELETED(O))
 		return
-	// Containment infrastructure and structural matter resists: shield
-	// emitters, shield walls, vault doors, girders, windows, grilles and
-	// load-bearing walls are built to withstand anomalous corrosion. 106
-	// can still phase around them.
-	if(istype(O, /obj/machinery/shieldwall) || istype(O, /obj/machinery/shieldwallgen) || istype(O, /obj/machinery/door/airlock/vault))
+	if(istype(O, /obj/machinery/shieldwall) || istype(O, /obj/machinery/shieldwallgen) || istype(O, /obj/machinery/door/airlock/vault) || istype(O, /obj/structure/femur_breaker) || istype(O, /obj/machinery/power/apc))
 		to_chat(src, SPAN_WARNING("\The [O] resists your corrosion."))
 		return
 	if(istype(O, /obj/structure/girder) || istype(O, /obj/structure/window) || istype(O, /obj/structure/grille))

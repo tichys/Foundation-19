@@ -76,6 +76,9 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 	var/last_contained_time = 0
 	var/total_time_breached = 0
 	var/breach_start_time = 0
+	/// Set after the first breach->recontain cycle pays out, so repeated
+	/// recontainments of the same SCP award no further research points.
+	var/breach_resolution_awarded = FALSE
 	/// Per-ckey D-Class test count this round — feeds the dclass_empathy insight.
 	var/static/list/dclass_tests_this_round = list()
 
@@ -135,7 +138,8 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 	// Anti-abuse: a test is a physical act. The researcher must actually
 	// be present in the SCP's containment area -- no point-farming from an
 	// office terminal on the other side of the site.
-	var/atom/scp_atom = parent
+	// parent is the /datum/scp datum; its own parent is the SCP atom.
+	var/atom/scp_atom = parent?.parent
 	if(!scp_atom || QDELETED(scp_atom))
 		return FALSE
 	if(!istype(tester) || tester.stat == DEAD)
@@ -233,7 +237,9 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 		if(breach_start_time)
 			total_time_breached += (world.time - breach_start_time)
 			breach_start_time = 0
-		add_research_points(50, "breach_resolution")
+		if(!breach_resolution_awarded)
+			breach_resolution_awarded = TRUE
+			add_research_points(50, "breach_resolution")
 		// Research web: swift recontainment is an insight trigger.
 		if(GLOB.scp_research_director && (world.time - last_breach_time) < 5 MINUTES)
 			GLOB.scp_research_director.observe_event("breach_psychology", designation, null)

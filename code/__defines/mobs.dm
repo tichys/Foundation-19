@@ -324,6 +324,9 @@
 #define VISIBLE_MESSAGE 1
 #define AUDIBLE_MESSAGE 2
 
+/// Minimum time between emotes a player sends by hand.
+#define EMOTE_COOLDOWN (0.5 SECONDS)
+
 //used for getting species temp values
 #define COLD_LEVEL_1 -1
 #define COLD_LEVEL_2 -2

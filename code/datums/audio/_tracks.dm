@@ -225,6 +225,20 @@
 	license = /decl/license/cc_by_sa_3_0
 	url = "https://soundcloud.com/mikazu-1/baystation-12-on-the-rocks"
 
+/decl/audio/track/this_is_rain
+	source = 'sounds/music/This is Rain.ogg'
+	title = "This is Rain"
+	author = "Koollan"
+	license = /decl/license/cc_by_sa_3_0
+	url = "https://github.com/Koollan/Persistent-Bay/blob/ed9fe5dcead1b8e63b684c19a10fd4809b20214f/sound/music/jukebox/This%20is%20Rain.ogg"
+
+/decl/audio/track/bluespace_ocean
+	source = 'sounds/music/Bluespace Ocean.ogg'
+	title = "Bluespace Ocean"
+	author = "(Peace and Tranquility) Hat in Time"
+	license = /decl/license/cc_by_sa_3_0
+	url = "https://github.com/Koollan/Persistent-Bay/blob/ed9fe5dcead1b8e63b684c19a10fd4809b20214f/sound/music/jukebox/Bluespace%20Ocean.ogg"
+
 /decl/audio/track/pwmur
 	source = 'sounds/music/pwmur.ogg'
 	title = "phoron will make us rich"

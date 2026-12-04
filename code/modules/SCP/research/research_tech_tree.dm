@@ -19,9 +19,8 @@
 // sent to the frontend as column coordinates (layout_x), with nodes in a
 // column stacked by category (layout_y).
 
-#define TECH_TYPE_CAPABILITY   "capability"
-#define TECH_TYPE_INSIGHT      "insight"
-#define TECH_TYPE_COUNTERMEASURE "countermeasure"
+// TECH_TYPE_* node-type defines live in code/__defines/SCP.dm so every
+// research file sees them regardless of dme include order.
 
 #define TECH_CATEGORY_CONTAINMENT "Containment"
 #define TECH_CATEGORY_MEDICAL "Medical"

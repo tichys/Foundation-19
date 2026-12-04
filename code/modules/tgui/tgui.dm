@@ -341,7 +341,6 @@
 		log_tgui(user, "Error: Zombie window detected, closing.",
 			window = window,
 			src_object = src_object)
-		log_game("TGUI-ZOMBIE PROBE: [window.id] never sent ready (page did not boot) after [DisplayTimeText(world.time - opened_at)]")
 		close(can_be_suspended = FALSE)
 		return
 	// Update through a normal call to ui_interact

@@ -666,6 +666,9 @@ const ScpsTab = (props, context) => {
   const scpList = data.scp_list || [];
   const detail = data.scp_detail;
   const selected = data.selected_scp;
+  const can_test = data.can_test;
+  const test_cooldown_remaining = data.test_cooldown_remaining || 0;
+  const open_request = data.open_request;
 
   return (
     <Box>
@@ -714,6 +717,73 @@ const ScpsTab = (props, context) => {
           </Box>
         </Panel>
       ) : null}
+      {detail && (
+        <Panel title="LOG TEST">
+          {can_test ? (
+            <Box>
+              <Button
+                icon="eye"
+                content="Observation"
+                mr={0.5}
+                onClick={() => act('PRG_log_test', { test_type: 'observation', risk: 'low' })} />
+              <Button
+                icon="hand-paper"
+                content="Interaction"
+                mr={0.5}
+                onClick={() => act('PRG_log_test', { test_type: 'interaction', risk: 'medium' })} />
+              <Button
+                icon="user"
+                content="D-Class Test"
+                color="warning"
+                disabled={!open_request || open_request.status !== 'Subject ready'}
+                mr={0.5}
+                onClick={() => act('PRG_log_test', { test_type: 'dclass', risk: 'high' })} />
+              <Button
+                icon="flask"
+                content="Cross-Test"
+                color="danger"
+                onClick={() => act('PRG_log_test', { test_type: 'crosstest', risk: 'extreme' })} />
+            </Box>
+          ) : (
+            <Box style={{ color: C.amber }}>
+              TEST COOLDOWN ACTIVE: {test_cooldown_remaining}s REMAINING
+            </Box>
+          )}
+        </Panel>
+      )}
+      {detail && (
+        <Panel title="D-CLASS REQUEST">
+          {open_request ? (
+            <Box>
+              <Box style={{ color: C.text }} mb={0.5}>
+                REQUEST #{open_request.id}: {open_request.status} — {open_request.risk} RISK — {open_request.minutes_left}m LEFT
+              </Box>
+              <Button
+                icon="times"
+                content="Cancel Request"
+                color="danger"
+                onClick={() => act('PRG_cancel_dclass')} />
+            </Box>
+          ) : (
+            <Box>
+              <Box style={{ color: C.dim }} mb={0.5}>
+                FILE A REQUEST FOR SECURITY TO ESCORT A CLASS-D SUBJECT TO THIS CHAMBER.
+              </Box>
+              <Button
+                icon="user-plus"
+                content="Request D-Class (High Risk)"
+                color="warning"
+                mr={0.5}
+                onClick={() => act('PRG_request_dclass', { risk: 'high' })} />
+              <Button
+                icon="user-shield"
+                content="Request D-Class (Extreme Risk)"
+                color="danger"
+                onClick={() => act('PRG_request_dclass', { risk: 'extreme' })} />
+            </Box>
+          )}
+        </Panel>
+      )}
       <Panel title="SITE ANOMALIES">
         {scpList.length === 0 ? (
           <Box style={{ color: C.dim }}>No anomalies registered.</Box>

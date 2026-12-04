@@ -74,7 +74,7 @@
 	if(container && container.reagents && container.reagents.reagent_list.len)
 		for(var/datum/reagent/R in container.reagents.reagent_list)
 			beakerD.Add(list(list("name" = R.name, "volume" = R.volume)))
-	data["beakerContents"] = beakerD
+	data["beakerContents"] = sortTim(beakerD, GLOBAL_PROC_REF(cmp_reagent_name_asc))
 
 	if(container)
 		data["beakerCurrentVolume"] = container.reagents.total_volume
@@ -127,3 +127,6 @@
 		beaker_overlay = image('icons/obj/chemical.dmi', src, "lil_beaker")
 		beaker_overlay.pixel_x = rand(-10, 5)
 		add_overlay(beaker_overlay)
+
+/proc/cmp_reagent_name_asc(list/a, list/b)
+	return sorttext(a["name"], b["name"])

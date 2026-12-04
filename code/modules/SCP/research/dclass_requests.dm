@@ -40,7 +40,7 @@ var/next_dclass_request_id = 1
 	time_requested = world.time
 	time_expires = world.time + DCLASS_REQUEST_DURATION
 	if(research && research.parent)
-		var/atom/scp_atom = research.parent
+		var/atom/scp_atom = research.parent.parent
 		zone_area = get_area(scp_atom)
 	GLOB.dclass_requests += src
 	announce_request()
