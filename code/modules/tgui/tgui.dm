@@ -391,17 +391,20 @@
 		// server state immediately.
 		if(!initialized)
 			initialized = TRUE
-			send_update(force = TRUE)
+			send_full_update(force = TRUE)
 		var/act_result = src_object.tgui_act(act_type, payload, src, state)
 		if(act_result)
 			SStgui.update_uis(src_object)
 		return FALSE
 	switch(type)
 		if("ready")
-			// Send a full update when the user manually refreshes the UI
-			if(initialized)
-				send_full_update()
+			// Always answer ready with a FULL update. Static data only
+			// rides open()/full updates; the 516 window-pool race drops
+			// the open() payload before the page boots, and without this
+			// every static-data UI (dropdowns, catalogs, the MTF dispatch
+			// list) renders with empty lists until a manual refresh.
 			initialized = TRUE
+			send_full_update(force = TRUE)
 		if("ping/reply")
 			initialized = TRUE
 		if("suspend")
