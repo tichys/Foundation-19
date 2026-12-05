@@ -670,6 +670,36 @@
 	area_flags = AREA_FLAG_RAD_SHIELDED
 	icon_state = "head_quarters"
 
+/area/site53/uez/sitemanager
+	name = "\improper Site Manager's Office"
+	area_flags = AREA_FLAG_RAD_SHIELDED
+	icon_state = "heads_sr"
+
+/area/site53/uez/sitedirector
+	name = "\improper Site Director's Office"
+	area_flags = AREA_FLAG_RAD_SHIELDED
+	icon_state = "heads_sr"
+
+/area/site53/uez/engineerdirector
+	name = "\improper Engineering Director's Office"
+	area_flags = AREA_FLAG_RAD_SHIELDED
+	icon_state = "heads_sr"
+
+/area/site53/uez/researchdirector
+	name = "\improper Research Director's Office"
+	area_flags = AREA_FLAG_RAD_SHIELDED
+	icon_state = "heads_sr"
+
+/area/site53/uez/medicaldirector
+	name = "\improper Medical Director's Office"
+	area_flags = AREA_FLAG_RAD_SHIELDED
+	icon_state = "heads_sr"
+
+/area/site53/uez/guardcommander
+	name = "\improper Guard Commander's Office"
+	area_flags = AREA_FLAG_RAD_SHIELDED
+	icon_state = "heads_sr"
+
 /area/site53/uez/hallway
 	name = "\improper Entrance Zone"
 	area_flags = AREA_FLAG_RAD_SHIELDED
@@ -694,6 +724,10 @@
 	name = "EZ Equipment Room"
 	icon_state = "security"
 
+/area/site53/uez/probequipmentroom
+	name = "EZ Probationary Agent Equipment Room"
+	icon_state = "security"
+	
 /area/site53/uez/senioragentoffice
 	name = "\improper EZ Zone Supervisor's Office"
 	icon_state = "security"
