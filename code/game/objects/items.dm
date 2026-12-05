@@ -949,6 +949,7 @@ GLOBAL_LIST_INIT(items_conversion_blacklist, list(
 	/obj/item/clothing/under/scp/scp912,
 	/obj/item/storage/belt/holster/security/tactical/full912pistol,
 	/obj/item/material/twohanded/baseballbat/scp2398,
+	/obj/item/reagent_containers/food/snacks/scpXXXX,
 	/obj/item/card/id/captains_spare) \
 	+ typesof(/obj/item/spellbook) \
 	+ typesof(/obj/item/card/id/centcom) \

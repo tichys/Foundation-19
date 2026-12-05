@@ -99,7 +99,7 @@ SUBSYSTEM_DEF(dclass)
 		var/datum/dclass_player/P = dclass_players[ckey]
 		out[ckey] = P.save_to()
 	var/result = rustg_file_write(json_encode(out), DCLASS_SAVE_FILE)
-	if(result != "ok" && result != "true")
+	if(result && result != "ok" && result != "true") // rust_g returns "" on success in the shipped dll build
 		log_game("D-Class: save error [result]")
 
 /datum/dclass_manager/proc/load_all()

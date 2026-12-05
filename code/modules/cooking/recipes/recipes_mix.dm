@@ -82,3 +82,11 @@
 	fruit = list("orange" = 1, "lemon" = 1, "lime" = 1)
 	result = /obj/item/reagent_containers/food/snacks/salad/citrus_delight
 	reagent_mix = RECIPE_REAGENT_REPLACE //Simplify end product
+
+// Churning: cream + salt -> butter. Butter is required by several recipes
+// (alfajores, imperial scallops, buttered noodles...) and had no source.
+/datum/cooking_recipe/butter
+	appliance = MIX
+	reagents = list(/datum/reagent/drink/milk/cream = 10, /datum/reagent/sodiumchloride = 1)
+	reagent_mix = RECIPE_REAGENT_REPLACE
+	result = /obj/item/reagent_containers/food/snacks/spreads/butter

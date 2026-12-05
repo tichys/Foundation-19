@@ -6,9 +6,6 @@
 		"tgui.acs.css" = file("html/acs.css"),
 	)
 
-// Cache-busted names: BYOND clients can serve stale rsc entries when the
-// filename is unchanged. Bump the number when a bundle change doesn't seem
-// to reach clients.
 /datum/asset/simple/tgui_v2
 	keep_local_name = TRUE
 	assets = list(
@@ -16,19 +13,11 @@
 		"tgui2.bundle.css" = file("tgui/public/tgui.bundle.css"),
 		"tgui.acs.css" = file("html/acs.css"),
 	)
-
-// v4: clients were serving stale tgui3 bundles (name unchanged since
-// Nov 29 while the bundle content kept being rebuilt -- Playtime, whitelist
-// and command-report interfaces landed after). New filename forces a
-// re-download with the current interfaces baked in.
-// v5: the v4 name shipped in a dmb built BEFORE webpack emitted the fixed
-// bundle (Juke runs dm and tgui concurrently), so clients cached a bundle
-// missing the CommandReport Box import.
-/datum/asset/simple/tgui_v5
+/datum/asset/simple/tgui_v7
 	keep_local_name = TRUE
 	assets = list(
-		"tgui5.bundle.js" = file("tgui/public/tgui.bundle.js"),
-		"tgui5.bundle.css" = file("tgui/public/tgui.bundle.css"),
+		"tgui7.bundle.js" = file("tgui/public/tgui.bundle.js"),
+		"tgui7.bundle.css" = file("tgui/public/tgui.bundle.css"),
 		"tgui.acs.css" = file("html/acs.css"),
 	)
 

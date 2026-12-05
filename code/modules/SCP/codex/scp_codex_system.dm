@@ -55,6 +55,7 @@
 	entries["527"] = new /datum/codex_entry/scp527
 	entries["513"] = new /datum/codex_entry/scp513
 	entries["895"] = new /datum/codex_entry/scp895
+	entries["XXXX"] = new /datum/codex_entry/scpXXXX
 
 // Global entry point -- any system can report a discovery.
 /proc/codex_discover(ckey, designation, level = CODEX_BASIC, source = "unknown", mob/discoverer = null)
@@ -213,6 +214,15 @@
 	containment_procedures = "Pills are irreplaceable. Dispensation requires dual Level 3 authorization."
 	threat_level = "None"
 	lore = "Finite supply. Every pill spent is a pill gone forever."
+
+/datum/codex_entry/scpXXXX
+	id = "XXXX"
+	name = "SCP-XXXX"
+	classification = "Safe"
+	description = "Twelve grams of an anomalous Cannabis Sativa strain in a resealable plastic bag labeled 'A taste of the divine'. Ingestion by any route induces roughly ten hours of Christian-themed psychosis in the subject."
+	containment_procedures = "Stored in a standard OCL1x1x1 containment locker in cold storage. The magnetic key is held by the current Containment Overseer. Testing is to be done monthly at most, and only half a gram per test subject. Burning the herb indoors is prohibited. Chief Researcher Goddard is not to be allowed access to SCP-XXXX within or without a test."
+	threat_level = "Low"
+	lore = "Recovered from The Church of St. Fiacre after the congregation sang 'Angels We Have Heard On High' for six hours straight. An MTF operative was affected despite being entirely deaf. Subjects report the guidance of a Christian religious figure — the prophet Jesus, the prophet Moses, God the Father, God the Son, God the Holy Spirit, The Godhead, or American rapper Jelly Roll. Subjects do not stand by any statements made during the effects of SCP-XXXX."
 
 /datum/codex_entry/scp294
 	id = "294"
@@ -377,7 +387,7 @@ SUBSYSTEM_DEF(scp_codex)
 /datum/controller/subsystem/scp_codex/proc/save_codex()
 	var/list/data = list("player_codexes" = manager.player_codexes)
 	var/result = rustg_file_write(json_encode(data), "data/scp_codex.json")
-	if(result != "ok" && result != "true")
+	if(result && result != "ok" && result != "true") // rust_g returns "" on success in the shipped dll build
 		log_game("Codex: save error [result]")
 
 /datum/controller/subsystem/scp_codex/Shutdown()

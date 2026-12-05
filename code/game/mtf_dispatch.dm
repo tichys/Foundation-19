@@ -2,15 +2,17 @@
 // Each entry pairs a display name with the outfit datum its operatives wear,
 // the antag role text shown to joiners, and optional flavor.
 
+// Associative registry: typepath -> instantiated datum. Consumers do
+// GLOB.mtf_task_forces[typepath] to fetch the instance directly.
 GLOBAL_LIST_INIT(mtf_task_forces, list(
-	/datum/mtf_task_force/epsilon_11,
-	/datum/mtf_task_force/epsilon_11_assault,
-	/datum/mtf_task_force/eta_10,
-	/datum/mtf_task_force/beta_7,
-	/datum/mtf_task_force/epsilon_9,
-	/datum/mtf_task_force/nu_7,
-	/datum/mtf_task_force/alpha_1,
-	/datum/mtf_task_force/omega_1,
+	/datum/mtf_task_force/epsilon_11 = new /datum/mtf_task_force/epsilon_11,
+	/datum/mtf_task_force/epsilon_11_assault = new /datum/mtf_task_force/epsilon_11_assault,
+	/datum/mtf_task_force/eta_10 = new /datum/mtf_task_force/eta_10,
+	/datum/mtf_task_force/beta_7 = new /datum/mtf_task_force/beta_7,
+	/datum/mtf_task_force/epsilon_9 = new /datum/mtf_task_force/epsilon_9,
+	/datum/mtf_task_force/nu_7 = new /datum/mtf_task_force/nu_7,
+	/datum/mtf_task_force/alpha_1 = new /datum/mtf_task_force/alpha_1,
+	/datum/mtf_task_force/omega_1 = new /datum/mtf_task_force/omega_1,
 ))
 
 /datum/mtf_task_force

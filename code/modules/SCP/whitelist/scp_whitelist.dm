@@ -94,7 +94,7 @@ SUBSYSTEM_DEF(scp_whitelist)
 		"granted_by" = granted_by,
 	)
 	var/result = rustg_file_write(json_encode(data), savefile)
-	if(result != "ok" && result != "true")
+	if(result && result != "ok" && result != "true") // rust_g returns "" on success in the shipped dll build
 		log_game("SCP Whitelist: save error [result]")
 
 /datum/scp_whitelist_manager/proc/load()

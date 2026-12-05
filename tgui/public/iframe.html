@@ -88,6 +88,26 @@
       await addMessageBatch(existingMessages, db);
     }
 
+    // Rebuild the message ring WITHOUT carrying old messages over.
+    // Used by the panel's "Clear chat log" so wiped messages cannot
+    // resurrect from storage on the next reconnect.
+    const clearStoredMessages = async (db) => {
+      db = db ?? await dbPromise;
+
+      const trans = db.transaction("messages", READ_WRITE).objectStore("messages");
+
+      await promiseForRequest(trans.clear());
+
+      startFrom = await promiseForRequest(trans.add(null)) - 1;
+      for (let index = 0; index < maxStoredMessages - 1; index++) {
+          await promiseForRequest(trans.add(null));
+      }
+
+      writeFrom = startFrom;
+
+      await promiseForRequest(db.transaction("ring", READ_WRITE).objectStore("ring").put(writeFrom, "value"));
+    }
+
     window.addEventListener('message', (messageEvent) => {
       switch (messageEvent.data.type) {
         case 'ping':
@@ -118,6 +138,12 @@
           getSavedMessages().then((messages) => {
             messageEvent.source.postMessage({messages: messages}, "*");
           })
+          break;
+        case 'clearChatMessages':
+          clearStoredMessages().then(() => {
+            messageEvent.source.postMessage({clearedChat: true}, "*");
+          });
+          break;
         default:
           break;
       }

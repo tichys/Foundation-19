@@ -54801,7 +54801,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/door/airlock/engineering{
-	req_access = list(ACCESS_ENGINEERING_LEVEL2);
+	req_access = list("ACCESS_ENGINEERING_LEVEL2");
 	name = "Biohazard Supplies"
 	},
 /turf/simulated/floor/tiled,

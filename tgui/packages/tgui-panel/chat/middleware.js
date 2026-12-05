@@ -161,6 +161,9 @@ export const chatMiddleware = (store) => {
     }
     if (type === clearChatMessages.type) {
       chatRenderer.clear();
+      // Also wipe the stored history, otherwise old messages (including a
+      // broken flood sitting in the ring buffer) come back on reconnect.
+      storage.clearChatMessages();
       return;
     }
     return next(action);

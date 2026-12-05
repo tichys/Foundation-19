@@ -164,6 +164,8 @@ GLOBAL_LIST_EMPTY(tgui_act_chunk_buffer)
  */
 /client/var/tgui_cache_reloaded = FALSE
 
+GLOBAL_LIST_INIT(tgui_log_flood, list())
+
 /**
  * public
  *
@@ -227,6 +229,22 @@ GLOBAL_LIST_EMPTY(tgui_act_chunk_buffer)
 				href_list["payload"] = joined
 	// Unconditionally collect tgui logs
 	if(type == "log")
+		var/log_key = "tgui_log_[usr ? usr.ckey : "unknown"]"
+		var/flooded = FALSE
+		if(GLOB.tgui_log_flood[log_key] > world.time)
+			flooded = TRUE
+			if(GLOB.tgui_log_flood[log_key + "_dropped"])
+				GLOB.tgui_log_flood[log_key + "_dropped"] += 1
+			else
+				GLOB.tgui_log_flood[log_key + "_dropped"] = 1
+		else
+			GLOB.tgui_log_flood[log_key] = world.time + 6 SECONDS
+			var/dropped = GLOB.tgui_log_flood[log_key + "_dropped"]
+			if(dropped)
+				log_tgui(usr, "[dropped] log message\s dropped by rate limiter.")
+				GLOB.tgui_log_flood[log_key + "_dropped"] = 0
+		if(flooded)
+			return TRUE
 		var/context = href_list["window_id"]
 		if (href_list["ns"])
 			context += " ([href_list["ns"]])"

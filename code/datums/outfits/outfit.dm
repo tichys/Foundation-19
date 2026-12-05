@@ -202,7 +202,15 @@ var/list/outfits_decls_by_type_
 	if(OUTFIT_ADJUSTMENT_SKIP_ID_PDA & equip_adjustments)
 		return
 
-	var/obj/item/card/id/W = new id_type(H)
+	// Some decls define id_type as a list of candidates (e.g. ascent);
+	// pick the first valid path instead of runtime-ing on new(list).
+	var/id_path = id_type
+	if(islist(id_path))
+		id_path = length(id_path) ? id_path[1] : null
+	if(!id_path)
+		return
+
+	var/obj/item/card/id/W = new id_path(H)
 	if(id_desc)
 		W.desc = id_desc
 	if(rank)

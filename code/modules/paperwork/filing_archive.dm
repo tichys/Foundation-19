@@ -21,7 +21,10 @@ GLOBAL_LIST_EMPTY(filing_cabinets)
 
 SUBSYSTEM_DEF(filing_archive)
 	name = "Filing Archive"
-	flags = SS_NO_FIRE
+	// SS_NO_FIRE: no fire(), don't waste an MC slot.
+	// SS_NEEDS_SHUTDOWN: Master.Shutdown must call save_archive() or the
+	// round's filed papers are lost.
+	flags = SS_NO_FIRE | SS_NEEDS_SHUTDOWN
 	var/list/loaded_cabinets = list() // cabinet tag -> list of paper data
 	var/save_dirty = FALSE
 
@@ -49,7 +52,7 @@ SUBSYSTEM_DEF(filing_archive)
 			log_game("Filing Archive: hit total cap, truncating save")
 			break
 	var/result = rustg_file_write(json_encode(data), "data/filing_cabinets.json")
-	if(result != "ok" && result != "true")
+	if(result && result != "ok" && result != "true") // rust_g returns "" on success in the shipped dll build
 		log_game("Filing Archive: save error [result]")
 
 /datum/controller/subsystem/filing_archive/proc/load_archive()

@@ -68,6 +68,17 @@ var/global/datum/mtf_task_force/dispatched_mtf
 	data["selected_mtf"] = "[selected_mtf]"
 	data["reason"] = reason
 	data["already_dispatching"] = send_emergency_team
+	// Task-force list rides REGULAR data, not static data: static data only
+	// rides the open() payload, which the 516 window-pool race reliably
+	// drops, leaving the list empty until a manual refresh.
+	data["task_forces"] = list()
+	for(var/type in GLOB.mtf_task_forces)
+		var/datum/mtf_task_force/mtf = GLOB.mtf_task_forces[type]
+		data["task_forces"] += list(list(
+			"id" = "[type]",
+			"name" = mtf.name,
+			"description" = mtf.description,
+		))
 	return data
 
 /datum/mtf_dispatch_menu/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)

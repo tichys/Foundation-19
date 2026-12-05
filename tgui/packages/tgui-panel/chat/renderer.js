@@ -375,7 +375,10 @@ class ChatRenderer {
         else if (message.html) {
           node.innerHTML = message.html;
         } else {
-          logger.error('Error: message is missing text payload', message);
+          if (!this.missingPayloadWarned) {
+            this.missingPayloadWarned = true;
+            logger.error('Error: message is missing text payload', message);
+          }
         }
         // Get all nodes in this message that want to be rendered like jsx
         const nodes = node.querySelectorAll('[data-component]');

@@ -207,6 +207,15 @@ class IFrameIndexedDbBackend {
     return data && data.messages;
   }
 
+  async clearChatMessages() {
+    await this.request(
+      (reply) => reply && reply.clearedChat === true,
+      IFRAME_REQUEST_TIMEOUT,
+      undefined,
+      { type: 'clearChatMessages' }
+    );
+  }
+
   async setNumberStored(number) {
     this.iframeWindow.postMessage(
       { type: 'setNumberStored', newMax: number },
@@ -355,6 +364,19 @@ export class StorageProxy {
   async clear() {
     const backend = await this.backendPromise;
     return backend.clear();
+  }
+
+  /**
+   * Wipes stored chat history only, leaving settings and other keys alone.
+   * Key-value backends keep chat under the 'chat-messages' key; the iframe
+   * backend owns a dedicated message ring.
+   */
+  async clearChatMessages() {
+    const backend = await this.backendPromise;
+    if (backend.clearChatMessages) {
+      return backend.clearChatMessages();
+    }
+    return backend.remove('chat-messages');
   }
 }
 

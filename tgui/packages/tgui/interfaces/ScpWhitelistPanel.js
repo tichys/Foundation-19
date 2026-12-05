@@ -29,7 +29,7 @@ export const ScpWhitelistPanel = (props, context) => {
   const ready = pending_ckey && pending_designation;
 
   return (
-    <Window theme="admin" width={520} height={620}>
+    <Window theme="scp_terminal" width={520} height={620}>
       <Window.Content scrollable>
         <Box style={{ background: C.bg, minHeight: '100%', padding: '10px', fontFamily: C.mono, color: '#c8c8c8' }}>
           <Box style={{ borderBottom: `2px solid ${C.borderRed}`, paddingBottom: '6px', marginBottom: '10px' }}>

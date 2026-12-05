@@ -273,16 +273,7 @@
 	if(!H)
 		return
 
-	var/decl/hierarchy/outfit/outfit = input("Select outfit.", "Select equipment.") as null|anything in outfits()
-	if(!outfit)
-		return
-
-	var/reset_equipment = (outfit.flags&OUTFIT_RESET_EQUIPMENT)
-	if(!reset_equipment)
-		reset_equipment = alert("Do you wish to delete all current equipment first?", "Delete Equipment?","Yes", "No") == "Yes"
-
-	SSstatistics.add_field_details("admin_verb","SEQ")
-	dressup_human(H, outfit, reset_equipment)
+	dressup_menu_open(usr.client, H)
 
 /proc/dressup_human(mob/living/carbon/human/H, decl/hierarchy/outfit/outfit, undress = TRUE)
 	if(!H || !outfit)
