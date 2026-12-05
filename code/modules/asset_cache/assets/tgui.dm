@@ -24,11 +24,12 @@
 // v5: the v4 name shipped in a dmb built BEFORE webpack emitted the fixed
 // bundle (Juke runs dm and tgui concurrently), so clients cached a bundle
 // missing the CommandReport Box import.
-/datum/asset/simple/tgui_v5
+// v6: MtfDispatch interface added; clients cached the v5 bundle.
+/datum/asset/simple/tgui_v6
 	keep_local_name = TRUE
 	assets = list(
-		"tgui5.bundle.js" = file("tgui/public/tgui.bundle.js"),
-		"tgui5.bundle.css" = file("tgui/public/tgui.bundle.css"),
+		"tgui6.bundle.js" = file("tgui/public/tgui.bundle.js"),
+		"tgui6.bundle.css" = file("tgui/public/tgui.bundle.css"),
 		"tgui.acs.css" = file("html/acs.css"),
 	)
 
