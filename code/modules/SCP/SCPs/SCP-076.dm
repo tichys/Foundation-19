@@ -65,7 +65,7 @@
 		"Abel",
 		SCP_KETER,
 		"076",
-		SCP_PLAYABLE|SCP_WHITELISTED
+		SCP_PLAYABLE
 	)
 	SCP.min_playercount = 20
 	SCP.min_time = 15 MINUTES
