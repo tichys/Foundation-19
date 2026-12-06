@@ -175,6 +175,7 @@ SUBSYSTEM_DEF(throwing)
 				break
 		if (!hit)
 			thrownthing.throw_impact(get_turf(thrownthing), src)  // we haven't hit something yet and we still must, let's hit the ground.
+			SEND_SIGNAL(thrownthing, COMSIG_MOVABLE_THROW_LANDED, src)
 
 	if(ismob(thrownthing))
 		var/mob/M = thrownthing

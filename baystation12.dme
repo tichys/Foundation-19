@@ -436,6 +436,7 @@
 #include "code\datums\components\omen.dm"
 #include "code\datums\components\dejavu.dm"
 #include "code\datums\components\beetlejuice.dm"
+#include "code\datums\components\boomerang.dm"
 #include "code\datums\elements\backblast.dm"
 #include "code\datums\geiger_sound.dm"
 #include "code\datums\elements\death_drops.dm"

@@ -133,6 +133,7 @@
 
 //called when src is thrown into hit_atom
 /atom/movable/proc/throw_impact(atom/hit_atom, datum/thrownthing/TT)
+	SEND_SIGNAL(src, COMSIG_MOVABLE_IMPACT, hit_atom, TT)
 	if(istype(hit_atom,/mob/living))
 		var/mob/living/M = hit_atom
 		M.hitby(src,TT)
@@ -165,6 +166,8 @@
 	SSthrowing.processing[src] = TT
 	if (SSthrowing.state == SS_PAUSED && length(SSthrowing.currentrun))
 		SSthrowing.currentrun[src] = TT
+
+	SEND_SIGNAL(src, COMSIG_MOVABLE_POST_THROW, TT, spin)
 
 //Overlays
 /atom/movable/overlay
