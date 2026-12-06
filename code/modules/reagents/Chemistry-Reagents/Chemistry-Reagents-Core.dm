@@ -190,8 +190,11 @@
 		if (prob(5) && environment && environment.temperature > T100C)
 			T.visible_message(SPAN_WARNING("The water sizzles as it lands on \the [T]!"))
 	else if(volume >= 10)
-		var/turf/simulated/S = T
-		S.wet_floor(8, TRUE)
+		var/datum/component/wet_floor/WF = T.GetComponent(/datum/component/wet_floor)
+		if(WF)
+			WF.add_wet(2, 30 SECONDS, 30 SECONDS)
+		else
+			T.AddComponent(/datum/component/wet_floor, 2, 30 SECONDS, 30 SECONDS)
 
 	// Wet floors are anti-fire terrain: 457's flames cannot spread onto or
 	// be laid on wet tiles (CanSpreadToTurf rejects them). His own chamber

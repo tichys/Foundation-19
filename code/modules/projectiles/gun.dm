@@ -361,6 +361,8 @@
 	if(fire_anim)
 		flick(fire_anim, src)
 
+	SEND_SIGNAL(src, COMSIG_GUN_FIRED, user, target)
+
 	if (user)
 		if (silenced)
 			to_chat(user, SPAN_WARNING("You fire \the [src][pointblank ? " point blank":""] at \the [target][reflex ? " by reflex" : ""]!"))

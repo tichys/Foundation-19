@@ -137,7 +137,11 @@
 	// Wet every floor in coverage — wets block 457's trail and double quench.
 	for(var/turf/simulated/ST in range(coverage_radius, T))
 		if(istype(ST) && !ST.blocks_air)
-			ST.wet_floor(2, FALSE, "wet_floor")
+			var/datum/component/wet_floor/WF = ST.GetComponent(/datum/component/wet_floor)
+			if(WF)
+				WF.add_wet(2, 45 SECONDS, 15 SECONDS)
+			else
+				ST.AddComponent(/datum/component/wet_floor, 2, 45 SECONDS, 15 SECONDS)
 
 	// Spawn a few visual water particles toward random coverage tiles.
 	for(var/i in 1 to 3)

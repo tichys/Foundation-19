@@ -963,11 +963,29 @@
 	if(status_flags & GODMODE)	return 0	//godmode
 	if(!can_feel_pain())
 		shock_stage = 0
+		if(mood_datum)
+			mood_datum.clear_mood_event(MOOD_CATEGORY_PAIN)
 		return
 
-	if(is_asystole())
+	var/asystole = is_asystole()
+	if(asystole)
 		shock_stage = max(shock_stage + 1, 61)
 	var/traumatic_shock = get_shock()
+	if(mood_datum)
+		if(asystole)
+			mood_datum.add_mood_event(MOOD_CATEGORY_PAIN, /datum/mood_event/cardiac_arrest)
+		else
+			switch(traumatic_shock)
+				if(80 to INFINITY)
+					mood_datum.add_mood_event(MOOD_CATEGORY_PAIN, /datum/mood_event/pain_four)
+				if(50 to 80)
+					mood_datum.add_mood_event(MOOD_CATEGORY_PAIN, /datum/mood_event/pain_three)
+				if(20 to 50)
+					mood_datum.add_mood_event(MOOD_CATEGORY_PAIN, /datum/mood_event/pain_two)
+				if(1 to 20)
+					mood_datum.add_mood_event(MOOD_CATEGORY_PAIN, /datum/mood_event/pain_one)
+				else
+					mood_datum.clear_mood_event(MOOD_CATEGORY_PAIN)
 	if(traumatic_shock >= max(30, 0.8*shock_stage))
 		shock_stage += 1
 	else if(!is_asystole())

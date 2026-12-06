@@ -63,6 +63,10 @@
 #define COMSIG_MOB_HUD_CREATED "mob_hud_created"
 /// Called on `/mob/proc/emote` after a successful emote: (mob, act_string, decl/emote/emote)
 #define COMSIG_MOB_EMOTE "mob_emote"
+/// Called on `/mob/living/simple_animal/proc/attack_target` after a successful melee attack: (simple_animal, atom/target)
+#define COMSIG_HOSTILE_MELEE_EFFECT "hostile_melee_effect"
+/// Called on `/obj/item/gun/proc/handle_post_fire` after a successful shot: (gun, mob/user, atom/target)
+#define COMSIG_GUN_FIRED "gun_fired"
 /// From base of atom/set_screentip(): (list/context, obj/item/held, mob/user). Return CONTEXTUAL_SCREENTIP_SET.
 #define COMSIG_ATOM_REQUESTING_CONTEXT_FROM_ITEM "atom_requesting_context_from_item"
 /// From base of item/set_screentip(): (list/context, atom/target, mob/user). Return CONTEXTUAL_SCREENTIP_SET.
@@ -133,6 +137,8 @@
 #define COMSIG_DROPPED_ITEM "dropped_item"
 /// Called on `/obj/item/proc/unequipped` when removed from an equip slot: (/mob/former_wearer, /obj/item)
 #define COMSIG_ITEM_UNEQUIPPED "item_unequipped"
+/// Called from `/obj/item/proc/afterattack`: (/atom/target, /mob/user, proximity_flag, click_parameters)
+#define COMSIG_ITEM_AFTERATTACK "item_afterattack"
 
 /// Called on `/atom/set_opacity` (/atom, old_opacity, new_opacity)
 #define COMSIG_SET_OPACITY "set_opacity"
