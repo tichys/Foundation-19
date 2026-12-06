@@ -10,7 +10,8 @@
 
 /datum/component/wet_floor
 	var/highest_strength = WET_FLOOR_DRY
-	/// strength -> remaining deciseconds; each source dries independently
+	/// "strength" (text key, since numeric assoc keys would be positional
+	/// indices) -> remaining deciseconds; each source dries independently
 	var/list/time_left_list = list()
 	var/last_process = 0
 
@@ -34,7 +35,8 @@
 	var/duration = duration_minimum + (duration_add ? rand(0, duration_add) : 0)
 	if(duration_maximum)
 		duration = min(duration, duration_maximum)
-	time_left_list[strength] = max(time_left_list[strength] || 0, duration)
+	var/key = "[strength]"
+	time_left_list[key] = max(time_left_list[key] || 0, duration)
 	highest_strength = max(highest_strength, strength)
 	sync_turf()
 
@@ -43,13 +45,13 @@
 	last_process = world.time
 
 	var/dried_any = FALSE
-	for(var/strength in time_left_list)
-		var/remaining = time_left_list[strength] - elapsed
+	for(var/key in time_left_list)
+		var/remaining = time_left_list[key] - elapsed
 		if(remaining <= 0)
-			time_left_list -= strength
+			time_left_list -= key
 			dried_any = TRUE
 		else
-			time_left_list[strength] = remaining
+			time_left_list[key] = remaining
 
 	if(dried_any)
 		sync_turf()
@@ -62,8 +64,8 @@
 	if(!istype(T))
 		return
 	var/new_strength = WET_FLOOR_DRY
-	for(var/strength in time_left_list)
-		new_strength = max(new_strength, strength)
+	for(var/key in time_left_list)
+		new_strength = max(new_strength, text2num(key))
 
 	var/wet_val = 0
 	switch(new_strength)
