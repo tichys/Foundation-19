@@ -5,9 +5,11 @@
 			I.throw_at(get_edge_target_turf(src,pick(GLOB.alldirs)),rand(1,3),30)
 
 	for(var/obj/item/organ/external/E in src.organs)
-		E.droplimb(0,DROPLIMB_EDGE,1)
+		E.droplimb(0, DROPLIMB_EDGE, 1, ignore_last_organ = TRUE) // We're taking every limb ourselves
 
 	sleep(1)
+	if(QDELETED(src)) // Something else finished us off in the meantime
+		return
 
 	for(var/obj/item/I in src)
 		drop_from_inventory(I)
@@ -106,3 +108,37 @@
 		E.status |= ORGAN_DISFIGURED
 	update_body(1)
 	return
+
+/// Once nothing but the torso is left (stumps don't count), the rest of the body falls apart
+/mob/living/carbon/human/proc/CheckFullDismemberment(droplimb_type = DROPLIMB_BLUNT)
+	if(QDELETED(src))
+		return FALSE
+	var/limbs_left = 0
+	for(var/obj/item/organ/external/limb in organs)
+		if(!limb.is_stump())
+			limbs_left++
+	if(limbs_left > 1)
+		return FALSE
+	physically_destroyed(FALSE, droplimb_type)
+	return TRUE
+
+/// Drops every limb and everything the mob is carrying, then deletes the mob unless skip_qdel is set
+/mob/living/carbon/human/proc/physically_destroyed(skip_qdel, droplimb_type = DROPLIMB_BLUNT)
+	if(QDELETED(src))
+		return
+	// Back to front, so hands, feet and stumps come off before the limbs they hang from
+	var/list/limbs = organs.Copy()
+	for(var/i in length(limbs) to 1 step -1)
+		var/obj/item/organ/external/limb = limbs[i]
+		if(QDELETED(limb) || limb.owner != src)
+			continue
+		// The torso can't normally be amputated, so let everything come off this once
+		var/limb_can_amputate = (limb.limb_flags & ORGAN_FLAG_CAN_AMPUTATE)
+		limb.limb_flags |= ORGAN_FLAG_CAN_AMPUTATE
+		limb.droplimb(TRUE, droplimb_type, TRUE, TRUE, ignore_last_organ = TRUE)
+		if(!QDELETED(limb) && !limb_can_amputate)
+			limb.limb_flags &= ~ORGAN_FLAG_CAN_AMPUTATE
+	for(var/obj/item/I in src)
+		drop_from_inventory(I)
+	if(!skip_qdel && !QDELETED(src))
+		qdel(src)

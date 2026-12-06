@@ -6,6 +6,9 @@
 		"tgui.acs.css" = file("html/acs.css"),
 	)
 
+// Cache-busted names: BYOND clients can serve stale rsc entries when the
+// filename is unchanged. Bump the number when a bundle change doesn't seem
+// to reach clients.
 /datum/asset/simple/tgui_v2
 	keep_local_name = TRUE
 	assets = list(
@@ -13,6 +16,8 @@
 		"tgui2.bundle.css" = file("tgui/public/tgui.bundle.css"),
 		"tgui.acs.css" = file("html/acs.css"),
 	)
+
+
 /datum/asset/simple/tgui_v7
 	keep_local_name = TRUE
 	assets = list(

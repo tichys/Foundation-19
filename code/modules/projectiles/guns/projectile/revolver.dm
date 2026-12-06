@@ -60,6 +60,10 @@
 	max_shells = 7
 	caliber = CALIBER_REVOLVER_HEAVY
 	ammo_type = /obj/item/ammo_casing/revolver/heavy
+
+/obj/item/gun/projectile/revolver/military/heavy/overseer
+	desc = "A heavy revolver used mostly by military officers or special forces. Chambered in .454 Casull. This one is O5 issue."
+	ammo_type = /obj/item/ammo_casing/revolver/heavy/enhanced
 	origin_tech = list(TECH_COMBAT = 4, TECH_MATERIAL = 3)
 
 /obj/item/gun/projectile/revolver/mateba

@@ -51,6 +51,8 @@
 	var/const/fancyfont = "Segoe Script"
 
 	var/scan_file_type = /datum/computer_file/data/text
+	pickup_sound = 'sounds/items/pickup/paper.ogg'
+	throw_impact_sound = 'sounds/items/drop/paper.ogg'
 
 /obj/item/paper/New(loc, text, title, list/md = null, datum/language/L = null)
 	if (L)

@@ -1,10 +1,10 @@
-// Fire-retardant sprinklers 
+// Fire-retardant sprinklers
 
 /obj/machinery/fire_retardant_sprinkler
 	name = "fire-retardant sprinkler"
 	desc = "A ceiling-mounted suppression fixture. Draws from an internal reservoir and sprays water over a wide area when it detects fire conditions. Reservoir must be refilled by hand."
-	icon = 'icons/obj/machines/scp_monitor.dmi'
-	icon_state = "monitor"
+	icon = 'icons/obj/machines/sprinkler.dmi'
+	icon_state = ""
 	anchored = TRUE
 	density = FALSE
 	layer = ABOVE_WINDOW_LAYER
@@ -201,6 +201,7 @@
 	. = ..()
 	if(distance > 1)
 		return
+	// F19 examine returns TRUE, not a list -- build text and to_chat it.
 	var/percent = round((reservoir / reservoir_max) * 100)
 	var/readout
 	switch(percent)
@@ -212,12 +213,14 @@
 			readout = "low"
 		else
 			readout = "EMPTY"
-	. += SPAN_NOTICE("Reservoir: [reservoir]/[reservoir_max] units ([percent]% — [readout]).")
-	. += SPAN_NOTICE("Automatic suppression: [enabled ? "ARMED" : "DISABLED (screwdriver to re-arm)"].")
+	var/list/readout_lines = list()
+	readout_lines += SPAN_NOTICE("Reservoir: [reservoir]/[reservoir_max] units ([percent]% - [readout]).")
+	readout_lines += SPAN_NOTICE("Automatic suppression: [enabled ? "ARMED" : "DISABLED (screwdriver to re-arm)"].")
 	if(active)
-		. += SPAN_DANGER("Suppression cycle engaged[last_reason ? " — [last_reason]" : ""].")
+		readout_lines += SPAN_DANGER("Suppression cycle engaged[last_reason ? " - [last_reason]" : ""].")
 	if(reservoir <= 0)
-		. += SPAN_WARNING("Refill required: use any water container on the fixture.")
+		readout_lines += SPAN_WARNING("Refill required: use any water container on the fixture.")
+	to_chat(user, jointext(readout_lines, "<br>"))
 
 /obj/machinery/fire_retardant_sprinkler/attack_hand(mob/user)
 	// Manual test pulse: verifies the grid without a real fire. Automatic

@@ -113,19 +113,30 @@
 		owner.custom_pain("You feel a stabbing pain in your [parent.name]!", 50, affecting = parent)
 	bruise()
 
-//exposure to extreme pressures can rupture lungs
+// Exposure to extreme pressures damages lungs, and can rupture them
+// Keep in mind that this only triggers on "successful" breath, so, once per exposure to the environment
 /obj/item/organ/internal/lungs/proc/check_rupturing(breath_pressure)
 	if(isnull(last_int_pressure))
 		last_int_pressure = breath_pressure
+		return
+	if(is_bruised()) // Already ruptured, nothing left to tear
 		return
 	var/datum/gas_mixture/environment = loc.return_air_for_internal_lifeform()
 	var/ext_pressure = environment && environment.return_pressure() // May be null if, say, our owner is in nullspace
 	var/int_pressure_diff = abs(last_int_pressure - breath_pressure)
 	var/ext_pressure_diff = abs(last_ext_pressure - ext_pressure) * owner.get_pressure_weakness(ext_pressure)
-	if(int_pressure_diff > max_pressure_diff && ext_pressure_diff > max_pressure_diff)
-		var/lung_rupture_prob = BP_IS_ROBOTIC(src) ? prob(30) : prob(60) //Robotic lungs are less likely to rupture.
-		if(!is_bruised() && lung_rupture_prob) //only rupture if NOT already ruptured
-			rupture()
+	if(int_pressure_diff <= max_pressure_diff || ext_pressure_diff <= max_pressure_diff)
+		return
+	// 0 pressure for humans would have ~100 diff, so, maximum damage regardless
+	var/lung_damage = min(max(int_pressure_diff, ext_pressure_diff) * 0.2, MAX_PRESSURE_LUNGS_DAMAGE)
+	// The more violent the change, the likelier the lungs tear outright
+	var/rupture_chance = LUNG_RUPTURE_CHANCE * lung_damage / MAX_PRESSURE_LUNGS_DAMAGE
+	if(BP_IS_ROBOTIC(src)) // Robotic lungs are sturdier
+		lung_damage *= 0.75
+		rupture_chance *= 0.5
+	take_general_damage(lung_damage)
+	if(is_bruised() || prob(rupture_chance))
+		rupture()
 
 /obj/item/organ/internal/lungs/proc/handle_breath(datum/gas_mixture/breath, forced)
 

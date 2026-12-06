@@ -92,6 +92,9 @@
 		mannequin.update_icons()
 
 /datum/preferences/proc/update_preview_icon()
+	// Don't dress the mannequin before atoms initialize; see /datum/preferences/tgui_data().
+	if(SSatoms.atom_init_stage < INITIALIZATION_INNEW_MAPLOAD)
+		return
 	var/mob/living/carbon/human/dummy/mannequin/mannequin = get_mannequin(client_ckey)
 	mannequin.delete_inventory(TRUE)
 	dress_preview_mob(mannequin)

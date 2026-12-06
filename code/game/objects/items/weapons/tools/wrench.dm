@@ -13,6 +13,8 @@
 	matter = list(MATERIAL_STEEL = 150)
 	center_of_mass = "x=17;y=16"
 	attack_verb = list("bashed", "battered", "bludgeoned", "whacked")
+	pickup_sound = 'sounds/items/pickup/wrench.ogg'
+	throw_impact_sound = 'sounds/items/drop/wrench.ogg'
 
 /obj/item/wrench/Initialize()
 	if(icon_state == "wrench")

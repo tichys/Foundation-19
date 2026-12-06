@@ -1,5 +1,9 @@
 // Armor will turn attacks into less dangerous (e.g. turning cut into bruise), so keep that in mind when decided what armor value to use.
 // Some levels are marked with what they intend to block in such way.
+// Bullets: a hit is blunted (bruise instead of puncture, higher bar to reach organs) when armor minus the round's
+// armor_penetration is at least the round's damage. 45 blunts 9mm, .45, 5.7mm, the Mk7 revolver and the 9mm and
+// 5.7mm AP loads; 50 adds .357 and .44 magnums, .45 AP and slugs; the .454 and 5.56, 5.45 and 7.62x39 need 55;
+// the .500 needs 60; 7.62x51 and 7.62x54R need 70.
 
 #define  ARMOR_BALLISTIC_MINOR 10
 #define  ARMOR_BALLISTIC_VVSMALL 15

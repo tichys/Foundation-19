@@ -79,8 +79,9 @@
 		return 1
 	if(istype(mover) && mover.checkpass(PASS_FLAG_TABLE))
 		return 1
-	else
-		return 0
+	if(istype(mover, /obj/item/projectile))
+		return projectile_clears_cover(mover, 50)
+	return 0
 
 //spikey barriers
 /obj/structure/barricade/spike

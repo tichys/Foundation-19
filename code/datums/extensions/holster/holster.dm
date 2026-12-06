@@ -48,19 +48,25 @@
 		holstered = I
 		storage.handle_item_insertion(holstered, 1)
 		holstered.add_fingerprint(user)
-		storage.w_class = max(storage.w_class, holstered.w_class)
-		user.visible_message(SPAN_NOTICE("\The [user] holsters \the [holstered]."), SPAN_NOTICE("You holster \the [holstered]."))
-		atom_holder.SetName("occupied [initial(atom_holder.name)]")
-		atom_holder.update_icon()
-		RegisterSignal(holstered, COMSIG_MOVED, PROC_REF(check_holster))
-		RegisterSignal(holstered, COMSIG_PARENT_QDELETING, PROC_REF(clear_holster))
+		user.visible_message(SPAN_NOTICE("\The [user] holsters \the [holstered] in [where_for(user, FALSE)]."), SPAN_NOTICE("You holster \the [holstered] in [where_for(user, TRUE)]."))
+		set_holstered(I)
 		return TRUE
 	return FALSE
+
+/// Marks I, already inside our storage, as the holstered item. No sound or message, so pre-filled holsters use it too.
+/datum/extension/holster/proc/set_holstered(obj/item/I)
+	holstered = I
+	storage.w_class = max(storage.w_class, I.w_class)
+	atom_holder.SetName("occupied [initial(atom_holder.name)]")
+	atom_holder.update_icon()
+	RegisterSignal(I, COMSIG_MOVED, PROC_REF(check_holster))
+	RegisterSignal(I, COMSIG_PARENT_QDELETING, PROC_REF(clear_holster))
 
 /datum/extension/holster/proc/clear_holster()
 	UnregisterSignal(holstered, COMSIG_MOVED)
 	UnregisterSignal(holstered, COMSIG_PARENT_QDELETING)
 	holstered = null
+	storage.w_class = initial(storage.w_class)
 	atom_holder.SetName(initial(atom_holder.name))
 
 /datum/extension/holster/proc/unholster(mob/user as mob, avoid_intent = FALSE)
@@ -79,14 +85,14 @@
 				G.check_accidents(user)
 				if(G.safety() && !user.skill_fail_prob(SKILL_WEAPONS, 100, SKILL_EXPERIENCED, 0.5)) //Experienced shooter will disable safety before shooting.
 					G.toggle_safety(user)
-			usr.visible_message(
-				SPAN_DANGER("\The [user] draws \the [holstered], ready to go!"),
-				SPAN_WARNING("You draw \the [holstered], ready to go!")
+			user.visible_message(
+				SPAN_DANGER("\The [user] draws \the [holstered] from [where_for(user, FALSE)], ready to go!"),
+				SPAN_WARNING("You draw \the [holstered] from [where_for(user, TRUE)], ready to go!")
 				)
 		else
 			user.visible_message(
-				SPAN_NOTICE("\The [user] draws \the [holstered], pointing it at the ground."),
-				SPAN_NOTICE("You draw \the [holstered], pointing it at the ground.")
+				SPAN_NOTICE("\The [user] draws \the [holstered] from [where_for(user, FALSE)], pointing it at the ground."),
+				SPAN_NOTICE("You draw \the [holstered] from [where_for(user, TRUE)], pointing it at the ground.")
 				)
 		if(sound_out)
 			playsound(get_turf(atom_holder), sound_out, sound_vol)
@@ -97,6 +103,14 @@
 		atom_holder.update_icon()
 		return 1
 	return 0
+
+/// Names this holster in a message about user: "your hip holster" (self = TRUE), "his hip holster" (self = FALSE),
+/// or "the hip holster" when user isn't wearing it. Uses the plain name, not the "occupied" one.
+/datum/extension/holster/proc/where_for(mob/user, self)
+	var/label = initial(atom_holder.name)
+	if(user?.contains(atom_holder))
+		return self ? "your [label]" : "[user.p_their()] [label]"
+	return "the [label]"
 
 /datum/extension/holster/proc/examine_holster(mob/user)
 	if (holstered)

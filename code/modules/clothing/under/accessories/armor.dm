@@ -109,22 +109,23 @@
 	name = "tactical armor plate"
 	desc = "A heavier armor plate with additional ablative coating. Attaches to a plate carrier."
 	icon_state = "armor_tactical"
+	// Bullet 70 turns 7.62mm rifle hits into blunt hits, while staying under the heavy plate's 80
 	armor = list(
-		melee = ARMOR_MELEE_RESISTANT,
-		bullet = ARMOR_BALLISTIC_RESISTANT,
+		melee = ARMOR_MELEE_VRESISTANT,
+		bullet = ARMOR_BALLISTIC_VRESISTANT,
 		laser = ARMOR_LASER_MAJOR,
 		energy = ARMOR_ENERGY_RESISTANT,
 		bomb = ARMOR_BOMB_PADDED
 		)
-	slowdown = 0.5
+	slowdown = 0.25
 
 /obj/item/clothing/accessory/armorplate/tactical/mtf
 	name = "mtf tactical armor plate"
 	desc = "A heavier armor plate with additional ablative coating. Attaches to a plate carrier. This one is specialized for MTF units."
 	icon_state = "armor_tactical"
 	armor = list(
-		melee = ARMOR_MELEE_RESISTANT,
-		bullet = ARMOR_BALLISTIC_RESISTANT,
+		melee = ARMOR_MELEE_VRESISTANT,
+		bullet = ARMOR_BALLISTIC_VRESISTANT,
 		laser = ARMOR_LASER_MAJOR,
 		energy = ARMOR_ENERGY_RESISTANT,
 		bomb = ARMOR_BOMB_PADDED

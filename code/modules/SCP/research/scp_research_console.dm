@@ -291,7 +291,7 @@
 				return
 			new type_path(get_turf(src))
 			to_chat(user, SPAN_NOTICE("[cm["name"]] fabricated at the console."))
-			log_and_message_staff("[key_name(user)] fabricated [cm["name"]] (SCP-[selected_scp] countermeasure).")
+			log_game("[key_name(user)] fabricated [cm["name"]] (SCP-[selected_scp] countermeasure).")
 			return TRUE
 		if("PRG_clear_selection")
 			selected_scp = null
@@ -434,7 +434,7 @@
 				return
 			new type_path(get_turf(src))
 			to_chat(user, SPAN_NOTICE("[catalog_items[type_path]] fabricated at the console."))
-			log_and_message_staff("[key_name(user)] fabricated [catalog_items[type_path]] (research catalog).")
+			log_game("[key_name(user)] fabricated [catalog_items[type_path]] (research catalog).")
 			return TRUE
 		if("PRG_deconstruct_item")
 			// Research web insight: deconstructing an SCP-derived item.

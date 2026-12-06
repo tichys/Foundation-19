@@ -115,6 +115,8 @@ GLOBAL_LIST_INIT(default_wall_noblend_objects, list(/obj/machinery/door/window))
 	if(Proj.ricochet_sounds && prob(15))
 		playsound(src, pick(Proj.ricochet_sounds), 100, 1)
 
+	Proj.impact_effects(src)
+	Proj.leave_mark(src)
 	..()
 
 /turf/simulated/wall/hitby(AM as mob|obj, datum/thrownthing/TT)
@@ -138,6 +140,8 @@ GLOBAL_LIST_INIT(default_wall_noblend_objects, list(/obj/machinery/door/window))
 
 /turf/simulated/wall/ChangeTurf(newtype)
 	clear_plants()
+	for(var/obj/effect/overlay/bmark/mark in src)
+		qdel(mark)
 	. = ..(newtype)
 	var/turf/new_turf = .
 	for (var/turf/simulated/wall/W in RANGE_TURFS(new_turf, 1))

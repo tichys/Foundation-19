@@ -40,6 +40,8 @@ var/list/ai_status_emotions = list(
 /proc/set_ai_status_displays(mob/user as mob)
 	var/list/ai_emotions = get_ai_emotions(user.ckey)
 	var/emote = tgui_input_list(usr, "Please, select a status!", "StatusSetter.exe", ai_emotions)
+	if(!emote)
+		return
 	for (var/obj/machinery/M in SSmachines.machinery) //change status
 		if(istype(M, /obj/machinery/ai_status_display))
 			var/obj/machinery/ai_status_display/AISD = M
@@ -84,7 +86,7 @@ var/list/ai_status_emotions = list(
 			cut_overlays()
 		if(1) // AI emoticon
 			var/datum/ai_emotion/ai_emotion = ai_status_emotions[emotion]
-			set_picture(ai_emotion.overlay)
+			set_picture(ai_emotion ? ai_emotion.overlay : "ai_off")
 		if(2) // BSOD
 			set_picture("ai_bsod")
 

@@ -10,7 +10,7 @@
 	var/phoron_guard = 0
 	var/list/eye_colour = list(0,0,0)
 	var/innate_flash_protection = FLASH_PROTECTION_NONE
-	max_damage = 45
+	max_damage = 50
 	var/eye_icon = 'icons/mob/human_races/species/default_eyes.dmi'
 	var/apply_eye_colour = TRUE
 	var/tmp/last_cached_eye_colour
@@ -98,12 +98,12 @@
 	..()
 	if(!owner)
 		return
-	if(is_bruised())
-		owner.set_eye_blur_if_lower(3 SECONDS)
 	if(is_broken())
 		owner.become_blind(DAMAGED_TRAIT)
-	else
-		owner.cure_blind(DAMAGED_TRAIT)
+		return
+	owner.cure_blind(DAMAGED_TRAIT)
+	if(is_bruised() && prob(damage)) // Permanent blurriness is rather annoying
+		owner.set_eye_blur_if_lower(max(3, round(damage * 0.5)) SECONDS)
 
 /obj/item/organ/internal/eyes/Initialize()
 	. = ..()

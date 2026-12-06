@@ -248,9 +248,12 @@
 		to_chat(user, SPAN_NOTICE("You take \the [copyitem] out of \the [src]."))
 		copyitem = null
 
-// Sets the paper's content from raw template text and performs the same
-// initialization steps the Foundation templates do in their Initialize:
-// convert interactive markers, count fields, rebuild links, count space.
+// Sets the paper's content and performs the initialization steps the
+// Foundation templates do in their Initialize: convert interactive markers,
+// count fields, rebuild links, count space.
+// `text` may be either raw pencode (photocopier copies) or already-rendered
+// HTML (filing-archive restore): interactive conversion is idempotent and
+// pencode markers simply don't occur in rendered HTML, so both paths work.
 /obj/item/paper/proc/set_content_direct(text)
 	info = text
 	if(findtext(info, "\[field\]") || findtext(info, "\[check\]") || findtext(info, "\[circle\]"))

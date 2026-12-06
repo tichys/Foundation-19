@@ -5789,7 +5789,7 @@
 "bjm" = (
 /obj/structure/closet/secure_closet/guard/lcz,
 /obj/effect/floor_decal/industrial/outline/red,
-/obj/item/gun/projectile/automatic/scp/p90{
+/obj/item/gun/projectile/scp/automatic/p90{
 	magazine_type = /obj/item/ammo_magazine/scp/p90_mag/rubber
 	},
 /obj/item/ammo_magazine/scp/p90_mag/rubber,
@@ -5857,7 +5857,7 @@
 /obj/item/ammo_magazine/scp/m1911,
 /obj/item/ammo_magazine/scp/m1911,
 /obj/item/ammo_magazine/scp/m1911,
-/obj/item/gun/projectile/pistol/m1911,
+/obj/item/gun/projectile/scp/pistol/m1911,
 /obj/item/storage/belt/holster/general,
 /obj/machinery/light,
 /turf/simulated/floor/tiled/dark/monotile,
@@ -6763,16 +6763,16 @@
 	name = "riot shotgun locker";
 	req_access = list("ACCESS_SECURITY_LEVEL2")
 	},
-/obj/item/gun/projectile/shotgun/pump/combat{
+/obj/item/gun/projectile/scp/shotgun/spas12{
 	ammo_type = /obj/item/ammo_casing/shotgun/beanbag
 	},
-/obj/item/gun/projectile/shotgun/pump/combat{
+/obj/item/gun/projectile/scp/shotgun/spas12{
 	ammo_type = /obj/item/ammo_casing/shotgun/beanbag
 	},
-/obj/item/gun/projectile/shotgun/pump/combat{
+/obj/item/gun/projectile/scp/shotgun/spas12{
 	ammo_type = /obj/item/ammo_casing/shotgun/beanbag
 	},
-/obj/item/gun/projectile/shotgun/pump/combat{
+/obj/item/gun/projectile/scp/shotgun/spas12{
 	ammo_type = /obj/item/ammo_casing/shotgun/beanbag
 	},
 /obj/item/clothing/accessory/storage/bandolier/beanbag,
@@ -8197,7 +8197,7 @@
 /obj/item/ammo_magazine/scp/p90_mag/rubber,
 /obj/item/ammo_magazine/box/a57/rubber,
 /obj/item/gun/energy/taser,
-/obj/item/gun/projectile/automatic/scp/p90{
+/obj/item/gun/projectile/scp/automatic/p90{
 	magazine_type = /obj/item/ammo_magazine/scp/p90_mag/rubber
 	},
 /obj/effect/floor_decal/corner/red/border{
@@ -10447,7 +10447,7 @@
 /obj/structure/closet/secure_closet/guard/zone_commander{
 	req_access = list("ACCESS_SCIENCE_LEVEL2")
 	},
-/obj/item/gun/projectile/automatic/scp/saiga12/beanbag,
+/obj/item/gun/projectile/scp/automatic/saiga12/beanbag,
 /obj/item/ammo_magazine/box/beanbag,
 /obj/item/ammo_magazine/scp/saiga12/beanbag,
 /obj/item/ammo_magazine/scp/saiga12/buckshot,
@@ -33770,7 +33770,7 @@
 "gPm" = (
 /obj/effect/floor_decal/corner/black/full,
 /obj/structure/closet,
-/obj/item/gun/projectile/automatic/scp/saiga12/buckshot,
+/obj/item/gun/projectile/scp/automatic/saiga12/buckshot,
 /obj/item/ammo_magazine/scp/saiga12/buckshot,
 /obj/item/ammo_magazine/scp/saiga12/buckshot,
 /obj/item/ammo_magazine/box/buckshot,
@@ -38407,7 +38407,7 @@
 /area/site53/uhcz/scp247observation)
 "hJp" = (
 /obj/structure/closet/cabinet,
-/obj/item/gun/projectile/shotgun/doublebarrel,
+/obj/item/gun/projectile/scp/revolver/doublebarrel_shotgun,
 /obj/item/ammo_casing/shotgun/pellet,
 /obj/item/ammo_casing/shotgun/pellet,
 /obj/item/ammo_casing/shotgun/pellet,
@@ -49907,7 +49907,7 @@
 /obj/structure/closet/crate/secure/weapon,
 /obj/item/ammo_magazine/scp/a380,
 /obj/item/ammo_magazine/scp/a380/rubber,
-/obj/item/gun/projectile/pistol/p232,
+/obj/item/gun/projectile/scp/pistol/p232,
 /turf/simulated/floor/tiled/dark,
 /area/site53/surface/surface/caves)
 "kah" = (
@@ -50894,10 +50894,10 @@
 	name = "Lethal Shotgun Locker";
 	req_access = list("ACCESS_SECURITY_LEVEL2")
 	},
-/obj/item/gun/projectile/shotgun/pump/combat,
-/obj/item/gun/projectile/shotgun/pump/combat,
-/obj/item/gun/projectile/shotgun/pump/combat,
-/obj/item/gun/projectile/shotgun/pump/combat,
+/obj/item/gun/projectile/scp/shotgun/spas12,
+/obj/item/gun/projectile/scp/shotgun/spas12,
+/obj/item/gun/projectile/scp/shotgun/spas12,
+/obj/item/gun/projectile/scp/shotgun/spas12,
 /obj/item/ammo_magazine/box/slug,
 /obj/item/ammo_magazine/box/slug,
 /obj/item/ammo_magazine/box/slug,
@@ -59855,7 +59855,7 @@
 /obj/item/ammo_magazine/scp/m1911,
 /obj/item/ammo_magazine/scp/m1911,
 /obj/item/ammo_magazine/scp/m1911,
-/obj/item/gun/projectile/pistol/m1911,
+/obj/item/gun/projectile/scp/pistol/m1911,
 /obj/item/storage/belt/holster/general,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/upper_surface/breachshelter)
@@ -64824,10 +64824,10 @@
 	name = "Riot Shotgun Locker";
 	req_access = list("ACCESS_SECURITY_LEVEL2")
 	},
-/obj/item/gun/projectile/shotgun/pump,
-/obj/item/gun/projectile/shotgun/pump,
-/obj/item/gun/projectile/shotgun/pump,
-/obj/item/gun/projectile/shotgun/pump,
+/obj/item/gun/projectile/scp/shotgun/rem870,
+/obj/item/gun/projectile/scp/shotgun/rem870,
+/obj/item/gun/projectile/scp/shotgun/rem870,
+/obj/item/gun/projectile/scp/shotgun/rem870,
 /obj/item/ammo_magazine/box/beanbag,
 /obj/item/ammo_magazine/box/beanbag,
 /obj/item/ammo_magazine/box/beanbag,
@@ -68323,12 +68323,12 @@
 /area/site53/llcz/dclass/checkpoint)
 "nMD" = (
 /obj/structure/table/woodentable_reinforced/ebony,
-/obj/item/ammo_magazine/scp/m16_mag,
-/obj/item/ammo_magazine/scp/m16_mag,
-/obj/item/ammo_magazine/scp/m16_mag,
-/obj/item/ammo_magazine/scp/m16_mag,
+/obj/item/ammo_magazine/scp/stanag_mag,
+/obj/item/ammo_magazine/scp/stanag_mag,
+/obj/item/ammo_magazine/scp/stanag_mag,
+/obj/item/ammo_magazine/scp/stanag_mag,
 /obj/item/ammo_magazine/box/a556,
-/obj/item/gun/projectile/automatic/scp/m4a1,
+/obj/item/gun/projectile/scp/automatic/m4a1,
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/guardcommander)
 "nME" = (
@@ -68380,7 +68380,7 @@
 "nNn" = (
 /obj/structure/closet/secure_closet/guard/lcz,
 /obj/effect/floor_decal/industrial/outline/red,
-/obj/item/gun/projectile/automatic/scp/p90{
+/obj/item/gun/projectile/scp/automatic/p90{
 	magazine_type = /obj/item/ammo_magazine/scp/p90_mag/rubber
 	},
 /obj/item/ammo_magazine/scp/p90_mag/rubber,
@@ -69181,7 +69181,7 @@
 "nWH" = (
 /obj/structure/closet/secure_closet/guard/lcz,
 /obj/effect/floor_decal/industrial/outline/red,
-/obj/item/gun/projectile/automatic/scp/p90{
+/obj/item/gun/projectile/scp/automatic/p90{
 	magazine_type = /obj/item/ammo_magazine/scp/p90_mag/rubber
 	},
 /obj/item/ammo_magazine/scp/p90_mag/rubber,
@@ -79022,10 +79022,10 @@
 	name = "Riot Shotgun Locker";
 	req_access = list("ACCESS_SECURITY_LEVEL2")
 	},
-/obj/item/gun/projectile/shotgun/pump,
-/obj/item/gun/projectile/shotgun/pump,
-/obj/item/gun/projectile/shotgun/pump,
-/obj/item/gun/projectile/shotgun/pump,
+/obj/item/gun/projectile/scp/shotgun/rem870,
+/obj/item/gun/projectile/scp/shotgun/rem870,
+/obj/item/gun/projectile/scp/shotgun/rem870,
+/obj/item/gun/projectile/scp/shotgun/rem870,
 /obj/item/ammo_magazine/box/beanbag,
 /obj/item/ammo_magazine/box/beanbag,
 /obj/item/ammo_magazine/box/beanbag,
@@ -79951,10 +79951,10 @@
 	name = "Lethal Shotgun Locker";
 	req_access = list("ACCESS_SECURITY_LEVEL2")
 	},
-/obj/item/gun/projectile/shotgun/pump/combat,
-/obj/item/gun/projectile/shotgun/pump/combat,
-/obj/item/gun/projectile/shotgun/pump/combat,
-/obj/item/gun/projectile/shotgun/pump/combat,
+/obj/item/gun/projectile/scp/shotgun/spas12,
+/obj/item/gun/projectile/scp/shotgun/spas12,
+/obj/item/gun/projectile/scp/shotgun/spas12,
+/obj/item/gun/projectile/scp/shotgun/spas12,
 /obj/item/ammo_magazine/box/slug,
 /obj/item/ammo_magazine/box/slug,
 /obj/item/ammo_magazine/box/slug,
@@ -82460,10 +82460,10 @@
 	name = "Lethal Shotgun Locker";
 	req_access = list("ACCESS_SECURITY_LEVEL2")
 	},
-/obj/item/gun/projectile/shotgun/pump/combat,
-/obj/item/gun/projectile/shotgun/pump/combat,
-/obj/item/gun/projectile/shotgun/pump/combat,
-/obj/item/gun/projectile/shotgun/pump/combat,
+/obj/item/gun/projectile/scp/shotgun/spas12,
+/obj/item/gun/projectile/scp/shotgun/spas12,
+/obj/item/gun/projectile/scp/shotgun/spas12,
+/obj/item/gun/projectile/scp/shotgun/spas12,
 /obj/item/ammo_magazine/box/slug,
 /obj/item/ammo_magazine/box/slug,
 /obj/item/ammo_magazine/box/slug,
@@ -87231,10 +87231,10 @@
 	name = "Riot Shotgun Locker";
 	req_access = list("ACCESS_SECURITY_LEVEL2")
 	},
-/obj/item/gun/projectile/shotgun/pump,
-/obj/item/gun/projectile/shotgun/pump,
-/obj/item/gun/projectile/shotgun/pump,
-/obj/item/gun/projectile/shotgun/pump,
+/obj/item/gun/projectile/scp/shotgun/rem870,
+/obj/item/gun/projectile/scp/shotgun/rem870,
+/obj/item/gun/projectile/scp/shotgun/rem870,
+/obj/item/gun/projectile/scp/shotgun/rem870,
 /obj/item/ammo_magazine/box/beanbag,
 /obj/item/ammo_magazine/box/beanbag,
 /obj/item/ammo_magazine/box/beanbag,
@@ -88824,13 +88824,13 @@
 /turf/simulated/floor/carpet/red,
 /area/site53/ulcz/scp082/bedroom)
 "rRX" = (
-/obj/item/gun/projectile/automatic/scp/mp5,
-/obj/item/gun/projectile/automatic/scp/mp5,
-/obj/item/gun/projectile/automatic/scp/mp5,
-/obj/item/gun/projectile/automatic/scp/mp5,
-/obj/item/gun/projectile/automatic/scp/mp5,
-/obj/item/gun/projectile/automatic/scp/mp5,
-/obj/item/gun/projectile/automatic/scp/mp5,
+/obj/item/gun/projectile/scp/automatic/mp5,
+/obj/item/gun/projectile/scp/automatic/mp5,
+/obj/item/gun/projectile/scp/automatic/mp5,
+/obj/item/gun/projectile/scp/automatic/mp5,
+/obj/item/gun/projectile/scp/automatic/mp5,
+/obj/item/gun/projectile/scp/automatic/mp5,
+/obj/item/gun/projectile/scp/automatic/mp5,
 /obj/structure/closet/secure_closet{
 	req_access = list("ACCESS_SECURITY_LEVEL3");
 	name = "MP5 SMG Locker";
@@ -88841,18 +88841,18 @@
 	icon_opened = "gunopen";
 	icon_state = "tactical1"
 	},
-/obj/item/ammo_magazine/scp/smgm9mm,
-/obj/item/ammo_magazine/scp/smgm9mm,
-/obj/item/ammo_magazine/scp/smgm9mm,
-/obj/item/ammo_magazine/scp/smgm9mm,
-/obj/item/ammo_magazine/scp/smgm9mm,
-/obj/item/ammo_magazine/scp/smgm9mm,
-/obj/item/ammo_magazine/scp/smgm9mm,
-/obj/item/ammo_magazine/scp/smgm9mm,
-/obj/item/ammo_magazine/scp/smgm9mm,
-/obj/item/ammo_magazine/scp/smgm9mm,
-/obj/item/ammo_magazine/scp/smgm9mm,
-/obj/item/ammo_magazine/scp/smgm9mm,
+/obj/item/ammo_magazine/scp/mp5_mag,
+/obj/item/ammo_magazine/scp/mp5_mag,
+/obj/item/ammo_magazine/scp/mp5_mag,
+/obj/item/ammo_magazine/scp/mp5_mag,
+/obj/item/ammo_magazine/scp/mp5_mag,
+/obj/item/ammo_magazine/scp/mp5_mag,
+/obj/item/ammo_magazine/scp/mp5_mag,
+/obj/item/ammo_magazine/scp/mp5_mag,
+/obj/item/ammo_magazine/scp/mp5_mag,
+/obj/item/ammo_magazine/scp/mp5_mag,
+/obj/item/ammo_magazine/scp/mp5_mag,
+/obj/item/ammo_magazine/scp/mp5_mag,
 /obj/item/ammo_magazine/box/a9mm,
 /obj/item/ammo_magazine/box/a9mm,
 /obj/item/ammo_magazine/box/a9mm,
@@ -91094,8 +91094,8 @@
 /obj/item/ammo_magazine/scp/saiga12/buckshot,
 /obj/item/ammo_magazine/scp/saiga12/buckshot,
 /obj/item/ammo_magazine/scp/saiga12/buckshot,
-/obj/item/gun/projectile/automatic/scp/saiga12/buckshot,
-/obj/item/gun/projectile/automatic/scp/saiga12/buckshot,
+/obj/item/gun/projectile/scp/automatic/saiga12/buckshot,
+/obj/item/gun/projectile/scp/automatic/saiga12/buckshot,
 /obj/effect/floor_decal/corner/red/mono,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uez/armory)
@@ -101374,7 +101374,7 @@
 /obj/item/ammo_magazine/scp/p90_mag/rubber,
 /obj/item/ammo_magazine/box/a57/rubber,
 /obj/item/gun/energy/taser,
-/obj/item/gun/projectile/automatic/scp/p90{
+/obj/item/gun/projectile/scp/automatic/p90{
 	magazine_type = /obj/item/ammo_magazine/scp/p90_mag/rubber
 	},
 /obj/item/clothing/mask/gas/security,
@@ -102016,7 +102016,7 @@
 /obj/item/ammo_magazine/box/buckshot,
 /obj/item/ammo_magazine/box/buckshot,
 /obj/structure/closet,
-/obj/item/gun/projectile/automatic/scp/saiga12/buckshot,
+/obj/item/gun/projectile/scp/automatic/saiga12/buckshot,
 /turf/simulated/floor/tiled/dark,
 /area/site53/lhcz/hczguardgear)
 "uyq" = (

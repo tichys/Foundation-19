@@ -93,3 +93,27 @@
 	icon_state = "impact_laser_heavy_white"
 	overlay_state = "_overlay"
 	light_color = "#ffffff"
+
+/// Flash where a bullet strikes a wall, a window or a machine. Impact sprite from IS12-Warfare.
+/obj/effect/temp_visual/bullet_impact
+	name = "impact"
+	icon = 'icons/effects/bullet_impacts.dmi'
+	icon_state = "impact_bullet"
+	plane = EFFECTS_ABOVE_LIGHTING_PLANE
+	duration = 5
+
+/obj/effect/temp_visual/bullet_impact/Initialize(mapload, impact_x = 0, impact_y = 0)
+	pixel_x = impact_x
+	pixel_y = impact_y
+	. = ..(mapload)
+
+/// Dents, bullet holes and laser scorches on a wall (see /obj/item/projectile/proc/leave_mark). Cleared when the wall goes.
+/obj/effect/overlay/bmark
+	name = "bullet mark"
+	desc = "Somebody's been shooting."
+	icon = 'icons/effects/effects.dmi'
+	icon_state = "dent"
+	anchored = TRUE
+	simulated = FALSE
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	layer = ABOVE_WINDOW_LAYER

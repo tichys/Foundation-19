@@ -17,6 +17,8 @@
 	var/use_delay
 	var/scan_sound
 	var/printout_color
+	pickup_sound = 'sounds/items/pickup/component.ogg'
+	throw_impact_sound = 'sounds/items/drop/component.ogg'
 
 /obj/item/device/scanner/attack_self(mob/user)
 	show_menu(user)

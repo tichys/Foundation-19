@@ -130,17 +130,18 @@
 	// every window operation past this point would throw "bad client".
 	if(!client)
 		return
-	winset(client, id, "is-visible=true")
-	client << browse(HTML_SKELETON(html), "window=[id];[options]")
-	winset(client, id, "is-visible=true")
-	addtimer(CALLBACK(src, PROC_REF(ensure_visible), client), 0.5 SECONDS)
-	if(!client)
-		return
-	// Detect whether the control is a browser
-	is_browser = winexists(client, id) == "BROWSER"
-	// Instruct the client to signal UI when the window is closed.
-	if(!is_browser)
-		winset(client, id, "on-close=\"uiclose [id]\"")
+	try
+		winset(client, id, "is-visible=true")
+		client << browse(HTML_SKELETON(html), "window=[id];[options]")
+		winset(client, id, "is-visible=true")
+		addtimer(CALLBACK(src, PROC_REF(ensure_visible), client), 0.5 SECONDS)
+		// Detect whether the control is a browser
+		is_browser = winexists(client, id) == "BROWSER"
+		// Instruct the client to signal UI when the window is closed.
+		if(!is_browser)
+			winset(client, id, "on-close=\"uiclose [id]\"")
+	catch
+		return // Client vanished mid-initialize; harmless.
 
 /**
  * public
@@ -207,9 +208,24 @@
 	// Clean up assets sent by tgui datum which requested the lock
 	if(locked)
 		sent_assets = list()
-		suspend_ownership = locked_by
+		record_suspend_ownership(locked_by)
 	locked = FALSE
 	locked_by = null
+
+/// Records which (usually just-qdel'd) UI owned the page we are suspending.
+/// The stale-suspend guard only needs this ref for the ~2s window in which a
+/// dead page can still emit 'suspend' echoes; expire it afterwards so the
+/// pooled window (which lives as long as the client) stops hard-referencing
+/// the qdel'd UI datum -- that lingering ref was every /datum/tgui GC failure.
+/datum/tgui_window/proc/record_suspend_ownership(datum/tgui/owner)
+	if(!owner)
+		return
+	suspend_ownership = owner
+	addtimer(CALLBACK(src, PROC_REF(expire_suspend_ownership), owner), 3 SECONDS)
+
+/datum/tgui_window/proc/expire_suspend_ownership(datum/tgui/owner)
+	if(suspend_ownership == owner)
+		suspend_ownership = null
 
 /**
  * public
@@ -252,7 +268,7 @@
 			context = "[id]/close (suspending)",
 			window = src)
 		status = TGUI_WINDOW_READY
-		suspend_ownership = locked_by || suspend_ownership
+		release_lock()
 		needs_fresh_page = TRUE
 		send_message("suspend")
 		// Deterministic hide: the page's own ack (winset is-visible false)
@@ -270,10 +286,6 @@
 	log_tgui(client,
 		context = "[id]/close",
 		window = src)
-	// Hard close: the page is about to unload and its unload handler WILL emit
-	// suspend echoes for up to 2s. Stamp ownership so on_message can discard
-	// those echoes when a new UI claims this window in the meantime.
-	suspend_ownership = locked_by || suspend_ownership
 	needs_fresh_page = TRUE
 	release_lock()
 	status = TGUI_WINDOW_CLOSED

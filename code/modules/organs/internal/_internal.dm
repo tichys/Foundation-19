@@ -5,12 +5,12 @@
 	var/dead_icon // Icon to use when the organ has died.
 	var/surface_accessible = FALSE
 	var/relative_size = 25   // Relative size of the organ. Roughly % of space they take in the target projection :D
-	var/min_bruised_damage = 10       // Damage before considered bruised
+	var/min_bruised_damage = 15       // Damage before considered bruised
 	var/damage_reduction = 0.5     //modifier for internal organ injury
 
 /obj/item/organ/internal/Initialize()
 	if(max_damage)
-		min_bruised_damage = Floor(max_damage / 4)
+		min_bruised_damage = Floor(max_damage * 0.4)
 	.=..()
 	if(owner)
 		owner.internal_organs |= src
@@ -85,6 +85,11 @@
 	if((status & ORGAN_DEAD) && dead_icon)
 		icon_state = dead_icon
 
+/obj/item/organ/internal/revive()
+	..()
+	if(!(status & ORGAN_DEAD))
+		icon_state = initial(icon_state)
+
 /obj/item/organ/internal/remove_rejuv()
 	if(owner)
 		owner.internal_organs -= src
@@ -126,20 +131,20 @@
 /obj/item/organ/internal/take_general_damage(amount, silent = FALSE)
 	take_internal_damage(amount, silent)
 
-/obj/item/organ/internal/proc/take_internal_damage(amount, silent=0)
+/obj/item/organ/internal/proc/take_internal_damage(amount, silent = FALSE)
 	if(BP_IS_ROBOTIC(src))
-		damage = between(0, src.damage + (amount * 0.8), max_damage)
+		damage = clamp(damage + (amount * 0.8), 0, max_damage)
 	else
-		damage = between(0, src.damage + amount, max_damage)
+		damage = clamp(damage + amount, 0, max_damage)
 
-		//only show this if the organ is not robotic
+		// Only show this if the organ is not robotic
 		if(owner && can_feel_pain() && parent_organ && (amount > 5 || prob(10)))
 			var/obj/item/organ/external/parent = owner.get_organ(parent_organ)
 			if(parent && !silent)
 				var/degree = ""
 				if(is_bruised())
 					degree = " a lot"
-				if(damage < 5)
+				else if(damage < min_bruised_damage*0.5) // If it's higher and not bruised - it just hurts
 					degree = " a bit"
 				owner.custom_pain("Something inside your [parent.name] hurts[degree].", amount, affecting = parent)
 

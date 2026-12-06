@@ -19,7 +19,7 @@
 	var/ammo_type = null		//the type of ammo that the gun comes preloaded with
 	var/list/loaded = list()	//stored ammo
 	var/starts_loaded = 1		//whether the gun starts loaded or not, can be overridden for guns crafted in-game
-	var/load_sound = 'sounds/weapons/guns/interaction/bullet_insert.ogg'
+	var/load_sound = SFX_BULLET_INSERT
 
 	//For MAGAZINE guns
 	var/magazine_type = null	//the type of magazine that the gun comes preloaded with
@@ -117,8 +117,8 @@
 		if(EJECT_CASINGS) //eject casing onto ground.
 			chambered.dropInto(loc)
 			chambered.throw_at(get_ranged_target_turf(get_turf(src),turn(loc.dir,270),1), rand(0,1), 5)
-			if(LAZYLEN(chambered.fall_sounds))
-				playsound(loc, pick(chambered.fall_sounds), 50, 1)
+			if(chambered.fall_sounds)
+				playsound(loc, chambered.fall_sounds, 50, 1)
 		if(CYCLE_CASINGS) //cycle the casing back to the end.
 			if(ammo_magazine)
 				ammo_magazine.stored_ammo += chambered
@@ -175,7 +175,7 @@
 							user.visible_message(SPAN_WARNING("\The [user] reloads \the [src] with \the [AM]!"),\
 												SPAN_WARNING("You speed reload \the [src] with \the [AM]!"))
 					ammo_magazine = AM
-					playsound(loc, mag_insert_sound, 75, 1)
+					playsound(loc, mag_insert_sound, 80, 1)
 					show_sound_effect(loc, user, SFX_ICON_SMALL)
 					update_icon()
 					AM.update_icon()
@@ -184,7 +184,7 @@
 					return
 				ammo_magazine = AM
 				user.visible_message("[user] inserts [AM] into [src].", SPAN_NOTICE("You insert [AM] into [src]."))
-				playsound(loc, mag_insert_sound, 50, 1)
+				playsound(loc, mag_insert_sound, 80, 1)
 				show_sound_effect(loc, user, SFX_ICON_SMALL)
 			if(SPEEDLOADER)
 				if(loaded.len >= max_shells)
@@ -235,7 +235,7 @@
 	if(ammo_magazine)
 		user.put_in_hands(ammo_magazine)
 		user.visible_message("[user] removes [ammo_magazine] from [src].", SPAN_NOTICE("You remove [ammo_magazine] from [src]."))
-		playsound(loc, mag_remove_sound, 50, 1)
+		playsound(loc, mag_remove_sound, 80, 1)
 		ammo_magazine.update_icon()
 		ammo_magazine = null
 	else if(loaded.len)
@@ -245,9 +245,10 @@
 			var/turf/T = get_turf(user)
 			if(T)
 				for(var/obj/item/ammo_casing/C in loaded)
-					if(LAZYLEN(C.fall_sounds))
-						playsound(loc, pick(C.fall_sounds), 50, 1)
+					if(C.fall_sounds)
+						playsound(loc, C.fall_sounds, 50, 1)
 					C.forceMove(T)
+					C.SpinAnimation(4, 1)
 					count++
 				loaded.Cut()
 			if(count)
@@ -298,9 +299,16 @@
 	if(ammo_magazine)
 		to_chat(user, "It has \a [ammo_magazine] loaded.")
 	if(user.skill_check(SKILL_WEAPONS, SKILL_TRAINED))
-		to_chat(user, "Has [getAmmo()] round\s remaining.")
+		to_chat(user, get_ammo_count_text())
 
+/obj/item/gun/projectile/proc/get_ammo_count_text()
+	return "Has [get_ammo_count()] round\s remaining."
+
+/// Kept for older callers, use get_ammo_count()
 /obj/item/gun/projectile/proc/getAmmo()
+	return get_ammo_count()
+
+/obj/item/gun/projectile/proc/get_ammo_count()
 	var/bullets = 0
 	if(loaded)
 		bullets += loaded.len
@@ -311,7 +319,7 @@
 	return bullets
 
 GLOBAL_LIST_INIT(banned_914_projectile_guns, list(
-	/obj/item/gun/projectile/automatic/scp/svd,
+	/obj/item/gun/projectile/scp/automatic/svd,
 	))
 
 // 1:1 - Returns random gun with same caliber and same weight, if it can find one
@@ -322,6 +330,8 @@ GLOBAL_LIST_INIT(banned_914_projectile_guns, list(
 			var/list/potential_return = list()
 			for(var/thing in (subtypesof(/obj/item/gun/projectile) - GLOB.banned_914_projectile_guns))
 				var/obj/item/gun/projectile/G = thing
+				if(initial(G.abstract_type) == G)
+					continue
 				if(initial(G.caliber) != caliber)
 					continue
 				if(initial(G.w_class) != w_class)
@@ -338,6 +348,8 @@ GLOBAL_LIST_INIT(banned_914_projectile_guns, list(
 			var/list/potential_return = list()
 			for(var/thing in (subtypesof(/obj/item/gun/projectile) - GLOB.banned_914_projectile_guns))
 				var/obj/item/gun/projectile/G = thing
+				if(initial(G.abstract_type) == G)
+					continue
 				if(!isnull(magazine_type) && !isnull(initial(G.magazine_type)))
 					// Higher capacity magazine
 					var/obj/item/ammo_magazine/M = initial(G.magazine_type)

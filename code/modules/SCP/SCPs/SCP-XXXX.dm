@@ -1,5 +1,7 @@
 // SCP-XXXX — "A taste of the divine"
 
+#define SCPXXXX_ROLL_AMOUNT 3
+
 /datum/reagent/scpXXXX
 	name = "SCP-XXXX"
 	description = "An oily golden-green residue. Smells faintly of incense and old churches."
@@ -17,12 +19,17 @@
 /datum/reagent/scpXXXX/affect_blood(mob/living/carbon/M, alien, removed)
 	expose(M, removed)
 
+/datum/reagent/scpXXXX/smoked
+
+/datum/reagent/scpXXXX/smoked/expose(mob/living/carbon/M, dose)
+	..(M, dose, /datum/status_effect/scpXXXX_divine/smoked)
+
 /// First exposure applies the decade-long sermon; later doses refresh it.
-/datum/reagent/scpXXXX/proc/expose(mob/living/carbon/M, dose)
+/datum/reagent/scpXXXX/proc/expose(mob/living/carbon/M, dose, effect_type = /datum/status_effect/scpXXXX_divine)
 	if(!istype(M) || M.SCP)
 		return
-	if(!M.has_chem_effect(/datum/reagent/scpXXXX))
-		M.apply_status_effect(/datum/status_effect/scpXXXX_divine)
+	if(!M.has_status_effect(/datum/status_effect/scpXXXX_divine))
+		M.apply_status_effect(effect_type)
 		if(ishuman(M))
 			var/mob/living/carbon/human/H = M
 			H.adjust_sanity(-10, "scpXXXX")
@@ -226,6 +233,22 @@
 		user.visible_message(SPAN_WARNING("[user] burns a pinch of the herb from the bag. A sweet, acrid smoke rises."), SPAN_WARNING("You burn a pinch of the herb. A sweet, acrid smoke rises."))
 		burn_pinch(get_turf(src))
 		return
+	if(istype(W, /obj/item/rolling_paper) && reagents)
+		if(reagents.total_volume < SCPXXXX_ROLL_AMOUNT)
+			to_chat(user, SPAN_WARNING("Not enough herb left in the bag to roll a cigarette."))
+			return
+		if(!user.unEquip(W))
+			return
+		var/obj/item/clothing/mask/smokable/cigarette/rolled/R = new(get_turf(src))
+		R.chem_volume = SCPXXXX_ROLL_AMOUNT
+		R.reagents.add_reagent(/datum/reagent/scpXXXX/smoked, SCPXXXX_ROLL_AMOUNT)
+		R.brand = "handrolled from \the [src]"
+		to_chat(user, SPAN_NOTICE("You sprinkle a pinch of the herb into \the [W] and roll it tight."))
+		reagents.remove_reagent(/datum/reagent/scpXXXX, SCPXXXX_ROLL_AMOUNT)
+		user.put_in_active_hand(R)
+		qdel(W)
+		remaining_grams_check()
+		return
 	return ..()
 
 /// Release a chem-smoke cloud carrying 1u of the reagent; anyone who
@@ -254,10 +277,6 @@
 	else if(left <= 1)
 		log_and_message_staff("SCP-XXXX supply is running low ([left]g remaining).")
 
-// Lighter exposure from smoke inhalation: breathe() pulls the reagent into
-// the lungs at CHEM_BLOOD, so smoke victims get the full status effect but
-// only after accumulating a small dose — handled by the reagent's own
-// metabolism rate being slow, plus a reduced duration here.
 /datum/status_effect/scpXXXX_divine/smoked
 	duration = 2 HOURS
 

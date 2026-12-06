@@ -177,17 +177,12 @@
 	var/damage = Proj.get_structure_damage()
 
 	// Emitter Blasts - these will eventually completely destroy the door, given enough time.
-	if(damage > 90)
+	// A door that is already broken gives way to ordinary rounds the same way, through take_damage().
+	if(damage > 90 && health > 0)
 		destroy_hits--
 		if(destroy_hits <= 0)
-			visible_message(SPAN_DANGER("\The [src.name] disintegrates!"))
-			switch (Proj.damage_type)
-				if(BRUTE)
-					new /obj/item/stack/material/steel(src.loc, 2)
-					new /obj/item/stack/material/rods(src.loc, 3)
-				if(BURN)
-					new /obj/effect/decal/cleanable/ash(src.loc) // Turn it to ashes!
-			qdel(src)
+			fall_apart(Proj.damage_type)
+			return
 
 	if(damage)
 		//cap projectile damage so that there's still a minimum number of hits required to break the door
@@ -324,6 +319,14 @@
 
 /obj/machinery/door/proc/take_damage(damage)
 	var/initialhealth = src.health
+	// A broken door is jammed, but it is not indestructible: every hard blow or round knocks it further apart until it gives way.
+	if(initialhealth <= 0 && damage >= max(20, min_force))
+		destroy_hits--
+		if(destroy_hits <= 0)
+			fall_apart()
+		else if(destroy_hits == round(initial(destroy_hits) / 2))
+			visible_message(SPAN_DANGER("\The [src] is coming apart!"))
+		return
 	src.health = max(0, src.health - damage)
 	if(src.health <= 0 && initialhealth > 0)
 		src.set_broken(TRUE)
@@ -351,6 +354,17 @@
 	if(emagged && ishuman(user) && user.skill_check(SKILL_COMPUTER, SKILL_TRAINED))
 		to_chat(user, SPAN_WARNING("\The [src]'s control panel looks fried."))
 
+
+/// The door is wrecked beyond repair and drops its scrap: metal for a blow or a round, ash for a beam
+/obj/machinery/door/proc/fall_apart(damage_type = BRUTE)
+	visible_message(SPAN_DANGER("\The [src.name] disintegrates!"))
+	switch(damage_type)
+		if(BRUTE)
+			new /obj/item/stack/material/steel(src.loc, 2)
+			new /obj/item/stack/material/rods(src.loc, 3)
+		if(BURN)
+			new /obj/effect/decal/cleanable/ash(src.loc) // Turn it to ashes!
+	qdel(src)
 
 /obj/machinery/door/set_broken(new_state)
 	. = ..()

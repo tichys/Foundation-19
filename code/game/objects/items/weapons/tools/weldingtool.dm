@@ -20,6 +20,8 @@
 	var/status = 1 		//Whether the welder is secured or unsecured (able to attach rods to it to make a flamethrower)
 	var/welding_resource = "welding fuel"
 	var/obj/item/welder_tank/tank = /obj/item/welder_tank // where the fuel is stored
+	pickup_sound = 'sounds/items/pickup/weldingtool.ogg'
+	throw_impact_sound = 'sounds/items/drop/weldingtool.ogg'
 
 /obj/item/weldingtool/Initialize()
 	if(ispath(tank))

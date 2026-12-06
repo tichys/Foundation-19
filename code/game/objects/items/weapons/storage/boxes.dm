@@ -28,6 +28,8 @@
 	use_sound = 'sounds/effects/storage/box.ogg'
 	open_icon = "boxopen"
 	var/foldable = /obj/item/stack/material/cardboard	// BubbleWrap - if set, can be folded (when empty) into a sheet of cardboard
+	pickup_sound = 'sounds/items/pickup/cardboardbox.ogg'
+	throw_impact_sound = 'sounds/items/drop/cardboardbox.ogg'
 
 /obj/item/storage/box/large
 	name = "large box"
@@ -183,6 +185,8 @@
 	desc = "A sturdy metal box with several warning symbols on the front.<br>WARNING: Live ammunition. Misuse may result in serious injury or death."
 	use_sound = 'sounds/effects/closet_open.ogg'
 	open_icon = "ammoopen"
+	pickup_sound = 'sounds/items/pickup/ammobox.ogg'
+	throw_impact_sound = 'sounds/items/drop/ammobox.ogg'
 
 /obj/item/storage/box/ammo/blanks
 	name = "box of blank shells"

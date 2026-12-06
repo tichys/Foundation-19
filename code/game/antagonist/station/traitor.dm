@@ -4,9 +4,24 @@ GLOBAL_DATUM_INIT(traitors, /datum/antagonist/traitor, new)
 /datum/antagonist/traitor
 	id = MODE_TRAITOR
 	antaghud_indicator = "hud_traitor"
-	blacklisted_jobs = list(/datum/job/ai, /datum/job/classd, /datum/job/captain, /datum/job/hos, /datum/job/chief_engineer, /datum/job/achief_engineer, /datum/job/cmo, /datum/job/acmo, /datum/job/rd, /datum/job/ard, /datum/job/qm, /datum/job/ethicsliaison, /datum/job/tribunal, /datum/job/commsofficer, /datum/job/enlistedofficerez, /datum/job/enlistedofficerlcz, /datum/job/enlistedofficerhcz, /datum/job/ncoofficerez, /datum/job/ncoofficerlcz, /datum/job/ncoofficerhcz, /datum/job/ltofficerez, /datum/job/ltofficerlcz, /datum/job/ltofficerhcz, /datum/job/guardlcz, /datum/job/guardhcz, /datum/job/guardez, /datum/job/goirep, /datum/job/raisa)
+	// Command, security and silicons are excluded in can_become_antag() below.
+	blacklisted_jobs = list(/datum/job/classd, /datum/job/qm, /datum/job/goirep)
 	flags = ANTAG_RANDSPAWN | ANTAG_VOTABLE
 	skill_setter = /datum/antag_skill_setter/station
+
+/datum/antagonist/traitor/can_become_antag(datum/mind/player, ignore_role)
+	. = ..()
+	if(!.)
+		return
+	// No command or security staff, including any added later.
+	if(player.assigned_job && (player.assigned_job.department_flag & (COM|SEC)))
+		return FALSE
+	// No silicons. Checked by mob, so every cyborg module, drone, AI and anyone borged mid-round is covered.
+	if(issilicon(player.current))
+		return FALSE
+	// No MTF or other off-station roles.
+	if(player_is_antag(player, TRUE))
+		return FALSE
 
 /datum/antagonist/traitor/get_extra_panel_options(datum/mind/player)
 	return "<a href='byond://?src=\ref[player];common=crystals'>\[set crystals\]</a><a href='byond://?src=\ref[src];spawn_uplink=\ref[player.current]'>\[spawn uplink\]</a>"

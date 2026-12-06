@@ -928,7 +928,7 @@ default behaviour is:
 		. -= 2
 	if(has_status_effect(/datum/status_effect/confusion))
 		. -= 2
-	if(can_see())
+	if(is_blind()) // was can_see(), which took 5 accuracy from every shooter who could see
 		. -= 5
 	if(has_status_effect(/datum/status_effect/eye_blur))
 		. -= 1

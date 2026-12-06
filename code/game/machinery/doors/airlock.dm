@@ -1133,7 +1133,7 @@ About the new airlock wires panel:
 				to_chat(user, SPAN_NOTICE("You've removed the airlock electronics!"))
 				deconstruct(user)
 				return
-		else if(arePowerSystemsOn())
+		else if(arePowerSystemsOn() && !(stat & BROKEN)) // broken motors no longer hold it
 			to_chat(user, SPAN_NOTICE("The airlock's motors resist your efforts to force it."))
 		else if(locked)
 			to_chat(user, SPAN_NOTICE("The airlock's bolts prevent it from being forced."))
@@ -1149,6 +1149,8 @@ About the new airlock wires panel:
 	else if (istype(C, /obj/item/material/twohanded/fireaxe) && !(stat & BROKEN) && user.a_intent == I_HURT)
 		var/obj/item/material/twohanded/fireaxe/F = C
 		if (F.wielded)
+			user.setClickCooldown(CLICK_CD_ATTACK) // same swing rate as any other weapon on a door
+			user.do_attack_animation(src)
 			playsound(src, 'sounds/weapons/smash.ogg', 100, 1)
 			show_sound_effect(get_turf(src))
 			health -= F.force_wielded * 2
@@ -1162,7 +1164,7 @@ About the new airlock wires panel:
 			..()
 			return
 
-	else if(istype(C, /obj/item/material/twohanded/fireaxe) && !arePowerSystemsOn())
+	else if(istype(C, /obj/item/material/twohanded/fireaxe) && (!arePowerSystemsOn() || ((stat & BROKEN) && !locked))) // a bolted, broken door can still be hacked apart below
 		if(locked)
 			to_chat(user, SPAN_NOTICE("The airlock's bolts prevent it from being forced."))
 		else if( !welded && !operating )

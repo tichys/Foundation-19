@@ -725,3 +725,20 @@ var/list/intents = list(I_HELP,I_DISARM,I_GRAB,I_HURT)
 	result[2] = ainvis
 
 	return result
+
+#define RECOIL_KICK_TIME 1
+#define RECOIL_RETURN_TIME 3
+
+/// Kicks the camera away from angle (clockwise from north, as Get_Angle() gives it) and back.
+/// Both steps are relative, so a scoped or shifted view keeps its offset.
+/proc/directional_recoil(mob/M, strength = 1, angle = 0)
+	if(!M?.client)
+		return
+	var/client/C = M.client
+	var/recoil_x = -sin(angle) * 4 * strength + rand(-strength, strength)
+	var/recoil_y = -cos(angle) * 4 * strength + rand(-strength, strength)
+	animate(C, pixel_x = recoil_x, pixel_y = recoil_y, time = RECOIL_KICK_TIME, easing = SINE_EASING|EASE_OUT, flags = ANIMATION_PARALLEL|ANIMATION_RELATIVE)
+	animate(pixel_x = -recoil_x, pixel_y = -recoil_y, time = RECOIL_RETURN_TIME, easing = SINE_EASING|EASE_IN, flags = ANIMATION_RELATIVE)
+
+#undef RECOIL_KICK_TIME
+#undef RECOIL_RETURN_TIME

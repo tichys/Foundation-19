@@ -123,7 +123,12 @@ SUBSYSTEM_DEF(dbcore)
 	//if(IsAdminAdvancedProcCall())
 	//	return
 	run_query(query)
-	UNTIL(query.Process())
+	var/timeout_at = world.time + 60 SECONDS
+	UNTIL(query.Process() || query.status >= DB_QUERY_FINISHED || world.time >= timeout_at)
+	if(query.status < DB_QUERY_FINISHED)
+		query.last_error = "Operation timed out waiting for query completion"
+		query.status = DB_QUERY_BROKEN
+		log_sql("[query.last_error] | Query used: [query.sql]")
 	return query
 
 /datum/controller/subsystem/dbcore/proc/run_query(datum/db_query/query)
@@ -499,8 +504,14 @@ Delayed insert mode was removed in mysql 7 and only works with MyISAM type table
 
 /// Sleeps until execution of the query has finished.
 /datum/db_query/proc/sync()
+	var/timeout_at = world.time + 60 SECONDS
 	while(status < DB_QUERY_FINISHED)
 		stoplag()
+		if(status < DB_QUERY_FINISHED && world.time >= timeout_at)
+			last_error = "Operation timed out waiting for query completion"
+			status = DB_QUERY_BROKEN
+			log_sql("[last_error] | Query used: [sql]")
+			return
 
 /datum/db_query/Process(delta_time)
 	if(status >= DB_QUERY_FINISHED)

@@ -904,6 +904,9 @@ BLIND     // can't see anything
 	var/gender_icons = 0
 	valid_accessory_slots = list(ACCESSORY_SLOT_UTILITY,ACCESSORY_SLOT_HOLSTER,ACCESSORY_SLOT_ARMBAND,ACCESSORY_SLOT_RANK,ACCESSORY_SLOT_DEPT,ACCESSORY_SLOT_DECOR,ACCESSORY_SLOT_MEDAL,ACCESSORY_SLOT_INSIGNIA)
 	restricted_accessory_slots = list(ACCESSORY_SLOT_UTILITY,ACCESSORY_SLOT_HOLSTER,ACCESSORY_SLOT_ARMBAND,ACCESSORY_SLOT_RANK,ACCESSORY_SLOT_DEPT)
+	pickup_sound = 'sounds/items/pickup/cloth.ogg'
+	equip_sound = 'sounds/items/equip/jumpsuit.ogg'
+	throw_impact_sound = 'sounds/items/drop/cloth.ogg'
 
 /obj/item/clothing/under/New()
 	..()

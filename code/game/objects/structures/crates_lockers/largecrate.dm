@@ -82,3 +82,8 @@
 	name = "chicken crate"
 	held_count = 5
 	held_type = /mob/living/simple_animal/friendly/chick
+
+/obj/structure/largecrate/CanPass(atom/movable/mover, turf/target, height=0, air_group=0)
+	. = ..()
+	if(!. && istype(mover, /obj/item/projectile))
+		return projectile_clears_cover(mover, 20)

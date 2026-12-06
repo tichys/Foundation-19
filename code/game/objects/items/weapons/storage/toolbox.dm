@@ -19,6 +19,8 @@
 	use_sound = 'sounds/effects/storage/toolbox.ogg'
 	matter = list(MATERIAL_STEEL = 5000)
 	open_icon = "redopen"
+	pickup_sound = 'sounds/items/pickup/toolbox.ogg'
+	throw_impact_sound = 'sounds/items/drop/toolbox.ogg'
 
 /obj/item/storage/toolbox/emergency
 	name = "emergency toolbox"

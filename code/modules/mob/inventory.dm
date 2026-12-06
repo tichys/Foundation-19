@@ -81,13 +81,18 @@ var/list/slot_equipment_priority = list( \
 
 //puts the item "W" into an appropriate slot in a human's inventory
 //returns 0 if it cannot, 1 if successful
-/mob/proc/equip_to_appropriate_slot(obj/item/W, skip_store = 0)
+/mob/proc/equip_to_appropriate_slot(obj/item/W, skip_store = 0, skip_ears = 0, skip_belt = 0)
 	if(!istype(W)) return 0
 
 	for(var/slot in slot_equipment_priority)
 		if(skip_store)
 			if(slot == slot_s_store || slot == slot_l_store || slot == slot_r_store)
 				continue
+		if(skip_ears)
+			if(slot == slot_l_ear || slot == slot_r_ear)
+				continue
+		if(skip_belt && slot == slot_belt)
+			continue
 		if(equip_to_slot_if_possible(W, slot, del_on_fail=0, disable_warning=1, redraw_mob=1))
 			return 1
 
@@ -108,27 +113,31 @@ var/list/slot_equipment_priority = list( \
 			return S
 
 // This proc is for inserting items when game is active, as opposed to proc above, which I think is used for outfits.
-/mob/proc/equip_to_storage_active(obj/item/I)
+// Humans try holsters, open storage, the belt and pockets before this; see /mob/living/carbon/human/equip_to_storage_active().
+// silent: skip the storage's own "puts X into Y" message, for callers that say where it went themselves.
+/mob/proc/equip_to_storage_active(obj/item/I, silent = FALSE)
 	// Try put it in their backpack
 	if(istype(src.back,/obj/item/storage))
 		var/obj/item/storage/backpack = src.back
 		if(backpack.can_be_inserted(I, null, 1))
-			backpack.handle_item_insertion(I)
+			backpack.handle_item_insertion(I, silent)
 			if (backpack.use_sound) // Play sound if item is inserted into the backpack.
 				playsound(backpack.loc, backpack.use_sound, 50, 1, -5)
 			return TRUE
 		// If you can't insert object into the backpack - look for other storage spaces inside of it, like boxes.
 		for(var/obj/item/storage/S in backpack.contents)
 			if(S.can_be_inserted(I, null, 1))
-				S.handle_item_insertion(I)
+				S.handle_item_insertion(I, silent)
 				if (S.use_sound)
 					playsound(S.loc, S.use_sound, 50, 1, -5)
 				return TRUE
 
 	// Try to place it in any item that can store stuff, on the mob.
 	for(var/obj/item/storage/S in src.contents)
+		if(S == I) // never into itself
+			continue
 		if(S.can_be_inserted(I, null, 1))
-			S.handle_item_insertion(I)
+			S.handle_item_insertion(I, silent)
 			if (S.use_sound)
 				playsound(S.loc, S.use_sound, 50, 1, -5)
 			return TRUE

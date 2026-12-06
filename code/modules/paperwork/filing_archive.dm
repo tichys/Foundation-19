@@ -19,6 +19,13 @@
 
 GLOBAL_LIST_EMPTY(filing_cabinets)
 
+/// Items with this flag FALSE are excluded from the cross-round archive.
+/// Map-placed papers swept into cabinets at boot must not be archived: they
+/// respawn from the map every round, so archiving them would restore one
+/// more copy per round and grow the save forever.
+/obj/item
+	var/archive_persist = TRUE
+
 SUBSYSTEM_DEF(filing_archive)
 	name = "Filing Archive"
 	// SS_NO_FIRE: no fire(), don't waste an MC slot.
@@ -91,7 +98,11 @@ SUBSYSTEM_DEF(filing_archive)
 		"kind" = "paper",
 		"type" = "[P.type]",
 		"name" = P.name,
-		"raw" = html2pencode(P.info),
+		// P.info is already rendered HTML. Store it verbatim: round-tripping
+		// through html2pencode() is lossy (unknown tags such as <small>,
+		// <font face=...> or <H1> get stripped instead of converted, leaving
+		// literal [/h1]-style junk on the restored paper).
+		"raw" = P.info,
 		"stamped" = P.stamped ? P.stamped.Copy() : list(),
 		"stamps_text" = P.stamps,
 		"language" = P.language ? "[P.language]" : null,
@@ -130,7 +141,10 @@ SUBSYSTEM_DEF(filing_archive)
 		return out
 	var/list/stamped_papers = list()
 	var/list/riders = list()
+	var/list/seen_signatures = list()
 	for(var/obj/item/I in contents)
+		if(!I.archive_persist)
+			continue
 		if(istype(I, /obj/item/paper))
 			var/obj/item/paper/P = I
 			if(length(P.stamped))
@@ -147,11 +161,17 @@ SUBSYSTEM_DEF(filing_archive)
 	for(var/obj/item/paper/P in stamped_papers)
 		if(length(out) >= FILING_ARCHIVE_MAX_PER_CABINET)
 			break
+		// Deduplicate identical copies so a stale save (or any future dupe
+		// path) collapses instead of accumulating on every save.
+		var/signature = "[P.name]|[P.info]"
+		if(seen_signatures[signature])
+			continue
+		seen_signatures[signature] = TRUE
 		out += list(filing_archive_serialize_paper(P))
 	for(var/obj/item/I in riders)
 		if(length(out) >= FILING_ARCHIVE_MAX_PER_CABINET)
 			break
-		if(istype(I, /obj/item/photo) || istype(I, /obj/item/sample) || istype(I, /obj/item/paper_bundle))
+		if(I.archive_persist && (istype(I, /obj/item/photo) || istype(I, /obj/item/sample) || istype(I, /obj/item/paper_bundle)))
 			out += list(filing_archive_serialize_generic(I))
 	return out
 

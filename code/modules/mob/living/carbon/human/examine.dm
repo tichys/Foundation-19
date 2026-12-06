@@ -118,7 +118,10 @@
 	//ID
 	if(wear_id)
 		var/obj/item/card/id/id = GetIdCard()
-		msg += "[p_they(TRUE)] [p_are()] wearing [wear_id.get_examine_line(user)]. Job: [id.assignment]. CLASS: [id.class].\n "
+		if(id)
+			msg += "[p_they(TRUE)] [p_are()] wearing [wear_id.get_examine_line(user)]. Job: [id.assignment]. CLASS: [id.class].\n "
+		else
+			msg += "[p_they(TRUE)] [p_are()] wearing [wear_id.get_examine_line(user)].\n "
 
 	//handcuffed?
 	if(handcuffed)

@@ -69,6 +69,10 @@
 	caliber = CALIBER_REVOLVER_HEAVY
 	projectile_type = /obj/item/projectile/bullet/revolver/heavy
 
+/obj/item/ammo_casing/revolver/heavy/enhanced
+	desc = "A high-power revolver bullet casing with a hardened, black-tipped bullet. The headstamp is an O5 seal."
+	projectile_type = /obj/item/projectile/bullet/revolver/heavy/enhanced
+
 /obj/item/ammo_casing/gyrojet
 	desc = "A minirocket casing."
 	caliber = CALIBER_GYROJET
@@ -129,7 +133,7 @@
 	icon_state = "shell_he"
 	projectile_type = /obj/item/projectile/bullet/rocket
 	caliber = CALIBER_ROCKET
-	fall_sounds = list()
+	fall_sounds = null
 
 /obj/item/ammo_casing/rocket/expend()
 	. = new projectile_type(src)
@@ -234,7 +238,7 @@
 
 /obj/item/ammo_casing/pistol/c45/practice
 	desc = "A .45 practice bullet casing."
-	projectile_type = /obj/item/projectile/bullet/pistol/ap
+	projectile_type = /obj/item/projectile/bullet/pistol/practice
 	icon_state = "pistol-brass-rubber"
 
 /obj/item/ammo_casing/pistol/c45/rubber
@@ -279,10 +283,10 @@
 	projectile_type = /obj/item/projectile/bullet/a57/hollowpoint
 	icon_state = "pistol-brass-hollow"
 
-/obj/item/ammo_casing/a57/sc
+/obj/item/ammo_casing/pistol/a57/sc //was /ammo_casing/a57/sc, which left it with no 5.7x28mm calibre
 	desc = "A 5.7x28mm Silver Crescent bullet casing."
 	projectile_type = /obj/item/projectile/bullet/a57/silver
-	icon_state = "pistol-silver"
+	icon_state = "10mm-casing-silvercrescent"
 
 /obj/item/ammo_casing/shotgun
 	name = "slug shell"
@@ -291,6 +295,7 @@
 	spent_icon = "shell-slug-spent"
 	caliber = CALIBER_SHOTGUN
 	projectile_type = /obj/item/projectile/bullet/shotgun
+	fall_sounds = 'sounds/weapons/guns/shotgun_fall.ogg'
 	matter = list(DEFAULT_WALL_MATERIAL = 360)
 
 /obj/item/ammo_casing/shotgun/pellet
@@ -362,6 +367,11 @@
 	desc = "A 5.56mm NATO bullet casing."
 	caliber = "5.56x45mm"
 	projectile_type = /obj/item/projectile/bullet/rifle/a556
+
+/obj/item/ammo_casing/rifle/a545
+	desc = "A 5.45mm bullet casing."
+	caliber = "5.45x39mm"
+	projectile_type = /obj/item/projectile/bullet/rifle/a545
 
 /obj/item/ammo_casing/rifle/a762
 	desc = "A 7.62x39mm bullet casing."

@@ -14,8 +14,11 @@
 	var/projectile_type					//The bullet type to create when New() is called
 	var/is_spent = FALSE
 	var/spent_icon = "pistol-brass-empty"
-	var/fall_sounds = list('sounds/weapons/guns/casingfall1.ogg','sounds/weapons/guns/casingfall2.ogg','sounds/weapons/guns/casingfall3.ogg')
+	/// Sound file or SFX key played when the casing hits the floor
+	var/fall_sounds = SFX_CASING_DROP
 	var/projectile_label
+	/// Percent chance that the round fails to fire, in guns that allow misfires
+	var/misfire_chance = 1
 
 /obj/item/ammo_casing/Initialize()
 	if(!ispath(projectile_type))
@@ -27,10 +30,15 @@
 	. = ..()
 
 //removes the projectile from the ammo casing
-/obj/item/ammo_casing/proc/expend()
+/// can_misfire: the gun rolls misfire_chance (SCP guns do), and a misfire leaves the round live
+/obj/item/ammo_casing/proc/expend(mob/user, can_misfire = FALSE)
 	if(!ispath(projectile_type))
 		return
 	if(is_spent)
+		return
+	if(can_misfire && prob(misfire_chance))
+		if(user)
+			balloon_alert(user, "misfire!")
 		return
 
 	var/obj/item/projectile/proj = new projectile_type(src)
@@ -173,8 +181,15 @@
 	var/list/icon_keys = list()		//keys
 	var/list/ammo_states = list()	//values
 
+	/// Icon state drawn over SCP guns while this magazine is loaded, taken from the gun's icon
+	var/gun_mag_icon = "mag"
+	/// Percent chance that an SCP gun fails to feed a round from this magazine
+	var/misfeed_chance = 1
+
 /obj/item/ammo_magazine/box
 	w_class = ITEM_SIZE_NORMAL
+	pickup_sound = 'sounds/items/pickup/ammobox.ogg'
+	throw_impact_sound = 'sounds/items/drop/ammobox.ogg'
 
 /obj/item/ammo_magazine/Initialize()
 	. = ..()
@@ -241,6 +256,7 @@
 		if(!user.unEquip(C, src))
 			return
 		stored_ammo.Add(C)
+		playsound(user, SFX_BULLET_INSERT, rand(45, 60), FALSE)
 		update_icon()
 	else ..()
 
@@ -261,7 +277,7 @@
 		stored_ammo.Insert(1, AC) //add it to the head of our magazine's list
 		L.update_icon()
 		update_icon()
-		playsound(src.loc, 'sounds/weapons/bulletin_mag.wav', 80, 1)
+		playsound(user, SFX_BULLET_INSERT, rand(45, 60), FALSE)
 	update_icon()
 
 /obj/item/ammo_magazine/attack_self(mob/user)
@@ -277,8 +293,8 @@
 		C.forceMove(user.loc)
 		C.setDir(pick(GLOB.alldirs))
 		C.setDir(pick(GLOB.alldirs))
-		if(LAZYLEN(C.fall_sounds) && curr_sounds < max_sounds)
-			playsound(user.loc, pick(C.fall_sounds), 20, TRUE)
+		if(C.fall_sounds && curr_sounds < max_sounds)
+			playsound(user.loc, C.fall_sounds, 20, TRUE)
 			curr_sounds += 1
 	stored_ammo.Cut()
 	update_icon()

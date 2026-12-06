@@ -41,6 +41,11 @@
 	ammo_type = /obj/item/ammo_casing/revolver/heavy
 	matter = list(MATERIAL_STEEL = 1820)
 
+/obj/item/ammo_magazine/speedloader/heavy/enhanced
+	name = "speed loader (.454 Casull, O5 issue)"
+	desc = "A speed loader for heavy revolvers. The rounds in it are black-tipped and stamped with an O5 seal."
+	ammo_type = /obj/item/ammo_casing/revolver/heavy/enhanced
+
 /obj/item/ammo_magazine/speedloader/pclip
 	name = "pistol stripper clip"
 	desc = "A stripper clip for pistol caliber weapons."
@@ -334,7 +339,8 @@
 
 /obj/item/ammo_magazine/t12
 	name = "T12 magazine"
-	icon_state = "c762" //untill someone has a better sprite
+	icon = 'icons/SCP/guns/rifles/g36c.dmi'
+	icon_state = "magi"
 	mag_type = MAGAZINE
 	caliber = CALIBER_T12
 	matter = list(MATERIAL_STEEL = 2400)

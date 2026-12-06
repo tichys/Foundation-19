@@ -224,6 +224,62 @@
 						continue
 				I.heal_damage(removed)
 
+// Peridaxon Plus - For when organ failure must be gone
+/datum/reagent/medicine/peridaxon_plus
+	name = "Peridaxon Plus"
+	description = "An advanced chemical used to near instantly treat organ failures. Has much more intense side effects."
+	color = "#561ec3"
+	overdose = REAGENTS_OVERDOSE / 3
+	value = 18
+
+/datum/reagent/medicine/peridaxon_plus/affect_blood(mob/living/carbon/M, alien, removed)
+	if(!ishuman(M))
+		return
+	var/mob/living/carbon/human/H = M
+	for(var/obj/item/organ/internal/I in H.internal_organs)
+		if(BP_IS_ROBOTIC(I))
+			continue
+		if(I.organ_tag == BP_BRAIN)
+			H.adjust_confusion(1 SECOND)
+			H.adjust_drowsiness(1 SECOND)
+			if(prob(5)) // It is NOT a combat drug
+				H.Weaken(2)
+			else if(prob(5))
+				H.Stun(2)
+			// Brain damage past the point of breaking is beyond it
+			if(I.damage >= I.min_broken_damage)
+				continue
+		I.heal_damage(removed * 4)
+
+// Peridaxon Omega - Revives dead organs as long as you can still process chems.
+/datum/reagent/medicine/peridaxon_omega
+	name = "Peridaxon Omega"
+	description = "The holy grail of chemistry. This shouldn't even be possible..."
+	color = "#d821fc"
+	overdose = REAGENTS_OVERDOSE / 5
+	value = 50
+
+/datum/reagent/medicine/peridaxon_omega/affect_blood(mob/living/carbon/M, alien, removed)
+	if(!ishuman(M))
+		return
+	var/mob/living/carbon/human/H = M
+	for(var/obj/item/organ/internal/I in H.internal_organs)
+		if(BP_IS_ROBOTIC(I))
+			continue
+		if(I.organ_tag == BP_BRAIN)
+			H.adjust_confusion(2 SECONDS)
+			H.adjust_drowsiness(2 SECONDS)
+			if(prob(10)) // Perish
+				H.Weaken(5)
+			else if(prob(10))
+				H.Stun(5)
+			else if(prob(10))
+				H.Sleeping(5)
+		else if(I.status & ORGAN_DEAD) // It cannot revive dead brains
+			I.revive()
+			continue
+		I.heal_damage(I.max_damage * 0.1)
+
 
 
 /datum/reagent/medicine/alkysine

@@ -180,6 +180,12 @@ Class Procs:
 			if (prob(25))
 				qdel(src)
 
+/// Every machine flashes and pings when a round hits it; machines with their own damage handling still apply it in their overrides
+/obj/machinery/bullet_act(obj/item/projectile/P, def_zone)
+	if(!istype(src, /obj/machinery/shield) && !istype(src, /obj/machinery/shieldwall)) // energy fields don't ring like metal
+		P.impact_effects(src)
+	return ..()
+
 /obj/machinery/proc/set_broken(new_state, cause = MACHINE_BROKEN_GENERIC)
 	if(stat_immune & BROKEN)
 		return FALSE

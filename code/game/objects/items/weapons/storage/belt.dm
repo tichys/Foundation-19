@@ -13,6 +13,9 @@
 	slot_flags = SLOT_BELT
 	var/overlay_flags
 	attack_verb = list("whipped", "lashed", "disciplined")
+	equip_sound = 'sounds/items/equip/toolbelt.ogg'
+	pickup_sound = 'sounds/items/pickup/toolbelt.ogg'
+	throw_impact_sound = 'sounds/items/drop/toolbelt.ogg'
 
 /obj/item/storage/belt/verb/toggle_layer()
 	set name = "Switch Belt Layer"
@@ -63,6 +66,22 @@
 /obj/item/storage/belt/holster/Initialize()
 	. = ..()
 	set_extension(src, /datum/extension/holster, src, sound_in, sound_out, can_holster)
+
+/// For pre-filled belts: spawns the weapon already in the holster, so the holster key and quick-equip see it.
+/obj/item/storage/belt/holster/proc/spawn_holstered(path)
+	var/obj/item/I = new path(src)
+	var/datum/extension/holster/H = get_extension(src, /datum/extension/holster)
+	H?.set_holstered(I)
+	return I
+
+// Keeps the last free slot for the holster, the same rule as clicking the belt, so quick-equip and other inserts can't fill it.
+/obj/item/storage/belt/holster/can_be_inserted(obj/item/W, mob/user, stop_messages = 0)
+	var/datum/extension/holster/H = get_extension(src, /datum/extension/holster)
+	if(H && !H.holstered && storage_slots != null && length(contents) >= storage_slots - 1 && !H.can_holster(W))
+		if(!stop_messages)
+			to_chat(user, SPAN_NOTICE("\The [src] needs its last slot free for the holster."))
+		return FALSE
+	return ..()
 
 /obj/item/storage/belt/holster/attackby(obj/item/W as obj, mob/user as mob)
 	var/datum/extension/holster/H = get_extension(src, /datum/extension/holster)
@@ -136,6 +155,7 @@
 		/obj/item/clothing/head/beret,
 		/obj/item/material/knife/folding/
 		)
+	pickup_sound = 'sounds/items/pickup/toolbelt.ogg'
 
 
 /obj/item/storage/belt/utility/full/New()
@@ -269,12 +289,12 @@
 		/obj/item/material/knife/folding/
 		)
 
-/obj/item/storage/belt/holster/security/fullmateba/New()
-	..()
+/obj/item/storage/belt/holster/security/fullmateba/Initialize()
+	. = ..()
 	new /obj/item/reagent_containers/spray/pepper(src)
 	new /obj/item/device/flash(src)
 	new /obj/item/device/flashlight/maglight(src)
-	new /obj/item/gun/projectile/revolver/mateba(src)
+	spawn_holstered(/obj/item/gun/projectile/scp/revolver/mateba)
 	new /obj/item/ammo_magazine/c50(src)
 	new /obj/item/ammo_magazine/c50(src)
 	new /obj/item/ammo_magazine/box/a50(src)
@@ -282,23 +302,57 @@
 	update_icon()
 
 
+/obj/item/storage/belt/holster/security/fullmk44/Initialize()
+	. = ..()
+	new /obj/item/reagent_containers/spray/pepper(src)
+	new /obj/item/device/flash(src)
+	new /obj/item/device/flashlight/maglight(src)
+	spawn_holstered(/obj/item/gun/projectile/scp/revolver/mk27/mk44)
+	new /obj/item/ammo_magazine/c50(src)
+	new /obj/item/ammo_magazine/c50(src)
+	new /obj/item/ammo_magazine/box/a50(src)
+	new /obj/item/handcuffs(src)
+	update_icon()
+
+/obj/item/storage/belt/holster/security/fullmk27/Initialize()
+	. = ..()
+	new /obj/item/reagent_containers/spray/pepper(src)
+	new /obj/item/device/flash(src)
+	new /obj/item/device/flashlight/maglight(src)
+	spawn_holstered(/obj/item/gun/projectile/scp/revolver/mk27)
+	new /obj/item/ammo_magazine/box/a357(src)
+	new /obj/item/handcuffs(src)
+	update_icon()
+
 /obj/item/storage/belt/holster/security/fullrhino/Initialize()
 	. = ..()
 	new /obj/item/reagent_containers/spray/pepper(src)
 	new /obj/item/device/flash(src)
 	new /obj/item/device/flashlight/maglight(src)
-	new /obj/item/gun/projectile/revolver/rhino(src)
+	spawn_holstered(/obj/item/gun/projectile/scp/revolver/rhino)
 	new /obj/item/ammo_magazine/box/a357(src)
 	new /obj/item/handcuffs(src)
 	update_icon()
 
-
-/obj/item/storage/belt/holster/security/fullmk9/New()
-	..()
+// Heavy-revolver variant for Internal Tribunal (Omega-1) staff: .454 Casull.
+/obj/item/storage/belt/holster/security/fullheavy/Initialize()
+	. = ..()
 	new /obj/item/reagent_containers/spray/pepper(src)
 	new /obj/item/device/flash(src)
 	new /obj/item/device/flashlight/maglight(src)
-	new /obj/item/gun/projectile/pistol/mk9(src)
+	new /obj/item/gun/projectile/revolver/military/heavy(src)
+	new /obj/item/ammo_magazine/speedloader/heavy(src)
+	new /obj/item/ammo_magazine/speedloader/heavy(src)
+	new /obj/item/handcuffs(src)
+	update_icon()
+
+
+/obj/item/storage/belt/holster/security/fullmk9/Initialize()
+	. = ..()
+	new /obj/item/reagent_containers/spray/pepper(src)
+	new /obj/item/device/flash(src)
+	new /obj/item/device/flashlight/maglight(src)
+	spawn_holstered(/obj/item/gun/projectile/scp/pistol/mk9)
 	new /obj/item/ammo_magazine/scp/mk9(src)
 	new /obj/item/ammo_magazine/scp/mk9(src)
 	new /obj/item/ammo_magazine/box/a9mm(src)
@@ -306,22 +360,22 @@
 	update_icon()
 
 
-/obj/item/storage/belt/holster/security/fullusp45/New()
-	..()
+/obj/item/storage/belt/holster/security/fullusp45/Initialize()
+	. = ..()
 	new /obj/item/reagent_containers/spray/pepper(src)
 	new /obj/item/device/flash(src)
 	new /obj/item/device/flashlight/maglight(src)
-	new /obj/item/gun/projectile/pistol/usp45(src)
+	spawn_holstered(/obj/item/gun/projectile/scp/pistol/usp45tac)
 	new /obj/item/ammo_magazine/scp/usp45(src)
 	new /obj/item/ammo_magazine/scp/usp45(src)
 	new /obj/item/ammo_magazine/box/acp45(src)
 	new /obj/item/handcuffs(src)
 	update_icon()
 
-/obj/item/storage/belt/holster/security/fullmilpistol/New()
-	..()
+/obj/item/storage/belt/holster/security/fullmilpistol/Initialize()
+	. = ..()
 	new /obj/item/device/flashlight/maglight(src)
-	new /obj/item/gun/projectile/pistol/glock/spec(src)
+	spawn_holstered(/obj/item/gun/projectile/scp/pistol/glock/glock30)
 	new /obj/item/ammo_magazine/scp/mk9(src)
 	new /obj/item/ammo_magazine/scp/mk9(src)
 	new /obj/item/ammo_magazine/scp/mk9(src)
@@ -330,12 +384,19 @@
 	new /obj/item/handcuffs(src)
 	update_icon()
 
-/obj/item/storage/belt/holster/security/tactical/full912pistol/New()
-	..()
+/// Alpha-1's combat belt: the O5-issue Casull holstered, with two speed loaders of its rounds.
+/obj/item/storage/belt/holster/security/tactical/alpha1/Initialize()
+	. = ..()
+	spawn_holstered(/obj/item/gun/projectile/revolver/military/heavy/overseer)
+	new /obj/item/ammo_magazine/speedloader/heavy/enhanced(src)
+	new /obj/item/ammo_magazine/speedloader/heavy/enhanced(src)
+
+/obj/item/storage/belt/holster/security/tactical/full912pistol/Initialize()
+	. = ..()
 	new /obj/item/reagent_containers/spray/pepper(src)
 	new /obj/item/device/flash(src)
 	new /obj/item/device/flashlight/maglight(src)
-	new /obj/item/gun/projectile/pistol/glock(src)
+	spawn_holstered(/obj/item/gun/projectile/scp/pistol/glock)
 	new /obj/item/ammo_magazine/scp/mk9(src)
 	new /obj/item/ammo_magazine/scp/mk9(src)
 	new /obj/item/ammo_magazine/box/a9mm(src)

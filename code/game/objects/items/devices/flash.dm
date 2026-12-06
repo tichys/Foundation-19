@@ -15,6 +15,8 @@
 	var/last_used = 0 //last world.time it was used.
 	var/str_min = 2 //how weak the effect CAN be
 	var/str_max = 7 //how powerful the effect COULD be
+	pickup_sound = 'sounds/items/pickup/component.ogg'
+	throw_impact_sound = 'sounds/items/drop/component.ogg'
 
 /obj/item/device/flash/proc/clown_check(mob/user)
 	if(user && ((MUTATION_CLUMSY in user.mutations) || (HAS_TRAIT(user, TRAIT_CLUMSY))) && prob(50))

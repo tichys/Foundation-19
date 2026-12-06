@@ -24,7 +24,7 @@
 								/obj/item/gun/projectile/pistol/sec         = TRADER_ALL,
 								/obj/item/gun/projectile/heavysniper/boltaction	= TRADER_ALL,
 								/obj/item/gun/projectile/pistol/sec/MK      = TRADER_BLACKLIST,
-								/obj/item/gun/projectile/shotgun/pump= TRADER_SUBTYPES_ONLY,
+								/obj/item/gun/projectile/scp/shotgun/rem870 = TRADER_THIS_TYPE,
 								/obj/item/ammo_magazine                     = TRADER_SUBTYPES_ONLY,
 								/obj/item/ammo_magazine/pistol/empty         = TRADER_BLACKLIST,
 								/obj/item/ammo_magazine/mil_rifle/empty          = TRADER_BLACKLIST,

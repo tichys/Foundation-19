@@ -229,9 +229,11 @@
 
 /*
 	Middle click
-	Only used for swapping hands
+	Swaps hands, unless the atom handles it (A.MiddleClick() returns TRUE)
 */
 /mob/proc/MiddleClickOn(atom/A)
+	if(A.MiddleClick(src))
+		return
 	swap_hand()
 	return
 
@@ -252,11 +254,9 @@
 	pointed(A)
 	return
 
-// In case of use break glass
-/*
+/// Return TRUE to stop the click from swapping hands
 /atom/proc/MiddleClick(mob/M as mob)
 	return
-*/
 
 /*
 	Shift click

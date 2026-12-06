@@ -54,6 +54,12 @@
 		if(!(isnull(sound_tokens[radio])))
 			qdel(sound_tokens[radio])
 
+	// SSevent keeps this datum in finished_events for the round-end report.
+	// Drop the payload refs (sound tokens + mobs) or the whole token/mob
+	// cluster fails GC while the event datum sits in that list.
+	sound_tokens = null
+	affected = null
+
 /datum/event/memetic_spasm/proc/check_spasm(mob/living/victim)
 	switch(affected[victim])
 		if(1)

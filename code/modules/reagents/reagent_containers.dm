@@ -116,6 +116,7 @@
 		admin_attack_log(user, target, "Used \the [name] containing [contained] to splash the victim.", "Was splashed by \the [name] containing [contained].", "used \the [name] containing [contained] to splash")
 
 	user.visible_message(SPAN_DANGER("[target] has been splashed with something by [user]!"), "<span class = 'notice'>You splash the solution onto [target].</span>")
+	playsound(target, SFX_SPLASH, 50, TRUE)
 	reagents.splash(target, reagents.total_volume)
 	return 1
 

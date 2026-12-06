@@ -18,7 +18,7 @@
 	bulk = 6
 	var/recentpump = 0 // to prevent spammage
 	wielded_item_state = "shotgun-wielded"
-	load_sound = 'sounds/weapons/guns/interaction/shotgun_instert.ogg'
+	load_sound = SFX_SHELL_INSERT
 	codex_special_info = "To pump it, use it in hand."
 
 /obj/item/gun/projectile/shotgun/on_update_icon()
@@ -44,8 +44,8 @@
 
 	if(chambered)//We have a shell in the chamber
 		chambered.dropInto(loc)//Eject casing
-		if(LAZYLEN(chambered.fall_sounds))
-			playsound(loc, pick(chambered.fall_sounds), 50, 1)
+		if(chambered.fall_sounds)
+			playsound(loc, chambered.fall_sounds, 50, 1)
 		chambered = null
 
 	if(loaded.len)

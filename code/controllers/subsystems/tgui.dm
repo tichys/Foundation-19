@@ -89,6 +89,11 @@ SUBSYSTEM_DEF(tgui)
 	if(!user.client)
 		return null
 	var/list/windows = user.client.tgui_windows
+	if(!islist(windows))
+		// Client datum was freshly created mid-login and its window list
+		// hasn't initialized yet ("bad index" runtimes at first lobby UI).
+		windows = list()
+		user.client.tgui_windows = windows
 	var/window_id
 	var/datum/tgui_window/window
 	var/window_found = FALSE

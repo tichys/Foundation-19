@@ -4,10 +4,12 @@
 	gender = PLURAL
 	organ_tag = BP_KIDNEYS
 	parent_organ = BP_GROIN
-	min_bruised_damage = 25
-	min_broken_damage = 45
 	max_damage = 70
 	relative_size = 10
+	/// Reagents that hurt you while your kidneys are damaged
+	var/static/list/bad_reagents = list(
+		/datum/reagent/drink/coffee,
+		)
 
 /obj/item/organ/internal/kidneys/robotize()
 	. = ..()
@@ -19,15 +21,13 @@
 	if(!owner)
 		return
 
-	// Coffee is really bad for you with busted kidneys.
-	// This should probably be expanded in some way, but fucked if I know
-	// what else kidneys can process in our reagent list.
-	var/datum/reagent/coffee = locate(/datum/reagent/drink/coffee) in owner.reagents.reagent_list
-	if(coffee)
-		if(is_bruised())
-			owner.adjustToxLoss(0.1)
-		else if(is_broken())
-			owner.adjustToxLoss(0.3)
+	// Don't drink bad reagents with busted kidneys
+	if(is_bruised())
+		for(var/datum/reagent/R as anything in owner.reagents.reagent_list)
+			if(!is_type_in_list(R, bad_reagents))
+				continue
+			owner.adjustToxLoss(is_broken() ? 0.3 : 0.1)
+			break
 
 	if(is_bruised())
 		if(prob(5) && reagents.get_reagent_amount(/datum/reagent/potassium) < 5)

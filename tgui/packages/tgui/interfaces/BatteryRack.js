@@ -37,7 +37,7 @@ export const BatteryRack = (props, context) => {
             </LabeledList.Item>
           </LabeledList>
         </Section>
-        <Section title="Cells ({cells_cur}/{cells_max})">
+        <Section title={`Cells (${cells_cur}/${cells_max})`}>
           <Flex wrap>
             {cells_list.map(cell => (
               <Flex key={cell.slot} basis="33%" mb={1}>

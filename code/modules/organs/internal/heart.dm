@@ -8,9 +8,8 @@
 	var/heartbeat = 0
 	var/beat_sound = 'sounds/effects/singlebeat.ogg'
 	var/tmp/next_blood_squirt = 0
-	damage_reduction = 0.7
 	relative_size = 5
-	max_damage = 45
+	max_damage = 50
 	var/open
 	var/list/external_pump
 
@@ -20,7 +19,7 @@
 /obj/item/organ/internal/heart/die()
 	if(dead_icon)
 		icon_state = dead_icon
-	..()
+	return ..()
 
 /obj/item/organ/internal/heart/robotize()
 	. = ..()
@@ -36,7 +35,7 @@
 			if(pulse == PULSE_THREADY && prob(5))
 				take_internal_damage(0.5)
 		handle_blood()
-	..()
+	return ..()
 
 /obj/item/organ/internal/heart/proc/handle_pulse()
 	if(BP_IS_ROBOTIC(src))

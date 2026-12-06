@@ -30,6 +30,8 @@ GLOBAL_LIST_EMPTY(spells_by_categories)
 	var/dispell_resistance = 0
 	/// List of people that contributed to the list of spells in it.
 	var/list/authors = list()
+	pickup_sound = 'sounds/items/pickup/book.ogg'
+	throw_impact_sound = 'sounds/items/drop/book.ogg'
 
 /obj/item/spellbook/Initialize()
 	. = ..()

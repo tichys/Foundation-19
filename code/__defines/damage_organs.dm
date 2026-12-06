@@ -32,7 +32,9 @@
 #define DAM_BIO       (1<<6) // Toxin damage that should be mitigated by biological (i.e. sterile) armor
 
 #define FIRE_DAMAGE_MODIFIER 0.0215 // Higher values result in more external fire damage to the skin. (default 0.0215)
-#define  AIR_DAMAGE_MODIFIER 2.025  // More means less damage from hot air scalding lungs, less = more damage. (default 2.025)
+#define AIR_DAMAGE_MODIFIER  5.0    // More means less damage from hot air scalding lungs, less = more damage. (default 2.025)
+#define MAX_PRESSURE_LUNGS_DAMAGE 20.0 // The maximum amount of damage upon exposure to extreme pressure environments
+#define LUNG_RUPTURE_CHANCE 30 // Chance for the most violent pressure change to rupture lungs outright. Scales down with milder changes, halved for robotic lungs
 
 // Organ defines.
 #define ORGAN_CUT_AWAY   (1<<0)  // The organ is in the process of being surgically removed.
@@ -114,3 +116,33 @@
 #define BLOOD_VOLUME_BAD     60
 #define BLOOD_VOLUME_SURVIVE 30
 
+// Minimum damage dealt to external(parent) organ to be able to damage internal organs
+// The number changes a bit depending on properties of the weapon used
+#define INTERNAL_ORGAN_DAMAGE_THRESHOLD 30
+
+// Damage thresholds for limb(external organ) dismemberment from various damage sources
+// Those are all multipliers of max_damage of limb itself, so for organ with 100 max health - Edge threshold will be 20.
+#define DROPLIMB_THRESHOLD_EDGE 0.2
+#define DROPLIMB_THRESHOLD_TEAROFF 0.4
+#define DROPLIMB_THRESHOLD_DESTROY_BRUTE 0.6
+#define DROPLIMB_THRESHOLD_DESTROY_BURN 0.7
+// Multiplier of spillover damage. The spillover is added to brute/burn in droplimb calculations.
+// 0.1 mult with 100 damage above maximum limb's health will equate to +10 damage in the calculation, simple enough.
+#define DROPLIMB_SPILLOVER_MULT 0.05
+
+#define ORGAN_RECOVERY_THRESHOLD (5 MINUTES)
+
+// Stages of appendix inflamation
+// Worth mentioning that the value increase by one every tick, so consider these the time it'd take to kill someone
+/// Early effects of appendicitis - owner is getting slight organ and toxin damage
+#define APPENDIX_INFLAMATION_EARLY 200
+/// The owner starts vomiting
+#define APPENDIX_INFLAMATION_MIDDLE 400
+/// The finale - appendix rupture is inevitable
+#define APPENDIX_INFLAMATION_CRITICAL 600
+
+// enum-ish values for surgery conditions
+#define OPERATE_DENY     0
+#define OPERATE_PASSABLE 1
+#define OPERATE_OKAY     2
+#define OPERATE_IDEAL    3

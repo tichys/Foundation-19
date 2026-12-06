@@ -18,7 +18,7 @@
 
 /decl/hierarchy/outfit/goc/trooper
 	name = OUTFIT_JOB_NAME("UNGOC PHYSICS Trooper")
-	r_hand = /obj/item/gun/projectile/automatic/scp/fnfal
+	r_hand = /obj/item/gun/projectile/scp/automatic/fnfal
 	l_hand = /obj/item/grenade/frag
 	l_pocket = /obj/item/ammo_magazine/scp
 	r_pocket = /obj/item/card/emag
@@ -28,11 +28,11 @@
 	name = OUTFIT_JOB_NAME("UNGOC PHYSICS Machinegunner") //I am heavy weapons guy
 	head = /obj/item/clothing/head/helmet/scp/security/goc
 	suit = /obj/item/clothing/suit/armor/goc/heavy
-	r_hand = /obj/item/gun/projectile/automatic/l6_saw //and THIS... is my weapon
+	r_hand = /obj/item/gun/projectile/scp/automatic/m249 //and THIS... is my weapon
 	l_hand = null
 	l_pocket = /obj/item/grenade/frag
 	r_pocket = /obj/item/card/emag
-	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/storage/box/handcuffs = 1, /obj/item/ammo_magazine/box/machinegun = 4)
+	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/storage/box/handcuffs = 1, /obj/item/ammo_magazine/scp/m249_box = 3)
 
 /decl/hierarchy/outfit/goc/grenadier
 	name = OUTFIT_JOB_NAME("UNGOC PHYSICS Grenadier")
@@ -58,7 +58,7 @@
 	name = OUTFIT_JOB_NAME("UNGOC PHYSICS Team Leader")
 	head = /obj/item/clothing/head/beret/goc/lead
 	suit = /obj/item/clothing/suit/armor/goc/heavy
-	r_hand = /obj/item/gun/projectile/automatic/scp/ak742
+	r_hand = /obj/item/gun/projectile/scp/automatic/ak19
 	l_hand = /obj/item/material/knife/combat
 	l_pocket = /obj/item/grenade/frag
 	r_pocket = /obj/item/card/emag

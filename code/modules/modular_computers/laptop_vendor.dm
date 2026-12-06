@@ -184,7 +184,12 @@
 
 
 
-/obj/machinery/lapvend/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+/obj/machinery/lapvend/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/tgui_state)
+	// NOTE: the 4th param used to be named `state` — it shadowed our
+	// machine var `state`, so `state = 1` inside this proc silently
+	// rebound the local param instead of advancing the vendor's order
+	// state (devtype changed, state stayed 0: infinite device-select
+	// loop). Use src.state explicitly for the order state.
 	if(..())
 		return 1
 
@@ -195,30 +200,26 @@
 		devtype = clamp(text2num(params["pick_device"]) || 0, 0, 2)
 		if(!devtype)
 			return 0
-		state = 1
+		src.state = 1
 		fabricate_and_recalc_price(0)
-		// Hard-refresh instead of trusting the pooled window's update
-		// path: 516 re-browsed controls have repeatedly failed to deliver
-		// server->client updates for this UI (tgui.log: dozens of
-		// pick_device acts, zero hw_* acts -- the config screen never
-		// rendered). Closing and reopening routes the new state through
-		// the boot 'ready' path, which provably works.
+		// Hard-refresh through a fresh page boot. Server->client updates on
+		// a reused 516 window are unreliable (dropped silently); a fresh
+		// page's 'ready' handshake provably delivers state via the
+		// ready->send_full_update path.
 		if(ui)
 			ui.close()
 			tgui_interact(usr)
 		return 1
 	if(action == "clean_order")
 		reset_order()
-		// Same hard-refresh rationale as pick_device: the pooled window's
-		// update path is unreliable on 516 re-browses.
 		if(ui)
 			ui.close()
 			tgui_interact(usr)
 		return 1
-	if((state != 1) && devtype)
+	if((src.state != 1) && devtype)
 		return 0
 	if(action == "confirm_order")
-		state = 2
+		src.state = 2
 		fabricate_and_recalc_price(0)
 		if(ui)
 			ui.close()
@@ -227,58 +228,34 @@
 	if(action == "hw_cpu")
 		dev_cpu = clamp(text2num(params["hw_cpu"]) || dev_cpu, 1, 2)
 		fabricate_and_recalc_price(0)
-		if(ui)
-			ui.close()
-			tgui_interact(usr)
 		return 1
 	if(action == "hw_battery")
 		dev_battery = clamp(text2num(params["hw_battery"]) || dev_battery, 1, 3)
 		fabricate_and_recalc_price(0)
-		if(ui)
-			ui.close()
-			tgui_interact(usr)
 		return 1
 	if(action == "hw_disk")
 		dev_disk = clamp(text2num(params["hw_disk"]) || dev_disk, 1, 3)
 		fabricate_and_recalc_price(0)
-		if(ui)
-			ui.close()
-			tgui_interact(usr)
 		return 1
 	if(action == "hw_netcard")
 		dev_netcard = clamp(text2num(params["hw_netcard"]) || 0, 0, 2)
 		fabricate_and_recalc_price(0)
-		if(ui)
-			ui.close()
-			tgui_interact(usr)
 		return 1
 	if(action == "hw_tesla")
 		dev_tesla = clamp(text2num(params["hw_tesla"]) || 0, 0, 1)
 		fabricate_and_recalc_price(0)
-		if(ui)
-			ui.close()
-			tgui_interact(usr)
 		return 1
 	if(action == "hw_nanoprint")
 		dev_nanoprint = clamp(text2num(params["hw_nanoprint"]) || 0, 0, 1)
 		fabricate_and_recalc_price(0)
-		if(ui)
-			ui.close()
-			tgui_interact(usr)
 		return 1
 	if(action == "hw_card")
 		dev_card = clamp(text2num(params["hw_card"]) || 0, 0, 1)
 		fabricate_and_recalc_price(0)
-		if(ui)
-			ui.close()
-			tgui_interact(usr)
 		return 1
 	if(action == "hw_aislot")
 		dev_aislot = clamp(text2num(params["hw_aislot"]) || 0, 0, 1)
 		fabricate_and_recalc_price(0)
-		if(ui)
-			ui.close()
-			tgui_interact(usr)
 		return 1
 	log_tgui(usr, "lapvend: unhandled act '[action]' (state [state], devtype [devtype]).", src_object = src)
 	return 0
@@ -300,7 +277,7 @@
 
 /obj/machinery/lapvend/tgui_data(mob/user)
 	var/list/data[0]
-	data["state"] = state
+	data["state"] = src.state
 	if(state == 1)
 		data["devtype"] = devtype
 		data["hw_battery"] = dev_battery

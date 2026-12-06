@@ -365,8 +365,11 @@
 		))
 
 /datum/nano_module/supply/proc/can_print()
-	var/obj/item/modular_computer/computer = nano_host()
-	return computer?.nano_printer
+	var/atom/host = nano_host()
+	if(!istype(host, /obj/item/modular_computer))
+		return FALSE
+	var/obj/item/modular_computer/computer = host
+	return computer.nano_printer
 
 /datum/nano_module/supply/proc/print_order(datum/supply_order/O, mob/user)
 	if(!O)

@@ -21,6 +21,8 @@
 	var/handle_icon = "cutters_handle"
 	var/hardware_icon = "cutters_hardware"
 	var/valid_colours = list(COLOR_RED, PIPE_COLOR_YELLOW, COLOR_BLUE_GRAY, COLOR_MAROON, COLOR_SEDONA, COLOR_BABY_BLUE, COLOR_VIOLET, COLOR_GRAY80, COLOR_GRAY20)
+	pickup_sound = 'sounds/items/pickup/wirecutter.ogg'
+	throw_impact_sound = 'sounds/items/drop/wirecutter.ogg'
 
 /obj/item/wirecutters/Initialize()
 	if(build_from_parts)

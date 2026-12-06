@@ -15,6 +15,7 @@
 	stun_mod = 0.05
 	weaken_mod = 0.05
 	paralysis_mod = 0.2
+	headshot_brain_mult = 1 // only brain death kills them, so a head hit lands on the brain in full: four or five rifle or pistol rounds
 	show_ssd = null
 	show_coma = null
 	warning_low_pressure = 0

@@ -16,6 +16,8 @@
 	matter = list(MATERIAL_STEEL = 140)
 	center_of_mass = "x=16;y=20"
 	attack_verb = list("attacked", "bashed", "battered", "bludgeoned", "whacked")
+	pickup_sound = 'sounds/items/pickup/crowbar.ogg'
+	throw_impact_sound = 'sounds/items/drop/crowbar.ogg'
 
 /obj/item/crowbar/red
 	icon_state = "red_crowbar"

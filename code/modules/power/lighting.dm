@@ -511,6 +511,12 @@
 		flicker(rand(2,5))
 	else return ..()
 
+/obj/machinery/light/bullet_act(obj/item/projectile/P, def_zone)
+	. = ..()
+	if(lightbulb && lightbulb.status != LIGHT_BROKEN && P.get_structure_damage() > 0)
+		visible_message(SPAN_WARNING("\The [P] shatters \the [src]!"))
+		broken()
+
 // break the light and make sparks if was on
 /obj/machinery/light/proc/broken(skip_sound_and_sparks = 0)
 	if(!lightbulb)

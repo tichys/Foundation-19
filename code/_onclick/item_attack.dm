@@ -42,7 +42,7 @@ avoid code duplication. This includes items that may sometimes act as a standard
 /mob/living/attackby(obj/item/I, mob/user)
 	if(!ismob(user))
 		return 0
-	if(can_operate(src,user) && I?.do_surgery(src,user)) //Surgery
+	if(can_operate(src, user) != OPERATE_DENY && I?.do_surgery(src, user)) //Surgery
 		user.interact_log += "<font color=red>([time_stamp()]) (<b>[src.x]X, [src.y]Y, [src.z]Z</b>) - Did surgery on [src], using [I].</font>"
 		src.interact_log += "<font color=red>([time_stamp()]) (<b>[src.x]X, [src.y]Y, [src.z]Z</b>) - Had surgery performed on them by [user], using [I].</font>."
 		return 1

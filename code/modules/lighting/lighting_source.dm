@@ -77,6 +77,8 @@
 
 // Kill ourselves.
 /datum/light_source/proc/destroy()
+	if(destroyed)	// check() may call us again while we sit in the light queue
+		return
 	total_lighting_sources--
 	destroyed = TRUE
 	force_update()
@@ -85,6 +87,16 @@
 
 	if(top_atom && top_atom.light_sources)
 		top_atom.light_sources    -= src
+
+	// The datum itself is never qdel'd, it just becomes unreferenced garbage
+	// once the light queue flushes it. Null the atom refs NOW so the atoms we
+	// pointed at (e.g. short-lived projectile light effects) are collectible
+	// immediately instead of waiting on this datum's native collection --
+	// under load that lag was showing up as GC failures on the atoms.
+	// affecting_turfs/effect_str are kept: remove_lum() still needs them.
+	source_atom = null
+	top_atom = null
+	source_turf = null
 
 // Call it dirty, I don't care.
 // This is here so there's no performance loss on non-instant updates from the fact that the engine can also do instant updates.

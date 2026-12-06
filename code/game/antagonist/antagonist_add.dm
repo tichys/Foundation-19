@@ -32,13 +32,13 @@
 
 /datum/antagonist/proc/add_antagonist_mind(datum/mind/player, ignore_role, nonstandard_role_type, nonstandard_role_msg)
 	if(!istype(player))
-		return 0
+		return FALSE
 	if(!player.current)
-		return 0
+		return FALSE
 	if(player in current_antagonists)
-		return 0
+		return FALSE
 	if(!can_become_antag(player, ignore_role))
-		return 0
+		return FALSE
 	current_antagonists |= player
 
 	if(faction_verb)

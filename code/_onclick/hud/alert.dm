@@ -277,7 +277,9 @@
 // Re-render all alerts - also called in /datum/hud/show_hud() because it's needed there
 /datum/hud/proc/reorganize_alerts(mob/viewmob)
 	var/mob/screenmob = viewmob || mymob
-	if(!screenmob.client)
+	// The hud datum can outlive its owner's client (brain mob transferring
+	// mid-Life tick) — recheck between operations, bail cleanly if gone.
+	if(!screenmob || !screenmob.client)
 		return
 	var/list/alerts = mymob.alerts
 	if(!hud_shown)
@@ -285,6 +287,8 @@
 			screenmob.client.screen -= alerts[alerts[i]]
 		return 1
 	for(var/i in 1 to alerts.len)
+		if(!screenmob.client)
+			return 1 // Client vanished mid-loop.
 		var/atom/movable/screen/alert/alert = alerts[alerts[i]]
 		//if(alert.icon_state == "template")		// we don't have ui prefs for this
 		//	alert.icon = ui_style

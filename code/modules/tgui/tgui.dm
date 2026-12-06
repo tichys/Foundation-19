@@ -113,6 +113,10 @@
 	// Each send_asset can outlive the window (suspend Topic racing the
 	// asset loop) -- bail cleanly instead of runtime on a nulled window.
 	if(!window || !window.client || QDELETED(window.client))
+		// We hold the window's lock but never reached SStgui.on_open(), so
+		// close_uis() can't see us. Close now or we leak src_object forever.
+		if(!QDELETED(src))
+			close(can_be_suspended = FALSE)
 		return FALSE
 	var/flush_queue = window.send_asset(get_asset_datum(/datum/asset/simple/namespaced/fontawesome))
 	flush_queue |= window.send_asset(get_asset_datum(/datum/asset/simple/namespaced/tgfont))
@@ -125,6 +129,10 @@
 		// nulls `window`. Re-validate before using it again.
 		user.client.browse_queue_flush()
 		if(!window || closing || !user.client)
+			// Same as above: the mob can lose its client (joined, observed,
+			// logged out) and src_object can be qdel'd while we slept.
+			if(!QDELETED(src))
+				close(can_be_suspended = FALSE)
 			return FALSE
 	window.send_message("update", get_payload(
 		with_data = TRUE,

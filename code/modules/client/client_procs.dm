@@ -23,7 +23,8 @@
 /client/Topic(href, href_list, hsrc)
 	if(!usr || usr != mob)	//stops us calling Topic for somebody else's client. Also helps prevent usr=null
 		return
-	if(!user_acted(src))
+	var/is_tgui_internal = href_list["tgui"] && copytext(href_list["type"], 1, 5) != "act/"
+	if(!is_tgui_internal && !user_acted(src))
 		return
 
 	#if defined(TOPIC_DEBUGGING)

@@ -160,7 +160,10 @@
 	// Icon-based preview: render the character into a PNG, push it to the
 	// client's rsc cache, and let the frontend <img> it. No map elements,
 	// no black backdrops, browser-scaled crisply.
-	if(preview_dirty)
+	// Wait for SSatoms: before it runs, the outfit items built for the preview
+	// aren't initialized, and the next refresh deletes them ("Was deleted
+	// before initalization"). preview_dirty stays set, so it renders later.
+	if(preview_dirty && SSatoms.atom_init_stage >= INITIALIZATION_INNEW_MAPLOAD)
 		preview_dirty = FALSE
 		try
 			update_preview_icon()

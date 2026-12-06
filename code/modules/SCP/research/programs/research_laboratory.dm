@@ -305,7 +305,7 @@
 				return TRUE
 			new type_path(get_turf(computer))
 			to_chat(user, SPAN_NOTICE("[catalog_items[type_path]] printed from the computer."))
-			log_and_message_staff("[key_name(user)] fabricated [catalog_items[type_path]] (research catalog).")
+			log_game("[key_name(user)] fabricated [catalog_items[type_path]] (research catalog).")
 			return TRUE
 		if("PRG_clear_selection")
 			selected_scp = null

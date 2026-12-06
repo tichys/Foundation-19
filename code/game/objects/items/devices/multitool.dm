@@ -20,6 +20,8 @@
 
 	var/buffer_name
 	var/atom/buffer_object
+	pickup_sound = 'sounds/items/pickup/multitool.ogg'
+	throw_impact_sound = 'sounds/items/drop/multitool.ogg'
 
 /obj/item/device/multitool/Destroy()
 	unregister_buffer(buffer_object)

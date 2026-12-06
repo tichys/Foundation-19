@@ -155,6 +155,8 @@
 	RegisterSignal(M.current, COMSIG_PRODUCED_RECIPE, PROC_REF(handle_progress))
 
 /datum/goal/skills/construct_recipe/proc/handle_progress()
+	if(!container || !container.parent)
+		return // Stale signal: goal already finished or mind gone.
 	var/datum/mind/M = container.parent
 	UnregisterSignal(M.current, COMSIG_PRODUCED_RECIPE)
 	goal_finish(TRUE)

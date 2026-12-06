@@ -317,22 +317,50 @@
 	else
 		return ..()
 
+/// Help intent with a circular saw on a table or better makes a clean cut. Anything else hacks the limb off.
+/decl/surgery_step/generic/amputate/proc/is_clean(mob/user, obj/item/tool, mob/target)
+	if(user.a_intent != I_HELP)
+		return FALSE
+	return can_operate(target) >= OPERATE_OKAY && istype(tool, /obj/item/circular_saw)
+
+/decl/surgery_step/generic/amputate/get_speed_modifier(mob/user, mob/target, obj/item/tool)
+	. = ..()
+	if(!is_clean(user, tool, target)) // Hacking it off is quick
+		. *= 0.5
+
 /decl/surgery_step/generic/amputate/begin_step(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
-	user.visible_message("[user] is beginning to amputate [target]'s [affected.name] with \the [tool]." , \
-	"<FONT size=3>You are beginning to cut through [target]'s [affected.amputation_point] with \the [tool].</FONT>")
+	if(is_clean(user, tool, target))
+		user.visible_message("[user] is beginning to amputate [target]'s [affected.name] with \the [tool]." , \
+		"<FONT size=3>You are beginning to cut through [target]'s [affected.amputation_point] with \the [tool].</FONT>")
+	else
+		user.visible_message(SPAN_DANGER("[user] starts hacking at [target]'s [affected.name] with \the [tool]!"), \
+		SPAN_DANGER("<FONT size=3>You start hacking at [target]'s [affected.amputation_point] with \the [tool]!</FONT>"))
 	target.custom_pain("Your [affected.amputation_point] is being ripped apart!",100,affecting = affected)
 	..()
 
 /decl/surgery_step/generic/amputate/end_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
-	user.visible_message(SPAN_NOTICE("[user] amputates [target]'s [affected.name] at the [affected.amputation_point] with \the [tool]."), \
-	SPAN_NOTICE("You amputate [target]'s [affected.name] with \the [tool]."))
-	affected.droplimb(1,DROPLIMB_EDGE)
+	var/clean_cut = is_clean(user, tool, target)
+	if(clean_cut)
+		user.visible_message(SPAN_NOTICE("[user] cleanly amputates [target]'s [affected.name] at the [affected.amputation_point] with \the [tool]."), \
+		SPAN_NOTICE("You cleanly amputate [target]'s [affected.name] with \the [tool]."))
+	else
+		user.visible_message(SPAN_DANGER("[user] hacks off [target]'s [affected.name] at the [affected.amputation_point] with \the [tool]!"), \
+		SPAN_DANGER("You hack off [target]'s [affected.name] with \the [tool]!"))
+	affected.droplimb(clean_cut, DROPLIMB_EDGE)
 
 /decl/surgery_step/generic/amputate/fail_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
-	user.visible_message(SPAN_WARNING("[user]'s hand slips, sawing through the bone in [target]'s [affected.name] with \the [tool]!"), \
-	SPAN_WARNING("Your hand slips, sawwing through the bone in [target]'s [affected.name] with \the [tool]!"))
-	affected.take_external_damage(30, 0, (DAM_SHARP|DAM_EDGE), used_weapon = tool)
-	affected.fracture()
+	var/datum/wound/created_wound = affected.take_external_damage(30, 0, (DAM_SHARP|DAM_EDGE), used_weapon = tool)
+	// The tool can get stuck in the limb, as long as the limb is still attached and the tool can be let go of
+	if(!QDELETED(affected) && affected.owner == target && !is_robot_module(tool) && user.canUnEquip(tool))
+		affected.embed(tool, silent = TRUE, supplied_wound = created_wound)
+	if(tool.loc == target)
+		user.visible_message(SPAN_DANGER("[user] manages to get \the [tool] stuck in [target]'s [affected.name]!"), \
+		SPAN_DANGER("You manage to get \the [tool] stuck in [target]'s [affected.name]!"))
+	else
+		user.visible_message(SPAN_WARNING("[user]'s hand slips, sawing through the bone in [target]'s [affected.name] with \the [tool]!"), \
+		SPAN_WARNING("Your hand slips, sawing through the bone in [target]'s [affected.name] with \the [tool]!"))
+	if(!QDELETED(affected))
+		affected.fracture()

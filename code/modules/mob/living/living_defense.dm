@@ -39,9 +39,10 @@
 	if(!P.nodamage)
 		damaged = apply_damage(damage, P.damage_type, def_zone, flags, P, P.armor_penetration)
 		bullet_impact_visuals(P, def_zone, damaged)
-	if(damaged || P.nodamage) // Run the block computation if we did damage or if we only use armor for effects (nodamage)
-		. = get_blocked_ratio(def_zone, P.damage_type, flags, P.armor_penetration, P.damage)
-	P.on_hit(src, ., def_zone)
+	// Share of the hit that armor stopped, worked out even when armor soaked all of the damage so the hit's effects scale too.
+	// on_hit() takes it as a percentage (0 to 100), like every other caller of on_hit() and the melee code.
+	. = get_blocked_ratio(def_zone, P.damage_type, flags, P.armor_penetration, P.damage)
+	P.on_hit(src, . * 100, def_zone)
 
 	if(ai_holder && P.firer)
 		ai_holder.react_to_attack(P.firer)
@@ -82,7 +83,8 @@
 
 
 //Handles the effects of "stun" weapons
-/mob/living/proc/stun_effect_act(stun_amount, agony_amount, def_zone, used_weapon=null)
+/// kinetic is TRUE for physical rounds, whose stun and pain armor has already reduced (see /obj/item/projectile/proc/kinetic_hit_effects)
+/mob/living/proc/stun_effect_act(stun_amount, agony_amount, def_zone, used_weapon=null, kinetic = FALSE)
 	flash_pain()
 
 	if (stun_amount)
@@ -165,6 +167,9 @@
 			return
 
 		visible_message(SPAN_WARNING("\The [src] has been hit by \the [O]."))
+		if(isitem(O))
+			var/obj/item/thrown_item = O
+			thrown_item.PlayThrownHitSound(src)
 		apply_damage(throw_damage, dtype, null, O.damage_flags(), O)
 
 		if(TT.thrower)

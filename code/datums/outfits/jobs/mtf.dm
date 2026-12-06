@@ -19,12 +19,12 @@
 	glasses = /obj/item/clothing/glasses/night
 	gloves = /obj/item/clothing/gloves/tactical/scp
 	shoes = /obj/item/clothing/shoes/swat
-	suit_store = /obj/item/gun/projectile/automatic/scp/m16
+	suit_store = /obj/item/gun/projectile/scp/automatic/m16
 	l_pocket = /obj/item/grenade/flashbang
 	r_pocket = /obj/item/grenade/flashbang
 	id_type = /obj/item/card/id/mtf/ninetail
 	belt = /obj/item/storage/belt/holster/security/fullmk9
-	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/plastique = 2,/obj/item/grenade/frag = 1,/obj/item/ammo_magazine/scp/m16_mag = 3,/obj/item/ammo_magazine/c45m = 2)
+	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/plastique = 2,/obj/item/grenade/frag = 1,/obj/item/ammo_magazine/scp/stanag_mag = 3,/obj/item/ammo_magazine/c45m = 2)
 
 /decl/hierarchy/outfit/mtf/epsilon_11/breacher
 	name = OUTFIT_JOB_NAME("MTF Epsilon-11 Breacher")
@@ -35,7 +35,7 @@
 	glasses = /obj/item/clothing/glasses/night
 	gloves = /obj/item/clothing/gloves/tactical/scp
 	shoes = /obj/item/clothing/shoes/swat
-	suit_store = /obj/item/gun/projectile/shotgun/pump/combat
+	suit_store = /obj/item/gun/projectile/scp/shotgun/spas12
 	l_pocket = /obj/item/grenade/flashbang
 	r_pocket = /obj/item/grenade/flashbang
 	id_type = /obj/item/card/id/mtf/ninetail
@@ -51,13 +51,13 @@
 	glasses = /obj/item/clothing/glasses/night
 	gloves = /obj/item/clothing/gloves/tactical/scp
 	shoes = /obj/item/clothing/shoes/swat
-	suit_store = /obj/item/gun/projectile/automatic/scp/m16
+	suit_store = /obj/item/gun/projectile/scp/automatic/m16
 	r_hand = /obj/item/storage/box/syndie_kit/spy
 	l_pocket = /obj/item/grenade/smokebomb
 	r_pocket = null
 	id_type = /obj/item/card/id/mtf/ninetaillead
 	belt = /obj/item/storage/belt/holster/security/fullmateba
-	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/grenade/frag = 1,/obj/item/crowbar/red = 1,/obj/item/ammo_magazine/scp/m16_mag = 3,/obj/item/ammo_magazine/c44 = 4)
+	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/grenade/frag = 1,/obj/item/crowbar/red = 1,/obj/item/ammo_magazine/scp/stanag_mag = 3,/obj/item/ammo_magazine/c44 = 4)
 
 /decl/hierarchy/outfit/mtf/epsilon_11/medic
 	name = OUTFIT_JOB_NAME("MTF Epsilon-11 Medic")
@@ -68,7 +68,7 @@
 	glasses = /obj/item/clothing/glasses/night
 	gloves = /obj/item/clothing/gloves/latex/nitrile/armored
 	shoes = /obj/item/clothing/shoes/swat
-	suit_store = /obj/item/gun/projectile/automatic/scp/p90
+	suit_store = /obj/item/gun/projectile/scp/automatic/p90
 	r_hand = /obj/item/storage/firstaid/surgery
 	l_pocket = /obj/item/grenade/smokebomb
 	r_pocket = null
@@ -102,7 +102,7 @@
 	glasses = /obj/item/clothing/glasses/night
 	gloves = /obj/item/clothing/gloves/tactical/scp
 	shoes = /obj/item/clothing/shoes/jackboots
-	suit_store = /obj/item/gun/projectile/automatic/scp/p90
+	suit_store = /obj/item/gun/projectile/scp/automatic/p90
 	r_hand = /obj/item/crowbar/red
 	l_hand = /obj/item/material/knife/combat
 	l_pocket = null
@@ -119,7 +119,7 @@
 	glasses = /obj/item/clothing/glasses/sunglasses
 	gloves = /obj/item/clothing/gloves/tactical/scp
 	shoes = /obj/item/clothing/shoes/jackboots
-	suit_store = /obj/item/gun/projectile/automatic/scp/p90
+	suit_store = /obj/item/gun/projectile/scp/automatic/p90
 	r_hand = /obj/item/crowbar/red
 	l_hand = /obj/item/material/knife/combat
 	l_pocket = null
@@ -156,13 +156,13 @@
 	glasses = /obj/item/clothing/glasses/tacgoggles
 	shoes = /obj/item/clothing/shoes/combat
 	suit_store = null
-	r_hand = /obj/item/gun/projectile/automatic/scp/m16
+	r_hand = /obj/item/gun/projectile/scp/automatic/m16
 	l_hand = null
 	l_pocket = /obj/item/grenade/frag
 	r_pocket = /obj/item/grenade/flashbang/clusterbang //gods must be strong
 	id_type = /obj/item/card/id/mtf/nu_7
 	belt = /obj/item/storage/belt/holster/security/tactical
-	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/ammo_magazine/scp/m16_mag = 5, /obj/item/plastique = 2, /obj/item/grenade/frag = 1, /obj/item/crowbar/red = 1) //Actual util
+	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/ammo_magazine/scp/stanag_mag = 5, /obj/item/plastique = 2, /obj/item/grenade/frag = 1, /obj/item/crowbar/red = 1) //Actual util
 
 /decl/hierarchy/outfit/mtf/alpha_1 // Red Right Hand
 	name = OUTFIT_JOB_NAME("MTF Alpha-1 Operative")
@@ -174,12 +174,12 @@
 	glasses = /obj/item/clothing/glasses/hud/security/night
 	shoes = /obj/item/clothing/shoes/swat
 	suit_store = null
-	r_hand = /obj/item/gun/projectile/automatic/t12
+	r_hand = /obj/item/gun/projectile/scp/automatic/t12
 	l_hand = null
 	l_pocket = /obj/item/grenade/frag
 	r_pocket = /obj/item/grenade/flashbang/clusterbang //gods must be strong
 	id_type = /obj/item/card/id/mtf/alpha
-	belt = /obj/item/storage/belt/holster/security/tactical
+	belt = /obj/item/storage/belt/holster/security/tactical/alpha1
 	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/ammo_magazine/t12 = 5, /obj/item/plastique = 2, /obj/item/grenade/frag = 5, /obj/item/crowbar/red = 1) //Breach and clear.
 
 /decl/hierarchy/outfit/mtf/omega1 // Laws Left Hand
@@ -192,12 +192,12 @@
 	glasses = /obj/item/clothing/glasses/hud/security/night
 	shoes = /obj/item/clothing/shoes/swat
 	suit_store = null
-	r_hand = /obj/item/gun/projectile/automatic/scp/vector
+	r_hand = /obj/item/gun/projectile/scp/automatic/vector45
 	l_hand = null
 	l_pocket = /obj/item/grenade/frag
 	r_pocket = /obj/item/grenade/flashbang/clusterbang //gods must be strong
 	id_type = /obj/item/card/id/mtf/omega
-	belt = /obj/item/storage/belt/holster/security/fullrhino
+	belt = /obj/item/storage/belt/holster/security/fullheavy
 	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/ammo_magazine/scp/vectormag = 5, /obj/item/storage/box/handcuffs = 1, /obj/item/melee/baton/loaded = 1, /obj/item/crowbar/red = 1) //Breach and clear.
 
 /decl/hierarchy/outfit/mtf/isd
@@ -235,7 +235,7 @@
 	glasses = /obj/item/clothing/glasses/sunglasses
 	shoes = /obj/item/clothing/shoes/laceup
 	l_pocket = /obj/item/flame/lighter/zippo/brass
-	r_pocket = /obj/item/ammo_magazine/speedloader/heavy
+	r_pocket = /obj/item/ammo_magazine/speedloader/heavy/enhanced
 	id_type = /obj/item/card/id/mtf/o5rep
-	backpack_contents = list(/obj/item/ammo_magazine/speedloader/heavy = 2)
-	belt = /obj/item/gun/projectile/revolver/military/heavy
+	backpack_contents = list(/obj/item/ammo_magazine/speedloader/heavy/enhanced = 2)
+	belt = /obj/item/gun/projectile/revolver/military/heavy/overseer

@@ -192,6 +192,10 @@ var/global/list/additional_antag_types = list()
 	//Assign all antag types for this game mode. Any players spawned as antags earlier should have been removed from the pending list, so no need to worry about those.
 	for(var/datum/antagonist/antag in antag_templates)
 		if(!(antag.flags & ANTAG_OVERRIDE_JOB))
+			// pre_setup() built the candidate list before jobs were given out, so a job whitelist
+			// (e.g. Class D for Trader/Informant) rejected everyone. Rebuild it now that players have jobs.
+			if(antag.whitelisted_jobs)
+				antag.build_candidate_list(src)
 			antag.attempt_spawn() //select antags to be spawned
 		antag.finalize_spawn() //actually spawn antags
 

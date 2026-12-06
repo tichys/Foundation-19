@@ -22,6 +22,8 @@
 	var/obj/item/device/assembly_holder/holder = null
 	var/cooldown = 0//To prevent spam
 	var/wires = WIRE_RECEIVE|WIRE_PULSE
+	pickup_sound = 'sounds/items/pickup/component.ogg'
+	throw_impact_sound = 'sounds/items/drop/component.ogg'
 
 /obj/item/device/assembly/tgui_state()
 	return GLOB.deep_inventory_tgui_state

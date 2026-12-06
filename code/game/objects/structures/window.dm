@@ -23,6 +23,10 @@
 	var/paint_color
 	var/base_color // The windows initial color. Used for resetting purposes.
 	var/repair_pending = 0 // Amount of health pending repair once the window is welded
+	/// Bullet holes in the pane (at most four), drawn over it. Cleared by a full repair, gone with the pane when it shatters.
+	var/list/bullet_holes
+	/// Direction the last bullet was travelling, so a shot-out pane falls away from the shooter
+	var/last_shot_dir
 	var/real_explosion_block // ignore this, just use explosion_block
 	rad_resistance_modifier = 0.5
 	blend_objects = list(/obj/machinery/door, /turf/simulated/wall) // Objects which to blend with
@@ -144,8 +148,13 @@
 /obj/structure/window/post_health_change(health_mod, damage_type)
 	..()
 	update_icon()
+	if(health_mod > 0 && !health_damaged())
+		bullet_holes = null
+		update_icon()
 	if(health_mod < 0)
-		var/initial_damage_percentage = round((get_current_health() - health_mod) / get_max_health(), 0.01)
+		// Damage before this hit, as a percentage like get_damage_percentage(). It was the health fraction (0 to 1), so every
+		// hit past 25% damage replayed the crack message and sound.
+		var/initial_damage_percentage = 100 - round(100 * (get_current_health() - health_mod) / get_max_health())
 		var/damage_percentage = get_damage_percentage()
 		if(initial_damage_percentage < 75 && damage_percentage >= 75)
 			visible_message(SPAN_DANGER("\The [src] looks like it's about to shatter!"))
@@ -171,6 +180,37 @@
 /obj/structure/window/proc/get_repaired_per_unit()
 	return round(get_max_health() / get_glass_cost())
 
+/obj/structure/window/bullet_act(obj/item/projectile/P, def_zone)
+	if(P.kinetic && P.damage > 0)
+		last_shot_dir = get_dir(P.starting, src)
+		add_bullet_hole(P)
+		P.impact_effects(src, FALSE) // glass has its own hit sound
+	return ..()
+
+/// A blue-white hole where the round went through the glass, at the click point
+/obj/structure/window/proc/add_bullet_hole(obj/item/projectile/P)
+	if(LAZYLEN(bullet_holes) >= 4)
+		return
+	// The hole sprite sits in the bottom-left corner of the icon, centred two pixels in
+	var/hole_x = clamp(P.p_x + rand(-6, 6), 3, 29) - 2
+	var/hole_y = clamp(P.p_y + rand(-6, 6), 3, 29) - 2
+	if(!is_fulltile()) // a side pane only covers the edge it faces
+		switch(dir)
+			if(NORTH)
+				hole_y = rand(25, 27)
+			if(SOUTH)
+				hole_y = rand(1, 3)
+			if(EAST)
+				hole_x = rand(25, 27)
+			if(WEST)
+				hole_x = rand(1, 3)
+	var/image/I = image('icons/effects/bullet_impacts.dmi', "glass_hole")
+	I.pixel_x = hole_x
+	I.pixel_y = hole_y
+	I.appearance_flags = RESET_COLOR | RESET_ALPHA
+	LAZYADD(bullet_holes, I)
+	update_icon()
+
 /obj/structure/window/proc/shatter(display_message = 1)
 	playsound(src, SFX_SHATTER, 70, 1)
 	show_sound_effect(src.loc, soundicon = SFX_ICON_JAGGED)
@@ -178,8 +218,14 @@
 		visible_message(SPAN_WARNING("\The [src] shatters!"))
 
 	var/debris_count = round(get_glass_cost() / rand(1, 4))
+	// A pane shot out falls away from the shooter
+	var/turf/fall_to
+	if(last_shot_dir)
+		fall_to = get_step(loc, last_shot_dir)
+	if(fall_to && fall_to.density)
+		fall_to = null
 	for(var/i = 1 to debris_count)
-		material.place_shard(loc)
+		material.place_shard((fall_to && prob(60)) ? fall_to : loc)
 		if(reinf_material)
 			debris_count = rand(0, 1)
 			new /obj/item/stack/material/rods(loc, debris_count, reinf_material.name)
@@ -551,6 +597,8 @@
 	if(!is_fulltile())
 		layer = SIDE_WINDOW_LAYER
 		icon_state = basestate
+		if(LAZYLEN(bullet_holes))
+			add_overlay(bullet_holes)
 		return
 
 	icon_state = ""
@@ -574,6 +622,8 @@
 				process_icon(basestate, "_other", "", connections[i], img_dir, damage_alpha)
 			else
 				process_icon(basestate, "", "", connections[i], img_dir, damage_alpha)
+	if(LAZYLEN(bullet_holes))
+		add_overlay(bullet_holes)
 
 /obj/structure/window/proc/process_icon(basestate, icon_group, damage_group, connections, img_dir, damage_alpha)
 	var/image/I = image(icon, "[basestate][icon_group][connections]", dir = img_dir)

@@ -11,23 +11,164 @@ This saves us from having to call add_fingerprint() any time something is put in
 		var/mob/living/carbon/human/H = src
 		var/obj/item/I = H.get_active_hand()
 		if(!I)
+			// An empty hand draws: from the belt's holster, or the uniform's if the belt has none or it is empty.
+			if(!H.incapacitated() && H.draw_from_holsters(belt_first = TRUE))
+				return
 			to_chat(H, SPAN_NOTICE("You are not holding anything to equip."))
 			return
-		if(istype (I, /obj/item/underwear))
+		if(istype(I, /obj/item/underwear))
 			var/obj/item/underwear/U = I
 			U.EquipUnderwear(H, H)
-		else if(H.equip_to_appropriate_slot(I))
-			if(hand)
-				update_inv_l_hand(0)
-			else
-				update_inv_r_hand(0)
-		else if(H.equip_to_storage_active(I))
-			if(hand)
-				update_inv_l_hand(0)
-			else
-				update_inv_r_hand(0)
-		else
+			return
+		// Stuck to our hand: every step below would fail, and some would still claim success.
+		if(!H.canUnEquip(I))
+			to_chat(H, SPAN_WARNING("You can't let go of \the [I]!"))
+			return
+		// Only real earwear goes on the ears first. Screwdrivers, pens, cigarettes and the like
+		// go to the belt or storage, and use an ear only if nothing else has room.
+		var/skip_ears = !istype(I, /obj/item/clothing/ears) && !istype(I, /obj/item/device/radio/headset)
+		// A free holster beats wearing a gun in the belt slot, and a belt holster comes before a uniform's.
+		// Things we can actually wear, like a pet on the head, still go on first.
+		var/datum/extension/holster/free_holster = H.free_holster_for(I, belt_first = TRUE)
+		// Small things that fit an ear AND the belt slot (screwdrivers, pens, autoinjectors) would
+		// otherwise be worn as the belt when no belt is on. They try storage first too.
+		var/skip_belt = (skip_ears && (I.slot_flags & SLOT_EARS)) || free_holster
+		var/placed = FALSE
+		if(H.equip_to_appropriate_slot(I, skip_store = TRUE, skip_ears = skip_ears, skip_belt = skip_belt)) // suit storage and pockets come later, after the belt
+			placed = TRUE
+			if(H.belt == I && !(I.item_flags & ITEM_FLAG_IS_BELT)) // a baton or gun hung where a belt goes
+				H.stow_message(I, "You clip \the [I] to your waist.", "\The [H] clips \the [I] to [H.p_their()] waist.")
+		else if(free_holster && free_holster.holster(I, H)) // holster() says where it went
+			placed = TRUE
+		else if(H.equip_to_storage_active(I)) // says where it went
+			placed = TRUE
+		else if(skip_ears && (H.equip_to_slot_if_possible(I, slot_l_ear, del_on_fail = 0, disable_warning = 1, redraw_mob = 1) || H.equip_to_slot_if_possible(I, slot_r_ear, del_on_fail = 0, disable_warning = 1, redraw_mob = 1)))
+			placed = TRUE
+			H.stow_message(I, "You tuck \the [I] behind your ear.", "\The [H] tucks \the [I] behind [H.p_their()] ear.")
+		else if(skip_belt && H.equip_to_slot_if_possible(I, slot_belt, del_on_fail = 0, disable_warning = 1, redraw_mob = 1))
+			placed = TRUE
+			H.stow_message(I, "You clip \the [I] to your waist.", "\The [H] clips \the [I] to [H.p_their()] waist.")
+		if(!placed)
 			to_chat(H, SPAN_WARNING("You are unable to equip that."))
+			return
+		if(hand)
+			update_inv_l_hand(0)
+		else
+			update_inv_r_hand(0)
+
+// Where quick-equip puts an item that couldn't be worn or holstered, in order:
+// the storage we have open, the belt, suit storage and pockets, then the backpack
+// and anything else we carry (the /mob version), then jacket pockets and webbing.
+// Each step tells us, and anyone close enough to notice, where the item went.
+/mob/living/carbon/human/equip_to_storage_active(obj/item/I, silent = FALSE)
+	// The storage we have open, if we can still reach it and it isn't the item itself or inside it.
+	if(s_active && s_active.Adjacent(src))
+		var/atom/A = s_active
+		while(A && A != I && !isturf(A))
+			A = A.loc
+		// A holster's pouch only takes what the holster takes, and holster() handles that, not plain storage.
+		var/datum/extension/holster/pouch_of = get_extension(s_active.loc, /datum/extension/holster)
+		if(A != I && pouch_of?.storage != s_active && quick_store(s_active, I, silent))
+			return TRUE
+
+	if(quick_store(belt, I, silent))
+		return TRUE
+
+	if(wear_suit && equip_to_slot_if_possible(I, slot_s_store, disable_warning = TRUE))
+		if(!silent)
+			stow_message(I, "You attach \the [I] to your [wear_suit.name].", "\The [src] attaches \the [I] to [p_their()] [wear_suit.name].")
+		return TRUE
+	if(equip_to_slot_if_possible(I, slot_l_store, disable_warning = TRUE) || equip_to_slot_if_possible(I, slot_r_store, disable_warning = TRUE))
+		if(!silent)
+			stow_message(I, "You put \the [I] in your pocket.", "\The [src] puts \the [I] in [p_their()] pocket.")
+		return TRUE
+
+	if(..(I, TRUE)) // backpack, boxes in it, then any storage we carry; we say where, not the storage
+		if(!silent && istype(I.loc, /obj/item/storage))
+			announce_stored(I.loc, I)
+		return TRUE
+
+	return quick_store_in_clothing(wear_suit, I, silent) || quick_store_in_clothing(w_uniform, I, silent)
+
+/// The holsters clipped to our uniform, in the order they were attached.
+/mob/living/carbon/human/proc/uniform_holsters()
+	. = list()
+	var/obj/item/clothing/under/uniform = w_uniform
+	if(!istype(uniform))
+		return
+	for(var/obj/item/clothing/accessory/storage/holster/acc in uniform.accessories)
+		var/datum/extension/holster/H = get_extension(acc, /datum/extension/holster)
+		if(H)
+			. += H
+
+/// Our belt's holster, if the belt is a holster belt.
+/mob/living/carbon/human/proc/belt_holster()
+	RETURN_TYPE(/datum/extension/holster)
+	if(istype(belt, /obj/item/storage/belt/holster))
+		return get_extension(belt, /datum/extension/holster)
+
+/// Our holsters, the uniform's first and the belt's last, or the belt's first with belt_first.
+/mob/living/carbon/human/proc/all_holsters(belt_first = FALSE)
+	. = uniform_holsters()
+	var/datum/extension/holster/B = belt_holster()
+	if(B)
+		if(belt_first)
+			. = list(B) + .
+		else
+			. += B
+
+/// The first free holster that can take I, in the order all_holsters() gives.
+/mob/living/carbon/human/proc/free_holster_for(obj/item/I, belt_first = FALSE)
+	RETURN_TYPE(/datum/extension/holster)
+	for(var/datum/extension/holster/H in all_holsters(belt_first))
+		if(H.storage && !H.holstered && H.can_holster(I))
+			return H
+	return null
+
+/// Draws from the first of our holsters with something in it, in the order all_holsters() gives. TRUE if we drew.
+/mob/living/carbon/human/proc/draw_from_holsters(belt_first = FALSE)
+	for(var/datum/extension/holster/H in all_holsters(belt_first))
+		if(H.holstered)
+			H.unholster(src, TRUE)
+			return TRUE
+	return FALSE
+
+/// Puts I into storage S with the storage's sound, and says so unless silent. FALSE if S is missing, can't take I, or I can't leave our hand.
+/mob/living/carbon/human/proc/quick_store(obj/item/storage/S, obj/item/I, silent = FALSE)
+	if(!istype(S) || !S.can_be_inserted(I, null, TRUE) || !S.handle_item_insertion(I, TRUE)) // TRUE: we give the message, not the storage
+		return FALSE
+	if(S.use_sound)
+		playsound(S.loc, S.use_sound, 50, 1, -5)
+	if(!silent)
+		announce_stored(S, I)
+	return TRUE
+
+/// Puts I into the pockets of a suit or a storage accessory (webbing, pouches) on clothing C. Holsters are skipped.
+/mob/living/carbon/human/proc/quick_store_in_clothing(obj/item/clothing/C, obj/item/I, silent = FALSE)
+	if(!istype(C))
+		return FALSE
+	if(istype(C, /obj/item/clothing/suit/storage))
+		var/obj/item/clothing/suit/storage/coat = C
+		if(quick_store(coat.pockets, I, silent))
+			return TRUE
+	for(var/obj/item/clothing/accessory/storage/A in C.accessories)
+		if(!istype(A, /obj/item/clothing/accessory/storage/holster) && quick_store(A.container, I, silent))
+			return TRUE
+	return FALSE
+
+/// "You put the pen into your backpack." to us, "John puts the pen into his backpack." to anyone close enough to notice.
+/mob/living/carbon/human/proc/announce_stored(obj/item/storage/S, obj/item/I)
+	// A holster belt is renamed "occupied ..." while it holds a gun; leave that out.
+	var/label = has_extension(S, /datum/extension/holster) ? initial(S.name) : S.name
+	if(contains(S))
+		stow_message(I, "You put \the [I] into your [label].", "\The [src] puts \the [I] into [p_their()] [label].")
+	else
+		stow_message(I, "You put \the [I] into the [label].", "\The [src] puts \the [I] into the [label].")
+
+/// Shows self_message to us and others_message to anyone within I's size in tiles, the same rule storage uses:
+/// a tiny item is only noticed from the next tile, a bulky one from across the room.
+/mob/living/carbon/human/proc/stow_message(obj/item/I, self_message, others_message)
+	visible_message(SPAN_NOTICE(others_message), SPAN_NOTICE(self_message), range = max(1, I.w_class))
 
 /mob/living/carbon/human/proc/equip_in_one_of_slots(obj/item/W, list/slots, del_on_fail = 1)
 	for (var/slot in slots)

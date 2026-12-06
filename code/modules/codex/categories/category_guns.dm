@@ -29,7 +29,10 @@
 		traits += "It has a magnifying optical scope. The scope can be toggled with Use Scope verb."
 
 	if(LAZYLEN(initial(gun_type.firemodes)) > 1)
-		traits += "It has multiple firemodes. Use it in hand to cycle between them."
+		if(ispath(gun, /obj/item/gun/projectile/scp))
+			traits += "It has multiple firemodes. Alt-click or middle-click it to cycle between them."
+		else
+			traits += "It has multiple firemodes. Use it in hand to cycle between them."
 
 	return traits
 

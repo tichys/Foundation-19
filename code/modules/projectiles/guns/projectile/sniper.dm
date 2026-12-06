@@ -22,6 +22,7 @@
 	var/bolt_open = 0
 	wielded_item_state = "heavysniper-wielded" //sort of placeholder
 	load_sound = 'sounds/weapons/guns/interaction/rifle_load.ogg'
+	fire_sound = 'sounds/weapons/gunshot/barrett.ogg'
 	fire_delay = 12
 
 /obj/item/gun/projectile/heavysniper/on_update_icon()
@@ -87,6 +88,7 @@
 	w_class = ITEM_SIZE_LARGE
 	origin_tech = list(TECH_COMBAT = 2)
 	caliber = CALIBER_RIFLE
+	fire_sound = 'sounds/weapons/gunshot/bolt_action.ogg'
 	ammo_type = /obj/item/ammo_casing/rifle
 	load_method = SINGLE_CASING|SPEEDLOADER
 	max_shells = 5

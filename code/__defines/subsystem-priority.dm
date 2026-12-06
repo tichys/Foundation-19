@@ -44,6 +44,7 @@
 // SS_BACKGROUND
 #define SS_PRIORITY_OBJECTS       100  // processing_objects processing.
 #define SS_PRIORITY_PROCESSING    95   // Generic datum processor. Replaces objects processor.
+#define SS_PRIORITY_PHYSICS       94   // Movable physics, such as ejected casings.
 #define SS_PRIORITY_PLANTS        90   // Plant processing, slow ticks.
 #define SS_PRIORITY_VINES         50   // Spreading vine effects.
 #define SS_PRIORITY_PSYCHICS      45   // Psychic complexus processing.

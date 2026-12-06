@@ -48,6 +48,7 @@
 		if(!is_stump() && (limb_flags & ORGAN_FLAG_CAN_AMPUTATE) && config.limbs_can_break)
 			var/total_damage = brute_dam + burn_dam + brute + burn + spillover
 			var/threshold = max_damage * config.organ_health_multiplier * ORGAN_DISMEMBER_MULT
+
 			if(total_damage > threshold)
 				if(attempt_dismemberment(pure_brute, burn, sharp, edge, used_weapon, spillover, total_damage > threshold * ORGAN_FORCE_DROPLIMB_MULT))
 					return
@@ -130,21 +131,20 @@
 	var/laser = (damage_flags & DAM_LASER)
 
 	var/damage_amt = brute
-	var/cur_damage = brute_dam
 	if(laser || BP_IS_ROBOTIC(src))
 		damage_amt += burn
-		cur_damage += burn_dam
 
 	if(!damage_amt)
 		return FALSE
 
-	var/organ_damage_threshold = 10
+	var/organ_damage_threshold = INTERNAL_ORGAN_DAMAGE_THRESHOLD
 	if(damage_flags & DAM_SHARP)
-		organ_damage_threshold *= 0.5
+		organ_damage_threshold *= 0.75
 	if(laser)
-		organ_damage_threshold *= 2
+		organ_damage_threshold *= 1.5
 
-	if(!(cur_damage + damage_amt >= max_damage) && !(damage_amt >= organ_damage_threshold))
+	// Damage to organs is only dealt if damage exceeds threshold.
+	if(damage_amt < organ_damage_threshold)
 		return FALSE
 
 	var/list/victims = list()
@@ -158,15 +158,15 @@
 	if(!length(victims))
 		return FALSE
 
-	organ_hit_chance += 5 * damage_amt/organ_damage_threshold
+	organ_hit_chance += 5 * damage_amt / organ_damage_threshold
 
 	if(encased && !(status & ORGAN_BROKEN)) //ribs protect
-		organ_hit_chance *= 0.6
+		organ_hit_chance *= 0.5
 
 	organ_hit_chance = min(organ_hit_chance, 100)
 	if(prob(organ_hit_chance))
 		var/obj/item/organ/internal/victim = pickweight(victims)
-		damage_amt -= max(damage_amt*victim.damage_reduction, 0)
+		damage_amt = clamp(damage_amt * victim.damage_reduction, 0, victim.min_broken_damage * 0.75)
 		victim.take_internal_damage(damage_amt)
 		return TRUE
 
@@ -278,10 +278,16 @@
 		owner.emote("scream")
 	return pain-last_pain
 
-/obj/item/organ/external/proc/stun_act(stun_amount, agony_amount)
+/// kinetic is TRUE for bullets, beanbags and rubber rounds. They make someone reel, drop what they hold or fall only once the hit
+/// limb hurts past half its limit, its new wound included, so a first hit hurts and slows rather than stuns unless that wound
+/// alone is that bad. Batons and tasers are not kinetic and work as before.
+/obj/item/organ/external/proc/stun_act(stun_amount, agony_amount, kinetic = FALSE)
 	if(agony_amount && owner && can_feel_pain())
 		agony_amount -= (owner.chem_effects[CE_PAINKILLER]/2)//painkillers does wonders!
-		agony_amount += get_pain()
+		var/existing_pain = get_pain()
+		if(kinetic && existing_pain - owner.chem_effects[CE_PAINKILLER]/2 <= 0.5 * max_damage)
+			return
+		agony_amount += existing_pain
 		if(agony_amount < 5) return
 
 		if(limb_flags & ORGAN_FLAG_CAN_GRASP)
@@ -370,19 +376,30 @@
 			droplimb(0, edge_eligible ? DROPLIMB_EDGE : DROPLIMB_BLUNT)
 		return TRUE
 
-	if(edge_eligible && brute >= max_damage / DROPLIMB_THRESHOLD_EDGE)
+	// Broken bones make it easier to dismember via brute damage
+	if(status & ORGAN_BROKEN)
+		brute *= 1.25
+
+	// Sharp/Edgy weapons with enough BRUTE damage
+	if(edge_eligible && brute + (spillover * DROPLIMB_SPILLOVER_MULT) >= max_damage * DROPLIMB_THRESHOLD_EDGE)
 		if(prob(brute))
 			droplimb(0, DROPLIMB_EDGE)
 			return TRUE
-	else if(burn >= max_damage / DROPLIMB_THRESHOLD_DESTROY)
-		if(prob(burn/3))
+
+	// Overly high BURN damage
+	else if(burn + (spillover * DROPLIMB_SPILLOVER_MULT) >= max_damage * DROPLIMB_THRESHOLD_DESTROY_BURN)
+		if(prob(burn * 0.3))
 			droplimb(0, DROPLIMB_BURN)
 			return TRUE
-	else if(brute >= max_damage / DROPLIMB_THRESHOLD_DESTROY)
+
+	// Overly high BRUTE damage
+	else if(brute + (spillover * DROPLIMB_SPILLOVER_MULT) >= max_damage * DROPLIMB_THRESHOLD_DESTROY_BRUTE)
 		if(prob(brute))
 			droplimb(0, DROPLIMB_BLUNT)
 			return TRUE
-	else if(brute >= max_damage / DROPLIMB_THRESHOLD_TEAROFF)
-		if(prob(brute/3))
+
+	// Not as high brute damage
+	else if(brute + (spillover * DROPLIMB_SPILLOVER_MULT) >= max_damage * DROPLIMB_THRESHOLD_TEAROFF)
+		if(prob(brute * 0.2))
 			droplimb(0, DROPLIMB_EDGE)
 			return TRUE

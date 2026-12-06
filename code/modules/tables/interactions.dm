@@ -14,32 +14,19 @@
 								//If the table we are standing on is not flipped, then we can move freely to another table.
 
 
-//checks if projectile 'P' from turf 'from' can hit whatever is behind the table. Returns 1 if it can, 0 if bullet stops.
+//checks if projectile 'P' can go past the table. Returns 1 if it can, 0 if the table stops it.
+//An upright table is low cover: rounds fly over it unless they were fired at it or at someone just behind it.
+//A flipped table is a wall from the front, and stops half of the rounds that cross it that way.
 /obj/structure/table/proc/check_cover(obj/item/projectile/P, turf/from)
-	var/turf/cover
-	if(flipped)
-		cover = get_turf(src)
-	else
-		cover = get_step(loc, get_dir(from, loc))
-	if(!cover)
+	if(!flipped)
+		return projectile_clears_cover(P, 20)
+	if(P.original == src)
+		return 0
+	if(!P.starting || get_dist(P.starting, loc) <= 1) //Tables won't help you if people are THIS close
 		return 1
-	if (get_dist(P.starting, loc) <= 1) //Tables won't help you if people are THIS close
+	if(!(get_dir(loc, P.starting) & dir)) //Only from the front
 		return 1
-
-	var/chance = 20
-	if(ismob(P.original) && get_turf(P.original) == cover)
-		var/mob/M = P.original
-		if (M.lying)
-			chance += 20				//Lying down lets you catch less bullets
-	if(flipped)
-		if(get_dir(loc, from) == dir)	//Flipped tables catch mroe bullets
-			chance += 30
-		else
-			return 1					//But only from one side
-
-	if(prob(chance))
-		return 0 //blocked
-	return 1
+	return !prob(50)
 
 /obj/structure/table/bullet_act(obj/item/projectile/P)
 	. = ..()

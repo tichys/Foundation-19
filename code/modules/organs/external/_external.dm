@@ -22,7 +22,6 @@
 	var/burn_ratio = 0                 // Ratio of current burn damage to max damage.
 	var/last_dam = -1                  // used in healing/processing calculations.
 	var/pain = 0                       // How much the limb hurts.
-	var/pain_disability_threshold      // Point at which a limb becomes unusable due to pain.
 
 	// A bitfield for a collection of limb behavior flags.
 	var/limb_flags = ORGAN_FLAG_CAN_AMPUTATE | ORGAN_FLAG_CAN_BREAK
@@ -78,6 +77,14 @@
 	// HUD element variable, see organ_icon.dm get_damage_hud_image()
 	var/image/hud_damage_image
 
+	// Damage thresholds
+	/// Point at which a limb becomes unusable due to pain.
+	var/pain_disability_threshold
+	/// Minimum amount of damage to have a chance to sever artery(begin internal bleeding)
+	var/sever_artery_threshold
+	/// Minimum amount of damage required to have a chance to sever tendons upon receiving new wound
+	var/sever_tendon_threshold
+
 /obj/item/organ/external/proc/get_fingerprint()
 
 	if((limb_flags & ORGAN_FLAG_FINGERPRINT) && dna && !is_stump() && !BP_IS_ROBOTIC(src))
@@ -94,9 +101,13 @@
 		A.add_partial_print(get_fingerprint())
 
 /obj/item/organ/external/Initialize()
-	.=..()
+	. = ..()
 	if(isnull(pain_disability_threshold))
-		pain_disability_threshold = (max_damage * 0.75)
+		pain_disability_threshold = max_damage * 0.75
+	if(isnull(sever_artery_threshold))
+		sever_artery_threshold = max_damage * 0.2
+	if(isnull(sever_tendon_threshold))
+		sever_tendon_threshold = max_damage * 0.15
 	if(owner)
 		replaced(owner)
 		sync_colour_to_human(owner)
@@ -474,9 +485,9 @@ This function completely restores a damaged organ to perfect condition.
 	if(!surgical && (type in list(CUT, PIERCE, BRUISE)) && damage > 15 && local_damage > 30)
 
 		var/internal_damage
-		if(prob(damage) && sever_artery())
+		if(damage >= sever_artery_threshold && prob(damage * 0.5) && sever_artery())
 			internal_damage = TRUE
-		if(prob(ceil(damage/4)) && sever_tendon())
+		if(damage >= sever_tendon_threshold && prob(damage * 0.2) && sever_tendon())
 			internal_damage = TRUE
 		if(internal_damage)
 			owner.custom_pain("You feel something rip in your [name]!", 50, affecting = src)
@@ -854,7 +865,7 @@ Note that amputating the affected organ does in fact remove the infection from t
 				show_sound_effect(src.loc, soundicon = SFX_ICON_JAGGED)
 
 //Handles dismemberment
-/obj/item/organ/external/proc/droplimb(clean, disintegrate = DROPLIMB_EDGE, ignore_children, silent)
+/obj/item/organ/external/proc/droplimb(clean, disintegrate = DROPLIMB_EDGE, ignore_children, silent, ignore_last_organ)
 
 	if(!(limb_flags & ORGAN_FLAG_CAN_AMPUTATE) || !owner)
 		return
@@ -882,6 +893,10 @@ Note that amputating the affected organ does in fact remove the infection from t
 		victim.shock_stage += min_broken_damage
 
 	removed(null, ignore_children)
+	// If that was the last limb, the rest of the body falls apart. Checked a tick later,
+	// once whatever took the limb (an attack, surgery, an explosion) is done with the mob.
+	if(!ignore_last_organ && !QDELETED(victim))
+		addtimer(CALLBACK(victim, TYPE_PROC_REF(/mob/living/carbon/human, CheckFullDismemberment), disintegrate), 0, TIMER_UNIQUE)
 	if(QDELETED(src))
 		return
 
@@ -899,6 +914,8 @@ Note that amputating the affected organ does in fact remove the infection from t
 		damaged_organ.update_damages()
 
 	spawn(1)
+		if(QDELETED(victim))
+			return
 		victim.updatehealth()
 		victim.UpdateDamageIcon()
 		victim.regenerate_icons()
@@ -1041,8 +1058,11 @@ Note that amputating the affected organ does in fact remove the infection from t
 // this is the retract step of surgery
 /obj/item/organ/external/proc/open_incision()
 	var/datum/wound/W = get_incision()
-	if(!W)	return
-	W.open_wound(min(W.damage * 2, W.damage_list[1] - W.damage))
+	if(!W)
+		return
+	// Open the incision as wide as how_open() needs to call it retracted. Capping this at the wound type's
+	// top stage left chest, groin and head incisions short once limbs got sturdier (see the revert of PR #827).
+	W.open_wound(max(0, GetRetractThreshold(W) - W.damage))
 
 	if(!encased)
 		for(var/obj/item/implant/I in implants)
@@ -1345,16 +1365,22 @@ Note that amputating the affected organ does in fact remove the infection from t
 				. = SURGERY_ENCASED
 		else
 			var/smol_threshold = min_broken_damage * 0.4
-			var/beeg_threshold = min_broken_damage * 0.6
 			if(!incision.autoheal_cutoff == 0) //not clean incision
 				smol_threshold *= 1.5
-				beeg_threshold = max(beeg_threshold, min(beeg_threshold * 1.5, incision.damage_list[1])) //wounds can't achieve bigger
+			var/beeg_threshold = GetRetractThreshold(incision)
 			if(incision.damage >= smol_threshold) //smol incision
 				. = SURGERY_OPEN
 			if(incision.damage >= beeg_threshold) //beeg incision
 				. = SURGERY_RETRACTED
 			if(. == SURGERY_RETRACTED && encased && (status & ORGAN_BROKEN))
 				. = SURGERY_ENCASED
+
+/// How deep an incision has to be for this limb to count as retracted. Unclean wounds have to be wider,
+/// but no wider than their wound type can get.
+/obj/item/organ/external/proc/GetRetractThreshold(datum/wound/incision)
+	. = min_broken_damage * 0.6
+	if(incision.autoheal_cutoff) // Not a clean incision
+		. = max(., min(. * 1.5, incision.damage_list[1]))
 
 /obj/item/organ/external/proc/jostle_bone(force)
 	if(!(status & ORGAN_BROKEN)) //intact bones stay still

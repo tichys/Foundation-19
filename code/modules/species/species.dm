@@ -89,6 +89,7 @@
 	var/flash_mod =      1                    // Stun from blindness modifier.
 	var/metabolism_mod = 1                    // Reagent metabolism modifier
 	var/stun_mod =       1                    // Stun period modifier.
+	var/headshot_brain_mult = 0               // Share of a round's damage to the head that also goes straight to the brain. For undead that only die when the brain does
 	var/paralysis_mod =  1                    // Paralysis period modifier.
 	var/weaken_mod =     1                    // Weaken period modifier.
 

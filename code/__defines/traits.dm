@@ -148,6 +148,8 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 #define TRAIT_UI_BLOCKED "uiblocked"
 /// Prevents the user from using guns
 #define TRAIT_FATFINGERS "fatfingers"
+/// Items equipped onto the mob play no pickup or equip sounds. Held while a character is dressed at spawn.
+#define TRAIT_SILENT_EQUIP "silent_equip"
 
 /**
  * Trait sources
@@ -178,5 +180,9 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 #define MISSING_ORGAN_TRAIT "missing_organ"
 /// Gained by having enough damage
 #define DAMAGED_TRAIT "damaged"
+/// Gained while being dressed in an outfit
+#define OUTFIT_TRAIT "outfit"
+/// Gained while being given job equipment and loadout
+#define JOB_EQUIP_TRAIT "job_equip"
 /// Gained by having a certain equipment_tint_total
 #define EQUIPMENT_TINT_TOTAL_TRAIT "equipment_tint_total"

@@ -56,9 +56,11 @@
 	RegisterSignal(M.current, COMSIG_SMOKED_SMOKABLE, PROC_REF(handle_progress))
 
 /datum/goal/sanity/smoke/proc/handle_progress(smoker, obj/item/clothing/mask/smokable/smokable, amount)
-	if(!container)
-		return // Same stale-signal race as give_hug.
+	if(!container || !container.parent)
+		return // Stale signal: goal already finished or mind gone.
 	success_description = "Smoke a [smokable.name]."
 	var/datum/mind/M = container.parent
+	if(!M || !M.current)
+		return // Mind lost its mob (ghosted) between smoke ticks.
 	UnregisterSignal(M.current, COMSIG_SMOKED_SMOKABLE)
 	goal_finish(TRUE)

@@ -343,3 +343,8 @@
 
 /obj/structure/closet/crate/uranium/WillContain()
 	return list(/obj/item/stack/material/uranium/ten = 5)
+
+/obj/structure/closet/crate/CanPass(atom/movable/mover, turf/target, height=0, air_group=0)
+	. = ..()
+	if(!. && istype(mover, /obj/item/projectile))
+		return projectile_clears_cover(mover, 20)

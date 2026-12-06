@@ -27,39 +27,54 @@
 		return
 
 	var/obj/item/holster_item = H.get_active_hand()
-	var/obj/item/clothing/under/U = H.w_uniform
-	for(var/obj/S in U.accessories)
-		if(istype(S, /obj/item/clothing/accessory/storage/holster))
-			var/datum/extension/holster/E = get_extension(S, /datum/extension/holster)
-			if(!E.holstered)
-				if(!holster_item)
-					to_chat(H, SPAN_WARNING("You're not holding anything to holster."))
-					return
-				if(!E.can_holster(holster_item))
-					to_chat(H, SPAN_WARNING("You can't holster [holster_item]."))
-					return
-				E.holster(holster_item, H)
-				return
-			else
-				E.unholster(H, TRUE)
-				return
-
-	if(istype(H.belt, /obj/item/storage/belt/holster))
-		var/obj/item/storage/belt/holster/B = H.belt
-		var/datum/extension/holster/E = get_extension(B, /datum/extension/holster)
-		if(!E.holstered)
-			if(!holster_item)
-				to_chat(H, SPAN_WARNING("You're not holding anything to holster."))
-				return
-			if(!E.can_holster(holster_item))
-				to_chat(H, SPAN_WARNING("You can't holster [holster_item]."))
-				return
-			E.holster(holster_item, H)
-			return
-		else
-			E.unholster(H, TRUE)
+	// The belt's holster comes first, then the uniform's (which also has its own key, Shift+E):
+	// holster what we hold in the first free one that takes it, or draw from the first with something in it.
+	if(holster_item && H.canUnEquip(holster_item))
+		var/datum/extension/holster/free = H.free_holster_for(holster_item, belt_first = TRUE)
+		if(free)
+			free.holster(holster_item, H)
 			return
 
+	if(H.draw_from_holsters(belt_first = TRUE))
+		return
+
+	if(!length(H.all_holsters()))
+		return TRUE
+	if(holster_item)
+		to_chat(H, SPAN_WARNING("You can't holster \the [holster_item]."))
+	else
+		to_chat(H, SPAN_WARNING("You're not holding anything to holster."))
+
+/datum/keybinding/human/uniform_holster
+	hotkey_keys = list("ShiftE")
+	name = "uniform_holster"
+	full_name = "Uniform Holster"
+	description = "Holster into the holster on your uniform, or draw from it (from the belt if it is empty)"
+
+/datum/keybinding/human/uniform_holster/down(client/user)
+	var/mob/living/carbon/human/H = user.mob
+	if(H.incapacitated())
+		return
+	var/list/holsters = H.uniform_holsters()
+	var/obj/item/I = H.get_active_hand()
+	if(I)
+		if(!length(holsters))
+			to_chat(H, SPAN_WARNING("There's no holster on your uniform."))
+			return TRUE
+		if(!H.canUnEquip(I))
+			to_chat(H, SPAN_WARNING("You can't let go of \the [I]!"))
+			return TRUE
+		for(var/datum/extension/holster/E in holsters)
+			if(E.storage && !E.holstered && E.can_holster(I))
+				E.holster(I, H)
+				return TRUE
+		to_chat(H, SPAN_WARNING("The holster on your uniform is full or can't take \the [I]."))
+		return TRUE
+	// Draw from the uniform's holster, or from the belt's if the uniform has none or it is empty.
+	if(H.draw_from_holsters())
+		return TRUE
+	if(length(H.all_holsters()))
+		to_chat(H, SPAN_WARNING("Your holsters are empty."))
 	return TRUE
 
 /datum/keybinding/human/give
