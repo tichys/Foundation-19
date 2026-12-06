@@ -1,6 +1,4 @@
-// Boomerang: thrown items fly back at the thrower after hitting their
-// target or landing. Adapted from daedalusdock; ours hooks the tg-derived
-// throw signals we emit from throw_at / throw_impact / thrownthing.finalize.
+
 #define BOOMERANG_REBOUND_INTERVAL (1 SECONDS)
 
 /datum/component/boomerang
