@@ -635,6 +635,7 @@
 					if(client || sleeping > 3)
 						AdjustSleeping(-1)
 				species.handle_sleeping(src)
+				try_dream()
 			if(prob(2) && is_asystole() && isSynthetic())
 				visible_message("<b>[src]</b> [pick("emits low pitched whirr","beeps urgently")]")
 		//CONSCIOUS

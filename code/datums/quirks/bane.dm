@@ -173,3 +173,33 @@
 	if(buff)
 		buff.remove()
 		buff = null
+
+/datum/quirk/manual_blinking_quirk
+	name = "Manual Blinker"
+	desc = "You have forgotten how to blink automatically. You must *blink regularly or your eyes will be damaged."
+	quirk_genre = QUIRK_GENRE_BANE
+	gain_text = "You suddenly realize you're blinking manually."
+	medical_record_text = "Patient displays psychogenic reflex suppression (blink)."
+
+/datum/quirk/manual_blinking_quirk/add()
+	quirk_holder.AddComponent(/datum/component/manual_blinking)
+
+/datum/quirk/manual_blinking_quirk/remove()
+	var/datum/component/manual_blinking/C = quirk_holder.GetComponent(/datum/component/manual_blinking)
+	if(C)
+		qdel(C)
+
+/datum/quirk/manual_breathing_quirk
+	name = "Manual Breather"
+	desc = "You have forgotten how to breathe automatically. You must regularly *gasp or *cough or your lungs will be damaged."
+	quirk_genre = QUIRK_GENRE_BANE
+	gain_text = "You suddenly realize you're breathing manually."
+	medical_record_text = "Patient displays psychogenic reflex suppression (respiration)."
+
+/datum/quirk/manual_breathing_quirk/add()
+	quirk_holder.AddComponent(/datum/component/manual_breathing)
+
+/datum/quirk/manual_breathing_quirk/remove()
+	var/datum/component/manual_breathing/C = quirk_holder.GetComponent(/datum/component/manual_breathing)
+	if(C)
+		qdel(C)

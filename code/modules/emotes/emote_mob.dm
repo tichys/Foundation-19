@@ -62,6 +62,8 @@
 	else
 		use_emote.do_emote(src, message)
 
+	SEND_SIGNAL(src, COMSIG_MOB_EMOTE, act, use_emote)
+
 	for (var/obj/item/implant/I in src)
 		if (I.implanted)
 			I.trigger(act, src)
