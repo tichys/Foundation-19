@@ -199,6 +199,8 @@ var/list/channel_to_radio_key = new
 
 	message = trim_left(message)
 
+	SEND_SIGNAL(GLOB, COMSIG_GLOB_LIVING_SAY_SPECIAL, src, message)
+
 	// This is broadcast to all mobs with the language,
 	// irrespective of distance or anything else.
 	if(speaking && (speaking.flags & HIVEMIND))

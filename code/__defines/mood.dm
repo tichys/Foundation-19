@@ -14,6 +14,8 @@
 #define MOOD_CATEGORY_HANDCUFFED "handcuffed"
 #define MOOD_CATEGORY_BUCKLED "buckled"
 #define MOOD_CATEGORY_DARKNESS "darkness"
+#define MOOD_CATEGORY_NIGHTMARE "nightmare"
+#define MOOD_CATEGORY_REVIVAL "revival"
 
 #define MOOD_SCREEN_ICON 'icons/hud/screen_gen.dmi'
 

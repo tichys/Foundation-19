@@ -139,6 +139,7 @@
 #define COMSIG_ITEM_UNEQUIPPED "item_unequipped"
 /// Called from `/obj/item/proc/afterattack`: (/atom/target, /mob/user, proximity_flag, click_parameters)
 #define COMSIG_ITEM_AFTERATTACK "item_afterattack"
+#define COMSIG_GLOB_LIVING_SAY_SPECIAL "glob_living_say_special"
 
 /// Called on `/atom/set_opacity` (/atom, old_opacity, new_opacity)
 #define COMSIG_SET_OPACITY "set_opacity"

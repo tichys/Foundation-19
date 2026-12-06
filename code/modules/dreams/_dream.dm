@@ -27,6 +27,9 @@ GLOBAL_DATUM_INIT(dream_controller, /datum/dream_controller, new)
 	/// If TRUE, the sleeper is kept asleep until the dream finishes.
 	var/sleep_until_finished = FALSE
 
+	/// If TRUE, dreaming leaves a lingering nightmare mood event.
+	var/nightmare = FALSE
+
 	/// Seconds between dream fragments.
 	var/fragment_delay = 5 SECONDS
 
@@ -40,6 +43,8 @@ GLOBAL_DATUM_INIT(dream_controller, /datum/dream_controller, new)
 /datum/dream/proc/BeginDreaming(mob/living/carbon/dreamer)
 	set waitfor = FALSE
 	var/list/fragments = GenerateDream(dreamer)
+	if(nightmare && dreamer.mood_datum)
+		dreamer.mood_datum.add_mood_event(MOOD_CATEGORY_NIGHTMARE, /datum/mood_event/nightmare)
 	for(var/message in fragments)
 		if(dreamer.stat != UNCONSCIOUS || QDELETED(dreamer))
 			return

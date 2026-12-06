@@ -289,6 +289,7 @@
 		return
 
 	remove_temp_moods()
+	add_mood_event(MOOD_CATEGORY_REVIVAL, /datum/mood_event/revival)
 
 /datum/mood/proc/remove_temp_moods()
 	for(var/category in mood_events)

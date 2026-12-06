@@ -9,6 +9,7 @@
 
 /datum/dream/hatman
 	weight = 5
+	nightmare = TRUE
 
 /datum/dream/hatman/GenerateDream(mob/living/carbon/dreamer)
 	return list(
@@ -21,6 +22,7 @@
 
 /datum/dream/nightmare_fires
 	weight = 5
+	nightmare = TRUE
 
 /datum/dream/nightmare_fires/GenerateDream(mob/living/carbon/dreamer)
 	return list(
@@ -33,6 +35,7 @@
 
 /datum/dream/containment_breach
 	weight = 8
+	nightmare = TRUE
 
 /datum/dream/containment_breach/GenerateDream(mob/living/carbon/dreamer)
 	return list(
@@ -45,6 +48,7 @@
 
 /datum/dream/scp173
 	weight = 4
+	nightmare = TRUE
 
 /datum/dream/scp173/GenerateDream(mob/living/carbon/dreamer)
 	return list(
@@ -57,6 +61,7 @@
 
 /datum/dream/scp106
 	weight = 4
+	nightmare = TRUE
 
 /datum/dream/scp106/GenerateDream(mob/living/carbon/dreamer)
 	return list(

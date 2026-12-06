@@ -189,12 +189,16 @@
 		environment.add_thermal_energy(-removed_heat)
 		if (prob(5) && environment && environment.temperature > T100C)
 			T.visible_message(SPAN_WARNING("The water sizzles as it lands on \the [T]!"))
-	else if(volume >= 10)
-		var/datum/component/wet_floor/WF = T.GetComponent(/datum/component/wet_floor)
-		if(WF)
-			WF.add_wet(2, 30 SECONDS, 30 SECONDS)
+	if(volume >= 2)
+		// Splash fractions from spray particles are small (a 40u particle
+		// lands ~8u per step), so the gate is low and strength scales up.
+		// Wetting is deliberately allowed in hot rooms — water pooling is
+		// SCP-457 counterplay, flash-boil flavor is kept above T100C only.
+		var/duration = min(30 SECONDS, volume * 3 SECONDS)
+		if(volume >= 6)
+			add_wet_floor(T, 2, duration, 15 SECONDS)
 		else
-			T.AddComponent(/datum/component/wet_floor, 2, 30 SECONDS, 30 SECONDS)
+			add_wet_floor(T, 1, duration, 10 SECONDS)
 
 	// Wet floors are anti-fire terrain: 457's flames cannot spread onto or
 	// be laid on wet tiles (CanSpreadToTurf rejects them). His own chamber
@@ -214,6 +218,14 @@
 				playsound(FL, 'sounds/effects/extinguish.ogg', 50, 1)
 				if(FL.owner)
 					FL.owner.ConsumeHeat(volume * 0.15)
+
+/// Applies a wet_floor component to a turf, reusing an existing one.
+/proc/add_wet_floor(turf/simulated/T, strength, duration_minimum, duration_add)
+	var/datum/component/wet_floor/WF = T.GetComponent(/datum/component/wet_floor)
+	if(WF)
+		WF.add_wet(strength, duration_minimum, duration_add)
+	else
+		T.AddComponent(/datum/component/wet_floor, strength, duration_minimum, duration_add)
 
 /datum/reagent/water/touch_obj(obj/O)
 	if(istype(O, /obj/item/reagent_containers/food/snacks/monkeycube))

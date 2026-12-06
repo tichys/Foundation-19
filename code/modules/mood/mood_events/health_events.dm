@@ -17,3 +17,13 @@
 /datum/mood_event/cardiac_arrest
 	description = "I can't feel my heartbeat!"
 	mood_change = -100
+
+/datum/mood_event/revival
+	description = "I'M ALIVE!"
+	mood_change = MOOD_LEVEL_HAPPY4
+	timeout = 5 MINUTES
+
+/datum/mood_event/nightmare
+	description = "I had a horrid nightmare."
+	mood_change = MOOD_LEVEL_SAD1
+	timeout = 5 MINUTES
