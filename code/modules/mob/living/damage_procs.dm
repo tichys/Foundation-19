@@ -18,6 +18,9 @@
 	if(!damage)
 		return FALSE
 
+	if(damage > 0 && damagetype == BRUTE && HAS_TRAIT(src, TRAIT_BRITTLE_BONES))
+		damage *= 1.5
+
 	switch(damagetype)
 		if(BRUTE)
 			adjustBruteLoss(damage)

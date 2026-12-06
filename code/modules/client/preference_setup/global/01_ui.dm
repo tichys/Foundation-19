@@ -19,6 +19,8 @@
 	pref.ooccolor = R.read("ooccolor")
 	pref.clientfps = R.read("clientfps")
 	pref.tgui_font_color = R.read("tgui_font_color")
+	pref.screentips_enabled = R.read("screentips_enabled")
+	pref.screentip_color = R.read("screentip_color")
 
 /datum/category_item/player_setup_item/player_global/ui/save_preferences(datum/pref_record_writer/W)
 	W.write("UI_style", pref.UI_style)
@@ -27,6 +29,8 @@
 	W.write("ooccolor", pref.ooccolor)
 	W.write("clientfps", pref.clientfps)
 	W.write("tgui_font_color", pref.tgui_font_color)
+	W.write("screentips_enabled", pref.screentips_enabled)
+	W.write("screentip_color", pref.screentip_color)
 
 /datum/category_item/player_setup_item/player_global/ui/sanitize_preferences()
 	pref.UI_style			= sanitize_inlist(pref.UI_style, all_ui_styles, initial(pref.UI_style))
@@ -34,6 +38,8 @@
 	pref.UI_style_alpha		= sanitize_integer(pref.UI_style_alpha, 0, 255, initial(pref.UI_style_alpha))
 	pref.ooccolor			= sanitize_hexcolor(pref.ooccolor, initial(pref.ooccolor))
 	pref.clientfps	   		= sanitize_integer(pref.clientfps, CLIENT_MIN_FPS, CLIENT_MAX_FPS, initial(pref.clientfps))
+	pref.screentips_enabled	= sanitize_inlist(pref.screentips_enabled, list(SCREENTIP_PREFERENCE_DISABLED, SCREENTIP_PREFERENCE_ENABLED, SCREENTIP_PREFERENCE_CONTEXT_ONLY), SCREENTIP_PREFERENCE_ENABLED)
+	pref.screentip_color	= sanitize_hexcolor(pref.screentip_color, "#ffffff")
 	// Empty string = "use theme default"; otherwise require a #hex color.
 	if(!istext(pref.tgui_font_color))
 		pref.tgui_font_color = ""
@@ -51,6 +57,8 @@
 	data["clientfps"] = pref.clientfps
 	data["tgui_font_color"] = pref.tgui_font_color
 	data["UI_styles"] = all_ui_styles
+	data["screentips_enabled"] = pref.screentips_enabled
+	data["screentip_color"] = pref.screentip_color
 	return data
 
 /datum/category_item/player_setup_item/player_global/ui/act_setup(action, list/params, mob/user)
@@ -79,6 +87,18 @@
 			pref.ooccolor = new_ooccolor
 			return TRUE
 		return FALSE
+
+	else if(action == "toggle_screentips")
+		var/list/modes = list(SCREENTIP_PREFERENCE_DISABLED, SCREENTIP_PREFERENCE_ENABLED, SCREENTIP_PREFERENCE_CONTEXT_ONLY)
+		var/index = modes.Find(pref.screentips_enabled)
+		pref.screentips_enabled = modes[(index % modes.len) + 1]
+		return TRUE
+
+	else if(action == "select_screentip_color")
+		var/new_color = input(user, "Choose screentip color:", "Global Preference", pref.screentip_color) as color|null
+		if(isnull(new_color) || !CanUseTopic(user)) return FALSE
+		pref.screentip_color = new_color
+		return TRUE
 
 	else if(action == "select_font_color")
 		var/new_font_color = input(user, "Choose TGUI font color (applies to all tgui windows):", "Global Preference", pref.tgui_font_color || "#c8c8c8") as color|null

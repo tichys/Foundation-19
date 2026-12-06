@@ -46,7 +46,7 @@
 
 	if(!light_max_bright || !light_outer_range || light_max_bright > 1)
 		if(light)
-			light.destroy()
+			qdel(light)
 			light = null
 		if(light_max_bright > 1)
 			light_max_bright = 1
@@ -64,8 +64,7 @@
 
 /atom/Destroy()
 	if(light)
-		light.destroy()
-		light = null
+		QDEL_NULL(light)
 	return ..()
 
 /atom/proc/set_opacity(new_opacity)

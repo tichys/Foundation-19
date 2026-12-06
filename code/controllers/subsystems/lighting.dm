@@ -86,6 +86,9 @@ SUBSYSTEM_DEF(lighting)
 		var/datum/light_source/L = light_queue[lq_idex]
 		lq_idex += 1
 
+		if(QDELETED(L))
+			continue
+
 		if(L.check() || L.destroyed || L.force_update)
 			L.remove_lum()
 			if(!L.destroyed)

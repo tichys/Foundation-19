@@ -8,6 +8,7 @@
 	var/hud_type = null
 	var/datum/hud/hud_used = null
 	var/list/effects_planemasters = list()
+	var/datum/mood/mood_datum = null
 
 /mob/proc/InitializeHud()
 	if(hud_used)
@@ -16,6 +17,10 @@
 		hud_used = new hud_type(src)
 	else
 		hud_used = new /datum/hud
+	SEND_SIGNAL(src, COMSIG_MOB_HUD_CREATED, hud_used)
+	if(client?.prefs)
+		hud_used.screentips_enabled = client.prefs.screentips_enabled
+		hud_used.screentip_color = client.prefs.screentip_color
 	InitializePlanes()
 
 /mob/proc/InitializePlanes()

@@ -51,6 +51,20 @@
 #define COMSIG_MIND_POST_INIT "mind_post_init"
 /// Called on `/mob/living/proc/rejuvenate` (mob/living)
 #define COMSIG_LIVING_REJUVENATE "living_rejuvenate"
+/// Called on `/mob/living/proc/basic_revival` (mob/living, full_heal)
+#define COMSIG_LIVING_REVIVE "living_revive"
+/// Called when a mob enters a new area: (mob/living, area/new_area)
+#define COMSIG_ENTER_AREA "enter_area"
+/// Called when a mob leaves an area: (mob/living, area/old_area)
+#define COMSIG_EXIT_AREA "exit_area"
+/// Called when a mob's stat changes: (mob, new_stat)
+#define COMSIG_MOB_STATCHANGE "mob_statchange"
+/// Called after a mob's HUD datum is created/replaced: (mob, datum/hud/hud)
+#define COMSIG_MOB_HUD_CREATED "mob_hud_created"
+/// From base of atom/set_screentip(): (list/context, obj/item/held, mob/user). Return CONTEXTUAL_SCREENTIP_SET.
+#define COMSIG_ATOM_REQUESTING_CONTEXT_FROM_ITEM "atom_requesting_context_from_item"
+/// From base of item/set_screentip(): (list/context, atom/target, mob/user). Return CONTEXTUAL_SCREENTIP_SET.
+#define COMSIG_ITEM_REQUESTING_CONTEXT_FOR_TARGET "item_requesting_context_for_target"
 
 /// fired when a goal is succeeded
 #define COMSIG_GOAL_SUCCEEDED "goal_succeeded"

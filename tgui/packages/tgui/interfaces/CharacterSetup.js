@@ -288,6 +288,42 @@ const BackgroundPage = (props, context) => {
       {d?.Culture ? <CulturePage /> : null}
       {d?.Languages ? <><TermDivider /><LanguagesPage /></> : null}
       {d?.Records ? <><TermDivider /><RecordsPage /></> : null}
+      {d?.Quirks ? <><TermDivider /><QuirksPage /></> : null}
+    </TermBox>
+  );
+};
+
+const QUIRK_GENRE_LABEL = {
+  [-1]: { text: 'BANE', color: C.redBright },
+  [0]: { text: 'NEUTRAL', color: C.textDim },
+  [1]: { text: 'BOON', color: C.green },
+};
+
+const QuirksPage = (props, context) => {
+  const { act, data } = useBackend(context);
+  const d = data.tab_data?.Quirks;
+  if (!d) return null;
+  return (
+    <TermBox>
+      <TermHeader>QUIRK SELECTION — {d.points_left} SLOT(S) REMAINING</TermHeader>
+      {d.selected ? (
+        <TermRow><TermLabel>SELECTED</TermLabel><TermValue color={C.amber}>{d.selected}</TermValue></TermRow>
+      ) : null}
+      <TermDivider />
+      {d.quirks && d.quirks.map((quirk, i) => {
+        const genre = QUIRK_GENRE_LABEL[quirk.genre] || QUIRK_GENRE_LABEL[0];
+        return (
+          <TermRow key={i}>
+            <TermLabel color={genre.color}>{quirk.name}</TermLabel>
+            <TermButton
+              color={quirk.selected ? 'red' : 'green'}
+              onClick={() => act('toggle_quirk', { quirk_name: quirk.name })}
+            >
+              {quirk.selected ? 'UNEQUIP' : 'EQUIP'}
+            </TermButton>
+          </TermRow>
+        );
+      })}
     </TermBox>
   );
 };
@@ -532,6 +568,8 @@ const GlobalPage = (props, context) => {
         <TermRow><TermLabel>TGUI FONT</TermLabel><ColorBox color={items.UI.tgui_font_color || '#c8c8c8'} mr={1} /><TermValue mr={1}>{items.UI.tgui_font_color || 'THEME DEFAULT'}</TermValue><TermButton onClick={() => act('select_font_color')}>CHANGE</TermButton>{items.UI.tgui_font_color ? <TermButton onClick={() => act('reset', { reset: 'fontcolor' })}>RESET</TermButton> : null}</TermRow>
         {items.UI.can_select_ooc_color ? <TermRow><TermLabel>OOC COLOR</TermLabel><TermButton onClick={() => act('select_ooc_color')}>CHANGE</TermButton>{!items.UI.ooccolor_is_default ? <TermButton onClick={() => act('reset', { reset: 'ooc' })}>RESET</TermButton> : null}</TermRow> : null}
         <TermRow><TermLabel>CLIENT FPS</TermLabel><TermValue mr={1}>{items.UI.clientfps}</TermValue><TermButton onClick={() => act('select_fps')}>CHANGE</TermButton></TermRow>
+        <TermRow><TermLabel>SCREENTIPS</TermLabel><TermValue mr={1}>{items.UI.screentips_enabled}</TermValue><TermButton onClick={() => act('toggle_screentips')}>CYCLE</TermButton></TermRow>
+        <TermRow><TermLabel>SCREENTIP COLOR</TermLabel><ColorBox color={items.UI.screentip_color} mr={1} /><TermButton onClick={() => act('select_screentip_color')}>CHANGE</TermButton></TermRow>
       </TermBox>)}
       {items?.Prefixes && (<TermBox style={{ marginTop: '10px' }}>
         <TermHeader>PREFIX KEYS</TermHeader>

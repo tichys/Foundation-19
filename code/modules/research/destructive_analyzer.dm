@@ -75,6 +75,9 @@ Note: Must be placed within 3 tiles of the R&D Console
 		if(O.origin_tech.len == 0 || O.holographic)
 			to_chat(user, SPAN_NOTICE("You cannot deconstruct this item."))
 			return
+		if(!user.do_skilled(50, SKILL_SCIENCE, src))
+			to_chat(user, SPAN_WARNING("You fumble the loading procedure and drop \the [O]."))
+			return
 		if(!user.unEquip(O, src))
 			return
 		busy = 1

@@ -217,11 +217,17 @@
 
 var/list/mob/living/forced_ambiance_list = new
 
+/area/Exited(atom/movable/A)
+	..()
+	if(istype(A, /mob/living))
+		SEND_SIGNAL(A, COMSIG_EXIT_AREA, src)
+
 /area/Entered(A)
 	..()
 	if(!istype(A,/mob/living))	return
 
 	var/mob/living/L = A
+	SEND_SIGNAL(L, COMSIG_ENTER_AREA, src)
 	if(!L.ckey)	return
 
 	if(!L.lastarea)

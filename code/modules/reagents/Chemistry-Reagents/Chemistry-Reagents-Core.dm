@@ -258,18 +258,17 @@
 				S.extinguish()
 
 	if(istype(L, /mob/living/simple_animal/hostile/scp457))
-		L.adjustBruteLoss(amount * 2)
+		L.adjustBruteLoss(amount * 4)
 		// Water saps the entity's heat directly -- sustained extinguisher
-		// use douses the flames (suppression counterplay). 0.5 heat per
-		// unit: a direct 120-unit extinguisher blast costs him ~60 heat
-		// (half his max), so several sprays force him down through the
-		// fire tiers; the old 0.05 was regen-negligible and felt like
-		// nothing to the crew spraying him.
-		if(istype(L, /mob/living/simple_animal/hostile/scp457))
-			var/mob/living/simple_animal/hostile/scp457/S = L
-			S.ConsumeHeat(amount * 0.5)
-		L.visible_message(SPAN_DANGER("The [L]'s flame sizzles and flickers where the water touches it"), SPAN_DANGER("You are weakend by the water!"))
+		// use douses the flames (suppression counterplay). 1 heat per
+		// unit: a direct 120-unit extinguisher blast costs him his whole
+		// 120 max heat, so a couple of good sprays strip him down through
+		// the fire tiers and start guttering his health.
+		var/mob/living/simple_animal/hostile/scp457/S = L
+		S.ConsumeHeat(amount * 1)
+		L.visible_message(SPAN_DANGER("The [L]'s flame sizzles violently under the water!"), SPAN_DANGER("The water is agony — your flames are being torn away!"))
 		remove_self(amount)
+		return
 
 	if(istype(L))
 		var/needed = L.fire_stacks * 10
