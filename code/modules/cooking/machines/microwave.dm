@@ -166,7 +166,10 @@
 	if (error)
 		to_chat(user, SPAN_WARNING(error))
 		return FALSE
-	return !operating
+	if (operating)
+		to_chat(user, SPAN_WARNING("[src] is still running! Wait for it to finish or stop it first."))
+		return FALSE
+	return TRUE
 
 /obj/machinery/appliance/cooker/microwave/proc/turn_off()
 	if(active_timer_hash)

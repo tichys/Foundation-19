@@ -106,7 +106,7 @@
 			strict_mode = TRUE,
 			fancy = user.client.get_preference_value(/datum/client_preference/fancy_tgui) == GLOB.PREF_YES,
 			assets = list(
-				get_asset_datum(/datum/asset/simple/tgui_v7),
+				get_asset_datum(/datum/asset/simple/tgui_v9),
 			))
 	else
 		window.send_message("ping")
@@ -127,7 +127,11 @@
 		// asset-verify page to confirm. During that window the user can
 		// close the UI (or log out), qdel'ing this datum -- its Destroy
 		// nulls `window`. Re-validate before using it again.
-		user.client.browse_queue_flush()
+		// Cap the wait at 2 seconds: a slow/lossy client must not stall
+		// the server proc (and this window's first paint) for the full
+		// 50-tick ceiling. Unverified assets still land; the client just
+		// re-requests them if genuinely missing.
+		user.client.browse_queue_flush(timeout = 20)
 		if(!window || closing || !user.client)
 			// Same as above: the mob can lose its client (joined, observed,
 			// logged out) and src_object can be qdel'd while we slept.
@@ -287,6 +291,7 @@
 	if(!user || !user.client)
 		return
 	var/list/json_data = list()
+	var/list/tgui_prefs = user.client?.get_tgui_pref_cache()
 	json_data["config"] = list(
 		"title" = title,
 		"status" = status,
@@ -294,23 +299,25 @@
 		"refreshing" = refreshing,
 		// Only config/data/shared survive the frontend reducer -- anything
 		// outside those three keys is dropped, so per-user flags must ride
-		// inside config (see Layout.js light-mode override).
-		"light_mode" = user.client ? (user.client.get_preference_value(/datum/client_preference/tgui_light_mode) == GLOB.PREF_YES) : FALSE,
+		// inside config (see Layout.js light-mode override). client/user
+		// used to be top-level here, which the reducer dropped -- interfaces
+		// reading config.client.ckey then crashed on undefined (OffsitePanel).
+		"client" = list(
+			"ckey" = user.client.ckey,
+			"address" = user.client.address,
+			"computer_id" = user.client.computer_id,
+		),
+		"user" = list(
+			"name" = "[user]",
+			"observer" = isobserver(user),
+		),
+		"light_mode" = tgui_prefs ? tgui_prefs["light_mode"] : FALSE,
 		"font_color" = user.client?.prefs?.tgui_font_color || null,
 		"window" = list(
 			"key" = window_key,
-			"fancy" = user.client ? (user.client.get_preference_value(/datum/client_preference/fancy_tgui) == GLOB.PREF_YES) : FALSE,
-			"locked" = user.client ? (user.client.get_preference_value(/datum/client_preference/lock_tgui) == GLOB.PREF_YES) : FALSE,
+			"fancy" = tgui_prefs ? tgui_prefs["fancy"] : FALSE,
+			"locked" = tgui_prefs ? tgui_prefs["locked"] : FALSE,
 		),
-	)
-	json_data["client"] = list(
-		"ckey" = user.client.ckey,
-		"address" = user.client.address,
-		"computer_id" = user.client.computer_id,
-	)
-	json_data["user"] = list(
-		"name" = "[user]",
-		"observer" = isobserver(user),
 	)
 	var/data = custom_data || with_data && src_object.tgui_data(user)
 	if(data)

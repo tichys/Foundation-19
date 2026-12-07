@@ -189,9 +189,16 @@
 		environment.add_thermal_energy(-removed_heat)
 		if (prob(5) && environment && environment.temperature > T100C)
 			T.visible_message(SPAN_WARNING("The water sizzles as it lands on \the [T]!"))
-	else if(volume >= 10)
-		var/turf/simulated/S = T
-		S.wet_floor(8, TRUE)
+	if(volume >= 2)
+		// Splash fractions from spray particles are small (a 40u particle
+		// lands ~8u per step), so the gate is low and strength scales up.
+		// Wetting is deliberately allowed in hot rooms — water pooling is
+		// SCP-457 counterplay, flash-boil flavor is kept above T100C only.
+		var/duration = min(30 SECONDS, volume * 3 SECONDS)
+		if(volume >= 6)
+			add_wet_floor(T, 2, duration, 15 SECONDS)
+		else
+			add_wet_floor(T, 1, duration, 10 SECONDS)
 
 	// Wet floors are anti-fire terrain: 457's flames cannot spread onto or
 	// be laid on wet tiles (CanSpreadToTurf rejects them). His own chamber
@@ -211,6 +218,14 @@
 				playsound(FL, 'sounds/effects/extinguish.ogg', 50, 1)
 				if(FL.owner)
 					FL.owner.ConsumeHeat(volume * 0.15)
+
+/// Applies a wet_floor component to a turf, reusing an existing one.
+/proc/add_wet_floor(turf/simulated/T, strength, duration_minimum, duration_add)
+	var/datum/component/wet_floor/WF = T.GetComponent(/datum/component/wet_floor)
+	if(WF)
+		WF.add_wet(strength, duration_minimum, duration_add)
+	else
+		T.AddComponent(/datum/component/wet_floor, strength, duration_minimum, duration_add)
 
 /datum/reagent/water/touch_obj(obj/O)
 	if(istype(O, /obj/item/reagent_containers/food/snacks/monkeycube))
@@ -258,18 +273,17 @@
 				S.extinguish()
 
 	if(istype(L, /mob/living/simple_animal/hostile/scp457))
-		L.adjustBruteLoss(amount * 2)
+		L.adjustBruteLoss(amount * 4)
 		// Water saps the entity's heat directly -- sustained extinguisher
-		// use douses the flames (suppression counterplay). 0.5 heat per
-		// unit: a direct 120-unit extinguisher blast costs him ~60 heat
-		// (half his max), so several sprays force him down through the
-		// fire tiers; the old 0.05 was regen-negligible and felt like
-		// nothing to the crew spraying him.
-		if(istype(L, /mob/living/simple_animal/hostile/scp457))
-			var/mob/living/simple_animal/hostile/scp457/S = L
-			S.ConsumeHeat(amount * 0.5)
-		L.visible_message(SPAN_DANGER("The [L]'s flame sizzles and flickers where the water touches it"), SPAN_DANGER("You are weakend by the water!"))
+		// use douses the flames (suppression counterplay). 1 heat per
+		// unit: a direct 120-unit extinguisher blast costs him his whole
+		// 120 max heat, so a couple of good sprays strip him down through
+		// the fire tiers and start guttering his health.
+		var/mob/living/simple_animal/hostile/scp457/S = L
+		S.ConsumeHeat(amount * 1)
+		L.visible_message(SPAN_DANGER("The [L]'s flame sizzles violently under the water!"), SPAN_DANGER("The water is agony — your flames are being torn away!"))
 		remove_self(amount)
+		return
 
 	if(istype(L))
 		var/needed = L.fire_stacks * 10

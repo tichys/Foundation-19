@@ -897,6 +897,15 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/science/aiccore)
+"ajp" = (
+/obj/effect/floor_decal/corner/yellow{
+	dir = 10
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/reswing/robotics)
 "ajs" = (
 /obj/structure/reagent_dispensers/watertank,
 /turf/simulated/floor/tiled/techfloor,
@@ -1219,6 +1228,7 @@
 /obj/effect/floor_decal/corner/keter/border{
 	dir = 9
 	},
+/obj/machinery/rotating_alarm/security_alarm,
 /turf/simulated/floor/tiled/steel_grid,
 /turf/simulated/floor/tiled/steel_grid,
 /area/site53/uhcz/scp939)
@@ -1257,6 +1267,21 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/llcz/scp500)
+"anq" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/structure/catwalk,
+/obj/machinery/atmospherics/pipe/simple/hidden/fuel,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/plating,
+/area/site53/engineering/primaryhallway)
 "ans" = (
 /obj/structure/cable/green{
 	d1 = 4;
@@ -1463,6 +1488,16 @@
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/llcz/dclass/checkpointoverlook)
+"apE" = (
+/obj/machinery/light{
+	dir = 8
+	},
+/obj/effect/floor_decal/corner/brown/border,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/ulcz/hallways)
 "apM" = (
 /obj/effect/floor_decal/corner/paleblue/border{
 	dir = 1
@@ -3533,6 +3568,7 @@
 	d2 = 8;
 	icon_state = "2-8"
 	},
+/obj/machinery/rotating_alarm/security_alarm,
 /turf/simulated/floor/tiled/corner{
 	dir = 4
 	},
@@ -4441,6 +4477,9 @@
 /obj/effect/floor_decal/carpet/green{
 	dir = 9
 	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
 /turf/simulated/floor/carpet/green,
 /area/chapel)
 "aUP" = (
@@ -5089,6 +5128,13 @@
 	},
 /turf/simulated/floor/wood/mahogany,
 /area/site53/uez/sitedirector)
+"bbA" = (
+/obj/effect/floor_decal/corner/euclid/border{
+	dir = 1
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/monotile,
+/area/site53/ulcz/scp082)
 "bbC" = (
 /obj/effect/landmark/start{
 	name = "IT Technician"
@@ -5831,6 +5877,16 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/logistics/Lowercommstower)
+"bjK" = (
+/obj/effect/floor_decal/corner/orange/mono,
+/obj/structure/bed/chair/armchair/brown{
+	dir = 8
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/upper_surface/commstower)
 "bjN" = (
 /obj/effect/floor_decal/corner/red/border{
 	dir = 8
@@ -6350,6 +6406,9 @@
 	d1 = 1;
 	d2 = 4;
 	icon_state = "1-4"
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
 	},
 /turf/simulated/floor/tiled/corner,
 /area/site53/uhcz/scp106containment)
@@ -7531,6 +7590,15 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/dclass/primaryhallway)
+"bBD" = (
+/obj/effect/floor_decal/corner/yellow/border{
+	dir = 6
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/ulcz/scp173)
 "bBL" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -8211,6 +8279,17 @@
 /obj/effect/paint_stripe/blue,
 /turf/simulated/wall/r_titanium,
 /area/site53/uez/sitemanager)
+"bIn" = (
+/obj/structure/cable/green{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/site53/science/aiccore)
 "bIt" = (
 /obj/effect/floor_decal/corner/orange/half{
 	dir = 8
@@ -8330,6 +8409,13 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/science/aicobservation)
+"bJn" = (
+/obj/effect/floor_decal/corner/brown/mono,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/lowertrams/brownline)
 "bJq" = (
 /obj/structure/bed/chair/office/comfy/brown{
 	dir = 1
@@ -8591,6 +8677,14 @@
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/uez/hallway)
+"bLP" = (
+/obj/structure/catwalk,
+/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
+	dir = 8
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/plating,
+/area/site53/engineering/primaryhallway)
 "bLS" = (
 /obj/machinery/light{
 	dir = 8
@@ -8604,6 +8698,7 @@
 /obj/structure/sign/memnetic{
 	pixel_x = -32
 	},
+/obj/machinery/rotating_alarm/security_alarm,
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/uhcz/hallways)
 "bLZ" = (
@@ -8740,6 +8835,9 @@
 "bNl" = (
 /obj/structure/bed/chair/padded/black{
 	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
 	},
 /turf/simulated/floor/wood/ebony,
 /area/site53/lhcz/hczguardgear)
@@ -9160,6 +9258,18 @@
 /obj/structure/flora/ausbushes/fullgrass,
 /turf/simulated/floor/exoplanet/grass,
 /area/site53/uez/hallway)
+"bRg" = (
+/obj/effect/floor_decal/corner/brown/border{
+	dir = 5
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/corner{
+	dir = 4
+	},
+/area/site53/lowertrams/hub)
 "bRr" = (
 /obj/structure/disposalpipe/segment,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -9288,6 +9398,13 @@
 /obj/effect/decal/cleanable/blood,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/logistics/logistics)
+"bSE" = (
+/obj/effect/floor_decal/corner/beige/border,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/uez/bridge)
 "bSM" = (
 /obj/structure/ladder/up,
 /turf/simulated/floor/plating,
@@ -9388,6 +9505,9 @@
 	},
 /obj/effect/floor_decal/corner/euclid/border{
 	dir = 6
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/ulcz/scp082/observation)
@@ -11153,6 +11273,13 @@
 /obj/structure/table/steel_reinforced,
 /turf/simulated/floor/tiled/white,
 /area/site53/medical/equipstorage)
+"cmT" = (
+/obj/machinery/atmospherics/pipe/simple/visible/black{
+	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/monotile,
+/area/site53/engineering/atmos)
 "cmX" = (
 /obj/structure/cable{
 	d1 = 4;
@@ -12370,6 +12497,12 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/lhcz/scp1102room)
+"czl" = (
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/llcz/dclass/primaryhallway)
 "czm" = (
 /obj/effect/floor_decal/corner/grey/border{
 	dir = 1
@@ -12843,6 +12976,9 @@
 /obj/machinery/light{
 	dir = 8
 	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
 /turf/simulated/floor/wood,
 /area/site53/medical/equipstorage)
 "cEm" = (
@@ -12913,6 +13049,24 @@
 	},
 /turf/simulated/floor,
 /area/site53/uhcz/securitypost)
+"cEP" = (
+/obj/structure/cable{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/structure/catwalk,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/plating,
+/area/site53/engineering/primaryhallway)
 "cER" = (
 /turf/simulated/open,
 /area/site53/surface/surface/west)
@@ -13366,6 +13520,13 @@
 /obj/machinery/light/small/red,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/surface/bunker)
+"cKJ" = (
+/obj/effect/floor_decal/corner/keter/mono,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/uhcz/scp457containment)
 "cKL" = (
 /obj/structure/cable{
 	d1 = 1;
@@ -13818,6 +13979,18 @@
 	},
 /turf/simulated/open,
 /area/site53/surface/surface/west)
+"cOx" = (
+/obj/structure/cable/green{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/effect/floor_decal/corner/red/border,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/llcz/checkequip)
 "cOQ" = (
 /obj/effect/floor_decal/corner/paleblue/border,
 /turf/simulated/floor/tiled/white/monotile,
@@ -15082,6 +15255,13 @@
 	},
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/medical/exam_room)
+"dad" = (
+/obj/effect/floor_decal/corner/research/border,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white,
+/area/site53/reswing/xenobiology)
 "dag" = (
 /obj/machinery/door/airlock/civilian{
 	name = "Administrative Bunker Restroom"
@@ -15255,6 +15435,10 @@
 /obj/effect/floor_decal/corner/b_green/border,
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/lowertrams/janitoroffice)
+"dcF" = (
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/llcz/dclass/primaryhallway)
 "dcG" = (
 /obj/effect/floor_decal/corner/brown/border{
 	dir = 8
@@ -15486,6 +15670,19 @@
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/tiled,
 /area/site53/engineering/sleeproom)
+"deL" = (
+/obj/structure/bed/chair/wheelchair{
+	dir = 8
+	},
+/obj/effect/floor_decal/corner/lime/border{
+	dir = 4
+	},
+/obj/effect/floor_decal/industrial/outline/grey,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/white/vertical,
+/area/site53/medical/exam_room)
 "deU" = (
 /obj/structure/fuel_port,
 /turf/simulated/wall/r_wall/prepainted,
@@ -15769,6 +15966,18 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/engineering/engine_smes)
+"dhL" = (
+/obj/effect/floor_decal/corner/brown/border{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 5
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/monotile/white,
+/area/site53/ulcz/hallways)
 "dhW" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
@@ -16142,6 +16351,9 @@
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/science/aiccore)
@@ -16998,6 +17210,9 @@
 	d2 = 4;
 	icon_state = "2-4"
 	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/uez/hallway)
 "duB" = (
@@ -17156,6 +17371,9 @@
 /obj/effect/floor_decal/corner/red/border,
 /obj/effect/floor_decal/corner/euclid/bordercorner{
 	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/uhcz/hallways)
@@ -17353,6 +17571,13 @@
 /obj/effect/floor_decal/corner/keter/border,
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/uhcz/hallways)
+"dxE" = (
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/lowertrams/restaurantkitchenarea)
 "dxN" = (
 /obj/structure/table/standard,
 /obj/effect/floor_decal/corner/red/border{
@@ -17675,6 +17900,13 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/checkequip)
+"dBO" = (
+/obj/effect/floor_decal/corner/brown/bordercorner,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/ulcz/hallways)
 "dBV" = (
 /obj/structure/closet,
 /obj/effect/floor_decal/corner/red/diagonal,
@@ -17938,6 +18170,15 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/ulcz/hallways)
+"dEX" = (
+/obj/effect/floor_decal/corner/yellow{
+	dir = 6
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark,
+/area/site53/engineering/primaryhallway)
 "dFd" = (
 /obj/machinery/camera/network/entrance,
 /obj/machinery/cooker/candy,
@@ -19356,6 +19597,9 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/effect/floor_decal/corner/b_green/diagonal,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "dST" = (
@@ -20051,6 +20295,18 @@
 	},
 /turf/simulated/floor/tiled/horizontal,
 /area/site53/uhcz/scp106containment)
+"dYO" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 8
+	},
+/obj/structure/bed/chair{
+	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark/vertical,
+/area/site53/uhcz/securitypost)
 "dYP" = (
 /obj/structure/table/standard,
 /obj/item/clothing/glasses/science,
@@ -20336,6 +20592,26 @@
 /obj/machinery/papershredder,
 /turf/simulated/floor/wood/maple,
 /area/site53/uez/medicaldirector)
+"ebR" = (
+/obj/structure/table/rack,
+/obj/item/ammo_magazine/scp/saiga12/rubbershot,
+/obj/item/ammo_magazine/scp/saiga12/rubbershot,
+/obj/item/ammo_magazine/scp/saiga12/rubbershot,
+/obj/item/ammo_magazine/scp/saiga12/rubbershot,
+/obj/item/ammo_magazine/scp/saiga12/beanbag,
+/obj/item/ammo_magazine/scp/saiga12/beanbag,
+/obj/item/ammo_magazine/scp/saiga12/beanbag,
+/obj/item/ammo_magazine/scp/saiga12/beanbag,
+/obj/item/ammo_magazine/box/beanbag,
+/obj/item/ammo_magazine/box/beanbag,
+/obj/item/ammo_magazine/box/rubbershot,
+/obj/item/ammo_magazine/box/rubbershot,
+/obj/effect/floor_decal/corner/red/mono,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/uez/armory)
 "ebS" = (
 /obj/structure/cable{
 	d1 = 1;
@@ -20419,6 +20695,18 @@
 /obj/effect/floor_decal/corner/black/mono,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/dclass/medicalpost/morgue)
+"ecC" = (
+/obj/effect/floor_decal/carpet/green{
+	dir = 4
+	},
+/obj/effect/floor_decal/carpet/green{
+	dir = 8
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/carpet/green,
+/area/chapel)
 "ecF" = (
 /obj/effect/floor_decal/corner/grey/border{
 	dir = 4
@@ -20433,6 +20721,15 @@
 /obj/machinery/atmospherics/pipe/manifold4w/visible/red,
 /turf/simulated/floor/reinforced/airless,
 /area/vacant/prototype/engine)
+"ecN" = (
+/obj/effect/floor_decal/corner/euclid/border{
+	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/ulcz/scp082)
 "ecO" = (
 /obj/structure/window/reinforced{
 	dir = 1
@@ -22161,6 +22458,15 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/ulcz/scp151)
+"ewt" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 8
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/upper_surface/breachshelter)
 "eww" = (
 /obj/structure/flora/pottedplant/minitree,
 /obj/effect/floor_decal/corner/yellow/border{
@@ -22407,6 +22713,16 @@
 /obj/effect/floor_decal/corner/keter/mono,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/lhcz/scp035room)
+"ezA" = (
+/obj/machinery/light{
+	dir = 4
+	},
+/obj/effect/floor_decal/corner/red/border{
+	dir = 1
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/uhcz/hallways)
 "ezI" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -22566,6 +22882,18 @@
 /obj/structure/window/phoronreinforced,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/uhcz/scp8containment)
+"eBo" = (
+/obj/effect/floor_decal/corner/lightgrey/bordercorner{
+	dir = 8
+	},
+/obj/effect/floor_decal/corner/safe/bordercorner{
+	dir = 1
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/ulcz/hallways)
 "eBp" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -22741,6 +23069,13 @@
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/uhcz/hallways)
+"eDc" = (
+/obj/effect/floor_decal/corner/yellow/border{
+	dir = 5
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/monotile/white,
+/area/site53/ulcz/scp173)
 "eDi" = (
 /obj/structure/closet/crate/bin,
 /obj/machinery/status_display{
@@ -22831,6 +23166,15 @@
 /obj/structure/lattice,
 /turf/simulated/open,
 /area/site53/uhcz/scp106maintup)
+"eEp" = (
+/obj/effect/floor_decal/corner/brown/border{
+	dir = 6
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/ulcz/hallways)
 "eEv" = (
 /obj/effect/floor_decal/corner/yellow{
 	dir = 1
@@ -23240,6 +23584,13 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/uhcz/scp106parts)
+"eIy" = (
+/obj/effect/floor_decal/corner/black/full,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark,
+/area/site53/lhcz/hczguardgear)
 "eIz" = (
 /obj/effect/wallframe_spawn/reinforced,
 /turf/simulated/floor,
@@ -23329,6 +23680,18 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uez/hallway)
+"eKf" = (
+/obj/structure/cable{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/effect/floor_decal/corner/orange/border,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/entrancezone/hallway)
 "eKg" = (
 /obj/effect/floor_decal/corner/paleblue/diagonal,
 /obj/machinery/optable,
@@ -23575,6 +23938,16 @@
 	temperature = 80
 	},
 /area/site53/upper_surface/serverfarminterior)
+"eMR" = (
+/obj/structure/table/standard,
+/obj/effect/floor_decal/corner/research/border{
+	dir = 8
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/reswing/lowres/xenobotany)
 "eMV" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -23784,6 +24157,15 @@
 /obj/structure/window/basic/full,
 /turf/simulated/floor/grass,
 /area/site53/uez/hallway)
+"ePf" = (
+/obj/effect/floor_decal/spline/plain/yellow{
+	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark/vertical,
+/area/site53/logistics/logistics)
 "ePo" = (
 /obj/structure/cable{
 	d1 = 1;
@@ -23859,6 +24241,13 @@
 /obj/structure/flora/pottedplant/floorleaf,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/entrance_checkpoint)
+"eQa" = (
+/obj/effect/floor_decal/corner/red/diagonal,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark,
+/area/site53/engineering/lowernukeladders)
 "eQd" = (
 /obj/machinery/door/airlock/highsecurity{
 	name = "SCP-895 Containment Chamber Access";
@@ -23931,6 +24320,9 @@
 /obj/structure/filingcabinet,
 /obj/machinery/light{
 	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/site53/ulcz/humanoidcontainment)
@@ -24089,6 +24481,9 @@
 /obj/effect/floor_decal/corner/red/border{
 	dir = 10
 	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/white/corner,
 /area/site53/lhcz/scp049containment)
 "eSa" = (
@@ -24166,6 +24561,9 @@
 	},
 /obj/effect/floor_decal/corner/research/border{
 	dir = 5
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/reswing/lowres/Lowerresearchwing)
@@ -25582,6 +25980,17 @@
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/reswing/researchwing)
+"fhN" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 6
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/corner{
+	dir = 1
+	},
+/area/site53/uez/equipmentroom)
 "fhS" = (
 /obj/effect/floor_decal/chapel{
 	dir = 4
@@ -26550,6 +26959,13 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/science/aicobservation)
+"frP" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 1
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/uhcz/hallways)
 "fse" = (
 /obj/structure/filingcabinet{
 	pixel_x = -10
@@ -27633,6 +28049,7 @@
 /obj/effect/floor_decal/corner/red/bordercorner{
 	dir = 4
 	},
+/obj/machinery/rotating_alarm/security_alarm,
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/uez/equipmentroom)
 "fDX" = (
@@ -28017,6 +28434,13 @@
 /obj/effect/floor_decal/corner/red/border,
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/uhcz/scp8containment)
+"fHy" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 1
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/lhcz/hallway)
 "fHA" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/yellow,
 /turf/simulated/floor/tiled/white/monotile,
@@ -28764,6 +29188,9 @@
 /obj/machinery/atmospherics/pipe/simple/visible/fuel{
 	dir = 5
 	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/atmos)
 "fOr" = (
@@ -28925,6 +29352,9 @@
 	},
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/reswing/researchwing)
 "fPw" = (
@@ -29480,6 +29910,15 @@
 /obj/structure/flora/ausbushes/brflowers,
 /turf/simulated/floor/exoplanet/grass,
 /area/site53/surface/surface/east)
+"fVf" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/vertical,
+/area/site53/uhcz/securitypost)
 "fVh" = (
 /obj/effect/floor_decal/corner/red/border{
 	dir = 1
@@ -30120,6 +30559,12 @@
 	},
 /turf/simulated/floor/tiled/white/vertical,
 /area/site53/medical/infirmary)
+"gbr" = (
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/steel_grid,
+/area/site53/ulcz/humanoidcontainment)
 "gbv" = (
 /obj/effect/floor_decal/corner/orange/border{
 	dir = 10
@@ -30847,6 +31292,15 @@
 	},
 /turf/simulated/floor/tiled/horizontal,
 /area/site53/logistics/logistics)
+"gjz" = (
+/obj/effect/floor_decal/corner/yellow/border{
+	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/monotile/white,
+/area/site53/ulcz/scp173)
 "gjF" = (
 /obj/effect/floor_decal/corner/keter/border{
 	dir = 8
@@ -32040,6 +32494,15 @@
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plating,
 /area/site53/engineering/breakroom)
+"gwy" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 6
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/upper_surface/breachshelter)
 "gwE" = (
 /obj/machinery/light{
 	dir = 8
@@ -32330,6 +32793,12 @@
 	},
 /turf/simulated/floor,
 /area/site53/uez/hallway)
+"gzM" = (
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/wood/ebony,
+/area/site53/entrancezone/hallway)
 "gzN" = (
 /obj/structure/flora/ausbushes/ppflowers,
 /turf/simulated/floor/exoplanet/grass,
@@ -32833,6 +33302,15 @@
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted/e9,
 /turf/simulated/floor/tiled/dark/corner,
 /area/site53/uhcz/commanderoffice)
+"gFg" = (
+/obj/effect/floor_decal/corner/yellow{
+	dir = 10
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled,
+/area/site53/reswing/roboticsupr)
 "gFi" = (
 /obj/item/organ/internal/heart,
 /obj/effect/decal/cleanable/blood/splatter,
@@ -33282,6 +33760,9 @@
 "gKC" = (
 /obj/effect/floor_decal/corner/green/border,
 /obj/structure/closet/crate/bin,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/upper_surface/breachshelter)
 "gKF" = (
@@ -34327,6 +34808,20 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/vacant/prototype/control)
+"gUv" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 8
+	},
+/obj/structure/cable/green{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark/vertical,
+/area/site53/uez/equipmentroom)
 "gUw" = (
 /obj/machinery/light{
 	dir = 8
@@ -35144,6 +35639,23 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/llcz/dclass/primaryhallway)
+"haY" = (
+/obj/structure/cable/green{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/site53/science/aicobservation)
 "hbb" = (
 /obj/effect/paint_stripe/red,
 /obj/structure/disposalpipe/segment,
@@ -35407,6 +35919,9 @@
 "hen" = (
 /obj/effect/floor_decal/corner/red/border{
 	dir = 5
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/upper_surface/breachshelter)
@@ -35811,6 +36326,10 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/medical/mentalhealth/isolation)
+"hhp" = (
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/steel_grid,
+/area/site53/uhcz/hallways)
 "hhs" = (
 /obj/structure/barricade,
 /turf/simulated/floor/exoplanet/snow,
@@ -36243,6 +36762,16 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/medical/equipstorage)
+"hlj" = (
+/obj/effect/floor_decal/corner/blue/border{
+	dir = 4;
+	icon_state = "bordercolor"
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/vertical,
+/area/site53/uez/hallway)
 "hll" = (
 /obj/effect/paint_stripe/orange,
 /obj/machinery/smartfridge/chemistry{
@@ -36884,6 +37413,19 @@
 /obj/effect/paint_stripe/gray,
 /turf/simulated/wall/r_wall/prepainted,
 /area/site53/llcz/scp529)
+"hsd" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/site53/upper_surface/serverfarmtunnel)
 "hse" = (
 /obj/structure/railing/mapped{
 	dir = 4
@@ -37301,6 +37843,9 @@
 	},
 /obj/structure/table/reinforced,
 /obj/item/boombox,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/uez/equipmentroom)
 "hwE" = (
@@ -38078,6 +38623,9 @@
 /obj/effect/floor_decal/corner/red/border{
 	dir = 5
 	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
 /turf/simulated/floor/tiled/white/corner{
 	dir = 4
 	},
@@ -38381,6 +38929,7 @@
 /obj/effect/floor_decal/corner/green/border{
 	dir = 1
 	},
+/obj/machinery/rotating_alarm/security_alarm,
 /turf/simulated/floor/tiled/monotile,
 /area/chapel)
 "hJm" = (
@@ -38465,6 +39014,13 @@
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/reswing/robotics)
+"hJP" = (
+/obj/effect/floor_decal/corner/green/border,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/chapel)
 "hJT" = (
 /obj/structure/filingcabinet/wallcabinet{
 	pixel_y = 32
@@ -38548,6 +39104,7 @@
 /obj/effect/floor_decal/corner/red/border{
 	dir = 1
 	},
+/obj/machinery/rotating_alarm/security_alarm,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/entrance_checkpoint)
 "hKB" = (
@@ -39560,6 +40117,9 @@
 /obj/machinery/atmospherics/pipe/simple/visible/cyan,
 /obj/effect/floor_decal/corner/research{
 	dir = 6
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/reswing/lowres/Anomaly)
@@ -40588,6 +41148,15 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/scp263research)
+"iiC" = (
+/obj/effect/floor_decal/corner/yellow{
+	dir = 9
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark,
+/area/site53/engineering/primaryhallway)
 "iiF" = (
 /obj/structure/catwalk,
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
@@ -41902,6 +42471,13 @@
 	},
 /turf/simulated/floor/tiled/white,
 /area/site53/reswing/researchanddevelopment)
+"iwZ" = (
+/obj/effect/floor_decal/corner/yellow{
+	dir = 5
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/dark,
+/area/site53/engineering/primaryhallway)
 "ixk" = (
 /obj/effect/floor_decal/industrial/warning{
 	dir = 1
@@ -41969,6 +42545,9 @@
 	pixel_x = -32
 	},
 /obj/effect/floor_decal/corner/keter/bordercorner{
+	dir = 1
+	},
+/obj/machinery/rotating_alarm/security_alarm{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
@@ -42615,6 +43194,13 @@
 	},
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/medical/infirmary)
+"iFw" = (
+/obj/effect/floor_decal/corner/research/border,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/reswing/lowres/Lowerresearchwing)
 "iFC" = (
 /obj/effect/floor_decal/corner/red/border,
 /turf/simulated/floor/tiled/dark/horizontal,
@@ -43780,7 +44366,6 @@
 	name = "north bump";
 	pixel_y = 24
 	},
-/obj/structure/closet/crate/bin,
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 4
 	},
@@ -44531,6 +45116,15 @@
 /mob/living/simple_animal/hostile/retaliate/scp1507,
 /turf/simulated/floor/snow,
 /area/site53/uhcz/scp1507containment)
+"iWQ" = (
+/obj/effect/floor_decal/corner/grey/border{
+	dir = 8
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/monotile/white,
+/area/site53/ulcz/hallways)
 "iWZ" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -44901,6 +45495,9 @@
 	pixel_x = -32
 	},
 /obj/effect/floor_decal/corner/euclid/bordercorner{
+	dir = 1
+	},
+/obj/machinery/rotating_alarm/security_alarm{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
@@ -45285,6 +45882,12 @@
 /obj/structure/reagent_dispensers/watertank,
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/ulcz/scp173)
+"jfX" = (
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/site53/science/aiccore)
 "jgn" = (
 /obj/effect/floor_decal/corner/red/border,
 /obj/effect/floor_decal/industrial/outline/yellow,
@@ -45457,6 +46060,7 @@
 /obj/effect/floor_decal/corner/red/border{
 	dir = 1
 	},
+/obj/machinery/rotating_alarm/security_alarm,
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/lhcz/hallway)
 "jij" = (
@@ -45914,6 +46518,9 @@
 /obj/effect/floor_decal/corner/yellow{
 	dir = 10
 	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/storage)
 "jnf" = (
@@ -45967,6 +46574,7 @@
 /obj/structure/table/rack/shelf,
 /obj/item/storage/firstaid/combat,
 /obj/item/storage/firstaid/combat,
+/obj/machinery/rotating_alarm/security_alarm,
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/uez/equipmentroom)
 "jnJ" = (
@@ -47249,6 +47857,9 @@
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
 	dir = 1
 	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/engineering/primaryhallway)
 "jAR" = (
@@ -48123,6 +48734,13 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/logistics/logistics)
+"jIA" = (
+/obj/effect/floor_decal/corner/red/border,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/uhcz/hallways)
 "jIJ" = (
 /obj/structure/table/standard,
 /obj/item/storage/fancy/cigarettes/case,
@@ -48341,6 +48959,18 @@
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/engineering/maintenance/maintenancetunnel)
+"jLx" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 10
+	},
+/obj/machinery/status_display{
+	pixel_y = -32
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark/corner,
+/area/site53/uhcz/hallways)
 "jLy" = (
 /obj/effect/floor_decal/corner/euclid/border{
 	dir = 1
@@ -48754,6 +49384,13 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel,
 /turf/simulated/floor/tiled/dark,
 /area/site53/engineering/primaryhallway)
+"jPR" = (
+/obj/effect/floor_decal/corner/euclid/border,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/ulcz/scp082/observation)
 "jPS" = (
 /obj/structure/cable/green,
 /obj/machinery/power/apc{
@@ -48992,6 +49629,9 @@
 /obj/machinery/firealarm{
 	dir = 8;
 	pixel_x = -24
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/engineering/controlroom)
@@ -49543,6 +50183,12 @@
 	},
 /turf/simulated/floor/tiled/white/vertical,
 /area/site53/uhcz/scp8containment)
+"jWp" = (
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/techfloor,
+/area/site53/engineering/engine_smes)
 "jWs" = (
 /obj/structure/chair/sofa/corp/right,
 /obj/effect/landmark/start{
@@ -50979,6 +51625,12 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/locker_room)
+"klm" = (
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/carpet/blue2,
+/area/site53/uez/senioragentoffice)
 "klu" = (
 /obj/effect/floor_decal/industrial/warning/corner{
 	dir = 4
@@ -51077,6 +51729,12 @@
 	},
 /turf/simulated/wall/r_titanium,
 /area/site53/lhcz/scp049containment)
+"kmr" = (
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/site53/science/aicobservation)
 "kms" = (
 /obj/machinery/computer/operating,
 /obj/machinery/light{
@@ -52140,6 +52798,24 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/dclass/medicalpost/surgery)
+"kwY" = (
+/obj/effect/floor_decal/corner/brown/border,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/structure/cable{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/horizontal,
+/area/site53/logistics/logistics)
 "kxg" = (
 /obj/structure/table/rack,
 /obj/effect/floor_decal/corner/orange/border{
@@ -53316,6 +53992,15 @@
 	},
 /turf/simulated/floor,
 /area/site53/engineering/maintenance/lowerselfdestruct)
+"kIH" = (
+/obj/effect/floor_decal/corner/paleblue/border{
+	dir = 8
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white/vertical,
+/area/site53/medical/infirmary)
 "kIK" = (
 /obj/effect/floor_decal/corner/red/border{
 	dir = 4
@@ -53533,6 +54218,15 @@
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/uhcz/securitypost)
+"kLu" = (
+/obj/effect/floor_decal/corner/brown/border{
+	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/ulcz/hallways)
 "kLz" = (
 /obj/structure/cable/green{
 	d1 = 2;
@@ -53697,6 +54391,15 @@
 	},
 /turf/simulated/floor/plating,
 /area/site53/upper_surface/commstower)
+"kNz" = (
+/obj/effect/floor_decal/corner/brown/border{
+	dir = 10
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/ulcz/hallways)
 "kNA" = (
 /obj/structure/cable{
 	d1 = 1;
@@ -54307,6 +55010,7 @@
 /obj/effect/floor_decal/corner/safe/bordercorner{
 	dir = 8
 	},
+/obj/machinery/rotating_alarm/security_alarm,
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/lhcz/hallway)
 "kTr" = (
@@ -54487,6 +55191,12 @@
 /obj/structure/curtain/open,
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uhcz/scp096)
+"kVi" = (
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/wood/walnut,
+/area/site53/logistics/logistics)
 "kVj" = (
 /obj/effect/paint_stripe/blue,
 /turf/simulated/wall/r_titanium,
@@ -54593,6 +55303,7 @@
 /obj/effect/floor_decal/corner/grey/border{
 	dir = 1
 	},
+/obj/machinery/rotating_alarm/security_alarm,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/ulcz/office)
 "kVZ" = (
@@ -57582,6 +58293,10 @@
 /obj/structure/table/reinforced,
 /turf/simulated/floor/tiled/steel_grid,
 /area/site53/ulcz/humanoidcontainment)
+"lDj" = (
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/blackgrid,
+/area/site53/engineering/selfdestruct)
 "lDl" = (
 /obj/effect/floor_decal/corner/orange/border{
 	dir = 4
@@ -58144,6 +58859,9 @@
 "lIw" = (
 /obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
 /obj/structure/table/woodentable_reinforced/mahogany,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
 /turf/simulated/floor/wood/mahogany,
 /area/site53/uez/sitemanager)
 "lIG" = (
@@ -58919,6 +59637,7 @@
 /area/site53/ulcz/hallways)
 "lQA" = (
 /obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/rotating_alarm/security_alarm,
 /turf/simulated/floor/blackgrid,
 /area/site53/engineering/selfdestruct)
 "lQG" = (
@@ -59739,6 +60458,18 @@
 	},
 /turf/simulated/floor/tiled/white,
 /area/site53/llcz/dclass/primaryhallway)
+"mad" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 1
+	},
+/obj/structure/cable/green{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/uez/equipmentroom)
 "maj" = (
 /obj/item/clothing/gloves/thick/botany,
 /obj/item/material/hatchet,
@@ -59963,6 +60694,13 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/scp529)
+"mch" = (
+/obj/effect/floor_decal/corner/brown/border{
+	dir = 5
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/monotile/white,
+/area/site53/ulcz/hallways)
 "mcm" = (
 /obj/structure/cable/green{
 	d1 = 4;
@@ -62254,6 +62992,15 @@
 /obj/structure/reagent_dispensers/water_cooler,
 /turf/simulated/floor/tiled/white,
 /area/site53/surface/bunker)
+"mAF" = (
+/obj/effect/floor_decal/corner/blue/border{
+	dir = 8
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark/vertical,
+/area/site53/uez/hallway)
 "mAL" = (
 /obj/effect/floor_decal/corner/keter/border{
 	dir = 8
@@ -62768,6 +63515,11 @@
 /obj/effect/floor_decal/corner/grey/diagonal,
 /turf/simulated/floor/tiled/white,
 /area/site53/llcz/dclass/primaryhallway)
+"mEW" = (
+/obj/effect/floor_decal/corner/red/mono,
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/monotile,
+/area/site53/lowertrams/redline)
 "mFe" = (
 /obj/item/stool,
 /obj/effect/landmark/start{
@@ -63761,6 +64513,15 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/llcz/dclass/checkpointoverlook)
+"mOS" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/upper_surface/breachshelter)
 "mOX" = (
 /obj/machinery/button/alternate/door/bolts{
 	dir = 4;
@@ -64266,6 +65027,9 @@
 	d2 = 8;
 	icon_state = "1-8"
 	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/corner{
 	dir = 1
 	},
@@ -64533,6 +65297,7 @@
 	d2 = 4;
 	icon_state = "2-4"
 	},
+/obj/machinery/rotating_alarm/security_alarm,
 /turf/simulated/floor/tiled/corner{
 	dir = 8
 	},
@@ -65144,6 +65909,12 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/maintenance/surfacewest)
+"ncA" = (
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/wood/mahogany,
+/area/site53/uez/sitemanager)
 "ncD" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -65186,6 +65957,18 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/storage)
+"ncW" = (
+/obj/effect/floor_decal/corner/red/border,
+/obj/structure/cable/green{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/uez/equipmentroom)
 "ndb" = (
 /obj/effect/floor_decal/corner/paleblue/border{
 	dir = 4
@@ -65390,6 +66173,16 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/entrancezone/hallway)
+"nfX" = (
+/obj/effect/floor_decal/corner/red/border,
+/obj/machinery/light{
+	dir = 8
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/uhcz/hallways)
 "ngv" = (
 /obj/effect/floor_decal/corner/red/border{
 	dir = 8
@@ -65519,6 +66312,9 @@
 	pixel_y = 3
 	},
 /obj/effect/floor_decal/corner/red/mono,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uez/probequipmentroom)
 "nid" = (
@@ -65764,6 +66560,10 @@
 /obj/effect/paint_stripe/yellow,
 /turf/simulated/wall/r_wall/prepainted,
 /area/site53/engineering/biosupplies)
+"nkz" = (
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/techmaint,
+/area/site53/science/aiccore)
 "nkB" = (
 /obj/structure/table/standard,
 /obj/machinery/reagent_temperature/cooler,
@@ -66437,6 +67237,9 @@
 /obj/effect/floor_decal/corner/research/border{
 	dir = 8
 	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/reswing/lowres/xenoarchaeology)
 "nrc" = (
@@ -66609,6 +67412,7 @@
 	},
 /obj/machinery/space_heater,
 /obj/effect/floor_decal/industrial/outline/yellow,
+/obj/machinery/rotating_alarm/security_alarm,
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/engineering/controlroom)
 "nsZ" = (
@@ -66668,6 +67472,9 @@
 /obj/machinery/light{
 	dir = 1
 	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 8
 	},
@@ -66693,6 +67500,16 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/llcz/dclass/primaryhallway)
+"ntF" = (
+/obj/effect/floor_decal/corner/yellow{
+	dir = 5
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
+	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/dark,
+/area/site53/engineering/primaryhallway)
 "ntG" = (
 /obj/structure/cable/green{
 	d1 = 4;
@@ -66899,6 +67716,15 @@
 /obj/effect/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/ulcz/scp216)
+"nvA" = (
+/obj/effect/floor_decal/corner/brown/border{
+	dir = 8
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/ulcz/hallways)
 "nvJ" = (
 /obj/effect/floor_decal/corner/orange/bordercorner,
 /obj/effect/floor_decal/corner/orange/bordercorner{
@@ -67432,6 +68258,9 @@
 	pixel_y = 4
 	},
 /obj/item/device/toner,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/entrancezone/securitypost)
 "nBi" = (
@@ -68865,6 +69694,15 @@
 	},
 /turf/simulated/floor/tiled/dark/corner,
 /area/site53/uez/probequipmentroom)
+"nTm" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/llcz/entrance_checkpoint)
 "nTn" = (
 /obj/effect/shuttle_landmark/supply/station,
 /turf/simulated/floor/exoplanet/concrete,
@@ -69387,6 +70225,13 @@
 /obj/effect/floor_decal/corner/black/mono,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/dclass/medicalpost/morgue)
+"nYK" = (
+/obj/effect/floor_decal/corner/paleblue/border{
+	dir = 1
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/white/horizontal,
+/area/site53/medical/infirmary)
 "nYO" = (
 /obj/structure/flora/ausbushes/pointybush,
 /turf/simulated/floor/exoplanet/snow,
@@ -69526,6 +70371,17 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plating,
 /area/site53/engineering/primaryhallway)
+"oaf" = (
+/obj/effect/floor_decal/corner/euclid/border{
+	dir = 9
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white/corner{
+	dir = 8
+	},
+/area/site53/lhcz/scp049containment)
 "oah" = (
 /obj/structure/table/woodentable/mahogany,
 /obj/machinery/photocopier{
@@ -69806,6 +70662,12 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uez/commandpanicbunker)
+"oej" = (
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/steel_grid,
+/area/site53/ulcz/humanoidcontainment)
 "oem" = (
 /obj/effect/floor_decal/corner/orange/half{
 	dir = 1
@@ -71087,6 +71949,13 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/lowertrams/janitoroffice)
+"otn" = (
+/obj/effect/floor_decal/corner/research/border{
+	dir = 1
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/reswing/researchwing)
 "otv" = (
 /obj/effect/floor_decal/corner/red/border{
 	dir = 8
@@ -71209,6 +72078,16 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/entrance_checkpoint)
+"ouV" = (
+/obj/effect/floor_decal/corner/orange/mono,
+/obj/structure/bed/chair/armchair/brown{
+	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/upper_surface/commstower)
 "ova" = (
 /obj/machinery/atmospherics/pipe/manifold/hidden{
 	dir = 8
@@ -71766,6 +72645,15 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/lhcz/scp035room)
+"oBn" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/vertical,
+/area/site53/lhcz/hallway)
 "oBs" = (
 /obj/effect/floor_decal/corner/research/border{
 	dir = 8
@@ -72542,6 +73430,7 @@
 /obj/structure/bed/chair/padded/blue{
 	dir = 4
 	},
+/obj/machinery/rotating_alarm/security_alarm,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uez/hallway)
 "oJV" = (
@@ -73164,10 +74053,23 @@
 /obj/effect/floor_decal/corner/red/border{
 	dir = 6
 	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/white/corner{
 	dir = 1
 	},
 /area/site53/lhcz/scp049containment)
+"oQl" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 1
+	},
+/obj/machinery/light{
+	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/uhcz/hallways)
 "oQn" = (
 /obj/machinery/door/airlock/glass/civilian{
 	name = "CDCZ Canteen"
@@ -74500,6 +75402,7 @@
 /obj/item/ammo_magazine/box/rubbershot,
 /obj/item/ammo_magazine/box/rubbershot,
 /obj/effect/floor_decal/corner/red/mono,
+/obj/machinery/rotating_alarm/security_alarm,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uez/armory)
 "pdB" = (
@@ -75210,6 +76113,13 @@
 	},
 /turf/simulated/floor/plating,
 /area/vacant/prototype/engine)
+"pjc" = (
+/obj/effect/floor_decal/corner/orange/mono,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/upper_surface/commstower)
 "pjd" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -75873,6 +76783,7 @@
 	},
 /obj/machinery/recharge_station,
 /obj/effect/floor_decal/industrial/outline/yellow,
+/obj/machinery/rotating_alarm/security_alarm,
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/uhcz/hallways)
 "prf" = (
@@ -76041,6 +76952,12 @@
 /obj/machinery/atmospherics/pipe/simple/visible/cyan,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/reswing/lowres/Anomaly)
+"ptF" = (
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/llcz/dclass/primaryhallway)
 "ptJ" = (
 /obj/effect/floor_decal/corner/paleblue/half{
 	dir = 8
@@ -76242,7 +77159,7 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/logistics/understorage)
 "pvS" = (
-/obj/machinery/light{
+/obj/machinery/light/small/red{
 	dir = 4
 	},
 /mob/living/simple_animal/hostile/scp939,
@@ -76342,6 +77259,15 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uhcz/scp8containment)
+"pxs" = (
+/obj/effect/floor_decal/corner/blue/border{
+	dir = 8
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/llcz/dclass/medicalpost)
 "pxy" = (
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/reswing/lowres/Lowerresearchwing)
@@ -76800,6 +77726,15 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/scp263research)
+"pBB" = (
+/obj/effect/floor_decal/corner/paleblue/border{
+	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/white/vertical,
+/area/site53/medical/infirmary)
 "pBV" = (
 /obj/effect/floor_decal/industrial/outline/orange,
 /obj/structure/closet/l3closet/dclass,
@@ -76905,6 +77840,9 @@
 /area/site53/lhcz/scp049containment)
 "pDp" = (
 /obj/effect/floor_decal/corner/lime/border{
+	dir = 8
+	},
+/obj/machinery/rotating_alarm/security_alarm{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/white/vertical,
@@ -77183,6 +78121,9 @@
 /obj/effect/floor_decal/corner/red/border{
 	dir = 10
 	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/lhcz/hallway)
 "pFK" = (
@@ -77398,6 +78339,10 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/entrance_checkpoint)
+"pHt" = (
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/uhcz/hallways)
 "pHv" = (
 /obj/machinery/door/airlock/hatch/maintenance{
 	name = "Heavy Containment Maintenance";
@@ -77535,6 +78480,15 @@
 /obj/effect/catwalk_plated/dark,
 /turf/simulated/floor,
 /area/site53/uhcz/hallways)
+"pIC" = (
+/obj/effect/floor_decal/corner/orange/border{
+	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/entrancezone/hallway)
 "pIE" = (
 /obj/structure/cable/green{
 	d1 = 4;
@@ -78116,6 +79070,16 @@
 /obj/machinery/papershredder,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uhcz/scp457containment)
+"pOT" = (
+/obj/machinery/light{
+	dir = 4
+	},
+/obj/effect/floor_decal/corner/brown/border,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/ulcz/hallways)
 "pOV" = (
 /obj/effect/paint_stripe/red,
 /turf/simulated/wall/r_wall/prepainted,
@@ -78588,6 +79552,13 @@
 	},
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/lhcz/scp049containment)
+"pUn" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 5
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/llcz/entrance_checkpoint)
 "pUB" = (
 /obj/machinery/door/firedoor{
 	dir = 4
@@ -79674,6 +80645,13 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/reswing/xenobiology)
+"qep" = (
+/obj/effect/floor_decal/corner/red/border,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/uhcz/securitypost)
 "qeD" = (
 /obj/machinery/light{
 	dir = 1
@@ -80619,6 +81597,13 @@
 	},
 /turf/simulated/floor/tiled/horizontal,
 /area/site53/uhcz/scp106containment)
+"qoG" = (
+/obj/effect/floor_decal/corner/beige/border{
+	dir = 1
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/monotile,
+/area/site53/uez/bridge)
 "qoI" = (
 /obj/effect/floor_decal/corner/red/diagonal,
 /obj/machinery/light{
@@ -81314,6 +82299,13 @@
 	dir = 1
 	},
 /area/site53/uhcz/scp1507observation)
+"quU" = (
+/obj/effect/floor_decal/corner/red/mono,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/lowertrams/redline)
 "quZ" = (
 /obj/effect/floor_decal/corner/green/bordercorner,
 /obj/effect/floor_decal/corner/paleblue/bordercorner{
@@ -81813,6 +82805,20 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/ulcz/hallways)
+"qAS" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/effect/floor_decal/corner/brown/mono,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/lowertrams/brownline)
 "qAV" = (
 /obj/effect/floor_decal/corner/paleblue/border,
 /obj/effect/floor_decal/industrial/warning/corner{
@@ -82137,6 +83143,13 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/ulcz/scp999)
+"qFc" = (
+/obj/effect/floor_decal/corner/brown/border{
+	dir = 1
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/ulcz/hallways)
 "qFk" = (
 /obj/effect/floor_decal/corner/red/bordercorner,
 /turf/simulated/floor/tiled/white/corner{
@@ -82910,6 +83923,20 @@
 	},
 /turf/simulated/floor/carpet/green,
 /area/site53/medical/mentalhealth/office)
+"qNQ" = (
+/obj/effect/floor_decal/corner/yellow{
+	dir = 9
+	},
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark,
+/area/site53/engineering/primaryhallway)
 "qOa" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -83038,6 +84065,9 @@
 	d1 = 4;
 	d2 = 8;
 	icon_state = "4-8"
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
 	},
 /turf/simulated/floor/tiled/dark/corner,
 /area/site53/uez/equipmentroom)
@@ -85039,6 +86069,9 @@
 /obj/item/storage/mre/random,
 /obj/item/storage/mre/random,
 /obj/item/storage/mre/random,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/lhcz/hczguardgear)
 "rhs" = (
@@ -85407,6 +86440,13 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/upper_surface/entrancehallway)
+"rkm" = (
+/obj/effect/floor_decal/corner/brown/border,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/ulcz/hallways)
 "rko" = (
 /obj/effect/floor_decal/corner/paleblue/border,
 /obj/item/storage/medical_lolli_jar{
@@ -85646,6 +86686,16 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/ulcz/scp914)
+"rlM" = (
+/obj/effect/floor_decal/corner/lightgrey/bordercorner,
+/obj/effect/floor_decal/corner/safe/bordercorner{
+	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/ulcz/hallways)
 "rlN" = (
 /obj/effect/floor_decal/corner/yellow{
 	dir = 10
@@ -85745,6 +86795,13 @@
 /obj/effect/floor_decal/corner/yellow/mono,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/lowertrams/hub)
+"rmX" = (
+/obj/effect/floor_decal/corner/orange/half,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/horizontal,
+/area/site53/upper_surface/commstower)
 "rnb" = (
 /obj/structure/dogbed,
 /obj/effect/floor_decal/carpet/orange{
@@ -86033,6 +87090,17 @@
 	},
 /turf/space,
 /area/site53/ulcz/humanoidcontainment)
+"rqn" = (
+/obj/effect/floor_decal/corner/blue/border{
+	dir = 6
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/corner{
+	dir = 1
+	},
+/area/site53/uez/hallway)
 "rqq" = (
 /obj/effect/floor_decal/corner/yellow/border{
 	dir = 5
@@ -86723,6 +87791,17 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/checkequip)
+"rwG" = (
+/obj/effect/floor_decal/corner/euclid/border{
+	dir = 6
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/white/corner{
+	dir = 1
+	},
+/area/site53/uhcz/scp8containment)
 "rwT" = (
 /obj/machinery/vitals_monitor,
 /obj/structure/cable/green{
@@ -87165,6 +88244,9 @@
 /obj/effect/floor_decal/corner/brown/border{
 	dir = 9
 	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/ulcz/hallways)
 "rBV" = (
@@ -87247,6 +88329,9 @@
 /obj/effect/floor_decal/industrial/hatch/red,
 /obj/effect/floor_decal/spline/fancy/black{
 	dir = 8
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/llcz/checkequip)
@@ -88136,6 +89221,18 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/vacant/prototype/control)
+"rKT" = (
+/obj/structure/cable/green{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/effect/floor_decal/corner/red/border,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/horizontal,
+/area/site53/lowertrams/hub)
 "rKW" = (
 /obj/machinery/camera/autoname{
 	name = "SCP-247 Containment"
@@ -88980,6 +90077,7 @@
 	dir = 4
 	},
 /obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/rotating_alarm/security_alarm,
 /turf/simulated/floor/tiled/dark,
 /area/site53/engineering/primaryhallway)
 "rTi" = (
@@ -89578,6 +90676,18 @@
 /obj/effect/paint_stripe/brown,
 /turf/simulated/wall/r_wall/prepainted,
 /area/site53/logistics/logistics)
+"rYt" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 9
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/corner{
+	dir = 8
+	},
+/area/site53/lowertrams/hub)
 "rYw" = (
 /obj/structure/cable{
 	d1 = 1;
@@ -90149,6 +91259,9 @@
 	dir = 8
 	},
 /obj/effect/floor_decal/corner/red/border,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/lhcz/hallway)
 "seL" = (
@@ -90717,6 +91830,18 @@
 	},
 /turf/simulated/floor/wood/walnut,
 /area/site53/ulcz/scp082/throne)
+"slT" = (
+/obj/effect/floor_decal/corner/yellow{
+	dir = 10
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/cyan{
+	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark,
+/area/site53/engineering/primaryhallway)
 "slX" = (
 /obj/machinery/door/airlock/glass/medical{
 	name = "Secure Amnestics Storage";
@@ -90896,6 +92021,9 @@
 	name = "west bump";
 	pixel_x = -24
 	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/medical/mentalhealth/isolation)
 "snF" = (
@@ -90940,6 +92068,7 @@
 /obj/structure/sign/scp/euclid_scp{
 	pixel_x = 32
 	},
+/obj/machinery/rotating_alarm/security_alarm,
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/lhcz/hallway)
 "snW" = (
@@ -92136,6 +93265,15 @@
 /obj/structure/flora/tree/dead,
 /turf/simulated/floor/exoplanet/snow,
 /area/site53/surface/surface/east)
+"syF" = (
+/obj/effect/floor_decal/corner/blue/border{
+	dir = 9
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/dark/corner{
+	dir = 8
+	},
+/area/site53/uez/hallway)
 "syK" = (
 /obj/turbolift_map_holder/commstower,
 /turf/simulated/floor/tiled,
@@ -92351,6 +93489,13 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/engineering/controlroom)
+"sBG" = (
+/obj/effect/floor_decal/corner/yellow{
+	dir = 5
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/dark,
+/area/vacant/prototype/control)
 "sBH" = (
 /obj/effect/paint_stripe/red,
 /turf/simulated/wall/r_titanium,
@@ -92594,6 +93739,15 @@
 	},
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/lhcz/scp049containment)
+"sEE" = (
+/obj/effect/floor_decal/corner/lime/border{
+	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/white/vertical,
+/area/site53/medical/exam_room)
 "sEH" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/tiled/dark/monotile,
@@ -92748,6 +93902,20 @@
 /obj/machinery/cooker/oven,
 /turf/simulated/floor/carpet/blue3,
 /area/site53/uez/commandpanicbunker)
+"sGG" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/structure/catwalk,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/plating,
+/area/site53/engineering/primaryhallway)
 "sGH" = (
 /obj/structure/cable{
 	d1 = 4;
@@ -93426,6 +94594,16 @@
 	},
 /turf/simulated/floor,
 /area/site53/engineering/selfdestruct)
+"sNa" = (
+/obj/structure/filingcabinet,
+/obj/effect/floor_decal/corner/red/border{
+	dir = 8
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/upper_surface/breachshelter)
 "sNf" = (
 /obj/structure/table/standard,
 /obj/effect/floor_decal/corner/euclid/border{
@@ -94045,6 +95223,13 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/upper_surface/commstower)
+"sTF" = (
+/obj/effect/floor_decal/corner/yellow/border,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/upper_surface/entrancehallway)
 "sTK" = (
 /obj/item/cane{
 	desc = "The very cane used by the Liberator. It strikes terror in the men in white, but for the men in orange, it inspires.";
@@ -95277,6 +96462,9 @@
 "tfL" = (
 /obj/effect/floor_decal/corner/red/diagonal,
 /obj/machinery/papershredder,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/uez/hallway)
 "tfN" = (
@@ -95700,6 +96888,9 @@
 "tkd" = (
 /obj/effect/floor_decal/corner/orange/border{
 	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/dclass/checkpoint)
@@ -98232,6 +99423,27 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/entrancezone/hallway)
+"tKX" = (
+/obj/structure/cable/green{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/effect/floor_decal/corner/research/border,
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/reswing/researchwing)
 "tKZ" = (
 /obj/effect/paint_stripe/mauve,
 /obj/effect/paint_stripe/mauve,
@@ -99283,6 +100495,20 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/upper_surface/entrancehallway2)
+"tVL" = (
+/obj/effect/floor_decal/corner/red/border,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/lhcz/hallway)
+"tVR" = (
+/obj/effect/floor_decal/corner/yellow/border{
+	dir = 1
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/monotile,
+/area/site53/upper_surface/entrancehallway)
 "tVV" = (
 /obj/machinery/door/airlock/glass/civilian{
 	name = "SCP 527 Dorm (Mr Fish)"
@@ -100181,6 +101407,15 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/engineering/primaryhallway)
+"ufp" = (
+/obj/effect/floor_decal/corner/yellow/border{
+	dir = 8
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/ulcz/scp173)
 "ufq" = (
 /obj/structure/table/standard,
 /obj/effect/floor_decal/corner/yellow/half{
@@ -100391,6 +101626,10 @@
 /obj/machinery/atmospherics/pipe/simple/visible/cyan,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/atmos)
+"ugM" = (
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/wood/mahogany,
+/area/site53/uez/sitedirector)
 "ugP" = (
 /obj/machinery/stove,
 /turf/simulated/floor/tiled/white,
@@ -104456,6 +105695,7 @@
 	icon_state = "2-8"
 	},
 /obj/effect/floor_decal/corner/red/diagonal,
+/obj/machinery/rotating_alarm/security_alarm,
 /turf/simulated/floor/tiled/dark,
 /area/site53/uhcz/securitypost)
 "uYs" = (
@@ -105188,6 +106428,12 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/medical/exam_room)
+"vgc" = (
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/llcz/dclass/primaryhallway)
 "vge" = (
 /obj/effect/catwalk_plated/white,
 /obj/machinery/door/window/northleft,
@@ -107866,6 +109112,13 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/engineering/primaryhallway)
+"vKF" = (
+/obj/effect/floor_decal/corner/red/border,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/llcz/entrance_checkpoint)
 "vKO" = (
 /obj/effect/decal/cleanable/blood/oil,
 /obj/item/stack/cable_coil,
@@ -108074,6 +109327,9 @@
 "vNz" = (
 /obj/effect/floor_decal/corner/keter/border{
 	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/uhcz/scp457containment)
@@ -109080,6 +110336,13 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/dclass/medicalpost/surgery)
+"vYi" = (
+/obj/effect/floor_decal/corner/brown/border{
+	dir = 9
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/ulcz/hallways)
 "vYs" = (
 /obj/structure/table/woodentable/walnut,
 /obj/item/folder/white{
@@ -109091,6 +110354,12 @@
 	},
 /turf/simulated/floor/carpet/brown,
 /area/site53/lhcz/scp049containment)
+"vYw" = (
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/wood/walnut,
+/area/site53/logistics/logistics)
 "vYC" = (
 /obj/machinery/door/blast/regular/open{
 	icon_state = "pdoor0";
@@ -109277,6 +110546,16 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/dclass/medicalpost/surgery)
+"wbf" = (
+/obj/effect/floor_decal/corner/blue/border{
+	dir = 4;
+	icon_state = "bordercolor"
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/vertical,
+/area/site53/uez/equipmentroom)
 "wbi" = (
 /obj/machinery/light{
 	dir = 1
@@ -110331,6 +111610,13 @@
 /obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/uhcz/scp106observ)
+"wmD" = (
+/obj/effect/floor_decal/corner/brown/border{
+	dir = 5
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/ulcz/hallways)
 "wmJ" = (
 /obj/machinery/light{
 	dir = 8
@@ -110833,6 +112119,7 @@
 /obj/item/reagent_containers/ivbag/blood,
 /obj/item/reagent_containers/ivbag/blood/OMinus,
 /obj/item/reagent_containers/ivbag/blood/OMinus,
+/obj/machinery/rotating_alarm/security_alarm,
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/medical/equipstorage)
 "wrB" = (
@@ -110874,6 +112161,18 @@
 "wrP" = (
 /turf/simulated/floor/exoplanet/snow,
 /area/site53/uez/hallway)
+"wsb" = (
+/obj/structure/cable/green{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/effect/floor_decal/corner/brown/border,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/horizontal,
+/area/site53/lowertrams/hub)
 "wsk" = (
 /obj/effect/floor_decal/corner/blue/bordercee{
 	dir = 4
@@ -111194,6 +112493,13 @@
 /obj/item/pen,
 /turf/simulated/floor/wood,
 /area/site53/ulcz/humanoidcontainment)
+"wvd" = (
+/obj/effect/floor_decal/corner/orange/mono,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/upper_surface/commstower)
 "wve" = (
 /obj/structure/table/reinforced,
 /obj/item/paper_bin,
@@ -111332,6 +112638,9 @@
 "wwq" = (
 /obj/effect/floor_decal/corner/green/border{
 	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/chapel)
@@ -111480,6 +112789,15 @@
 /obj/structure/flora/ausbushes,
 /turf/simulated/floor/exoplanet/grass,
 /area/site53/surface/surface/east)
+"wym" = (
+/obj/effect/floor_decal/corner/brown/border{
+	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/monotile/white,
+/area/site53/ulcz/hallways)
 "wyr" = (
 /obj/machinery/light,
 /obj/effect/floor_decal/corner/safe/border{
@@ -111811,6 +113129,13 @@
 	},
 /turf/simulated/floor/plating,
 /area/site53/lowertrams/escape)
+"wCw" = (
+/obj/effect/floor_decal/corner/green/border{
+	dir = 1
+	},
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/upper_surface/breachshelter)
 "wCz" = (
 /obj/machinery/door/airlock/command{
 	name = "Site Director's Quarters";
@@ -113226,12 +114551,24 @@
 /obj/effect/floor_decal/corner/orange/half{
 	dir = 4
 	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/white/vertical,
 /area/site53/uez/goirepoffice)
 "wQY" = (
 /obj/effect/floor_decal/corner/euclid/border,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/scp513)
+"wQZ" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 8
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white/vertical,
+/area/site53/llcz/entrance_checkpoint)
 "wRb" = (
 /obj/machinery/hologram/holopad,
 /obj/effect/floor_decal/industrial/outline{
@@ -113870,6 +115207,9 @@
 /obj/effect/floor_decal/corner/red/border,
 /obj/effect/floor_decal/corner/safe/bordercorner{
 	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
 	},
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 1
@@ -114955,6 +116295,15 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/mining/miningops)
+"xiV" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 8
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark/vertical,
+/area/site53/lhcz/hallway)
 "xjb" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -115941,6 +117290,13 @@
 /obj/effect/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor,
 /area/site53/logistics/logistics)
+"xsR" = (
+/obj/structure/bed/chair,
+/obj/effect/floor_decal/industrial/outline/orange,
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/steel_grid,
+/turf/simulated/floor/tiled/steel_grid,
+/area/site53/uhcz/scp939)
 "xtc" = (
 /obj/structure/bed,
 /obj/item/bedsheet/medical,
@@ -116957,6 +118313,15 @@
 "xDz" = (
 /turf/simulated/floor/tiled,
 /area/site53/llcz/dclass/janitorial)
+"xDC" = (
+/obj/effect/floor_decal/corner/orange/border{
+	dir = 8
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/llcz/dclass/checkpoint)
 "xDE" = (
 /obj/effect/floor_decal/corner/black/full,
 /turf/simulated/floor/tiled/dark,
@@ -117683,6 +119048,13 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uez/hallway)
+"xLT" = (
+/obj/effect/floor_decal/corner/red/diagonal,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark,
+/area/site53/llcz/dclass/cellbubble)
 "xLU" = (
 /turf/simulated/wall/prepainted,
 /area/site53/surface/surface/west)
@@ -118649,6 +120021,9 @@
 	d2 = 8;
 	icon_state = "4-8"
 	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/engineering/lowernukeladders)
 "xWj" = (
@@ -118871,6 +120246,15 @@
 /obj/item/lipstick/random,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uhcz/securitypost)
+"xYb" = (
+/obj/effect/floor_decal/corner/research/border{
+	dir = 4
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/reswing/researchwing)
 "xYh" = (
 /obj/structure/closet/secure_closet/medical3{
 	req_access = list("ACCESS_MEDICAL_LEVEL3")
@@ -119198,6 +120582,9 @@
 	dir = 1
 	},
 /obj/machinery/fabricator,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/medical/equipstorage)
 "ybB" = (
@@ -119416,6 +120803,9 @@
 	icon_state = "1-8"
 	},
 /obj/structure/catwalk,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
 /turf/simulated/floor/plating,
 /area/site53/engineering/primaryhallway)
 "yem" = (
@@ -119591,6 +120981,13 @@
 	},
 /turf/simulated/floor/plating,
 /area/site53/uez/maintenance)
+"yfK" = (
+/obj/effect/floor_decal/corner/orange/half,
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/logistics/Lowercommstower)
 "yfO" = (
 /obj/machinery/door/airlock/hatch/maintenance{
 	name = "Self-Destruct Maintenance";
@@ -119827,6 +121224,24 @@
 	dir = 8
 	},
 /area/site53/uhcz/scp457containment)
+"yim" = (
+/obj/structure/cable/green{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/effect/floor_decal/corner/red/border{
+	dir = 4
+	},
+/obj/structure/bed/chair{
+	dir = 8;
+	pixel_x = -7
+	},
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/vertical,
+/area/site53/uhcz/securitypost)
 "yiv" = (
 /obj/effect/floor_decal/corner/paleblue/bordercee{
 	dir = 1
@@ -119909,6 +121324,12 @@
 /obj/effect/floor_decal/corner/brown/border,
 /turf/simulated/floor/tiled/horizontal,
 /area/site53/logistics/logistics)
+"yiY" = (
+/obj/effect/floor_decal/corner/brown/mono,
+/obj/structure/table/standard,
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/tiled/monotile,
+/area/site53/lowertrams/brownline)
 "yjE" = (
 /obj/machinery/washing_machine,
 /obj/effect/floor_decal/corner/orange/border{
@@ -137561,7 +138982,7 @@ gfX
 kzz
 tJe
 wdy
-nYg
+lDj
 nYg
 nYg
 nYg
@@ -139098,7 +140519,7 @@ hRt
 hRt
 kTl
 dOy
-jdy
+eQa
 lWp
 wdy
 wdy
@@ -153746,7 +155167,7 @@ mnf
 mTt
 mzo
 mTt
-vMU
+eMR
 vMU
 arD
 dPf
@@ -155038,7 +156459,7 @@ dPf
 dPf
 dPf
 wNf
-pdv
+iFw
 dhB
 dhB
 dhB
@@ -159150,7 +160571,7 @@ teQ
 txX
 ubW
 vpY
-pdv
+iFw
 urX
 uHq
 uHq
@@ -160466,7 +161887,7 @@ xRu
 sXL
 rAf
 fYr
-qri
+bbA
 kmC
 kmC
 kmC
@@ -163295,7 +164716,7 @@ fYr
 euX
 lOj
 lOj
-lOj
+ecN
 fTQ
 agj
 lMo
@@ -165625,9 +167046,9 @@ bQh
 bQh
 bQh
 hio
-vxn
+fHy
 xao
-iiR
+tVL
 hio
 mpg
 mpg
@@ -166890,7 +168311,7 @@ bZc
 ygT
 hio
 wqU
-nzB
+xiV
 rVN
 nzB
 fhw
@@ -166905,7 +168326,7 @@ nzB
 fhw
 nzB
 rVN
-nzB
+xiV
 ygT
 hio
 tdA
@@ -167404,7 +168825,7 @@ rFd
 riE
 hio
 oOh
-tea
+oBn
 tea
 tea
 lqn
@@ -167419,7 +168840,7 @@ tea
 lqn
 tea
 tea
-tea
+oBn
 cTe
 hio
 qeD
@@ -167687,9 +169108,9 @@ rFd
 cwb
 hio
 hio
-vxn
+fHy
 kqq
-iiR
+tVL
 hio
 mpg
 mpg
@@ -169171,7 +170592,7 @@ mrP
 mrP
 fNB
 lAP
-spM
+oaf
 cjS
 mrP
 vFN
@@ -179992,7 +181413,7 @@ koP
 sBH
 axP
 jUQ
-std
+rwG
 sBH
 sBH
 sBH
@@ -186957,7 +188378,7 @@ mpg
 dLL
 mZU
 wZF
-wZF
+iWQ
 wUu
 szq
 kYU
@@ -187761,7 +189182,7 @@ faW
 faW
 pgI
 tDA
-qAR
+vYi
 qyl
 rTC
 vei
@@ -188565,6 +189986,7 @@ sNV
 sNV
 xKD
 elm
+czl
 elm
 elm
 elm
@@ -188582,6 +190004,7 @@ elm
 elm
 elm
 elm
+czl
 elm
 elm
 elm
@@ -188593,9 +190016,7 @@ elm
 elm
 elm
 elm
-elm
-elm
-elm
+czl
 elm
 elm
 sNV
@@ -188793,7 +190214,7 @@ oje
 wMR
 pIE
 vok
-tFg
+eEp
 kOP
 drg
 wRb
@@ -188821,7 +190242,7 @@ vLr
 vLr
 vbo
 bWJ
-elm
+vgc
 sNV
 bYm
 bYm
@@ -188853,7 +190274,7 @@ bYm
 bYm
 bYm
 sNV
-elm
+dcF
 bfa
 sNV
 mpg
@@ -189488,10 +190909,10 @@ mpg
 nkq
 gPM
 jVr
-lMN
+gjz
 akv
 nkq
-jVr
+eDc
 oSH
 nTq
 kUA
@@ -189790,7 +191211,7 @@ sPl
 dLL
 iDO
 nlZ
-kNI
+kLu
 kNI
 dpV
 kiN
@@ -190795,7 +192216,7 @@ sdO
 sdO
 sdO
 rVv
-pMF
+dhL
 dRj
 sdO
 noX
@@ -191089,7 +192510,7 @@ lVr
 sKB
 ugj
 pOV
-qAR
+vYi
 qyl
 bXG
 vei
@@ -191298,7 +192719,7 @@ oyk
 nRJ
 gqd
 iSP
-aUE
+wym
 aUE
 ebV
 eBK
@@ -191378,7 +192799,7 @@ aJW
 aJW
 aJW
 uln
-gSD
+xDC
 dzm
 tYZ
 gSD
@@ -191391,7 +192812,7 @@ kxQ
 eEx
 sNV
 mMo
-elm
+vgc
 sNV
 bYm
 bYm
@@ -191548,7 +192969,7 @@ mpg
 mpg
 mpg
 gqd
-lQp
+mch
 aUE
 jnp
 aUE
@@ -191649,7 +193070,7 @@ bxs
 qXF
 mYc
 elm
-elm
+ptF
 elm
 elm
 elm
@@ -191835,7 +193256,7 @@ dEl
 pWC
 oQA
 aUE
-aUE
+wym
 aUE
 aUE
 rVQ
@@ -191937,7 +193358,7 @@ vLr
 vLr
 vLr
 sNV
-elm
+dcF
 jev
 sNV
 mpg
@@ -192107,7 +193528,7 @@ lot
 mJf
 dpV
 kiN
-aPA
+dBO
 hmY
 hmY
 hmY
@@ -192121,7 +193542,7 @@ mJf
 wMR
 pIE
 vok
-tFg
+eEp
 gqd
 gqd
 gqd
@@ -192425,7 +193846,7 @@ oZy
 jOq
 nid
 mwP
-elm
+vgc
 sNV
 vLr
 vLr
@@ -192647,7 +194068,7 @@ fUU
 gqd
 cEn
 rgh
-tog
+apE
 cjg
 cjg
 cjg
@@ -193932,7 +195353,7 @@ aeI
 gqd
 oYK
 rgh
-qis
+pOT
 gqd
 mpg
 mpg
@@ -193957,7 +195378,7 @@ mpg
 mpg
 duY
 xrt
-gyG
+xLT
 ukk
 gaY
 kJX
@@ -194434,7 +195855,7 @@ qAR
 tvZ
 pIE
 gOP
-yaU
+kNz
 gqd
 gqd
 gqd
@@ -194471,7 +195892,7 @@ dyU
 cWJ
 pef
 dDx
-ajx
+pxs
 ajx
 mVm
 ajx
@@ -194708,7 +196129,7 @@ dPD
 gqd
 mmm
 qyl
-qyl
+nvA
 vei
 qyl
 tfN
@@ -194995,7 +196416,7 @@ ahV
 opJ
 kas
 iwK
-elm
+vgc
 sNV
 bYm
 bYm
@@ -195021,7 +196442,7 @@ bYm
 bYm
 bYm
 sNV
-elm
+dcF
 elm
 sNV
 mpg
@@ -195253,6 +196674,7 @@ tdJ
 dVM
 lWy
 elm
+ptF
 elm
 elm
 elm
@@ -195264,6 +196686,7 @@ elm
 elm
 elm
 elm
+ptF
 elm
 elm
 elm
@@ -195275,9 +196698,7 @@ elm
 elm
 elm
 elm
-elm
-elm
-elm
+ptF
 elm
 elm
 sNV
@@ -195458,7 +196879,7 @@ jGu
 hUE
 dLL
 dLL
-mJf
+wmD
 fiH
 uyU
 emJ
@@ -197191,7 +198612,7 @@ egF
 bWO
 rQx
 qXf
-rKS
+sBG
 wib
 wib
 wib
@@ -197247,7 +198668,7 @@ nkn
 gqd
 qxY
 pIE
-jQd
+rkm
 eLS
 eLS
 sxK
@@ -197784,7 +199205,7 @@ vUS
 vUS
 ktB
 tIo
-qAR
+vYi
 tvZ
 rgh
 gOP
@@ -197964,12 +199385,12 @@ dkh
 lqh
 lqh
 lqh
-lqh
+anq
 nZV
 qGH
 pSi
 vJm
-hYl
+sGG
 hYl
 hYl
 emS
@@ -198061,7 +199482,7 @@ fMy
 xPN
 mEI
 fTb
-fMy
+eBo
 xPN
 mEI
 fTb
@@ -198213,7 +199634,7 @@ mpg
 mpg
 mpg
 gHN
-bMb
+bLP
 vVd
 cAV
 fZN
@@ -198233,7 +199654,7 @@ xtX
 fZN
 cAV
 cAV
-tZZ
+cEP
 tHX
 nlW
 fAx
@@ -198571,7 +199992,7 @@ gqd
 aeO
 wDp
 sea
-lUX
+rlM
 rQk
 kqd
 sea
@@ -198816,7 +200237,7 @@ dEU
 tEu
 dDW
 olk
-tFg
+eEp
 iJi
 iJi
 iJi
@@ -199781,7 +201202,7 @@ lcW
 pDk
 oCq
 thx
-aXa
+jWp
 tHX
 mpg
 mpg
@@ -201325,7 +202746,7 @@ lwh
 lwh
 abV
 fOi
-fOi
+hsd
 vho
 mcy
 ucl
@@ -201378,7 +202799,7 @@ lQG
 aYW
 qId
 mYg
-drY
+wQZ
 fYT
 wMN
 qGJ
@@ -201614,7 +203035,7 @@ mpg
 mpg
 mpg
 gqd
-qxY
+qFc
 pIE
 jQd
 gqd
@@ -202139,7 +203560,7 @@ dNJ
 khQ
 ben
 qId
-cQh
+pUn
 cND
 ePZ
 qId
@@ -204128,7 +205549,7 @@ teL
 mRs
 sRw
 sRw
-sRw
+qNQ
 sRw
 sRw
 hyw
@@ -204140,7 +205561,7 @@ xgv
 aTx
 aTx
 aTx
-aTx
+iiC
 aTx
 aTx
 eEv
@@ -204199,7 +205620,7 @@ dNE
 jpO
 xJV
 fbN
-dNE
+nTm
 xJV
 dNE
 kbv
@@ -204212,7 +205633,7 @@ dNE
 xJV
 dNE
 cKm
-dNE
+nTm
 dNE
 ayH
 dNE
@@ -204443,7 +205864,7 @@ qcO
 bTe
 tbt
 lKc
-jQd
+rkm
 gqd
 mpg
 qId
@@ -204963,7 +206384,7 @@ mpg
 qId
 imo
 cKm
-dNE
+nTm
 hcb
 war
 sqA
@@ -205496,7 +206917,7 @@ gvO
 uga
 xyD
 xET
-fOc
+cOx
 iNN
 ldu
 huZ
@@ -205995,13 +207416,13 @@ dtp
 vqx
 qws
 xWn
-xup
+vKF
 qId
 mpg
 qId
 qws
 xWn
-xup
+vKF
 rye
 vsP
 cfA
@@ -206758,7 +208179,7 @@ mzG
 lsB
 pbT
 xWn
-xup
+vKF
 nmv
 doj
 lMd
@@ -208286,7 +209707,7 @@ hYr
 hCM
 wvq
 uAk
-nMI
+qAS
 xeB
 nMI
 nMI
@@ -208298,7 +209719,7 @@ nMI
 xeB
 nMI
 nMI
-nMI
+qAS
 xeB
 elo
 uQq
@@ -208502,9 +209923,9 @@ gHN
 gHN
 gHN
 gHN
-vBe
+ntF
 oJe
-wwM
+slT
 gHN
 rzr
 eDM
@@ -208565,7 +209986,7 @@ cgJ
 cgJ
 iIF
 xWn
-xup
+vKF
 qId
 mpg
 qId
@@ -210303,7 +211724,7 @@ sIA
 hbL
 vBe
 pdB
-wwM
+slT
 nGx
 xEK
 kpm
@@ -211352,7 +212773,7 @@ eXR
 aUL
 ihs
 ihs
-ihs
+ecC
 vDJ
 oQM
 sGN
@@ -211367,11 +212788,11 @@ kce
 sLF
 mpg
 hYr
-add
+yiY
 lMP
 cYd
 jQR
-wvq
+bJn
 hYr
 lrc
 juR
@@ -212102,7 +213523,7 @@ gcz
 iRj
 jJD
 pdB
-wwM
+slT
 nGx
 aaC
 oqv
@@ -212165,7 +213586,7 @@ qLN
 rBE
 dYu
 rus
-nae
+kwY
 eVT
 eVT
 eVT
@@ -213367,7 +214788,7 @@ mpg
 mpg
 mpg
 ylc
-blW
+cmT
 gZL
 sPM
 sPM
@@ -213983,7 +215404,7 @@ bLZ
 hnc
 mPk
 puN
-mlt
+yfK
 gNr
 dBL
 iNe
@@ -214670,9 +216091,9 @@ arn
 arn
 arn
 gHN
-eru
+iwZ
 qfD
-wwM
+slT
 gHN
 sck
 sck
@@ -214699,7 +216120,7 @@ nPZ
 nPZ
 hJi
 jjP
-mcQ
+hJP
 nPZ
 plS
 eZU
@@ -214979,7 +216400,7 @@ uxQ
 qPc
 rDW
 sHk
-wYx
+vYw
 wYx
 cOu
 ohO
@@ -215230,7 +216651,7 @@ jGt
 sAF
 sAF
 sAF
-qYb
+bRg
 qZW
 uxQ
 qPc
@@ -215479,7 +216900,7 @@ hNU
 mkz
 rYw
 lZw
-eJp
+wsb
 kXS
 kXS
 ykx
@@ -215514,14 +216935,14 @@ aks
 aks
 aks
 aks
-aks
+ePf
 aks
 aZp
 aks
 foy
 vvo
 goe
-aks
+ePf
 uth
 bHO
 aSb
@@ -215677,7 +217098,7 @@ fYv
 fvb
 fvb
 xWC
-fvb
+bIn
 fvb
 fvb
 rDs
@@ -215707,7 +217128,7 @@ aTx
 aTx
 bfx
 aTx
-aTx
+iiC
 aTx
 aTx
 aTx
@@ -215715,7 +217136,7 @@ fic
 aTx
 aTx
 aTx
-aTx
+iiC
 adR
 aTx
 aTx
@@ -216264,7 +217685,7 @@ nAU
 rVL
 rDW
 xbX
-wYx
+kVi
 wYx
 swR
 lms
@@ -216478,7 +217899,7 @@ jCm
 rdu
 jCm
 jCm
-jCm
+dEX
 jCm
 jCm
 jCm
@@ -216486,7 +217907,7 @@ rdu
 jCm
 jCm
 jbl
-jCm
+dEX
 rag
 bqW
 bQK
@@ -216717,7 +218138,7 @@ tkl
 uUA
 kXl
 leO
-kXl
+kmr
 tkl
 hHE
 kXl
@@ -216764,7 +218185,7 @@ vBZ
 phw
 eqM
 mvw
-pdF
+rKT
 kXS
 kXS
 biV
@@ -217029,7 +218450,7 @@ jGt
 sAF
 sAF
 sAF
-jVZ
+rYt
 rDS
 nAU
 fmr
@@ -217216,11 +218637,11 @@ mpg
 mpg
 pfF
 jvC
-rLg
+jfX
 bdz
 lmQ
 bdz
-rLg
+nkz
 fYJ
 lbC
 fyI
@@ -217730,11 +219151,11 @@ mpg
 mpg
 pfF
 jvC
-rLg
+jfX
 bdz
 ehJ
 tJr
-rLg
+nkz
 fYJ
 lbC
 fyI
@@ -218521,7 +219942,7 @@ kSs
 qzx
 tkl
 hut
-leO
+haY
 tkl
 tnA
 tnA
@@ -221093,7 +222514,7 @@ wIz
 pol
 msy
 eFw
-vXw
+otn
 awT
 fhK
 jIb
@@ -221344,14 +222765,14 @@ wyc
 wyc
 wyc
 rdQ
-aQF
+ajp
 eFw
 eFw
 eFw
 eFw
 eFw
 qCl
-awT
+tKX
 enE
 ffS
 ffS
@@ -221386,7 +222807,7 @@ nUo
 aEY
 fMU
 owH
-hng
+dxE
 aAH
 hng
 hXF
@@ -222161,11 +223582,11 @@ tXp
 tXp
 tXp
 hXF
-tja
+mEW
 yhg
 lTk
 lqf
-tja
+quU
 hXF
 oLl
 lvg
@@ -222948,7 +224369,7 @@ hTh
 dZA
 jYN
 xkc
-cgR
+dYO
 cgR
 oBQ
 gRq
@@ -223662,7 +225083,7 @@ mpg
 enE
 tYb
 dlM
-gXK
+xYb
 gXK
 rcX
 bYI
@@ -224250,7 +225671,7 @@ kLn
 mqS
 rcJ
 jFm
-urj
+fVf
 urj
 kLn
 wro
@@ -224516,7 +225937,7 @@ wNQ
 mFv
 rLJ
 dpk
-utK
+qep
 uPn
 sbY
 wWS
@@ -225246,7 +226667,7 @@ sSF
 wiA
 azR
 lsm
-phK
+jLx
 cSg
 cSg
 uPn
@@ -225518,7 +226939,7 @@ bKi
 xni
 xjb
 hKb
-jfo
+yim
 jfo
 wOV
 hKb
@@ -226774,7 +228195,7 @@ oKM
 oKM
 xCM
 ajC
-uFI
+jPR
 efO
 mpg
 mpg
@@ -227263,7 +228684,7 @@ kSM
 ioi
 onh
 oES
-lVG
+dad
 cMQ
 cMQ
 cMQ
@@ -227815,7 +229236,7 @@ kOp
 kOp
 ppy
 dkz
-tNd
+jIA
 kOp
 kOp
 kOp
@@ -228591,7 +230012,7 @@ kOp
 mpg
 mpg
 kOp
-ppy
+frP
 dkz
 tNd
 kOp
@@ -230170,7 +231591,7 @@ xWL
 rav
 wCB
 bZy
-bZy
+eIy
 idc
 uQG
 gPm
@@ -230635,7 +232056,7 @@ fpL
 ceG
 hYO
 kZe
-lVm
+gbr
 hYO
 mpg
 kOp
@@ -230896,7 +232317,7 @@ lVm
 hYO
 mpg
 kOp
-azR
+pHt
 azR
 pcf
 azR
@@ -230904,7 +232325,7 @@ uGY
 sbw
 kOp
 kOp
-ppy
+frP
 fEw
 tNd
 kOp
@@ -232171,7 +233592,7 @@ lVm
 lVm
 lVm
 lVm
-lVm
+oej
 gnd
 lVm
 bgy
@@ -232195,7 +233616,7 @@ vvA
 kOp
 mpg
 smz
-rNA
+xsR
 vyI
 uMw
 vJe
@@ -233733,7 +235154,7 @@ kOp
 kOp
 sHv
 fEw
-vvA
+nfX
 kOp
 kOp
 mpg
@@ -234791,7 +236212,7 @@ mpg
 mpg
 wre
 edp
-uYm
+cKJ
 uYm
 fsT
 wre
@@ -235273,7 +236694,7 @@ gze
 bpN
 ieQ
 ieQ
-qyK
+ezA
 fEw
 ucY
 kOp
@@ -237586,7 +239007,7 @@ bEr
 kbf
 yiT
 ieQ
-ppy
+frP
 fEw
 tNd
 kOp
@@ -237892,7 +239313,7 @@ kOp
 kOp
 kOp
 kOp
-cwo
+hhp
 vQU
 vQU
 vQU
@@ -238406,7 +239827,7 @@ kOp
 kOp
 kOp
 kOp
-cwo
+hhp
 vQU
 vQU
 vQU
@@ -238616,7 +240037,7 @@ yiT
 ieQ
 ppy
 fEw
-tNd
+jIA
 kOp
 kOp
 kOp
@@ -238883,7 +240304,7 @@ mpg
 mpg
 kOp
 kOp
-sVw
+oQl
 fEw
 ucY
 kOp
@@ -241955,7 +243376,7 @@ mpg
 mpg
 mpg
 kOp
-ppy
+frP
 fEw
 tNd
 kOp
@@ -251676,7 +253097,7 @@ nkq
 tUm
 ali
 usd
-usd
+ufp
 usd
 ali
 nlI
@@ -252202,7 +253623,7 @@ cwG
 cwG
 cwG
 wNk
-nQn
+bBD
 nkq
 mpg
 mpg
@@ -276087,11 +277508,11 @@ tdw
 xpA
 iiH
 xQE
-xQE
+kIH
 iIW
 twR
 cBL
-xQE
+kIH
 tdw
 xQE
 xpA
@@ -276601,16 +278022,16 @@ qtK
 qtK
 agN
 qtK
-qtK
+pBB
 rVP
 oPF
 rKD
-qtK
+pBB
 qtK
 cqd
 qtK
 sQU
-qtK
+pBB
 gbg
 qbQ
 sQU
@@ -278144,7 +279565,7 @@ cet
 cet
 cet
 cet
-jmB
+nYK
 twR
 vEe
 kJB
@@ -278695,7 +280116,7 @@ iLA
 noN
 adQ
 mta
-iuU
+ewt
 ppw
 bqU
 fzz
@@ -278966,7 +280387,7 @@ ugl
 drV
 jLo
 tkA
-xCC
+gwy
 adQ
 uOI
 uOI
@@ -279005,7 +280426,7 @@ jjp
 sTD
 cqI
 abX
-rvF
+wvd
 uAD
 uGK
 jRm
@@ -279741,7 +281162,7 @@ jNc
 adQ
 mta
 hRH
-uVo
+sNa
 uVo
 esZ
 qTA
@@ -280033,7 +281454,7 @@ jjp
 wzD
 cqI
 abX
-rvF
+pjc
 uAD
 thy
 jRm
@@ -280457,7 +281878,7 @@ vaM
 rkN
 tQS
 cDp
-jmB
+nYK
 twR
 euI
 tyU
@@ -280494,7 +281915,7 @@ iLA
 jGa
 adQ
 smc
-jLo
+mOS
 anF
 tZH
 dsr
@@ -282052,7 +283473,7 @@ rnq
 kYA
 luk
 adQ
-rrY
+wCw
 lRi
 iqB
 iqB
@@ -282513,7 +283934,7 @@ sys
 rkN
 mKp
 cDp
-jmB
+nYK
 twR
 gck
 coh
@@ -283062,7 +284483,7 @@ lMz
 rGH
 vMp
 uXq
-chr
+bSE
 lgj
 lgj
 lgj
@@ -283275,10 +284696,10 @@ yau
 yau
 aEt
 vvC
-haF
+deL
 tdT
 tdT
-tdT
+sEE
 haF
 vAw
 mth
@@ -283823,7 +285244,7 @@ lHL
 ogU
 ogU
 ogU
-ogU
+pIC
 ogU
 exs
 jBY
@@ -284066,7 +285487,7 @@ rQf
 rQf
 rQf
 qUP
-rZu
+eKf
 oRU
 dtn
 dtn
@@ -284089,7 +285510,7 @@ krC
 krC
 wVW
 wVW
-fFh
+qoG
 chr
 npa
 xjx
@@ -285355,7 +286776,7 @@ jPJ
 xvy
 xvy
 crC
-auq
+sTF
 gPY
 nBt
 bWv
@@ -285372,7 +286793,7 @@ hIH
 xlz
 wvV
 wvV
-chr
+bSE
 lgj
 oMU
 pqA
@@ -285874,7 +287295,7 @@ gPY
 vRt
 exs
 guJ
-iqa
+gzM
 iqa
 hyu
 apP
@@ -287662,7 +289083,7 @@ jkA
 pqX
 neQ
 oNS
-pDj
+tVR
 hLH
 lef
 lef
@@ -287913,7 +289334,7 @@ asi
 asi
 asi
 nzR
-jva
+gFg
 oNS
 oNS
 oNS
@@ -344024,7 +345445,7 @@ ctP
 vnJ
 rvF
 rvF
-eIn
+ouV
 eIn
 ctP
 ctP
@@ -344274,7 +345695,7 @@ gDo
 uAD
 lFc
 jNR
-oAX
+rmX
 ctP
 fyA
 eUk
@@ -344440,7 +345861,7 @@ wHH
 wHH
 fqh
 wHH
-mSZ
+syF
 ufU
 gIx
 etQ
@@ -345816,7 +347237,7 @@ gDo
 uAD
 rkT
 jNR
-oAX
+rmX
 ctP
 yfE
 xRW
@@ -346080,7 +347501,7 @@ ctP
 fpP
 rvF
 rvF
-bwv
+bjK
 bwv
 ctP
 ctP
@@ -348282,7 +349703,7 @@ uAX
 wHH
 dDc
 xUy
-koI
+ugM
 koI
 dtx
 dFv
@@ -349299,7 +350720,7 @@ ibH
 tBL
 mOG
 unG
-bXZ
+hlj
 bXZ
 irE
 tBL
@@ -350102,7 +351523,7 @@ rib
 qlh
 nHk
 tLV
-qRI
+rqn
 qcJ
 nHk
 bXZ
@@ -350584,7 +352005,7 @@ xqn
 tBL
 mOG
 jVx
-tbM
+mAF
 tbM
 gGb
 tBL
@@ -351879,7 +353300,7 @@ wHH
 dDc
 bIh
 iSB
-hxS
+ncA
 hxS
 hxS
 sdL
@@ -352174,7 +353595,7 @@ iLz
 ora
 iLz
 gjN
-pdA
+ebR
 wSn
 mpg
 mpg
@@ -353196,7 +354617,7 @@ wrI
 umb
 umb
 wrI
-umb
+gUv
 puX
 wrI
 luP
@@ -353705,7 +355126,7 @@ tpF
 sAu
 bsI
 xXt
-arm
+mad
 hrh
 uGG
 sAu
@@ -354462,7 +355883,7 @@ mjm
 pQz
 umb
 umb
-umb
+gUv
 fJy
 fqn
 kuL
@@ -354719,7 +356140,7 @@ enO
 idt
 gbW
 lIG
-lIG
+wbf
 hon
 bEA
 nYQ
@@ -355235,7 +356656,7 @@ nHJ
 nQC
 abM
 xkQ
-sHP
+ncW
 uKy
 uKy
 uKy
@@ -356520,10 +357941,10 @@ kWu
 aio
 vmG
 okc
-jbS
+fhN
 uKy
 xKj
-eRW
+klm
 lpl
 eYZ
 fkg

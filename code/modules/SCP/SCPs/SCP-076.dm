@@ -49,6 +49,7 @@
 	var/focus_cooldown = 0
 
 	var/spawn_area
+	var/obj/structure/scp076_sarcophagus/sarcophagus
 
 	var/datum/action/scp076_battle_cry/cry_action
 	var/datum/action/scp076_throw_blade/throw_action
@@ -64,7 +65,7 @@
 		"Abel",
 		SCP_KETER,
 		"076",
-		SCP_PLAYABLE|SCP_WHITELISTED
+		SCP_PLAYABLE
 	)
 	SCP.min_playercount = 20
 	SCP.min_time = 15 MINUTES
@@ -87,6 +88,7 @@
 	berserk_action.Grant(src)
 	focus_action.Grant(src)
 	dormant_action.Grant(src)
+	AddComponent(/datum/component/unbreakable)
 	enter_dormant()
 
 /mob/living/scp076/Destroy()
@@ -112,6 +114,9 @@
 	dormant_timer = world.time + dormant_duration
 	SetParalysis(999999) // dormancy reads as unconscious in the body bag
 	visible_message(SPAN_NOTICE("[src] collapses back into the sarcophagus, becoming dormant."))
+	if(sarcophagus && !QDELETED(sarcophagus))
+		forceMove(sarcophagus)
+		sarcophagus.set_lid_open(FALSE)
 	if(SCP && SCP.research && SCP.research.containment_status == SCP_BREACHED)
 		SCP.research.set_containment_status(SCP_CONTAINED)
 	if(summoned_blade)
@@ -128,6 +133,8 @@
 	SetParalysis(0)
 	visible_message(SPAN_WARNING("[src] begins to stir within the sarcophagus..."))
 	playsound(src, 'sounds/effects/ghost.ogg', 50, TRUE)
+	if(sarcophagus && !QDELETED(sarcophagus))
+		sarcophagus.stir()
 
 /mob/living/scp076/proc/process_awakening()
 	if(world.time >= awakening_timer)
@@ -141,10 +148,34 @@
 	rage_meter = 0
 	visible_message(SPAN_DANGER("[src] fully emerges from the sarcophagus, eyes burning with battle fury!"))
 	playsound(src, 'sounds/hallucinations/growl1.ogg', 60, TRUE)
+	emerge_from_sarcophagus()
 	if(SCP && SCP.research)
 		SCP.research.set_containment_status(SCP_BREACHED)
 	if(!blade_summoned)
 		summon_blade()
+
+/// Physically leaves the sarcophagus: lid slides open, Abel steps onto an
+/// adjacent free turf (falls back to the sarcophagus tile itself).
+/mob/living/scp076/proc/emerge_from_sarcophagus()
+	if(!sarcophagus || QDELETED(sarcophagus))
+		return
+	sarcophagus.open_lid()
+	var/turf/box_turf = get_turf(sarcophagus)
+	var/turf/exit_turf
+	for(var/step_dir in list(sarcophagus.dir, turn(sarcophagus.dir, 90), turn(sarcophagus.dir, -90), turn(sarcophagus.dir, 180)))
+		var/turf/T = get_step(sarcophagus, step_dir)
+		if(!T || T.density)
+			continue
+		var/blocked = FALSE
+		for(var/atom/movable/AM in T)
+			if(AM.density && AM != src)
+				blocked = TRUE
+				break
+		if(!blocked)
+			exit_turf = T
+			break
+	forceMove(exit_turf || box_turf)
+	dir = sarcophagus.dir
 
 /mob/living/scp076/proc/process_deceased()
 	if(world.time >= dormant_timer)
@@ -202,9 +233,16 @@
 		dormant_timer = world.time + dormant_duration
 		kill_count = 0
 		rage_meter = 0
+		remove_movespeed_modifier(/datum/movespeed_modifier/scp076_rage)
+		speed_boost_active = FALSE
 		visible_message(SPAN_DANGER("[src] falls... but the sarcophagus begins to glow."))
 		QDEL_NULL(summoned_blade)
 		blade_summoned = FALSE
+		// The corpse is drawn back into the sarcophagus for reformation.
+		if(!gibbed && sarcophagus && !QDELETED(sarcophagus))
+			forceMove(sarcophagus)
+			sarcophagus.set_lid_open(FALSE)
+			sarcophagus.set_reform_glow(TRUE)
 		// Abel does not die -- the corpse reforms on the dormant timer.
 		addtimer(CALLBACK(src, PROC_REF(check_respawn)), dormant_duration)
 		return
@@ -213,6 +251,8 @@
 /mob/living/scp076/proc/check_respawn()
 	if(current_state != SCP076_STATE_DECEASED)
 		return
+	if(sarcophagus && !QDELETED(sarcophagus))
+		sarcophagus.set_reform_glow(FALSE)
 	SetParalysis(0)
 	revive() // rebuild from the sarcophagus glow
 	begin_awakening()
@@ -468,6 +508,8 @@
 
 /obj/item/melee/scp076_blade/Initialize()
 	. = ..()
+	owner = loc
+	AddElement(/datum/element/lifesteal, 10)
 	START_PROCESSING(SSobj, src)
 
 /obj/item/melee/scp076_blade/Destroy()
@@ -507,16 +549,48 @@
 	icon_state = ""
 	density = TRUE
 	anchored = TRUE
+	var/current_reform_glow = FALSE
 	var/mob/living/scp076/contained_scp
 
 /obj/structure/scp076_sarcophagus/Initialize()
 	. = ..()
 	contained_scp = new /mob/living/scp076(get_turf(src))
 	contained_scp.forceMove(src)
+	contained_scp.sarcophagus = src
 
 /obj/structure/scp076_sarcophagus/Destroy()
 	QDEL_NULL(contained_scp)
 	return ..()
+
+/// Slides the lid open/closed with a stone-grind sound.
+/obj/structure/scp076_sarcophagus/proc/set_lid_open(open)
+	icon_state = open ? "open" : ""
+	playsound(src, 'sounds/effects/stonedoor_openclose.ogg', 60, TRUE)
+
+/obj/structure/scp076_sarcophagus/proc/open_lid()
+	set_lid_open(TRUE)
+
+/// Awakening stir: the box shudders and glows faintly.
+/obj/structure/scp076_sarcophagus/proc/stir()
+	playsound(src, 'sounds/effects/stonedoor_openclose.ogg', 40, TRUE)
+	animate(src, pixel_x = 2, time = 1.5, easing = SINE_EASING)
+	animate(pixel_x = -2, time = 1.5, easing = SINE_EASING)
+	animate(pixel_x = 0, time = 1.5, easing = SINE_EASING)
+	set_light(0.5, 0.3, 3, l_color = "#ff6060")
+	addtimer(CALLBACK(src, PROC_REF(clear_stir_light)), 5 SECONDS)
+
+/obj/structure/scp076_sarcophagus/proc/clear_stir_light()
+	if(current_reform_glow)
+		return
+	set_light(0)
+
+/// Persistent glow while the corpse reforms after death.
+/obj/structure/scp076_sarcophagus/proc/set_reform_glow(glow)
+	current_reform_glow = glow
+	if(glow)
+		set_light(0.7, 0.4, 4, l_color = "#ff6060")
+	else
+		set_light(0)
 
 /obj/structure/scp076_sarcophagus/attack_hand(mob/user)
 	if(contained_scp && contained_scp.current_state == SCP076_STATE_DORMANT)

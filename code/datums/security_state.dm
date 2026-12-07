@@ -14,10 +14,10 @@
 	var/decl/security_level/stored_security_level  // The security level that we are escalating from - please set and use this when reverting.
 
 	// List of all available security levels
-	var/list/all_security_levels = list(/decl/security_level/code_green, /decl/security_level/code_yellow, /decl/security_level/code_red, /decl/security_level/code_black, /decl/security_level/code_pitchblack, /decl/security_level/code_delta)
+	var/list/all_security_levels = list(/decl/security_level/code_green, /decl/security_level/code_blue, /decl/security_level/code_navy, /decl/security_level/code_yellow, /decl/security_level/code_red, /decl/security_level/code_black, /decl/security_level/code_pitchblack, /decl/security_level/code_delta)
 
 	// List of all normally selectable security levels
-	var/list/standard_security_levels = list(/decl/security_level/code_green, /decl/security_level/code_yellow, /decl/security_level/code_red, /decl/security_level/code_black, /decl/security_level/code_pitchblack)
+	var/list/standard_security_levels = list(/decl/security_level/code_green, /decl/security_level/code_yellow, /decl/security_level/code_blue, /decl/security_level/code_navy, /decl/security_level/code_red, /decl/security_level/code_black, /decl/security_level/code_pitchblack)
 
 /decl/security_state/New()
 	// Setup threshold security levels
@@ -148,6 +148,11 @@
 /decl/security_level/proc/notify_station()
 	var/decl/security_state/security_state = decls_repository.get_decl(GLOB.using_map.security_state)
 	security_state.notify_station()
+
+	// Notify rotating security alarms
+	for(var/obj/machinery/rotating_alarm/security_alarm/SA in SSmachines.machinery)
+		if(SA.z in GLOB.using_map.contact_levels)
+			SA.set_alert(name, alarm_level, light_color_alarm)
 // SECURITY LEVELS
 
 /decl/security_level/code_green
@@ -173,6 +178,8 @@
 
 /decl/security_level/code_yellow
 	name = "code yellow"
+	alarm_level = "on"
+
 
 	light_max_bright = 0.5
 	light_inner_range = 1
@@ -196,8 +203,63 @@
 	security_announcement_yellow.Announce("All Euclid and Keter SCPs have been recontained. All areas should be swept for Safe SCPs, and the general integrity of the site should be restored.", "Attention! Code Yellow alert procedures now in effect!")
 	notify_station()
 
+
+/decl/security_level/code_blue
+	name = "code blue"
+	alarm_level = "on"
+
+	light_max_bright = 0.5
+	light_inner_range = 1
+	light_outer_range = 2
+	light_color_alarm = COLOR_BLUE
+	light_color_status_display = COLOR_BLUE
+
+	overlay_alarm = "alarm_blue"
+	overlay_status_display = "status_display_blue"
+	alert_border = "alert_border_blue"
+
+	description = "A potential hostile actor has been reported but not confirmed within the facility."
+
+	var/static/datum/announcement/priority/security/security_announcement_blue = new(do_log = 0, do_newscast = 1, new_sound = sound('sounds/misc/notice1.ogg'))
+
+/decl/security_level/code_blue/switching_up_to()
+	security_announcement_blue.Announce("There is an unconfirmed hostile threat to the facility. Guards are to investigate the facility and secure sensitive areas. All personnel are recommended to report unusual behavior.", "Attention! Code Blue alert procedures now in effect!")
+	notify_station()
+
+/decl/security_level/code_blue/switching_down_to()
+	security_announcement_blue.Announce("While all SCPs have been contained, the possibility of a threat within the facility still remains. All areas should be swept and secured. Report all suspicious activity.", "Attention! Code Blue alert procedures now in effect!")
+	notify_station()
+
+
+/decl/security_level/code_navy
+	name = "code navy"
+	alarm_level = "on"
+
+	light_max_bright = 0.5
+	light_inner_range = 1
+	light_outer_range = 2
+	light_color_alarm = COLOR_NAVY_BLUE
+	light_color_status_display = COLOR_NAVY_BLUE
+
+	overlay_alarm = "alarm_navy"
+	overlay_status_display = "status_display_navy"
+	alert_border = "alert_border_navy"
+
+	description = "There is a confirmed hostile actor within the facility."
+
+	var/static/datum/announcement/priority/security/security_announcement_navy = new(do_log = 0, do_newscast = 1, new_sound = sound('sounds/misc/notice1.ogg'))
+
+/decl/security_level/code_navy/switching_up_to()
+	security_announcement_navy.Announce("One or more hostile actors have been confirmed within the site. All security personnel should secure their respective areas immediately and await further instructions from their supervisor. Non-combatant staff should report all unusual activity and seek shelter if required.", "Attention! Code Navy alert procedures now in effect!")
+	notify_station()
+
+/decl/security_level/code_navy/switching_down_to()
+	security_announcement_navy.Announce("While all SCPs have been secured, hostile actors still remain within the site. All guards are to remain vigilant for hostile activity. Non-combatant staff should remain sheltered and report any unusual activity.", "Attention! Code Navy alert procedures now in effect!")
+	notify_station()
+
 /decl/security_level/code_red
 	name = "code red"
+	alarm_level = "on"
 
 	light_max_bright = 0.75
 	light_inner_range = 1
@@ -223,11 +285,12 @@
 
 /decl/security_level/code_black
 	name = "code black"
+	alarm_level = "on"
 
 	light_max_bright = 0.75
 	light_inner_range = 0.1
 	light_outer_range = 3
-	light_color_alarm = COLOR_RED
+	light_color_alarm = COLOR_DARK_GUNMETAL
 	light_color_status_display = COLOR_NAVY_BLUE
 
 	overlay_alarm = "alarm_black"
@@ -248,11 +311,12 @@
 
 /decl/security_level/code_pitchblack
 	name = "code pitchblack"
+	alarm_level = "on"
 
 	light_max_bright = 0.75
 	light_inner_range = 0.1
 	light_outer_range = 3
-	light_color_alarm = COLOR_RED
+	light_color_alarm = COLOR_OFF_WHITE
 	light_color_status_display = COLOR_NAVY_BLUE
 
 	overlay_alarm = "alarm_pitchblack"
@@ -279,7 +343,7 @@
 	light_max_bright = 0.75
 	light_inner_range = 0.1
 	light_outer_range = 3
-	light_color_alarm = COLOR_RED
+	light_color_alarm = COLOR_ORANGE
 	light_color_status_display = COLOR_NAVY_BLUE
 
 	overlay_alarm = "alarm_delta"

@@ -44,6 +44,7 @@
 			var/mob/living/carbon/human/H = M
 			if(istype(H.head, /obj/item/clothing/head/helmet))
 				ear_safety += 1
+		ear_safety += M.get_ear_safety()
 
 	//Flashing everyone
 	M.flash_eyes(FLASH_PROTECTION_MODERATE)

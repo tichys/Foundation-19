@@ -173,6 +173,8 @@
 /obj/item/clothing/shoes/clown_shoes/Initialize()
 	. = ..()
 	slowdown_per_slot[slot_shoes]  = 1
+	AddElement(/datum/element/waddling)
+	AddComponent(/datum/component/squeak, null, 50, 100, 1, 3)
 
 /obj/item/clothing/shoes/clown_shoes/handle_movement(turf/walking, running)
 	if(running)

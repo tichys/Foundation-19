@@ -37,6 +37,11 @@
 	ai_holder_type = /datum/ai_holder/simple_animal/passive/mouse
 	say_list_type = /datum/say_list/mouse
 
+/mob/living/simple_animal/friendly/mouse/Initialize()
+	. = ..()
+	AddElement(/datum/element/waddling)
+	AddComponent(/datum/component/squashable, 35, 5)
+
 /mob/living/simple_animal/friendly/mouse/Life()
 	. = ..()
 	if(!.)

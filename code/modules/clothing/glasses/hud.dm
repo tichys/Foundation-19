@@ -12,11 +12,18 @@
 
 	species_restricted = list("exclude", SPECIES_DIONA)
 	hidden_from_codex = FALSE
+	atom_flags = ATOM_FLAG_HAS_CONTEXTUAL_SCREENTIPS
 
 /obj/item/clothing/glasses/hud/Initialize()
 	. = ..()
 	toggle_on_message = "\The [src] boots up to life, flashing with information."
 	toggle_off_message = "\The [src] powers down with a beep."
+	RegisterSignal(src, COMSIG_ITEM_REQUESTING_CONTEXT_FOR_TARGET, PROC_REF(add_screentip_context))
+
+/obj/item/clothing/glasses/hud/proc/add_screentip_context(obj/item/source, list/context, atom/target, mob/user)
+	SIGNAL_HANDLER
+	context[SCREENTIP_CONTEXT_RMB] = "Toggle"
+	return CONTEXTUAL_SCREENTIP_SET
 
 /obj/item/clothing/glasses/proc/process_hud(mob/M)
 	if(hud)

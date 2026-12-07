@@ -47,6 +47,8 @@
 
 	handle_regular_hud_updates()
 
+	handle_mood()
+
 	return 1
 
 /mob/living/proc/handle_breathing()
@@ -82,7 +84,12 @@
 			set_stat(UNCONSCIOUS)
 		else
 			set_stat(CONSCIOUS)
-		return 1
+
+/mob/living/proc/handle_mood()
+	if(!mood_datum)
+		return
+	mood_datum.update_nutrition_moodlets()
+	mood_datum.update_hydration_moodlets()
 
 /mob/living/proc/handle_statuses()
 	handle_stunned()

@@ -643,6 +643,10 @@
 	item_state = "egg4" // It's the red egg in items_left/righthand
 	w_class = ITEM_SIZE_TINY
 
+/obj/item/toy/therapy_red/Initialize()
+	. = ..()
+	AddComponent(/datum/component/squeak, null, 20, 100, 2, 3)
+
 /obj/item/toy/therapy_purple
 	name = "purple therapy doll"
 	desc = "A toy for therapeutic and recreational purposes. This one is purple."

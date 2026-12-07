@@ -156,6 +156,9 @@
 
 /obj/machinery/power/generator/attackby(obj/item/W as obj, mob/user as mob)
 	if(isWrench(W))
+		if(!user.do_skilled(60, SKILL_ENGINES, src))
+			to_chat(user, SPAN_WARNING("You tighten the bolts, but the [src] settles unevenly on the floor plating. Try again."))
+			return
 		playsound(src.loc, 'sounds/items/Ratchet.ogg', 75, 1)
 		anchored = !anchored
 		user.visible_message("[user.name] [anchored ? "secures" : "unsecures"] the bolts holding [src.name] to the floor.", \

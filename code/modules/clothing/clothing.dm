@@ -291,6 +291,10 @@
 	audio_insulation = A_INSL_PERFECT
 	volume_multiplier = 0.1
 	hidden_from_codex = FALSE
+
+/obj/item/clothing/ears/earmuffs/Initialize()
+	. = ..()
+	AddComponent(/datum/component/earprotection, list(slot_l_ear, slot_r_ear))
 	matter = list(MATERIAL_PLASTIC = 25)
 
 

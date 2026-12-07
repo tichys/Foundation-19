@@ -246,6 +246,13 @@
 	var/datum/asset/simple/asset = get_asset_datum(/datum/asset/simple/on_join)
 	asset.send(src)
 
+	// Ship the tgui bundles during the connection idle window instead of
+	// on the first window open: otherwise the first UI click stalls for
+	// seconds while browse_rsc transfers ~2MB and the verify round-trip
+	// completes. tgui_panel/say ride along so the chat/status panes are
+	// warm too.
+	INVOKE_ASYNC(src, PROC_REF(preload_tgui_assets))
+
 	connection_time = world.time
 	connection_realtime = world.realtime
 	connection_timeofday = world.timeofday
@@ -323,6 +330,17 @@
 		if("Set-Tab")
 			stat_tab = payload["tab"]
 			SSstatpanels.immediate_send_stat_data(src)
+
+/// Sends the tgui asset bundles in the background shortly after connect.
+/// Runs async (client can log out mid-loop; send_assets tolerates that).
+/client/proc/preload_tgui_assets()
+	stoplag(2 SECONDS)
+	if(!src)
+		return
+	var/datum/asset/simple/tgui_v9 = get_asset_datum(/datum/asset/simple/tgui_v9)
+	tgui_v9.send(src)
+	var/datum/asset/simple/tgui_panel = get_asset_datum(/datum/asset/simple/tgui_panel)
+	tgui_panel.send(src)
 
 /// compiles a full list of verbs and sends it to the browser
 /client/proc/init_verbs()

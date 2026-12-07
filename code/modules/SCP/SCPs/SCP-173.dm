@@ -106,6 +106,7 @@
 	add_language(LANGUAGE_GUTTER, FALSE)
 	add_language(LANGUAGE_SIGN, FALSE)
 	add_language(LANGUAGE_ENGLISH, FALSE)
+	AddElement(/datum/element/waddling)
 	return ..()
 
 /mob/living/scp173/Destroy()

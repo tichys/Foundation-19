@@ -54,6 +54,10 @@ var/const/NEGATIVE_INFINITY = -1#INF // win: -1.#INF, lin: -inf
 
 #define isitem(A) istype(A, /obj/item)
 
+#define isgun(A) istype(A, /obj/item/gun)
+
+#define ishostile(A) istype(A, /mob/living/simple_animal/hostile)
+
 #define isliving(A) istype(A, /mob/living)
 
 #define ismouse(A) istype(A, /mob/living/simple_animal/friendly/mouse)

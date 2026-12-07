@@ -67,6 +67,10 @@ GLOBAL_VAR_INIT(arrest_security_status, "Arrest")
 	// Medical record
 	set_bloodtype(H ? H.b_type : "Unset")
 	set_medRecord((H?.med_record && !jobban_isbanned(H, "Records") ? html_decode(H.med_record) : "No record supplied"))
+	if(H && H.quirks.len)
+		var/quirk_text = H.get_quirk_string(TRUE, CAT_QUIRK_DISABILITIES)
+		if(quirk_text && quirk_text != "No issues have been declared.")
+			set_medRecord("[html_decode(H.med_record ? H.med_record : "")]\[br\]\[b\]Declared disabilities:\[/b\] [quirk_text]")
 
 	if(H)
 		if(H.isSynthetic())

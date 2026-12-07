@@ -106,9 +106,12 @@
 /datum/status_effect/scpXXXX_divine/tick(seconds_per_tick, times_fired)
 	if(QDELETED(owner) || owner.stat == DEAD)
 		return
-	// Amnestics and charcoal purge the reagent early; the faithful get
-	// better early too.
-	if(!owner.reagents.has_reagent(/datum/reagent/scpXXXX) && prob(2))
+	var/still_dosed = owner.reagents.has_reagent(/datum/reagent/scpXXXX)
+	if(!still_dosed && iscarbon(owner))
+		var/mob/living/carbon/carbon_owner = owner
+		var/datum/reagents/ingested = carbon_owner.get_ingested_reagents()
+		still_dosed = ingested && ingested.has_reagent(/datum/reagent/scpXXXX)
+	if(!still_dosed && prob(2))
 		owner.remove_status_effect(src)
 		return
 	do_outburst()
@@ -233,23 +236,34 @@
 		user.visible_message(SPAN_WARNING("[user] burns a pinch of the herb from the bag. A sweet, acrid smoke rises."), SPAN_WARNING("You burn a pinch of the herb. A sweet, acrid smoke rises."))
 		burn_pinch(get_turf(src))
 		return
-	if(istype(W, /obj/item/rolling_paper) && reagents)
-		if(reagents.total_volume < SCPXXXX_ROLL_AMOUNT)
-			to_chat(user, SPAN_WARNING("Not enough herb left in the bag to roll a cigarette."))
-			return
-		if(!user.unEquip(W))
-			return
-		var/obj/item/clothing/mask/smokable/cigarette/rolled/R = new(get_turf(src))
-		R.chem_volume = SCPXXXX_ROLL_AMOUNT
-		R.reagents.add_reagent(/datum/reagent/scpXXXX/smoked, SCPXXXX_ROLL_AMOUNT)
-		R.brand = "handrolled from \the [src]"
-		to_chat(user, SPAN_NOTICE("You sprinkle a pinch of the herb into \the [W] and roll it tight."))
-		reagents.remove_reagent(/datum/reagent/scpXXXX, SCPXXXX_ROLL_AMOUNT)
-		user.put_in_active_hand(R)
-		qdel(W)
-		remaining_grams_check()
+	if(istype(W, /obj/item/rolling_paper))
+		roll_into(W, user)
 		return
 	return ..()
+
+/obj/item/reagent_containers/food/snacks/scpXXXX/proc/roll_into(obj/item/rolling_paper/paper, mob/user)
+	if(!istype(paper) || !user)
+		return FALSE
+	if(!istype(user, /mob/living) || user.incapacitated())
+		return FALSE
+	if(!Adjacent(user) || !paper.Adjacent(user))
+		return FALSE
+	if(!reagents || reagents.total_volume < SCPXXXX_ROLL_AMOUNT)
+		to_chat(user, SPAN_WARNING("Not enough herb left in the bag to roll a cigarette."))
+		return FALSE
+	if(!user.unEquip(paper))
+		to_chat(user, SPAN_WARNING("You can't take \the [paper] out of \the [paper.loc]."))
+		return FALSE
+	var/obj/item/clothing/mask/smokable/cigarette/rolled/R = new(get_turf(src))
+	R.chem_volume = SCPXXXX_ROLL_AMOUNT
+	R.reagents.add_reagent(/datum/reagent/scpXXXX/smoked, SCPXXXX_ROLL_AMOUNT)
+	R.brand = "handrolled from \the [src]"
+	to_chat(user, SPAN_NOTICE("You sprinkle a pinch of the herb into \the [paper] and roll it tight."))
+	reagents.remove_reagent(/datum/reagent/scpXXXX, SCPXXXX_ROLL_AMOUNT)
+	user.put_in_active_hand(R)
+	qdel(paper)
+	remaining_grams_check()
+	return TRUE
 
 /// Release a chem-smoke cloud carrying 1u of the reagent; anyone who
 /// breathes it gets a much lighter exposure than eating it.

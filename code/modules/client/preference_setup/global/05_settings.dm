@@ -118,6 +118,19 @@
 		else
 			return null
 
+/// Cached read of the three preferences the tgui payload needs. Returns
+/// null when preferences aren't loaded yet (caller falls back to reads).
+/client/proc/get_tgui_pref_cache()
+	if(!prefs?.preference_values)
+		return null
+	if(!tgui_pref_cache)
+		tgui_pref_cache = list(
+			"fancy" = get_preference_value(/datum/client_preference/fancy_tgui) == GLOB.PREF_YES,
+			"locked" = get_preference_value(/datum/client_preference/lock_tgui) == GLOB.PREF_YES,
+			"light_mode" = get_preference_value(/datum/client_preference/tgui_light_mode) == GLOB.PREF_YES,
+		)
+	return tgui_pref_cache
+
 /client/proc/set_preference(preference, set_preference)
 	var/datum/client_preference/cp = get_client_preference(preference)
 
@@ -126,6 +139,7 @@
 
 	if((prefs.preference_values[cp.key] != set_preference) && (set_preference in cp.options))
 		prefs.preference_values[cp.key] = set_preference
+		tgui_pref_cache = null
 		cp.changed(mob, set_preference)
 		return TRUE
 

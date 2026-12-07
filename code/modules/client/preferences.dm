@@ -50,6 +50,8 @@
 	var/datum/category_collection/player_setup_collection/player_setup
 	var/datum/browser/panel
 
+	var/list/quirks = list()
+
 /datum/preferences/New(client/C)
 	// give them default keybinds too
 	key_bindings = deepCopyList(GLOB.hotkey_keybinding_list_by_key)
@@ -437,6 +439,10 @@
 	if(!character.isSynthetic())
 		character.set_nutrition(rand(140,360))
 		character.set_hydration(rand(140,360))
+
+	if(!is_preview_copy)
+		SSquirks.AssignQuirks(character, client)
+		character.mood_datum = new /datum/mood(character)
 
 /datum/preferences/proc/open_load_dialog(mob/user, details)
 	var/dat  = list()

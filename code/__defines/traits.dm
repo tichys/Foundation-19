@@ -150,6 +150,8 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 #define TRAIT_FATFINGERS "fatfingers"
 /// Items equipped onto the mob play no pickup or equip sounds. Held while a character is dressed at spawn.
 #define TRAIT_SILENT_EQUIP "silent_equip"
+/// The mob's bones break easily — incoming brute damage multiplied.
+#define TRAIT_BRITTLE_BONES "brittle_bones"
 
 /**
  * Trait sources

@@ -562,6 +562,8 @@
 	if (error)
 		to_chat(user, SPAN_WARNING(error))
 		return FALSE
+	if (!can_remove_items(user))
+		return FALSE
 	var/list/choices = list()
 	var/list/menuoptions = list()
 	for (var/a in cooking_objs)
@@ -576,11 +578,48 @@
 			choices[CI.container.label(current_iteration_len)] = icon_to_use
 
 	var/selection = show_radial_menu(user, src, choices, require_near = TRUE, no_repeat_close = TRUE)
-	if (selection)
-		var/datum/cooking_item/CI = menuoptions[selection]
+	if (!selection)
+		return TRUE
+	var/datum/cooking_item/CI = menuoptions[selection]
+	if (CI && CI.container && length(CI.container.contents) > 1)
+		// Second-level menu: take one piece out of the container, or take
+		// the whole container at once.
+		var/list/item_choices = list()
+		var/list/item_map = list()
+		for (var/obj/item/I in CI.container.contents)
+			var/key = "[I.name] [length(item_map) + 1]"
+			item_choices[key] = I
+			item_map[key] = I
+		item_choices["Take whole [CI.container.shortname]"] = CI.container
+		var/item_selection = show_radial_menu(user, src, item_choices, require_near = TRUE, no_repeat_close = TRUE)
+		if (item_selection && item_map[item_selection])
+			remove_single_item(CI, item_map[item_selection], user)
+		else
+			eject(CI, user)
+	else
 		eject(CI, user)
-		update_icon()
+	update_icon()
 	return TRUE
+
+/// Takes one item out of a container that stays in the machine, scaling
+/// the cooking progress to the remaining contents.
+/obj/machinery/appliance/proc/remove_single_item(var/datum/cooking_item/CI, var/obj/item/I, var/mob/user)
+	if (!I || !CI || !CI.container)
+		return
+	I.forceMove(get_turf(src))
+	if (!user || !user.put_in_hands(I))
+		I.forceMove(get_turf(src))
+	user.visible_message("<b>[user]</b> takes [I] out of [src].")
+	var/old_max = CI.max_cookwork
+	var/old_work = CI.cookwork
+	var/old_combine = CI.combine_target
+	var/burned = CI.burned
+	CI.reset()
+	get_cooking_work(CI)
+	CI.combine_target = old_combine
+	CI.burned = burned
+	if (CI.max_cookwork > 0 && old_max > 0)
+		CI.cookwork = old_work * (CI.max_cookwork / old_max)
 
 /obj/machinery/appliance/proc/can_remove_items(var/mob/user)
 	return isnull(use_check_and_message(user, 0, src))

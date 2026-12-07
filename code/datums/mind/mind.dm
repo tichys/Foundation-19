@@ -72,7 +72,7 @@
 	SSticker.minds -= src
 	. = ..()
 
-/datum/mind/proc/transfer_to(mob/living/new_character)
+datum/mind/proc/transfer_to(mob/living/new_character)
 	if(!new_character)
 		return
 	if(current)					//remove ourself from our old body's mind variable
@@ -85,6 +85,12 @@
 		new_character.mind.current = null
 
 	new_character.skillset.obtain_from_mob(current)	//handles moving skills over.
+
+	// Quirks and mood follow the player, not the body. Transfer the quirk
+	// datums over; the mood datum is per-body (nutrition lives there), so the
+	// new body's existing datum (or none) is kept.
+	if(istype(current) && current.quirks?.len)
+		current.transfer_quirk_datums(new_character)
 
 	current = new_character		//link ourself to our new body
 	new_character.mind = src	//and link our new body to ourself

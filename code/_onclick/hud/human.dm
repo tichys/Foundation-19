@@ -23,6 +23,9 @@
 	stamina_bar = new
 	adding += stamina_bar
 
+	screentip_text = new /atom/movable/screen/screentip
+	adding += screentip_text
+
 	// Draw the various inventory equipment slots.
 	var/has_hidden_gear
 	for(var/gear_slot in hud_data.gear)

@@ -48,6 +48,12 @@
 	///Jobtime datum to track playtime
 	var/datum/jobtime/jobtime
 
+	/// Cached tgui-relevant preference values (fancy/locked/light_mode),
+	/// rebuilt lazily and cleared by set_preference. get_payload reads
+	/// these on every UI update; the lookups are cheap but not free at
+	/// 4x per payload across every open window.
+	var/list/tgui_pref_cache
+
 	///custom movement keys for this client
 	var/list/movement_keys = list()
 	///Are we locking our movement input?

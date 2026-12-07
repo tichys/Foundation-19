@@ -38,7 +38,8 @@
 		"time_pretty" = gameTimestamp("hh:mm:ss", world.time),
 		"ref" = copy,
 		"dept" = (original.department || "Unknown"),
-		"user" = admin.ckey
+		"user" = admin.ckey,
+		"user_key" = admin.ckey
 	))
 	sent_faxes += to_add
 	history += to_add
@@ -178,6 +179,7 @@
 		"time_pretty" = gameTimestamp("hh:mm:ss", world.time),
 		"ref" = message,
 		"user" = key_name(recipient),
+		"user_key" = recipient.ckey,
 		"admin" = admin.ckey
 	))
 

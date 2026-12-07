@@ -56,9 +56,9 @@ LEGACY_RECORD_STRUCTURE(all_warrants, warrant)
 				arrestwarrants.Add(list(warrant))
 			else
 				searchwarrants.Add(list(warrant))
-		data["arrestwarrants"] = arrestwarrants.len ? arrestwarrants : null
-		data["searchwarrants"] = searchwarrants.len ? searchwarrants : null
-		data["archivedwarrants"] = archivedwarrants.len? archivedwarrants :null
+		data["arrestwarrants"] = arrestwarrants
+		data["searchwarrants"] = searchwarrants
+		data["archivedwarrants"] = archivedwarrants
 
 	return data
 
@@ -99,6 +99,9 @@ LEGACY_RECORD_STRUCTURE(all_warrants, warrant)
 
 	if(action == "addwarrant")
 		. = TRUE
+		var/addwarrant_type = params["addwarrant"] || params["type"]
+		if(addwarrant_type != "arrest" && addwarrant_type != "search")
+			return
 		var/datum/computer_file/data/warrant/W = new()
 		if(CanInteract(usr, GLOB.default_state))
 			W.fields["namewarrant"] = "Unknown"
@@ -106,10 +109,10 @@ LEGACY_RECORD_STRUCTURE(all_warrants, warrant)
 			W.fields["auth"] = "Unauthorized"
 			W.fields["idauth"] = "Unauthorized"
 			W.fields["access"] = list()
-			if(params["addwarrant"] == "arrest")
+			if(addwarrant_type == "arrest")
 				W.fields["charges"] = "No charges present"
 				W.fields["arrestsearch"] = "arrest"
-			if(params["addwarrant"] == "search")
+			if(addwarrant_type == "search")
 				W.fields["charges"] = "No reason given"
 				W.fields["arrestsearch"] = "search"
 			activewarrant = W
@@ -135,7 +138,7 @@ LEGACY_RECORD_STRUCTURE(all_warrants, warrant)
 	if(action == "printwarrant")
 		. = TRUE
 		if(!program.computer.nano_printer)
-			to_chat(src, SPAN_WARNING("Hardware Error: Printer not found."))
+			to_chat(usr, SPAN_WARNING("Hardware Error: Printer not found."))
 			return
 		if(!activewarrant)
 			var/puid = text2num(params["printwarrant"])
@@ -146,7 +149,7 @@ LEGACY_RECORD_STRUCTURE(all_warrants, warrant)
 		if(activewarrant)
 			program.computer.nano_printer.print_text(warranttotext(activewarrant), capitalize(activewarrant.fields["arrestsearch"]) + " Warrant - " + activewarrant.fields["namewarrant"])
 		else
-			to_chat(src, SPAN_WARNING("Internal error: Warrant not found."))
+			to_chat(usr, SPAN_WARNING("Internal error: Warrant not found."))
 
 
 	if(action == "editwarrantname")

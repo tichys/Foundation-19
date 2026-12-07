@@ -64,6 +64,21 @@
 /datum/scp_select_menu/tgui_state(mob/user)
 	return GLOB.input_modal_tgui_state
 
+/// Cached flattened icons for the SCP select menu, keyed by SCP type. The
+/// menu used to run getFlatIcon per SCP on every rebuild (every ghost open,
+/// every shared-state update) — the icons are static previews, so flatten
+/// once per round. Per-client asset delivery still happens per request via
+/// icon2html on the cached icon.
+GLOBAL_LIST_EMPTY(scp_menu_flat_icons)
+
+/proc/scp_menu_flat_icon(atom/SCP_atom)
+	var/type_key = SCP_atom.type
+	var/icon/cached = GLOB.scp_menu_flat_icons[type_key]
+	if(!cached)
+		cached = getFlatIcon(SCP_atom)
+		GLOB.scp_menu_flat_icons[type_key] = cached
+	return cached
+
 /datum/scp_select_menu/tgui_data(mob/user)
 	if(!owner)
 		return list()
@@ -84,7 +99,7 @@
 			"locked" = length(reasons) > 0,
 			"lock_reasons" = reasons,
 			"admin_override" = admin_override,
-			"icon" = costly_icon2html(PossibleSCP, owner),
+			"icon" = icon2html(scp_menu_flat_icon(PossibleSCP), owner, sourceonly = TRUE),
 			"ref" = "[REF(PossibleSCP)]",
 			"occupied" = ismob(PossibleSCP) && M.client ? TRUE : FALSE,
 		))

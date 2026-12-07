@@ -35,10 +35,12 @@
 	var/obj/item/stock_parts/computer/processor_unit/CPU = computer.processor_unit
 	var/obj/item/stock_parts/computer/card_slot/RFID = computer.card_slot
 	if(!istype(CPU) || !CPU.check_functionality() || !istype(RFID) || !RFID.check_functionality())
-		message = "A fatal hardware error has been detected."
+		message = "A fatal hardware error has been detected. Operation aborted."
+		running = FALSE
 		return
 	if(!istype(RFID.stored_card))
 		message = "RFID card has been removed from the device. Operation aborted."
+		running = FALSE
 		return
 
 	progress += get_speed()
@@ -50,14 +52,21 @@
 			valid_access_values -= RFID.stored_card.access
 			if(operator_skill < SKILL_MASTER) // Don't want to randomly assign an access that we wouldn't be able to decrypt normally
 				valid_access_values -= skill_restricted_access_codes_master
-			target_access = get_access_by_id(pick(valid_access_values))
+			if(length(valid_access_values))
+				target_access = get_access_by_id(pick(valid_access_values))
+		if(!target_access)
+			message = "Decryption failed: no valid key codes could be extracted."
+			running = FALSE
+			progress = 0
+			return
 		RFID.stored_card.access |= target_access.id
 		if(ntnet_global.intrusion_detection_enabled && !prob(get_sneak_chance()))
 			ntnet_global.add_log("IDS WARNING - Unauthorised access to primary keycode database from device: [computer.network_card.get_network_tag()]  - downloaded access codes for: [target_access.desc].")
 			ntnet_global.intrusion_detection_alarm = 1
 		message = "Successfully decrypted and saved operational key codes. Downloaded access codes for: [target_access.desc]."
 		target_access = null
-		reset()
+		running = FALSE
+		progress = 0
 
 /datum/computer_file/program/access_decrypter/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
 	if(..())
@@ -73,10 +82,10 @@
 		var/obj/item/stock_parts/computer/card_slot/RFID = computer.card_slot
 		if(!istype(CPU) || !CPU.check_functionality() || !istype(RFID) || !RFID.check_functionality())
 			message = "A fatal hardware error has been detected."
-			return
+			return TRUE
 		if(!istype(RFID.stored_card))
 			message = "RFID card is not present in the device. Operation aborted."
-			return
+			return TRUE
 
 		var/access = params["PRG_execute"]
 		var/obj/item/card/id/id_card = RFID.stored_card
@@ -90,6 +99,8 @@
 		if(!target_access)
 			return 1
 
+		message = ""
+		progress = 0
 		running = TRUE
 
 		if(ntnet_global.intrusion_detection_enabled && !prob(get_sneak_chance()))
@@ -116,6 +127,17 @@
 		ui = new(user, src, "AccessDecrypter", name)
 		ui.open()
 
+// Act calls from the frontend land on this nano module (the UI's src_object),
+// not on the program datum. Forward unhandled actions to the program, which
+// owns the PRG_* handlers.
+/datum/nano_module/program/access_decrypter/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
+	var/datum/computer_file/program/access_decrypter/PRG = program
+	if(!istype(PRG))
+		return FALSE
+	return PRG.tgui_act(action, params, ui, state)
+
 /datum/nano_module/program/access_decrypter/tgui_data(mob/user)
 	if(!ntnet_global)
 		return list()
@@ -123,14 +145,20 @@
 	var/list/data = list()
 	if(!istype(PRG))
 		return data
+	if(ismob(user))
+		PRG.operator_skill = user.get_skill_value(SKILL_COMPUTER)
 	data = PRG.get_header_data()
 
 	var/obj/item/stock_parts/computer/card_slot/RFID = PRG.computer.card_slot
+	var/obj/item/card/id/id_card = istype(RFID) ? RFID.stored_card : null
+	if(istype(id_card))
+		data["card_name"] = id_card.registered_name || id_card.name
 	if(PRG.message)
 		data["message"] = PRG.message
-	else if(PRG.running)
+	if(PRG.running)
 		data["running"] = 1
 		data["rate"] = PRG.get_speed()
+		data["progress"] = PRG.target_progress ? round((PRG.progress / PRG.target_progress) * 100) : 0
 
 		var/percentage = (PRG.progress / PRG.target_progress) * 100
 		var/list/strings[0]
@@ -140,15 +168,14 @@
 				string = "[string][prob(percentage)]"
 			strings.Add(string)
 		data["dos_strings"] = strings
-	else if(RFID && RFID.stored_card)
-		var/obj/item/card/id/id_card = RFID.stored_card
+	else if(istype(id_card))
 		var/list/regions = list()
 		for(var/i = ACCESS_REGION_MIN; i <= ACCESS_REGION_MAX; i++)
 			var/list/accesses = list()
 			for(var/access in get_region_accesses(i))
 				if (get_access_desc(access))
 					accesses.Add(list(list(
-						"desc" = replacetext(get_access_desc(access), " ", "&nbsp"),
+						"desc" = get_access_desc(access),
 						"ref" = access,
 						"allowed" = (access in id_card.access) ? 1 : 0,
 						"blocked" = ((access in PRG.restricted_access_codes) || ((access in PRG.skill_restricted_access_codes_master) && PRG.operator_skill < SKILL_MASTER)) ? 1 : 0)))

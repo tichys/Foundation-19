@@ -536,6 +536,7 @@ default behaviour is:
 
 	stat = CONSCIOUS
 	regenerate_icons()
+	SEND_SIGNAL(src, COMSIG_LIVING_REVIVE, TRUE)
 
 	BITSET(hud_updateflag, HEALTH_HUD)
 	BITSET(hud_updateflag, STATUS_HUD)

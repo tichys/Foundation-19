@@ -98,6 +98,7 @@
 	home_area = get_area(src)
 	head_appearance = mutable_appearance(icon, hungering ? "hungry" : "static", layer + 0.02)
 	clothing_appearance = mutable_appearance(icon, "[clothing_set]", layer + 0.01)
+	AddElement(/datum/element/waddling)
 
 /mob/living/carbon/human/scp082/Destroy()
 	home_area = null

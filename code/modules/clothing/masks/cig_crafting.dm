@@ -35,6 +35,12 @@
 	layer = ABOVE_OBJ_LAYER
 	attack_verb = list("bapped")
 
+/obj/item/rolling_paper/attackby(obj/item/W, mob/user, click_params)
+	if(istype(W, /obj/item/reagent_containers/food/snacks/scpXXXX))
+		var/obj/item/reagent_containers/food/snacks/scpXXXX/bag = W
+		return bag.roll_into(src, user)
+	return ..()
+
 /obj/item/rolling_paper/fancy
 	name = "\improper Trident rolling paper"
 	desc = "A thin piece of trident branded paper used to make fine smokeables."

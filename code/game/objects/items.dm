@@ -323,6 +323,7 @@
 		if(user.r_hand)
 			user.r_hand.update_twohanding()
 
+	SEND_SIGNAL(src, COMSIG_ITEM_UNEQUIPPED, user)
 	SEND_SIGNAL(src, COMSIG_DROPPED_ITEM, user)
 	SEND_SIGNAL(user, COMSIG_MOB_DROPPED_ITEM, src)
 

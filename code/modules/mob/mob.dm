@@ -1083,6 +1083,7 @@
 	. = stat
 	stat = new_stat
 	SEND_SIGNAL(src, COMSIG_SET_STAT, new_stat)
+	SEND_SIGNAL(src, COMSIG_MOB_STATCHANGE, new_stat, .)
 
 #define SHIFT_MAX 8
 
@@ -1249,6 +1250,15 @@
 	if(ear_deaf)
 		return 0
 	return 1
+
+/// Ear-safety tally for bang-type effects. Returns a safety count; 2+
+/// means fully protected, 1 means partial. Sources can subscribe via
+/// COMSIG_MOB_SOUNDBANG and decrement the list ref for extra protection.
+/mob/proc/get_ear_safety()
+	. = 0
+	var/list/ear_protection = list(0)
+	SEND_SIGNAL(src, COMSIG_MOB_SOUNDBANG, ear_protection)
+	. = ear_protection[1]
 
 /// Update the mouse pointer of the attached client in this mob.
 /mob/proc/update_mouse_pointer()

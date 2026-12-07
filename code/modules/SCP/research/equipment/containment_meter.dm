@@ -10,7 +10,17 @@
 	var/alert_range = 0
 	var/show_detailed = FALSE
 
+/obj/item/device/scp_containment_meter/Initialize()
+	. = ..()
+	// The meter's readings are unreliable inside a 173 chamber — it
+	// refuses to display while someone stands in one.
+	AddComponent(/datum/component/shy_in_room, list(/area/site53/ulcz/scp173))
+
 /obj/item/device/scp_containment_meter/attack_self(mob/user)
+	var/datum/component/shy_in_room/shy = GetComponent(/datum/component/shy_in_room)
+	if(shy && shy.blocked(user))
+		visible_message(SPAN_WARNING("\The [src]'s display fills with static — the readings are wrong here."))
+		return
 	tgui_interact(user)
 
 /obj/item/device/scp_containment_meter/tgui_interact(mob/user, datum/tgui/ui)

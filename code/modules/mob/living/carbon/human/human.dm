@@ -1861,6 +1861,16 @@
 	for (var/count = 1 to rand(1, 2))
 		to_chat(src, SPAN_NOTICE("... [pick(GLOB.dream_tokens)] ..."))
 
+/mob/living/carbon/human/proc/try_dream()
+	set waitfor = FALSE
+	if (!sleeping || stat != UNCONSCIOUS)
+		return
+	if(prob(70))
+		return
+	var/datum/dream/dream = GLOB.dream_controller.get_random_dream()
+	if(dream)
+		dream.BeginDreaming(src)
+
 GLOBAL_LIST_INIT(dream_tokens, list(
 	"an ID card","a strange smiling white mask","the devil","a researcher","a grim fate","a bizzare object","a man set ablaze","a gunfight","the gods","the spirits","a doctor with an red stoned amulet","the foundation", "a happy family", "a P90 closed bolt automatic rifle", "a Dying Friend", "Germany", "Cheese", "a Camera", "many red eyes in the dark", "hell", "a holiday", "a mother", "a bottle", "a forsaken child", "the seven offspring", "a cultist", "a man without a face", "The Middle East", "Texas", "a lonesome road", "Paris", "Dresden", "the catacombs", "Tokyo city",
 	"the Harak","a pile of flesh","a long hallway","a dark and infinite stairway","a rotting elderly man approaching","filth","a pale man crying","a bananna","a monkey","the Global Occult Coalition","the world wars", "an angry boss", "a broken limb", "a holstered M1911", "a Dead Friend", "a ruined facility", "a darting light in the middle of the night", "heaven", "the afterlife", "a father", "a senator", "an acid pool", "a black substance on the floor", "a little girl with mismatched eyes", "a vacant building", "the backrooms", "Berlin", "Munich", "New York", "the government",
