@@ -7,6 +7,8 @@
 	var/global/global_uid = 0
 	var/uid
 	var/area_flags
+	/// Summed beauty of decorative atoms (see /datum/element/beauty); drives a mood modifier.
+	var/total_beauty = 0
 
 /area/New()
 	icon_state = ""

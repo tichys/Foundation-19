@@ -543,7 +543,6 @@ export const LobbyMenu = (props, context) => {
     security_level,
   } = data;
 
-  const [booting, setBooting] = useLocalState(context, 'os.booting', true);
   // `open` doubles as the z-order: last entry is the front-most window.
   const [open, setOpen] = useLocalState(context, 'os.open', ['terminal']);
   const [minimized, setMinimized] = useLocalState(context, 'os.minimized', []);
@@ -551,18 +550,6 @@ export const LobbyMenu = (props, context) => {
   const [termLines, setTermLines] = useLocalState(context, 'os.termLines', makeBanner(ckey));
   const [termInput, setTermInput] = useLocalState(context, 'os.termInput', '');
   const [termHist, setTermHist] = useLocalState(context, 'os.termHist', []);
-
-  if (booting) {
-    return (
-      <Window theme="scp_terminal" width={660} height={540}>
-        <Window.Content style={{ background: C.room, padding: 0 }}>
-          <Monitor>
-            <BootSequence ckey={ckey} onDone={() => setBooting(false)} />
-          </Monitor>
-        </Window.Content>
-      </Window>
-    );
-  }
 
   const front = open.length ? open[open.length - 1] : null;
 

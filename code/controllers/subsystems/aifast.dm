@@ -2,7 +2,7 @@ SUBSYSTEM_DEF(aifast)
 	name = "AI (Fast)"
 	init_order = SS_INIT_AIFAST
 	priority = SS_PRIORITY_AI
-	wait = 0.25 SECONDS // Every quarter second
+	wait = 0.5 SECONDS // twice per second; halved from 0.25s to cut tactical-AI CPU at high hostile/SCP counts
 
 	#ifdef UNIT_TEST
 	flags = SS_NO_FIRE|SS_NO_INIT

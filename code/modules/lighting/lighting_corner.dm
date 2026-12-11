@@ -98,6 +98,10 @@
 		SSlighting.corner_queue += src
 
 /datum/lighting_corner/proc/update_overlays()
+	var/old_r = cache_r
+	var/old_g = cache_g
+	var/old_b = cache_b
+	var/old_mx = cache_mx
 	// Cache these values a head of time so 4 individual lighting overlays don't all calculate them individually.
 	var/lum_r = src.lum_r > 0 ? LIGHTING_MULT_FACTOR * sqrt(src.lum_r) : src.lum_r
 	var/lum_g = src.lum_g > 0 ? LIGHTING_MULT_FACTOR * sqrt(src.lum_g) : src.lum_g
@@ -121,6 +125,12 @@
 	cache_b  = round(lum_b * ., LIGHTING_ROUND_VALUE)
 	#endif
 	cache_mx = round(mx, LIGHTING_ROUND_VALUE)
+
+	// If the corner's effective (rounded) light didn't actually change, don't
+	// mark all of its neighbouring overlays dirty -- they would rebuild to the
+	// exact same appearance. This is a big chunk of the overlay-update churn.
+	if (cache_r == old_r && cache_g == old_g && cache_b == old_b && cache_mx == old_mx)
+		return
 
 	for (var/TT in masters)
 		var/turf/T = TT

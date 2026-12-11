@@ -275,7 +275,8 @@
 	suit = /obj/item/clothing/suit/armor/pcarrier/scp/medium
 	l_pocket = /obj/item/handcuffs
 	r_pocket = /obj/item/melee/telebaton
-	backpack_contents = list()
+	back = /obj/item/storage/backpack/security
+	backpack_contents = list(/obj/item/redaction_marker)
 	glasses = /obj/item/clothing/glasses/sunglasses/sechud
 	belt = /obj/item/gun/energy/stunrevolver/taser
 	gloves = /obj/item/clothing/gloves/tactical/scp

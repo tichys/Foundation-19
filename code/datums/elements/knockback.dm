@@ -1,5 +1,4 @@
-// Knockback: hits throw the victim back. Adapted from daedalusdock; guns
-// hook COMSIG_GUN_FIRED through the shooter's aim.
+
 /datum/element/knockback
 	element_flags = ELEMENT_BESPOKE
 	id_arg_index = 2

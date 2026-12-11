@@ -102,6 +102,9 @@
 	update_action_buttons()
 	update_mouse_pointer()
 
+	become_hearing_sensitive()
+	enable_client_mobs_in_contents()
+
 /mob/living/carbon/Login()
 	. = ..()
 	if(internals && internal)

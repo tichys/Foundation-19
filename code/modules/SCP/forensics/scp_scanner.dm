@@ -23,7 +23,7 @@
 	if(scan_cooldown > world.time)
 		to_chat(user, SPAN_WARNING("[src] is recharging. Please wait."))
 		return
-	scan_cooldown = world.time + scan_cooldown_time
+	scan_cooldown = world.time + get_effective_cooldown()
 	flick("[icon_state]-scan", src)
 	set_light(2, 1, 0.5, 2.5, scan_beam_color, TRUE)
 	addtimer(CALLBACK(src, PROC_REF(scan_beam_off)), 3)
@@ -31,6 +31,10 @@
 
 /obj/item/scp_scanner/proc/scan_beam_off()
 	set_light(0, 0, 0, 2.5, scan_beam_color, FALSE)
+
+/obj/item/scp_scanner/proc/get_effective_cooldown()
+	var/mult = SSfacility_morale ? SSfacility_morale.get_speed_mult_gentle() : 1
+	return scan_cooldown_time * mult
 
 /obj/item/scp_scanner/proc/resolve_scan(mob/living/target, mob/living/user)
 	if(ishuman(target))
@@ -98,6 +102,10 @@
 					output += SPAN_NOTICE("Anomalous forensic signatures present. Full forensic analysis recommended.")
 	last_scan_result = jointext(output, "\n")
 	to_chat(user, last_scan_result)
+	if(ishuman(user) && !target.forensic_holder && scanner_tier >= SCANNER_TIER_ADVANCED)
+		var/datum/forensic_scan_result/result = new(target, scanner_tier, null)
+		result.anomalies_found = list(list("type" = "scp_[target.SCP.designation]", "strength" = 50, "source_id" = "[target.SCP.designation]", "time" = world.time))
+		SSevidence_board.file_scan_evidence(user, target, result, src)
 
 /obj/item/scp_scanner/proc/scan_forensic(atom/target, mob/living/user)
 	if(!target.forensic_holder)
@@ -106,6 +114,43 @@
 	var/datum/forensic_scan_result/result = new(target, scanner_tier, fh)
 	last_scan_result = result.format_output()
 	to_chat(user, last_scan_result)
+	if(ishuman(user))
+		SSevidence_board.file_scan_evidence(user, target, result, src)
+
+/obj/item/scp_scanner/proc/resolve_scan_atom(atom/target, mob/living/user)
+	if(istype(target, /obj/effect/anomaly))
+		scan_anomaly_entity(target, user)
+		return
+	if(target.SCP)
+		scan_anomaly(target, user)
+	if(target.forensic_holder)
+		scan_forensic(target, user)
+	else if(!target.SCP)
+		last_scan_result = "No significant readings detected on [target]."
+		to_chat(user, SPAN_NOTICE(last_scan_result))
+
+/obj/item/scp_scanner/proc/scan_anomaly_entity(atom/target, mob/living/user)
+	var/obj/effect/anomaly/A = target
+	var/remaining = max(0, round((A.spawn_time + A.lifetime - world.time) / 10))
+	var/list/output = list()
+	output += SPAN_WARNING("<b>Anomaly Scan -- [A.name]</b>")
+	output += SPAN_NOTICE("Readings indicate a localized anomaly.")
+	output += SPAN_WARNING("Estimated detonation in ~[remaining] seconds. Recommend neutralizer deployment.")
+	last_scan_result = jointext(output, "\n")
+	to_chat(user, last_scan_result)
+
+/obj/item/scp_scanner/afterattack(atom/target, mob/living/user, proximity)
+	if(!proximity || !target || isliving(target))
+		return ..()
+	if(scan_cooldown > world.time)
+		to_chat(user, SPAN_WARNING("[src] is recharging. Please wait."))
+		return ..()
+	scan_cooldown = world.time + get_effective_cooldown()
+	flick("[icon_state]-scan", src)
+	set_light(2, 1, 0.5, 2.5, scan_beam_color, TRUE)
+	addtimer(CALLBACK(src, PROC_REF(scan_beam_off)), 3)
+	resolve_scan_atom(target, user)
+	return ..()
 
 /obj/item/scp_scanner/advanced
 	name = "advanced SCP scanner"

@@ -1,9 +1,4 @@
-// Shared helpers for the ported daedalusdock SCP systems.
-// F19 has no global research pool: points live on per-SCP research datums
-// (GLOB.scp_research_tracker) and the site pool is fed from those via
-// GLOB.scp_research_director. These helpers resolve a loose SCP id
-// ("SCP-457", "457") to a research datum, falling back to the most
-// recently breached SCP so system rewards still land somewhere useful.
+
 
 /proc/scp_systems_resolve_research(scp_text)
 	if(!scp_text)

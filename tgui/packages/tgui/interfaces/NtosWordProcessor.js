@@ -15,6 +15,8 @@ export const NtosWordProcessor = (props, context) => {
     usbfiles,
     filename,
     filedata,
+    redact_mode,
+    redact_charges,
   } = data;
 
   return (
@@ -94,8 +96,28 @@ export const NtosWordProcessor = (props, context) => {
               {/* This dangerouslySetInnerHTML is only ever passed data that has passed through pencode2html
                * It should be safe enough to support pencode in this way.
                */}
+              {redact_mode ? (
+                <Box mt={1} mb={1} bold color="bad">
+                  REDACTION MODE — click any word to permanently black it out (
+                  {redact_charges} charges left)
+                </Box>
+              ) : null}
               <Section mt={1}>
-                <div dangerouslySetInnerHTML={{ __html: filedata }} />
+                <div
+                  onClick={(event) => {
+                    const el =
+                      event.target.closest &&
+                      event.target.closest('[data-nw-redact]');
+                    if (el) {
+                      event.preventDefault();
+                      const idx = parseInt(el.getAttribute('data-index'), 10);
+                      if (!isNaN(idx)) {
+                        act('PRG_redact', { index: idx });
+                      }
+                    }
+                  }}
+                  dangerouslySetInnerHTML={{ __html: filedata }}
+                />
               </Section>
             </Section>
           )}

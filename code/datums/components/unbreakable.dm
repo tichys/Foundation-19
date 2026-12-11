@@ -1,6 +1,4 @@
-// Unbreakable: the parent human refuses to stay down — one heal surge per
-// minute when they would lie unconscious. Ported from daedalusdock, using
-// our ephedrine/epinephrine equivalents.
+
 /datum/component/unbreakable
 	var/next_surge = 0
 

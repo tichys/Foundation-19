@@ -56,6 +56,11 @@ const handlePaperClick = (act, event) => {
     if (index) {
       act('circle', { index });
     }
+  } else if (linkAct === 'redact') {
+    const idx = parseInt(link.getAttribute('data-index'), 10);
+    if (!isNaN(idx)) {
+      act('redact', { index: idx });
+    }
   }
 };
 
@@ -75,6 +80,8 @@ export const Paper = (props, context) => {
     unknown_language,
     free_space,
     has_pen,
+    redact_mode,
+    redact_charges,
   } = data;
 
   return (
@@ -136,6 +143,13 @@ export const Paper = (props, context) => {
           ) : null}
 
           <Box mt={1} mb={2} style={{ borderTop: '1px solid ' + P.border }} />
+
+          {redact_mode ? (
+            <Box mb={1} style={{ color: P.warning, fontWeight: 'bold' }}>
+              REDACTION MODE — click any word to permanently black it out (
+              {redact_charges} charges left)
+            </Box>
+          ) : null}
 
           <Box
             onClick={(event) => handlePaperClick(act, event)}

@@ -1,6 +1,4 @@
-// Bane: the parent item deals extra damage to a chosen species or mob type.
-// Adapted from daedalusdock; F19 has no combat-mode toggle, the extra
-// damage applies whenever the check passes.
+
 /datum/element/bane
 	element_flags = ELEMENT_BESPOKE
 	id_arg_index = 2

@@ -15,6 +15,7 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	var/datum/scp_tech_tree/tech_tree
 	var/site_research_points = 0
 	var/total_points_earned = 0
+	var/research_boost_multiplier = 1
 	var/list/datum/scp_research_project/projects = list()
 	var/list/datum/scp_research_team/teams = list()
 	var/list/safety_protocols = list()
@@ -51,7 +52,8 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 		rating_mult = 0.5
 	else if(safety_rating < 50)
 		rating_mult = 0.75
-	var/credited = round(amount * tech_tree.get_research_multiplier() * rating_mult, 1)
+	var/morale_mult = SSfacility_morale ? SSfacility_morale.get_research_mult_gentle() : 1
+	var/credited = round(amount * tech_tree.get_research_multiplier() * rating_mult * morale_mult * research_boost_multiplier, 1)
 	site_research_points += credited
 	// Credit projects targeting this SCP.
 	for(var/datum/scp_research_project/project in projects)
@@ -64,6 +66,22 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 		if(project.contributed_points >= project.required_points)
 			complete_project(project)
 	add_research_log("POINTS", "SCP-[research.designation] gained [amount] points from [source] (site pool +[credited]).")
+
+/datum/scp_research_director/proc/award_pool_points(amount, source)
+	if(amount <= 0)
+		return 0
+	total_points_earned += amount
+	var/rating_mult = 1
+	if(safety_rating < 25)
+		rating_mult = 0.5
+	else if(safety_rating < 50)
+		rating_mult = 0.75
+	var/morale_mult = SSfacility_morale ? SSfacility_morale.get_research_mult_gentle() : 1
+	var/tech_mult = tech_tree ? tech_tree.get_research_multiplier() : 1
+	var/credited = round(amount * tech_mult * rating_mult * morale_mult * research_boost_multiplier, 1)
+	site_research_points += credited
+	add_research_log("COLLABORATION", "Site pool +[credited] from [source].")
+	return credited
 
 /datum/scp_research_director/proc/get_pool()
 	return site_research_points

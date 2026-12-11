@@ -1,8 +1,4 @@
-// Command report broadcasting (daedalusdock system): admins compose a report
-// with a selectable sender identity, an announcer sound, and a toggle for
-// whether the crew hears the contents or just an "incoming message" notice.
 
-/// Preset sender names for command reports.
 #define COMMAND_PRESET_DEFAULT "Foundation North American Command"
 #define COMMAND_PRESET_SITE "Site-53 Command"
 #define COMMAND_PRESET_O5 "O5 Council"

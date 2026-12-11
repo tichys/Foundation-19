@@ -249,8 +249,18 @@
 		if (!r.offline && m)
 			has_pen = TRUE
 
+	var/redact_mode = FALSE
+	var/redact_charges = 0
+	if(has_content && can_read && can_redact(user))
+		redact_mode = TRUE
+		var/obj/item/redaction_marker/_marker = get_redaction_marker(user)
+		redact_charges = _marker ? _marker.charges : 0
+		content = get_redaction_html()
+
 	data["name"] = name
 	data["content_html"] = content
+	data["redact_mode"] = redact_mode
+	data["redact_charges"] = redact_charges
 	data["info_links"] = show_links ? get_tgui_info_links() : ""
 	data["stamps"] = stamps ? stamps : ""
 	data["language"] = language ? language.name : "Unknown"
@@ -418,6 +428,93 @@
 		html = replacetext(html, "href='byond://?src=\ref[src];write=[i]'", "href='byond://?src=\ref[src];write=[i]' data-paper-act='write' data-paper-field='[i]'")
 	html = replacetext(html, "href='byond://?src=\ref[src];write=end'", "href='byond://?src=\ref[src];write=end' data-paper-act='write' data-paper-field='end'")
 	return html
+
+// --- Redaction -------------------------------------------------------------
+
+/obj/item/paper/proc/get_redaction_marker(mob/user)
+	if(!user)
+		return null
+	var/obj/item/I = user.get_active_hand()
+	if(istype(I, /obj/item/redaction_marker))
+		var/obj/item/redaction_marker/R = I
+		if(R.charges > 0)
+			return R
+	return null
+
+/obj/item/paper/proc/can_redact(mob/user)
+	if(!user)
+		return FALSE
+	return !!(get_redaction_marker(user) && has_access(list(ACCESS_REDACTION), user.GetAccess()))
+
+// Tokenize the *visible text* of an HTML document into word spans, skipping tags
+// and any existing redaction spans. Returns a list of [start, end] char offsets.
+/obj/item/paper/proc/scan_paper_words(html)
+	var/list/spans = list()
+	if(!html)
+		return spans
+	var/len = length(html)
+	var/i = 1
+	var/in_redacted = FALSE
+	var/start = 0
+	while(i <= len)
+		if(in_redacted)
+			if(copytext(html, i, i+7) == "</span>")
+				in_redacted = FALSE
+				i += 7
+			else
+				i++
+			continue
+		var/ch = copytext(html, i, i+1)
+		if(ch == "<")
+			if(start)
+				spans += list(list(start, i))
+				start = 0
+			if(copytext(html, i, i+22) == "<span class=\"redacted")
+				in_redacted = TRUE
+			var/gt = findtext(html, ">", i)
+			if(!gt)
+				break
+			i = gt + 1
+			continue
+		if(ch == " " || ch == "\n" || ch == "\t")
+			if(start)
+				spans += list(list(start, i))
+				start = 0
+			i++
+			continue
+		if(!start)
+			start = i
+		i++
+	if(start)
+		spans += list(list(start, len + 1))
+	return spans
+
+// Rendered HTML for redact mode: each word wrapped in a clickable span.
+/obj/item/paper/proc/get_redaction_html()
+	var/list/spans = scan_paper_words(info)
+	if(!spans.len)
+		return info
+	var/out = ""
+	var/last = 1
+	var/n = 0
+	for(var/list/sp in spans)
+		n++
+		out += copytext(info, last, sp[1])
+		out += "<span data-paper-act='redact' data-index='[n]'>[copytext(info, sp[1], sp[2])]</span>"
+		last = sp[2]
+	out += copytext(info, last)
+	return out
+
+// Permanently replace the index-th word with a black bar. Irreversible.
+/obj/item/paper/proc/redact_word(index)
+	var/list/spans = scan_paper_words(info)
+	if(index < 1 || index > spans.len)
+		return FALSE
+	var/list/sp = spans[index]
+	var/bar = "<span class=\"redacted\" style=\"background-color:#000;color:#000\">&#9608;&#9608;&#9608;&#9608;&#9608;</span>"
+	info = copytext(info, 1, sp[1]) + bar + copytext(info, sp[2])
+	updateinfolinks()
+	return TRUE
 
 // Checkbox/circle interaction helpers.
 //
@@ -736,6 +833,27 @@
 			SStgui.update_uis(src)
 			playsound(src, pick('sounds/effects/pen1.ogg','sounds/effects/pen2.ogg'), 10)
 			update_icon()
+			return TRUE
+
+		if("redact")
+			if(!can_redact(usr))
+				return TRUE
+			if(src.loc != usr && !src.Adjacent(usr))
+				return TRUE
+			var/index = text2num(params["index"])
+			if(!index)
+				return TRUE
+			var/obj/item/redaction_marker/marker = get_redaction_marker(usr)
+			if(!marker)
+				return TRUE
+			if(redact_word(index))
+				marker.charges = max(0, marker.charges - 1)
+				last_modified_ckey = usr.ckey
+				playsound(src, 'sounds/effects/pen1.ogg', 25, 1)
+				if(marker.charges <= 0)
+					to_chat(usr, SPAN_WARNING("\The [marker] runs dry — no redaction charges left."))
+				log_game("[key_name(usr)] redacted text on [src]. ([marker.charges] charges left)")
+				SStgui.update_uis(src)
 			return TRUE
 	return FALSE
 

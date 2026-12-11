@@ -1,5 +1,4 @@
-// Heirloom: marks an item as a family keepsake and adds an examine line.
-// Straight port from daedalusdock minus the obsessed-antagonist branch.
+
 /datum/component/heirloom
 	var/datum/mind/owner
 	var/family_name

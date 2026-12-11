@@ -1,11 +1,4 @@
-// SCP-096 - The Shy Guy. Overhauled (daedalusdock behaviors, F19 engine):
-//  - scream phase is a real timer with visible/audible distress, not instant
-//  - target queue survives through screaming; docile grace after calm-down
-//  - camera/AI viewing triggers rage (096 is memetic via MINSPECT|MPHOTO|MCAMERA)
-//  - observer stats + kill tracking on the status panel
-//  - stagger system retained (heavy bullets/explosions pause pursuit)
-//  - duplicate handle_AI block from the old file removed; pursuit loop unified
-//  - photo-examining still triggers 096 for the viewer
+
 
 #define STATE_096_IDLE			(1<<0)
 #define STATE_096_SCREAMING		(1<<1)

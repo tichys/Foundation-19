@@ -34,7 +34,7 @@ SUBSYSTEM_DEF(scp_whitelist)
 	var/savefile = "data/scp_whitelist.json"
 
 /datum/scp_whitelist_manager/proc/has_whitelist(ckey, designation)
-	if(!ckey || !designation)
+	if(!ckey || !designation || !islist(grants))
 		return FALSE
 	var/list/desgs = grants[ckey]
 	return desgs && (desgs[designation])
@@ -44,6 +44,12 @@ SUBSYSTEM_DEF(scp_whitelist)
 	ckey_in = ckey(ckey_in)
 	if(!ckey_in || !designation)
 		return FALSE
+	if(!islist(grants))
+		grants = list()
+	if(!islist(by_designation))
+		by_designation = list()
+	if(!islist(granted_by))
+		granted_by = list()
 	if(has_whitelist(ckey_in, designation))
 		return FALSE
 	if(!grants[ckey_in])
@@ -126,7 +132,11 @@ SUBSYSTEM_DEF(scp_whitelist)
 
 /// Nudge any open ScpSelectMenu instances so lock states refresh instantly.
 /datum/scp_whitelist_manager/proc/update_open_menus()
+	if(!islist(GLOB.open_scp_select_menus))
+		return
 	for(var/datum/scp_select_menu/menu in GLOB.open_scp_select_menus)
+		if(!menu || !menu.owner)
+			continue
 		SStgui.update_uis(menu)
 
 // ---------------------------------------------------------------------------
@@ -207,14 +217,19 @@ GLOBAL_DATUM_INIT(scp_wl_panel_state, /datum/tgui_state/scp_wl_panel_state, new)
 	desgs = sortList(desgs)
 	data["designations"] = desgs
 	var/list/entries = list()
-	for(var/key in SSscp_whitelist.manager.grants)
-		for(var/desg in SSscp_whitelist.manager.grants[key])
-			entries += list(list(
-				"ckey" = key,
-				"designation" = desg,
-				"granted_by" = SSscp_whitelist.manager.granted_by[key] || "?",
-			))
-	entries = sortList(entries)
+	var/list/gb = islist(SSscp_whitelist.manager.granted_by) ? SSscp_whitelist.manager.granted_by : list()
+	if(islist(SSscp_whitelist.manager.grants))
+		for(var/key in SSscp_whitelist.manager.grants)
+			var/list/desgs_for = SSscp_whitelist.manager.grants[key]
+			if(!islist(desgs_for))
+				continue
+			for(var/desg in desgs_for)
+				entries += list(list(
+					"ckey" = key,
+					"designation" = desg,
+					"granted_by" = gb[key] || "?",
+				))
+	entries = sortByKey(entries, "ckey")
 	data["entries"] = entries
 	// Online players for the picker
 	var/list/players = list()

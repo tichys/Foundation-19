@@ -6,6 +6,8 @@
 	var/name = "Test Quirk"
 	var/desc = "This is a test quirk."
 	var/quirk_genre = QUIRK_GENRE_NEUTRAL
+	/// Signed point value: negative = cost (boon), positive = points granted (bane). Null derives from genre.
+	var/quirk_points = null
 	var/quirk_flags = QUIRK_HUMAN_ONLY
 	var/mob/living/quirk_holder
 	var/gain_text

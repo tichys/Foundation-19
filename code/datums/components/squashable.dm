@@ -1,5 +1,4 @@
-// Squashable: small critters get squashed by big mobs stepping on them.
-// Adapted from daedalusdock, using our COMSIG_ENTERED turf signal.
+
 /datum/component/squashable
 	var/squash_chance = 50
 	var/squash_damage = 5
@@ -22,15 +21,22 @@
 	RegisterSignal(AM, COMSIG_MOVED, PROC_REF(on_moved))
 
 /datum/component/squashable/UnregisterFromParent()
-	UnregisterSignal(parent, list(COMSIG_ENTERED, COMSIG_MOVED))
+	// We subscribe to ENTERED on the *turf*, not the parent, so clear it there.
+	var/turf/T = get_turf(parent)
+	if(T)
+		UnregisterSignal(T, COMSIG_ENTERED)
+	UnregisterSignal(parent, COMSIG_MOVED)
 
 /datum/component/squashable/proc/on_moved(datum/source, atom/old_loc)
 	SIGNAL_HANDLER
 	// Resubscribe to the new turf's ENTERED signal.
 	var/atom/movable/AM = parent
-	UnregisterSignal(old_loc, COMSIG_ENTERED)
 	var/turf/T = get_turf(AM)
+	UnregisterSignal(old_loc, COMSIG_ENTERED)
 	if(T)
+		// Old loc can be a non-turf (container/vehicle) or the same turf, so clear
+		// the target first to avoid a duplicate registration warning.
+		UnregisterSignal(T, COMSIG_ENTERED)
 		RegisterSignal(T, COMSIG_ENTERED, PROC_REF(on_entered))
 
 /datum/component/squashable/proc/on_entered(datum/source, atom/movable/arrived, atom/old_loc)

@@ -39,6 +39,7 @@
 #define CE_OXYGENATED    "oxygen"       // Dexalin.
 #define CE_BRAIN_REGEN   "brainfix"     // Alkysine.
 #define CE_ANTIVIRAL     "antiviral"    // Anti-virus effect.
+#define CE_ANTIPARASITE  "antiparasite" // Purges internal parasites.
 #define CE_TOXIN         "toxins"       // Generic toxins, stops autoheal.
 #define CE_BREATHLOSS    "breathloss"   // Breathing depression, makes you need more air
 #define CE_HALLUCINATION "hallucination"// Hallucinations.

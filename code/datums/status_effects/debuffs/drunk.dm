@@ -173,7 +173,7 @@
 
 		if(owner.stat == CONSCIOUS && prob(20))
 			to_chat(owner, SPAN_WARNING("Just a quick nap..."))
-			owner.Sleeping(90 SECONDS)
+			owner.Sleeping(45)
 
 	// And finally, over 100 - let's be honest, you shouldn't be alive by now.
 	if(drunk_value >= 101)

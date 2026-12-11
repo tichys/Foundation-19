@@ -1,5 +1,4 @@
-// Eyestab: sharp items stab eyes when attacking a head-targeted victim at
-// point-blank with harm intent. Adapted from daedalusdock's eyestab element.
+
 #define EYESTAB_BLEEDING_THRESHOLD 10
 
 /datum/element/eyestab

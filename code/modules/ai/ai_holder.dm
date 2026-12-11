@@ -164,6 +164,7 @@
 
 /// Override this for special things without polluting the main `handle_strategicals()` loop.
 /datum/ai_holder/proc/handle_special_strategical()
+	scp_behavior_update()
 
 /// For setting the stance WITHOUT processing it
 /datum/ai_holder/proc/set_stance(new_stance)

@@ -486,3 +486,116 @@
 		if(project.id == wanted)
 			return project
 	return null
+
+/proc/scp_database_site_shortfall(datum/scp_tech_node/node, datum/scp_research_director/D)
+	return max(0, node.research_cost - D.site_research_points)
+
+/proc/scp_database_full_data(mob/user, selected_scp, current_tab)
+	var/list/data = list()
+	data["tab"] = current_tab
+	data["user_ckey"] = user?.ckey
+	data["selected_scp"] = selected_scp
+	data["scp_list"] = GLOB.scp_research_tracker ? GLOB.scp_research_tracker.get_all_scp_data() : list()
+	data["breach_log"] = GLOB.scp_research_tracker ? GLOB.scp_research_tracker.breach_log : list()
+	data["test_log"] = GLOB.scp_research_tracker ? GLOB.scp_research_tracker.test_log : list()
+	data["active_breaches"] = GLOB.scp_research_tracker ? GLOB.scp_research_tracker.get_active_breaches() : list()
+	data["total_breaches"] = GLOB.scp_research_tracker ? GLOB.scp_research_tracker.total_breaches_this_round : 0
+	data["dclass_requests"] = list()
+	for(var/datum/dclass_request/R in GLOB.dclass_requests)
+		if(R.status == DCLASS_REQUEST_OPEN || R.status == DCLASS_REQUEST_ARRIVED)
+			data["dclass_requests"] += list(R.get_data())
+	data["codex_entry"] = user?.ckey && SSscp_codex?.manager ? SSscp_codex.manager.get_entry_display(user.ckey, selected_scp) : null
+	data["codex_progress"] = user?.ckey && SSscp_codex?.manager ? SSscp_codex.manager.get_player_progress(user.ckey) : null
+	if(selected_scp)
+		var/datum/scp_research/research = GLOB.scp_research_tracker.get_research(selected_scp)
+		if(research)
+			data["scp_detail"] = research.get_data()
+			data["containment_history"] = research.containment_history
+			data["can_test"] = research.can_test()
+			data["test_cooldown_remaining"] = research.can_test() ? 0 : round((research.last_test_time + research.test_cooldown - world.time) / 10, 1)
+			data["open_request"] = get_open_dclass_request(selected_scp) ? get_open_dclass_request(selected_scp).get_data() : null
+			var/datum/dclass_request/console_open_request = get_open_dclass_request(selected_scp)
+			data["dclass_arrived"] = console_open_request ? (console_open_request.status == DCLASS_REQUEST_ARRIVED) : FALSE
+			data["personality_traits"] = SSscp_personality ? SSscp_personality.get_traits_data(selected_scp) : list()
+			var/datum/containment_zone/zone = null
+			for(var/datum/containment_zone/CZ in GLOB.containment_zones)
+				if(CZ.scp_designation == selected_scp)
+					zone = CZ
+					break
+			if(zone)
+				data["zone_data"] = zone.get_data()
+				data["can_verify"] = world.time >= (zone.last_verify_time + SCP_VERIFY_COOLDOWN)
+				data["verify_cooldown_remaining"] = data["can_verify"] ? 0 : round((zone.last_verify_time + SCP_VERIFY_COOLDOWN - world.time) / 10, 1)
+			data["countermeasure"] = get_countermeasure_data(selected_scp)
+			if(selected_scp == "216")
+				var/datum/scp_research/r216 = GLOB.scp_research_tracker.get_research("216")
+				var/known = get_scp216_known_codes(r216 ? r216.research_level : 0)
+				if(known)
+					data["known_codes"] = known
+	var/list/director_data = list()
+	if(GLOB.scp_research_director)
+		var/datum/scp_research_director/D = GLOB.scp_research_director
+		director_data["pool"] = D.site_research_points
+		director_data["total_earned"] = D.total_points_earned
+		director_data["safety_rating"] = D.safety_rating
+		director_data["research_multiplier"] = round((D.tech_tree.get_research_multiplier() - 1) * 100)
+		director_data["sanity_resist"] = round(D.tech_tree.get_sanity_resist() * 100)
+		director_data["containment_floor"] = D.tech_tree.get_containment_floor()
+		var/list/web_nodes = D.tech_tree.get_all_nodes_data()
+		var/list/web_computed = list()
+		for(var/list/node_data in web_nodes)
+			var/list/entry = node_data.Copy()
+			if(!entry["unlocked"])
+				var/datum/scp_tech_node/node = D.tech_tree.get_node(entry["id"])
+				if(node.node_type == TECH_TYPE_INSIGHT && !node.insight_discovered)
+					entry["state"] = "hidden_insight"
+				else
+					var/unlockable = node.is_unlockable(D.tech_tree, D.site_research_points, null)
+					entry["state"] = unlockable ? "available" : "blocked"
+					if(!unlockable && entry["state"] != "hidden_insight")
+						var/list/missing = node.get_missing_prerequisites(D.tech_tree)
+						var/list/missing_names = list()
+						for(var/list/m in missing)
+							missing_names += m["name"]
+						entry["missing_prereqs"] = missing_names
+						if(scp_database_site_shortfall(node, D) > 0)
+							entry["points_shortfall"] = scp_database_site_shortfall(node, D)
+						if(node.cm_scp_designation)
+							var/datum/scp_research/cm_research = GLOB.scp_research_tracker ? GLOB.scp_research_tracker.get_research(node.cm_scp_designation) : null
+							if(!cm_research || cm_research.research_level < node.cm_tier)
+								entry["cm_block"] = list("scp" = node.cm_scp_designation, "tier" = node.cm_tier, "current" = cm_research ? cm_research.research_level : 0)
+			web_computed += list(entry)
+		director_data["tech_nodes"] = web_computed
+		director_data["projects"] = D.get_projects_data()
+		director_data["teams"] = D.get_teams_data()
+		director_data["research_log"] = D.research_log
+		director_data["achievements"] = D.achievements
+		var/list/catalog = list()
+		for(var/typepath in D.tech_tree.get_catalog_items())
+			catalog += list(list("type" = "[typepath]", "name" = D.tech_tree.get_catalog_items()[typepath]))
+		director_data["catalog"] = catalog
+	data["director"] = director_data
+	var/list/interaction_list = list()
+	var/discovered_count = 0
+	if(SSscp_cross_interactions && SSscp_cross_interactions.setup_complete)
+		for(var/interaction_id in SSscp_cross_interactions.interactions)
+			var/datum/cross_scp_interaction/I = SSscp_cross_interactions.interactions[interaction_id]
+			if(I.discovered)
+				discovered_count++
+			interaction_list += list(list(
+				"id" = I.interaction_id,
+				"name" = I.name,
+				"description" = I.discovered ? I.description : "",
+				"scp1" = I.scp_id_1,
+				"scp2" = I.scp_id_2,
+				"tier" = I.tier,
+				"discovered" = I.discovered,
+				"discovered_by" = I.discovered_by,
+				"trigger_count" = I.trigger_count,
+				"req1" = I.research_required_scp1,
+				"req2" = I.research_required_scp2,
+			))
+	data["interactions"] = interaction_list
+	data["discovered_count"] = discovered_count
+	data["total_count"] = interaction_list.len
+	return data

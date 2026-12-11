@@ -18,6 +18,7 @@
 		/obj/item/clothing/gloves/captain,
 		/obj/item/gun/energy/gun,
 		/obj/item/clothing/suit/armor/captain,
+		/obj/item/redaction_marker,
 		/obj/item/melee/telebaton,
 		/obj/item/clothing/under/dress/dress_cap,
 		/obj/item/clothing/head/caphat/formal,
@@ -41,7 +42,8 @@
 		/obj/item/clothing/head/helmet,
 		/obj/item/device/radio/headset/heads/hop,
 		/obj/item/storage/box/ids = 2,
-		/obj/item/device/flash
+		/obj/item/device/flash,
+		/obj/item/redaction_marker
 	)
 
 /obj/structure/closet/secure_closet/hop2
@@ -155,6 +157,7 @@
 		/obj/item/clothing/under/rank/security/corp,
 		/obj/item/gun/energy/taser,
 		/obj/item/device/holowarrant,
+		/obj/item/redaction_marker,
 	)
 
 /obj/structure/closet/secure_closet/security/cargo/WillContain()

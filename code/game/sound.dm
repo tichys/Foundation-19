@@ -12,7 +12,10 @@
  	// Looping through the player list has the added bonus of working for mobs inside containers
 	var/list/listeners = GLOB.player_list
 	if(!ignore_walls) //these sounds don't carry through walls
-		listeners = listeners & hearers(maxdistance, turf_source)
+		if(SSspatial_grid && SSspatial_grid.initialized)
+			listeners = listeners & get_hearers_in_view(maxdistance, turf_source)
+		else
+			listeners = listeners & hearers(maxdistance, turf_source)
 
 	for(var/P in listeners)
 		var/mob/M = P

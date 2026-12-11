@@ -151,10 +151,9 @@
 
 	var/obj/item/stock_parts/computer/card_slot/RFID = PRG.computer.card_slot
 	var/obj/item/card/id/id_card = istype(RFID) ? RFID.stored_card : null
-	if(istype(id_card))
-		data["card_name"] = id_card.registered_name || id_card.name
-	if(PRG.message)
-		data["message"] = PRG.message
+	data["running"] = PRG.running ? 1 : 0
+	data["card_name"] = istype(id_card) ? (id_card.registered_name || id_card.name) : null
+	data["message"] = PRG.message
 	if(PRG.running)
 		data["running"] = 1
 		data["rate"] = PRG.get_speed()

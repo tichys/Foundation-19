@@ -18,7 +18,9 @@ I IS TYPIN'!'
 
 /atom/movable/overlay/typing_indicator/Destroy()
 	var/mob/M = master
-	M.typing_indicator = null
+	if(M)
+		M.typing_indicator = null
+	master = null
 	. = ..()
 
 /atom/movable/overlay/typing_indicator/SetInitLoc()

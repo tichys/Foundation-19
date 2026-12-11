@@ -40,7 +40,7 @@
 	name = "berries"
 	seed_name = "berry"
 	display_name = "berry bush"
-	mutants = list("glowberries","poisonberries","blueberries")
+	mutants = list("glowberries","poisonberries","blueberries","strawberries")
 	chems = list(/datum/reagent/nutriment = list(1,10), /datum/reagent/drink/juice/berry = list(10,10))
 	kitchen_tag = "berries"
 
@@ -73,6 +73,20 @@
 	set_trait(TRAIT_YIELD,2)
 	set_trait(TRAIT_POTENCY,10)
 	set_trait(TRAIT_PRODUCT_COLOUR,"#1c225c")
+	set_trait(TRAIT_WATER_CONSUMPTION, 5)
+	set_trait(TRAIT_NUTRIENT_CONSUMPTION, 0.2)
+
+/datum/seed/berry/strawberry
+	name = "strawberries"
+	seed_name = "strawberry"
+	display_name = "strawberry bush"
+	mutants = null
+	chems = list(/datum/reagent/nutriment = list(1,10), /datum/reagent/drink/juice/berry = list(10,10))
+	kitchen_tag = "strawberries"
+
+/datum/seed/berry/strawberry/New()
+	..()
+	set_trait(TRAIT_PRODUCT_COLOUR,"#fa1616")
 	set_trait(TRAIT_WATER_CONSUMPTION, 5)
 	set_trait(TRAIT_NUTRIENT_CONSUMPTION, 0.2)
 

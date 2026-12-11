@@ -234,6 +234,8 @@
 
 /// Called on `/atom/movable/Move` and `/atom/movable/proc/forceMove` (/atom/movable, /atom, /atom)
 #define COMSIG_MOVED "moved"
+#define COMSIG_GLOB_NEW_Z "!new_z"
+#define COMSIG_GLOB_EXPANDED_WORLD_BOUNDS "!expanded_world_bounds"
 
 /// Called on `/atom/Entered` (/atom, enterer, old_loc)
 #define COMSIG_ENTERED "entered"

@@ -9,6 +9,7 @@
 #define LAZYINITLIST(L) if (!L) L = list()
 /// Sets a L back to null iff it is empty
 #define UNSETEMPTY(L) if (L && !L.len) L = null
+#define ASSOC_UNSETEMPTY(L, K) if (!length(L[K])) L -= K;
 /// Removes I from list L, and sets I to null if it is now empty
 #define LAZYREMOVE(L, I) if(L) { L -= I; if(!length(L)) { L = null; } }
 /// Adds I to L, initalizing L if necessary

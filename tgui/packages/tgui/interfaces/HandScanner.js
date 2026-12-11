@@ -45,7 +45,10 @@ export const HandScanner = (props, context) => {
 
           <Section style={{ border: '1px solid ' + C.border }}>
             {scan_data ? (
-              <Box style={{ whiteSpace: 'pre-wrap', color: C.text }}>{scan_data}</Box>
+              <Box
+                style={{ whiteSpace: 'pre-wrap', color: C.text }}
+                dangerouslySetInnerHTML={{ __html: scan_data }}
+              />
             ) : (
               <Box style={{ color: C.textDim }}>No scan data.</Box>
             )}

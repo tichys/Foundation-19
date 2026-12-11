@@ -21,7 +21,7 @@
 
 /obj/structure/scp_soundproof_locker/on_update_icon()
 	if(open)
-		icon_state = "acloset_open"
+		icon_state = "aclosetopen"
 	else
 		icon_state = "acloset"
 
@@ -75,3 +75,4 @@
 	name = "SCP-066 soundproof containment locker"
 	scp_designation = "066"
 	required_access = ACCESS_SCIENCE_LVL2
+	stored_item_type = /mob/living/simple_animal/friendly/retaliate/scp066

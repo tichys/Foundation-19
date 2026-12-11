@@ -27,6 +27,8 @@
 	// Client does NOT have tgui_input on: Returns regular input
 	if(user.client.get_preference_value(/datum/client_preference/use_tgui_inputs) == GLOB.PREF_NO)
 		var/input_number = input(user, message, title, default) as null|num
+		if(isnull(input_number)) // cancelled; return null as the tgui window does~
+			return
 		return clamp(round_value ? round(input_number) : input_number, min_value, max_value)
 	var/datum/tgui_input_number/number_input = new(user, message, title, default, max_value, min_value, timeout, round_value)
 	number_input.tgui_interact(user)

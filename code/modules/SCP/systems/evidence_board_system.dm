@@ -1,7 +1,4 @@
-// Evidence Board -- forensic evidence submission, verification and
-// investigations. Ported from daedalusdock, adapted to F19:
-//  - research rewards via scp_systems_award_research
-//  - zone defaults via get_area_name (exists in F19 _helpers/game.dm)
+
 
 SUBSYSTEM_DEF(evidence_board)
 	name = "Evidence Board"
@@ -12,6 +9,11 @@ SUBSYSTEM_DEF(evidence_board)
 	var/list/evidence_entries = list()
 	var/list/investigations = list()
 	var/total_evidence = 0
+	var/list/filed_signatures = list()
+
+/datum/controller/subsystem/evidence_board/Shutdown()
+	filed_signatures.Cut()
+	return ..()
 
 /datum/controller/subsystem/evidence_board/proc/submit_evidence(mob/living/carbon/human/submitter, evidence_type, description, zone)
 	if(!istype(submitter) || !description)
@@ -28,10 +30,73 @@ SUBSYSTEM_DEF(evidence_board)
 		"timestamp" = world.time,
 		"linked_investigation" = null,
 		"verified" = FALSE,
+		"source" = "manual",
 	))
 	total_evidence++
 	if(scp_systems_award_research(8, "evidence_submitted:[evidence_type]", null))
 		to_chat(submitter, SPAN_NOTICE("Evidence submitted: [description]."))
+	return evidence_id
+
+/datum/controller/subsystem/evidence_board/proc/file_scan_evidence(mob/living/carbon/human/collector, atom/target, datum/forensic_scan_result/result, obj/item/scp_scanner/tool)
+	if(!istype(collector) || !collector.ckey || !target || !result)
+		return FALSE
+	var/anomaly_count = LAZYLEN(result.anomalies_found)
+	var/fp_count = LAZYLEN(result.fingerprints_found)
+	var/dna_count = LAZYLEN(result.dna_found)
+	var/trace_count = LAZYLEN(result.traces_found)
+	if(!anomaly_count && !fp_count && !dna_count && !trace_count)
+		return FALSE
+	var/scp_designation = null
+	var/hazard = FALSE
+	if(target.SCP)
+		scp_designation = target.SCP.designation
+		if(target.SCP.metaFlags & SCP_MEMETIC)
+			hazard = TRUE
+	var/dedupe_key = "\ref[target]|scan|[result.scan_tier]"
+	if(filed_signatures[dedupe_key])
+		return FALSE
+	filed_signatures[dedupe_key] = TRUE
+	var/list/parts = list()
+	if(anomaly_count)
+		parts += "anomalous residue x[anomaly_count]"
+	if(fp_count)
+		parts += "fingerprints x[fp_count]"
+	if(dna_count)
+		parts += "DNA x[dna_count]"
+	if(trace_count)
+		parts += "trace x[trace_count]"
+	var/description = "Forensic scan of [target.name]: [jointext(parts, ", ")]."
+	var/zone = get_area_name(target) || get_area_name(collector)
+	var/evidence_id = "evi_[world.time]_[collector.ckey]"
+	var/linked = null
+	if(scp_designation)
+		for(var/inv_id in investigations)
+			var/list/inv = investigations[inv_id]
+			if(inv["status"] == "active" && inv["scp_id"] == scp_designation)
+				linked = inv_id
+				inv["evidence_count"]++
+				break
+	evidence_entries += list(list(
+		"evidence_id" = evidence_id,
+		"submitter" = collector.real_name,
+		"submitter_ckey" = collector.ckey,
+		"type" = anomaly_count ? "anomaly" : "trace",
+		"description" = description,
+		"zone" = zone,
+		"time" = time2text(world.time, "hh:mm:ss"),
+		"timestamp" = world.time,
+		"linked_investigation" = linked,
+		"verified" = FALSE,
+		"source" = "scanner",
+		"target_name" = target.name,
+		"scp_id" = scp_designation,
+		"scan_tier" = result.scan_tier,
+		"hazard" = hazard,
+		"custody" = list("collected_by" = collector.real_name, "ckey" = collector.ckey, "zone" = zone, "tool" = tool ? tool.name : "unknown"),
+		"dedupe_key" = dedupe_key,
+	))
+	total_evidence++
+	log_game("Evidence Board: scan filed by [collector.ckey] on [target.name] (SCP-[scp_designation || "?"])")
 	return evidence_id
 
 /datum/controller/subsystem/evidence_board/proc/verify_evidence(evidence_id, mob/living/carbon/human/verifier)
@@ -42,6 +107,10 @@ SUBSYSTEM_DEF(evidence_board)
 			ev["verified"] = TRUE
 			if(scp_systems_award_research(12, "evidence_verified", null))
 				to_chat(verifier, SPAN_NOTICE("Evidence verified."))
+			if(SSfacility_morale)
+				SSfacility_morale.add_morale_modifier("evidence_verified_[evidence_id]", 2, "all", 2 MINUTES, 0)
+			if(SSdepartment_reputation)
+				SSdepartment_reputation.adjust_reputation("Science", 1, "evidence_verified")
 			return TRUE
 	return FALSE
 
@@ -81,9 +150,16 @@ SUBSYSTEM_DEF(evidence_board)
 	inv["status"] = "closed"
 	inv["conclusion"] = conclusion
 	var/evidence_count = inv["evidence_count"]
-	var/reward = 20 + (evidence_count * 5)
+	var/coop = SSdepartment_reputation ? SSdepartment_reputation.get_cooperation_mult("Security", "Science") : 1
+	var/reward = round((20 + (evidence_count * 5)) * coop)
 	if(scp_systems_award_research(reward, "investigation_closed:[inv["scp_id"]]", inv["scp_id"]))
 		to_chat(closer, SPAN_NOTICE("Investigation closed. [evidence_count] evidence linked."))
+	if(SSfacility_morale)
+		SSfacility_morale.add_morale_modifier("investigation_closed_[investigation_id]", 5, "all", 3 MINUTES, 0)
+	if(SSdepartment_reputation)
+		SSdepartment_reputation.adjust_reputation("Security", 2, "investigation_closed")
+		SSdepartment_reputation.adjust_reputation("Science", 3, "investigation_closed")
+		SSdepartment_reputation.record_interaction("Security", "Science", "investigation_closed", TRUE)
 	return TRUE
 
 /obj/machinery/evidence_board_console

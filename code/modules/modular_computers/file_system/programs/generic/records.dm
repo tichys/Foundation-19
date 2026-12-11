@@ -27,6 +27,7 @@
 	var/list/user_access = get_record_access(user)
 
 	data["message"] = message
+	data["active"] = !!active_record
 	if(active_record)
 		send_rsc(user, active_record.photo_front, "front_[active_record.uid].png")
 		send_rsc(user, active_record.photo_side, "side_[active_record.uid].png")

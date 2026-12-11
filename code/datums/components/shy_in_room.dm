@@ -1,7 +1,4 @@
-// Shy in room: the parent mob's item interactions refuse to work while
-// standing in a blacklisted area. Adapted from daedalusdock; instead of
-// hooking five tg click signals, we check the area live via a virtual
-// signal helper — mobs query is_shy_location() where relevant.
+
 /datum/component/shy_in_room
 	can_transfer = TRUE
 	var/list/blacklist

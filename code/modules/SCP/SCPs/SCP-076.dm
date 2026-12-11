@@ -1,10 +1,4 @@
-// SCP-076 -- "Abel". Ported from daedalusdock SCP-076.dm, adapted:
-//  - F19 has no /mob/living/scp base; this is a plain /mob/living like 173
-//  - SPAN_* macros, tgui_input_list prompts, Weaken() stuns
-//  - sanity damage via H.sanity (adjust_sanity / add_trauma)
-//  - actions via F19 /datum/action (AB_INNATE), movespeed via the
-//    add_or_update_variable_movespeed_modifier API
-//  - blade damage is straight BURN-less BRUTE (F19 has no abstract types)
+
 
 #define SCP076_STATE_DORMANT "dormant"
 #define SCP076_STATE_AWAKENING "awakening"

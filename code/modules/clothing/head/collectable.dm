@@ -6,6 +6,10 @@
 	desc = "A rare collectable hat."
 	hidden_from_codex = FALSE
 
+/obj/item/clothing/head/collectable/Initialize()
+	. = ..()
+	AddElement(/datum/element/series, /obj/item/clothing/head/collectable, "Hat Station 13")
+
 /obj/item/clothing/head/collectable/petehat
 	name = "ultra rare hat"
 	desc = "an ultra rare hat. It commands a certain respect."

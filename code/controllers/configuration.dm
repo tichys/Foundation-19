@@ -23,6 +23,7 @@ var/list/gamemode_cache = list()
 	var/log_runtime = 0					// logs world.log to a file
 	var/log_sql = 0						// logs SQL queries
 	var/log_world_output = 0			// log world.log to game log
+	var/profiler_is_enabled = 0
 	var/enable_memos = 1				// enables memos
 	var/allow_admin_ooccolor = 0		// Allows admins with relevant permissions to have their own ooc colour
 	var/allow_vote_restart = 0 			// allow votes to restart
@@ -374,6 +375,9 @@ var/list/gamemode_cache = list()
 
 				if ("log_world_output")
 					config.log_world_output = 1
+
+				if ("profiler_is_enabled")
+					config.profiler_is_enabled = 1
 
 				if ("log_hrefs")
 					config.log_hrefs = 1

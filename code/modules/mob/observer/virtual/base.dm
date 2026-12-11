@@ -24,17 +24,25 @@ var/list/all_virtual_listeners = list()
 		CRASH("Received an unexpected host type. Expected [host_type], was [log_info_line(host)].")
 	src.host = host
 	RegisterSignal(host, COMSIG_MOVED, TYPE_PROC_REF(/atom/movable, move_to_turf_or_null))
+	RegisterSignal(host, COMSIG_PARENT_QDELETING, PROC_REF(on_host_deleted))
 
 	all_virtual_listeners += src
 
 	update_icon()
+
+/mob/observer/virtual/proc/on_host_deleted(datum/source)
+	SIGNAL_HANDLER
+	qdel(src)
 
 /mob/observer/virtual/Initialize()
 	. = ..()
 	STOP_PROCESSING(SSmobs, src)
 
 /mob/observer/virtual/Destroy()
-	UnregisterSignal(host, COMSIG_MOVED)
+	if(host)
+		if(host.virtual_mob == src)
+			host.virtual_mob = null
+		UnregisterSignal(host, list(COMSIG_MOVED, COMSIG_PARENT_QDELETING))
 	all_virtual_listeners -= src
 	host = null
 	return ..()

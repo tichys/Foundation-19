@@ -1,17 +1,3 @@
-// SCP-035 - The Possessive Mask. Overhauled (daedalusdock systems, F19 engine):
-//  - consciousness drain: the host's mind erodes on a visible clock -- the 035
-//    player sees the meter, the host sees the whispers
-//  - degradation ladder: possession length produces escalating anomatic
-//    damage, vomiting, and eventually forced abandonment
-//  - telepathic influence: per-target influence levels (0-100) on nearby
-//    humans; escalation changes whisper frequency, causes stamina loss and
-//    memetic damage. SCRAMBLE-style visual insulation grants resistance,
-//    as does job hardening (security/science/medical) and the Cognitive
-//    tech-tree sanity resist
-//  - comedy/tragedy expression toggle: changes the mask's whisper tone
-//  - possession history & host stats on the status panel
-//  - existing F19 hooks kept: comms-integrity hazard, breach hooks,
-//    memetic compulsion, controller observer mob
 
 /// Consciousness drain per possession tick
 #define SCP035_CONSCIOUSNESS_DRAIN	0.5

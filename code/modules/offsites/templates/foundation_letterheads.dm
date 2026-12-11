@@ -1,8 +1,4 @@
-// SCP Foundation + GOI letterhead templates for Foundation-19 faxes.
-// Ported from daedalusdock scp_offsites_templates.dm into F19's
-// /decl/offsite_template system.
-// NOTE: normal DM strings with [tag] interpolate -- so plain strings ESCAPE
-// tags as \[tag\], while @{} raw strings keep tags bare.
+
 
 /decl/offsite_template/foundation
 	name = "Foundation Command"

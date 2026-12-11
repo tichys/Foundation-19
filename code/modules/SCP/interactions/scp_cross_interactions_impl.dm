@@ -1,6 +1,4 @@
-// Cross-SCP interaction implementations -- ported from daedalusdock
-// scp_interactions_impl.dm, adapted to F19 atoms (designation-keyed,
-// sanity datum, priority_announcement, F19 939/035 APIs).
+
 
 // Resolves a partner's parent atom by designation (handles "008-N" instances).
 /proc/cross_partner(atom/scp1, atom/scp2, designation)

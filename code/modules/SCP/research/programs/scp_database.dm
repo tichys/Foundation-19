@@ -14,30 +14,24 @@
 	var/current_tab = "overview"
 
 /datum/computer_file/program/scp_database/tgui_data(mob/user)
-	var/list/data = get_header_data()
-	data["tab"] = current_tab
-	data["user_ckey"] = user?.ckey
-	data["selected_scp"] = selected_scp
-	data["scp_list"] = GLOB.scp_research_tracker ? GLOB.scp_research_tracker.get_all_scp_data() : list()
-	data["breach_log"] = GLOB.scp_research_tracker ? GLOB.scp_research_tracker.breach_log : list()
-	data["test_log"] = GLOB.scp_research_tracker ? GLOB.scp_research_tracker.test_log : list()
-	data["active_breaches"] = GLOB.scp_research_tracker ? GLOB.scp_research_tracker.get_active_breaches() : list()
-	data["total_breaches"] = GLOB.scp_research_tracker ? GLOB.scp_research_tracker.total_breaches_this_round : 0
-	data["dclass_requests"] = list()
-	for(var/datum/dclass_request/R in GLOB.dclass_requests)
-		if(R.status == DCLASS_REQUEST_OPEN || R.status == DCLASS_REQUEST_ARRIVED)
-			data["dclass_requests"] += list(R.get_data())
-	if(selected_scp)
-		var/datum/scp_research/research = GLOB.scp_research_tracker.get_research(selected_scp)
-		if(research)
-			data["scp_detail"] = research.get_data()
-			data["containment_history"] = research.containment_history
-			data["can_test"] = research.can_test()
-			data["test_cooldown_remaining"] = research.can_test() ? 0 : round((research.last_test_time + research.test_cooldown - world.time) / 10, 1)
-			var/datum/dclass_request/open_request = get_open_dclass_request(selected_scp)
-			if(open_request)
-				data["open_request"] = open_request.get_data()
-				data["dclass_arrived"] = (open_request.status == DCLASS_REQUEST_ARRIVED)
+	var/list/data = list()
+	try
+		data = get_header_data()
+		var/list/extra = scp_database_full_data(user, selected_scp, current_tab)
+		for(var/key in extra)
+			data[key] = extra[key]
+	catch(var/exception/e)
+		log_world("SCP database tgui_data error: [e]")
+		if(!data)
+			data = list()
+		data["tab"] = current_tab
+		data["selected_scp"] = selected_scp
+		data["scp_list"] = list()
+		data["breach_log"] = list()
+		data["test_log"] = list()
+		data["active_breaches"] = list()
+		data["total_breaches"] = 0
+		data["dclass_requests"] = list()
 	return data
 
 /datum/computer_file/program/scp_database/tgui_act(act, params, datum/tgui/ui, datum/tgui_state/state)

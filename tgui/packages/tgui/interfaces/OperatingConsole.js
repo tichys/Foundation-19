@@ -14,29 +14,71 @@ const C = {
 
 export const OperatingConsole = (props, context) => {
   const { data } = useBackend(context);
-  const { has_patient, patient, scan } = data;
-  const scanHtml = Array.isArray(scan) ? scan.join('') : (scan || '');
+  const { has_patient, patient, scan, procedures = [] } = data;
+  const scanHtml = Array.isArray(scan) ? scan.join('') : scan || '';
 
   return (
-    <Window width={520} height={520}>
+    <Window width={520} height={560}>
       <Window.Content scrollable>
-        <Box style={{ background: C.bg, minHeight: '100%', padding: '10px', fontFamily: C.mono, color: C.text }}>
-          <Box style={{ borderBottom: '2px solid ' + C.amber, paddingBottom: '6px', marginBottom: '10px' }}>
-            <Box style={{ color: C.amber, letterSpacing: '0.15em', fontWeight: 'bold' }}>
+        <Box
+          style={{
+            background: C.bg,
+            minHeight: '100%',
+            padding: '10px',
+            fontFamily: C.mono,
+            color: C.text,
+          }}>
+          <Box
+            style={{
+              borderBottom: '2px solid ' + C.amber,
+              paddingBottom: '6px',
+              marginBottom: '10px',
+            }}>
+            <Box
+              style={{
+                color: C.amber,
+                letterSpacing: '0.15em',
+                fontWeight: 'bold',
+              }}>
               PATIENT MONITORING
             </Box>
           </Box>
 
-          <Section title="Patient Information" style={{ border: '1px solid ' + C.border }}>
+          <Section
+            title="Patient Information"
+            style={{ border: '1px solid ' + C.border }}>
             {has_patient ? (
               <>
-                <Box mb={1} style={{ color: C.amber }}>{patient}</Box>
+                <Box mb={1} style={{ color: C.amber }}>
+                  {patient}
+                </Box>
                 <Box dangerouslySetInnerHTML={{ __html: scanHtml }} />
               </>
             ) : (
               <Box style={{ color: C.textDim }}>No Patient Detected</Box>
             )}
           </Section>
+
+          {has_patient && procedures.length > 0 ? (
+            <Section
+              title="Surgery Procedures"
+              style={{ border: '1px solid ' + C.border, marginTop: '8px' }}>
+              {procedures.map((proc, i) => (
+                <Box key={i} mb={0.5}>
+                  <Box inline style={{ color: C.amber }}>
+                    {proc.name}
+                  </Box>
+                  {proc.tools && proc.tools.length ? (
+                    <Box
+                      inline
+                      style={{ color: C.textDim, marginLeft: '6px' }}>
+                      ({proc.tools.join(', ')})
+                    </Box>
+                  ) : null}
+                </Box>
+              ))}
+            </Section>
+          ) : null}
         </Box>
       </Window.Content>
     </Window>

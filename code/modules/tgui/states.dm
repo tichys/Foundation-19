@@ -94,19 +94,22 @@
  *
  * return UI_state The state of the UI.
  */
-/mob/living/proc/shared_living_ui_distance(atom/movable/src_object, viewcheck = TRUE)
-	// If the object is obscured, close it.
+/mob/living/proc/shared_living_ui_distance(atom/movable/src_object, viewcheck = TRUE, allow_tk = TRUE)
 	if(viewcheck && !(src_object in view(src)))
 		return UI_CLOSE
 	var/dist = get_dist(src_object, src)
-	// Open and interact if 1-0 tiles away.
-	if(dist <= 1)
+	var/tk_range = allow_tk ? get_telekinesis_range() : 0
+	if(dist <= 1 || (tk_range && dist <= tk_range))
 		return UI_INTERACTIVE
-	// View only if 2-3 tiles away.
 	else if(dist <= 2)
 		return UI_UPDATE
-	// Disable if 5 tiles away.
 	else if(dist <= 5)
 		return UI_DISABLED
-	// Otherwise, we got nothing.
 	return UI_CLOSE
+
+/mob/living/proc/get_telekinesis_range()
+	if(!psi)
+		return 0
+	if(!(locate(/obj/item/psychic_power/telekinesis) in src))
+		return 0
+	return max(1, psi.get_rank(PSI_PSYCHOKINESIS))

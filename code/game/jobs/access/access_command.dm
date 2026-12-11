@@ -101,3 +101,8 @@
 	id = ACCESS_HEADS
 	desc = "Command"
 	region = ACCESS_REGION_COMMAND
+
+/datum/access/redaction
+	id = ACCESS_REDACTION
+	desc = "Redaction Authorization"
+	region = ACCESS_REGION_COMMAND

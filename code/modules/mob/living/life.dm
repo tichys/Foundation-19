@@ -47,7 +47,11 @@
 
 	handle_regular_hud_updates()
 
-	handle_mood()
+	// Mood only needs coarse resolution; running nutrition/hydration/beauty
+	// recalculation every Life tick for every mob is wasteful at high pop.
+	if(world.time >= next_mood_update)
+		next_mood_update = world.time + 10 SECONDS
+		handle_mood()
 
 	return 1
 
@@ -90,6 +94,7 @@
 		return
 	mood_datum.update_nutrition_moodlets()
 	mood_datum.update_hydration_moodlets()
+	mood_datum.update_beauty_moodlets()
 
 /mob/living/proc/handle_statuses()
 	handle_stunned()

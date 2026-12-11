@@ -1,3 +1,9 @@
+/turf/simulated/wall
+	/// Signature of everything that affects our overlays. Lets on_update_icon()
+	/// skip the expensive cut/rebuild when a neighbour's smoothing touches us
+	/// without actually changing our appearance.
+	var/tmp/wall_icon_signature
+
 /turf/simulated/wall/proc/update_material()
 	if(reinf_material)
 		construction_stage = 6
@@ -40,10 +46,27 @@
 	if(!damage_overlays[1]) //list hasn't been populated; note that it is always of fixed length, so we must check for membership.
 		generate_overlays()
 
+	var/base_color = paint_color ? paint_color : material.icon_colour
+	var/reinf_color = reinf_material ? (paint_color ? paint_color : reinf_material.icon_colour) : null
+	var/dmg_index = 0
+	if(get_damage_value() != 0)
+		dmg_index = round((get_damage_percentage() / 100) * damage_overlays.len) + 1
+		if(dmg_index > damage_overlays.len)
+			dmg_index = damage_overlays.len
+
+	// Everything below only changes when one of these inputs changes. If they
+	// are identical to last time, the overlays are already correct -- bail out
+	// instead of cut_overlays() + adding a dozen images again.
+	var/wc = wall_connections ? wall_connections.Join() : ""
+	var/oc = other_connections ? other_connections.Join() : ""
+	var/signature = "[material?.type]|[material?.icon_base]|[base_color]|[reinf_material?.type]|[reinf_material?.icon_reinf]|[reinf_color]|[construction_stage]|[stripe_color]|[density]|[dmg_index]|[wc]|[oc]"
+	if(signature == wall_icon_signature)
+		return
+	wall_icon_signature = signature
+
 	cut_overlays()
 
 	var/image/I
-	var/base_color = paint_color ? paint_color : material.icon_colour
 	if(!density)
 		I = image('icons/turf/wall_masks.dmi', "[material.icon_base]fwall_open")
 		I.color = base_color
@@ -62,7 +85,6 @@
 			add_overlay(I)
 
 	if(reinf_material)
-		var/reinf_color = paint_color ? paint_color : reinf_material.icon_colour
 		if(construction_stage != null && construction_stage < 6)
 			I = image('icons/turf/wall_masks.dmi', "reinf_construct-[construction_stage]")
 			I.color = reinf_color
@@ -90,12 +112,8 @@
 			I.color = stripe_color
 			add_overlay(I)
 
-	if(get_damage_value() != 0)
-		var/overlay = round((get_damage_percentage() / 100) * damage_overlays.len) + 1
-		if(overlay > damage_overlays.len)
-			overlay = damage_overlays.len
-
-		add_overlay(damage_overlays[overlay])
+	if(dmg_index)
+		add_overlay(damage_overlays[dmg_index])
 	return
 
 /turf/simulated/wall/proc/generate_overlays()
@@ -113,8 +131,6 @@
 		return
 	var/list/wall_dirs = list()
 	var/list/other_dirs = list()
-
-	for(var/turf/simulated/wall/W in RANGE_TURFS(src, 1))
 
 	for(var/turf/T as anything in RANGE_TURFS(src, 1))
 		if(istype(T, /turf/simulated/wall))

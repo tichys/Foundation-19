@@ -70,3 +70,33 @@ PROCESSING_SUBSYSTEM_DEF(quirks)
 		return quirks
 
 	return new_quirks
+
+/datum/controller/subsystem/processing/quirks/proc/quirk_type_points(datum/quirk/quirk_type)
+	var/qp = quirk_type.quirk_points
+	if(!isnull(qp))
+		return qp
+	switch(quirk_type.quirk_genre)
+		if(QUIRK_GENRE_BOON)
+			return -QUIRK_DEFAULT_POINTS
+		if(QUIRK_GENRE_BANE)
+			return QUIRK_DEFAULT_POINTS
+	return 0
+
+/datum/controller/subsystem/processing/quirks/proc/get_point_totals(list/selected)
+	var/spent = 0
+	var/granted = 0
+	for(var/qname in selected)
+		var/quirk_type = quirks[qname]
+		if(!quirk_type)
+			continue
+		var/pts = quirk_type_points(quirk_type)
+		if(pts < 0)
+			spent += -pts
+		else
+			granted += pts
+	return list(
+		"spent" = spent,
+		"granted" = granted,
+		"available" = granted + QUIRK_POINT_BUDGET,
+		"remaining" = granted + QUIRK_POINT_BUDGET - spent,
+	)

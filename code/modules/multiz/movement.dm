@@ -331,7 +331,13 @@
 /atom/movable/z_observer/proc/follow()
 
 /atom/movable/z_observer/z_up/follow()
-	forceMove(get_step(owner, UP))
+	var/turf/target = get_step_multiz(owner, UP)
+	if(!target)
+		owner.reset_view(null)
+		owner.z_eye = null
+		qdel(src)
+		return
+	forceMove(target)
 	if(isturf(src.loc))
 		var/turf/T = src.loc
 		if(T.z_flags & ZM_MIMIC_BELOW)
@@ -341,7 +347,13 @@
 	qdel(src)
 
 /atom/movable/z_observer/z_down/follow()
-	forceMove(get_step(owner, DOWN))
+	var/turf/target = get_step_multiz(owner, DOWN)
+	if(!target)
+		owner.reset_view(null)
+		owner.z_eye = null
+		qdel(src)
+		return
+	forceMove(target)
 	var/turf/T = get_turf(owner)
 	if(T && (T.z_flags & ZM_MIMIC_BELOW))
 		return

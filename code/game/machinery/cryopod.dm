@@ -161,7 +161,7 @@
 	var/disallow_occupant_types = list()
 
 	var/mob/occupant = null       // Person waiting to be despawned.
-	var/time_till_despawn = 9000  // Down to 15 minutes //30 minutes-ish is too long
+	var/time_till_despawn = 5 MINUTES // how long an ssd sleeper waits before despawning~
 	var/time_entered = 0          // Used to keep track of the safe period.
 	var/obj/item/device/radio/intercom/announce //
 	var/announce_despawn = TRUE
@@ -520,8 +520,29 @@
 	set name = "Eject Pod"
 	set category = "Object"
 	set src in oview(1)
-	if(usr.stat != 0)
+	if(usr.stat != 0 || usr.incapacitated())
 		return
+
+	// someone else asleep in here keeps their gear safe~
+	if(occupant && usr != occupant && occupant.stat != DEAD)
+		// a sleeper with no client is ssd; nobody pulls them out~
+		if(!occupant.client)
+			playsound(src, 'sounds/machines/buzz-sigh.ogg', 50, TRUE)
+			to_chat(usr, SPAN_WARNING("\The [src] won't open; [occupant] is in solid-state sleeping disorder (SSD) stasis."))
+			return
+		// only a mob that already holds every access on the sleeper's id may pull them out; so no one gains access this way~
+		// ids stashed in pockets; wallets or bags count too; GetAllContents() digs through them~
+		var/list/sleeper_access = occupant.GetAccess()
+		for(var/obj/item/I in occupant.GetAllContents())
+			// some GetAccess() overrides return null; skip those so a null doesn't lock everyone out~
+			var/list/item_access = I.GetAccess()
+			if(length(item_access))
+				sleeper_access |= item_access
+		if(!has_access(sleeper_access, usr.GetAccess()))
+			playsound(src, 'sounds/machines/buzz-sigh.ogg', 50, TRUE)
+			to_chat(usr, SPAN_WARNING("\The [src] won't open; you need at least [occupant]'s access to open it."))
+			return
+		log_and_message_staff("ejected [key_name_admin(occupant)] from \a [src]")
 
 	icon_state = base_icon_state
 
@@ -584,6 +605,8 @@
 
 	occupant.dropInto(loc)
 	set_occupant(null)
+	// a clean exit pings like the synth ping emote~
+	playsound(src, 'sounds/machines/ping.ogg', 50, TRUE)
 
 	icon_state = base_icon_state
 
@@ -598,6 +621,8 @@
 	occupant.stop_pulling()
 	if(occupant.client)
 		if(!silent)
+			// the pod seals with a hydraulic hiss; late-join spawns stay quiet~
+			playsound(src, 'sounds/machines/hiss.ogg', 50, TRUE)
 			to_chat(occupant, SPAN_NOTICE("[on_enter_occupant_message]"))
 			to_chat(occupant, SPAN_NOTICE("<b>If you ghost, log out or close your client now, your character will shortly be permanently removed from the round.</b>"))
 		occupant.client.perspective = EYE_PERSPECTIVE

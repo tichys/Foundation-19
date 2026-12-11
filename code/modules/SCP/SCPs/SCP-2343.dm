@@ -10,6 +10,10 @@
 
 /mob/living/carbon/human/scp343/scp2343/Initialize(mapload, new_species = "SCP-2343")
 	. = ..()
+	icon = 'icons/SCP/scp_2343.dmi'
+	icon_state = "americangod"
+	transform = null
+	update_icon()
 	SCP = new /datum/scp(
 		src,
 		"strange american man",
@@ -26,6 +30,10 @@
 	if(!.)
 		return
 	check_containment_status()
+
+/mob/living/carbon/human/scp343/scp2343/on_update_icon()
+	transform = null
+	return
 
 /mob/living/carbon/human/scp343/scp2343/proc/check_containment_status()
 	if(!SCP || !SCP.research)

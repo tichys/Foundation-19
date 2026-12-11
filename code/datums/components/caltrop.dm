@@ -12,7 +12,7 @@
 /datum/component/caltrop/Initialize(min_damage = 0, max_damage = 0, probability = 100, flags = NONE, soundfile = null)
 	. = ..()
 	if(!isatom(parent))
-		return ELEMENT_INCOMPATIBLE
+		return COMPONENT_INCOMPATIBLE
 
 	src.min_damage = min_damage
 	src.max_damage = max(min_damage, max_damage)

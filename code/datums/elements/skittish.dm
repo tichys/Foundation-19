@@ -1,6 +1,4 @@
-// Skittish: conscious mobs panic-dive into the closet they bump into.
-// Adapted from daedalusdock; deliberate walking suppresses the panic dive
-// via the MOVE_INTENT_DELIBERATE flag.
+
 /datum/element/skittish
 
 /datum/element/skittish/Attach(datum/target)

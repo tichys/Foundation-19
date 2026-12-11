@@ -8,9 +8,12 @@
 	var/one_shot = 0 // If true, then the event will not be re-added to the list of available events
 	var/add_to_queue = 1 // If true, add back to the queue of events upon finishing.
 	var/list/role_weights = list()
+	var/pop_requirement = 0
+	var/list/minimum_job_requirement
+	var/list/excluded_gamemodes
 	var/datum/event/event_type
 
-/datum/event_meta/New(event_severity, event_name, datum/event/type, event_weight, list/job_weights, is_one_shot = 0, min_event_weight = 0, max_event_weight = null, add_to_queue = 1)
+/datum/event_meta/New(event_severity, event_name, datum/event/type, event_weight, list/job_weights, is_one_shot = 0, min_event_weight = 0, max_event_weight = null, add_to_queue = 1, pop_needed = 0, list/minimum_job_requirement_list, list/excluded_roundtypes)
 	name = event_name
 	severity = event_severity
 	event_type = type
@@ -21,10 +24,30 @@
 	src.add_to_queue = add_to_queue
 	if(job_weights)
 		role_weights = job_weights
+	pop_requirement = pop_needed
+	if(minimum_job_requirement_list)
+		minimum_job_requirement = minimum_job_requirement_list
+	if(excluded_roundtypes)
+		excluded_gamemodes = excluded_roundtypes
 
 /datum/event_meta/proc/get_weight(list/active_with_role)
 	if(!enabled)
 		return 0
+
+	if(pop_requirement > 0)
+		var/pop = 0
+		for(var/mob/living/L in GLOB.player_list)
+			pop++
+		if(pop < pop_requirement)
+			return 0
+
+	if(length(excluded_gamemodes) && SSticker.mode && (SSticker.mode.name in excluded_gamemodes))
+		return 0
+
+	if(length(minimum_job_requirement))
+		for(var/role in minimum_job_requirement)
+			if(active_with_role[role] < minimum_job_requirement[role])
+				return 0
 
 	var/job_weight = 0
 	for(var/role in role_weights)

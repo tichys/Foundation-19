@@ -222,3 +222,28 @@
 			var/mob/living/carbon/M = target
 			M.adjust_hallucination(-30)
 		return TRUE
+
+/decl/psionic_power/coercion/stasis
+	name =            "Stasis"
+	cost =            20
+	cooldown =        120
+	use_melee =       TRUE
+	min_rank =        PSI_RANK_GRANDMASTER
+	use_description = "Target the head on disarm intent at melee range to lock a victim's motor functions, freezing them in place for a few seconds."
+
+/decl/psionic_power/coercion/stasis/invoke(mob/living/user, mob/living/target)
+	if(!isliving(target) || user.zone_sel.selecting != BP_HEAD)
+		return FALSE
+	. = ..()
+	if(.)
+		if(target.stat == DEAD || (target.status_flags & FAKEDEATH))
+			to_chat(user, SPAN_WARNING("\The [target] is in no state to be held in stasis."))
+			return TRUE
+		var/stasis_duration = rand(2, 4) SECONDS
+		user.visible_message(SPAN_DANGER("\The [user] locks eyes with \the [target], and \the [target] goes rigid!"))
+		to_chat(user, SPAN_DANGER("You clamp down on \the [target]'s motor functions, holding them in place."))
+		to_chat(target, SPAN_DANGER("Your body seizes up, locked in place by \the [user]'s will!"))
+		target.AdjustParalysis(stasis_duration)
+		target.AdjustStunned(stasis_duration)
+		target.AdjustWeakened(stasis_duration)
+		return TRUE

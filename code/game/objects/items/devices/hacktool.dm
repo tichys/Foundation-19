@@ -5,7 +5,7 @@
 	var/in_hack_mode = 0
 	var/list/known_targets
 	var/list/supported_types
-	var/datum/topic_state/default/must_hack/hack_state
+	var/datum/tgui_state/must_hack/hack_state
 
 /obj/item/device/multitool/hacktool/New()
 	..()
@@ -36,7 +36,11 @@
 	if(!in_hack_mode || !attempt_hack(user, A)) //will still show the unable to hack message, oh well
 		return ..()
 
-	A.ui_interact(user, state = hack_state)
+	// Only open the control panel for targets we have actually breached; a
+	// failed hack must not hand the user a fully-controlable door UI.
+	if(istype(A, /obj/machinery/door/airlock) && (A in known_targets))
+		var/obj/machinery/door/airlock/door = A
+		door.tgui_interact(user, state = hack_state)
 	return 1
 
 /obj/item/device/multitool/hacktool/proc/attempt_hack(mob/user, atom/target)
@@ -78,19 +82,20 @@
 /obj/item/device/multitool/hacktool/proc/on_target_destroy(target)
 	known_targets -= target
 
-/datum/topic_state/default/must_hack
+/datum/tgui_state/must_hack
 	var/obj/item/device/multitool/hacktool/hacktool
-	check_access = FALSE
 
-/datum/topic_state/default/must_hack/New(hacktool)
+/datum/tgui_state/must_hack/New(hacktool)
 	src.hacktool = hacktool
 	..()
 
-/datum/topic_state/default/must_hack/Destroy()
+/datum/tgui_state/must_hack/Destroy()
 	hacktool = null
 	return ..()
 
-/datum/topic_state/default/must_hack/can_use_topic(src_object, mob/user)
+// Only permit interaction with a target this tool has actually breached. The
+// normal distance/consciousness rules still apply, so the hacker must be close.
+/datum/tgui_state/must_hack/can_use_tgui_topic(src_object, mob/user)
 	if(!hacktool || !hacktool.in_hack_mode || !(src_object in hacktool.known_targets))
-		return STATUS_CLOSE
-	return ..()
+		return UI_CLOSE
+	return user.default_can_use_tgui_topic(src_object)

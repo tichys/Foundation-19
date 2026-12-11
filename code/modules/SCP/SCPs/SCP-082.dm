@@ -65,10 +65,6 @@
 	/// Cooldown for greeting chatter
 	COOLDOWN_DECLARE(greet_cooldown_track)
 
-	// Hospitality system (ported from daedalusdock): polite lures, guest
-	// tracking, and the eat-when-isolated rule. All behavior on top of
-	// the existing F19 hunger/patience mechanics.
-	/// The human we recently offered hospitality to
 	var/mob/living/carbon/human/current_guest
 	/// Lifetime counters for the status panel
 	var/meals_consumed = 0
@@ -270,7 +266,6 @@
 		conversations_held++
 
 // ---------------------------------------------------------------------------
-// Hospitality system (daedalusdock port)
 
 /// Phrases used for the formal hospitality offer
 /mob/living/carbon/human/scp082/proc/get_offer_phrases()

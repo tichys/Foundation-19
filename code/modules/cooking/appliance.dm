@@ -286,6 +286,12 @@
 		if (contained)
 			work += (contained.mob_size * contained.mob_size * 2) + 2
 
+	// Solid food with no reagents (a raw meatball has none) would otherwise
+	// contribute zero cookwork, so the appliance never accumulates progress and
+	// the item never finishes cooking. Give reagent-less snacks a base.
+	if (istype(S) && work <= 0)
+		work = 3
+
 	CI.max_cookwork += work
 
 //Called every tick while we're cooking something

@@ -1,5 +1,5 @@
 import { useBackend, useSharedState } from '../backend';
-import { Box, Button, Flex, Input, LabeledList, NoticeBox, Section, Tabs } from '../components';
+import { Box, Button, Flex, Input, LabeledList, NoticeBox, Section } from '../components';
 import { Window } from '../layouts';
 import { ProgramExitButtons } from './common/ProgramExitButtons';
 
@@ -29,7 +29,7 @@ export const Records = (props, context) => {
     access_edit,
   } = data;
   const showExit = data && data.PC_showexitprogram;
-  const recordOpen = uid !== undefined && fields.length > 0;
+  const recordOpen = !!data.active;
 
   return (
     <Window theme="scp_terminal" width={700} height={600} buttons={showExit ? <ProgramExitButtons act={act} /> : undefined}>

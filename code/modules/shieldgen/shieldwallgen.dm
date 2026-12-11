@@ -42,6 +42,9 @@
 		icon_state = "Shield_Gen +a"
 
 /obj/machinery/shieldwallgen/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.) // out of reach or can't act; the window may still be open~
+		return
 	if(action == "toggle")
 		if(src.active >= 1)
 			src.active = 0
@@ -79,16 +82,25 @@
 			storedpower -= rand(storedpower/4, storedpower/2)
 	..()
 
-/obj/machinery/shieldwallgen/CanUseTopic(mob/user)
+/// why the controls refuse this user; null when they can be used~
+/obj/machinery/shieldwallgen/proc/controls_refusal(mob/user)
 	if(!anchored)
-		to_chat(user, SPAN_WARNING("The shield generator needs to be firmly secured to the floor first."))
-		return STATUS_CLOSE
-	if(src.locked && !istype(user, /mob/living/silicon))
-		to_chat(user, SPAN_WARNING("The controls are locked!"))
-		return STATUS_CLOSE
+		return "The shield generator needs to be firmly secured to the floor first."
+	if(locked && !issilicon(user))
+		return "The controls are locked!"
 	if(power != 1)
-		to_chat(user, SPAN_WARNING("The shield generator needs to be powered by wire underneath."))
+		return "The shield generator needs to be powered by wire underneath."
+
+/obj/machinery/shieldwallgen/CanUseTopic(mob/user)
+	var/refusal = controls_refusal(user)
+	if(refusal)
+		to_chat(user, SPAN_WARNING(refusal))
 		return STATUS_CLOSE
+	return ..()
+
+/obj/machinery/shieldwallgen/tgui_status(mob/user, datum/tgui_state/state)
+	if(controls_refusal(user)) // no message; this runs every tick while the window is open~
+		return UI_CLOSE
 	return ..()
 
 /obj/machinery/shieldwallgen/interface_interact(mob/user)

@@ -192,21 +192,28 @@
 /proc/propagate_network(obj/O, datum/powernet/PN)
 	//to_world_log("propagating new network")
 	var/list/worklist = list()
+	var/list/seen = list()
 	var/list/found_machines = list()
 	var/index = 1
-	var/obj/P = null
 
-	worklist+=O //start propagating from the passed object
+	seen[O] = TRUE
+	worklist += O //start propagating from the passed object
 
 	while(index<=worklist.len) //until we've exhausted all power objects
-		P = worklist[index] //get the next power object found
+		var/obj/P = worklist[index] //get the next power object found
 		index++
 
 		if( istype(P,/obj/structure/cable))
 			var/obj/structure/cable/C = P
 			if(C.powernet != PN) //add it to the powernet, if it isn't already there
 				PN.add_cable(C)
-			worklist |= C.get_connections() //get adjacents power objects, with or without a powernet
+			// Flood with an O(1) seen-set instead of `worklist |= ...`, which is
+			// an O(n) set-union per merge and made big power-grid rebuilds (~50ms
+			// in profiling) effectively quadratic.
+			for(var/conn in C.get_connections())
+				if(conn && !seen[conn])
+					seen[conn] = TRUE
+					worklist += conn
 
 		else if(P.anchored && istype(P,/obj/machinery/power))
 			var/obj/machinery/power/M = P

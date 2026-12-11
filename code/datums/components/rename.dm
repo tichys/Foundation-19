@@ -1,5 +1,4 @@
-// Rename: a pen-applied custom name and description, revertible by
-// clearing the fields. Adapted from daedalusdock.
+
 /datum/component/rename
 	dupe_mode = COMPONENT_DUPE_UNIQUE_PASSARGS
 	var/custom_name

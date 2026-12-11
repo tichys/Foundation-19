@@ -1,6 +1,4 @@
-// Armor plate: stack upgrade sheets onto structures/objects, raising their
-// max health. Adapted from daedalusdock's armor_plate; our atoms use the
-// health_max system rather than tg armor datums.
+
 /datum/component/armor_plate
 	var/amount = 0
 	var/maxamount = 3

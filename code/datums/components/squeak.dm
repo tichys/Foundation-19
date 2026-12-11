@@ -1,5 +1,4 @@
-// Squeak: items squeak when used, thrown, bumped, or stepped on. Adapted
-// from daedalusdock, trimmed to the signals our codebase has.
+
 /datum/component/squeak
 	var/list/override_squeak_sounds
 	var/squeak_chance = 100

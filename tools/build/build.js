@@ -10,6 +10,7 @@ import fs from 'fs';
 import Juke from './juke/index.js';
 import { DreamDaemon, DreamMaker } from './lib/byond.js';
 import { yarn } from './lib/yarn.js';
+import { auditAssets } from './asset_audit.js';
 
 Juke.chdir('../..', import.meta.url);
 Juke.setup({ file: import.meta.url }).then((code) => {
@@ -255,6 +256,27 @@ export const LintTarget = new Juke.Target({
 
 export const BuildTarget = new Juke.Target({
   dependsOn: [TguiTarget, DmTarget],
+});
+
+/**
+ * Verifies every image/audio asset referenced by a .dm literal exists on disk.
+ * Catches "cannot find file" resource errors before the server starts.
+ */
+export const AssetAuditTarget = new Juke.Target({
+  executes: async () => {
+    const result = auditAssets(process.cwd());
+    Juke.logger.info(
+      `Asset audit: scanned ${result.scanFiles} .dm files, checked ${result.checked} unique references.`,
+    );
+    if (result.missing.length) {
+      for (const m of result.missing) {
+        Juke.logger.error(`Missing asset: ${m.file}:${m.line} -> ${m.ref}`);
+      }
+      Juke.logger.error(`Asset audit failed: ${result.missing.length} missing referenced asset(s).`);
+      throw new Juke.ExitCode(1);
+    }
+    Juke.logger.info('Asset audit passed: all referenced assets exist.');
+  },
 });
 
 export const ServerTarget = new Juke.Target({

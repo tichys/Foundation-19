@@ -171,9 +171,9 @@
 			fire_delay = get_rand_burst_delay()
 			shot_number = 0
 
-		if (prob(35))
+		if (prob(10))
 			var/datum/effect/effect/system/spark_spread/s = new /datum/effect/effect/system/spark_spread
-			s.set_up(5, 1, src)
+			s.set_up(2, 1, src)
 			s.start()
 
 		var/obj/item/projectile/beam/emitter/A = get_emitter_beam()

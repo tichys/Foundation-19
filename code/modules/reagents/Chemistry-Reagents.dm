@@ -177,6 +177,13 @@
 		return data
 	return null
 
+// Purity of this reagent (0..1). Reactions run off their ideal temperature store a
+// "purity" value in data; reagents can scale their potency by it. Defaults to 1.
+/datum/reagent/proc/get_purity()
+	if(islist(data) && !isnull(data["purity"]))
+		return clamp(data["purity"], 0, 1)
+	return 1
+
 /datum/reagent/Destroy() // This should only be called by the holder, so it's already handled clearing its references
 	holder = null
 	. = ..()

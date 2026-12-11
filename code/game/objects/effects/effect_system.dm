@@ -31,6 +31,13 @@ would spawn and follow the beaker, even if it is carried or thrown.
 /datum/effect/effect/system/proc/attach(atom/atom)
 		holder = atom
 
+/datum/effect/effect/system/Destroy()
+	// Break the system <-> holder reference cycle so a destroyed holder (e.g. an
+	// RCD and its spark_system) can be collected rather than hard-deleting.
+	holder = null
+	location = null
+	return ..()
+
 /datum/effect/effect/system/proc/start()
 
 /datum/effect/effect/system/proc/spread()
@@ -120,9 +127,10 @@ steam.start() -- spawns the effect
 
 /obj/effect/sparks/Move()
 	..()
-	var/turf/T = src.loc
-	if (istype(T, /turf))
-		T.hotspot_expose(1000,100)
+	// No per-step hotspot_expose: sparks are short-lived cosmetics and the
+	// New()/Destroy() exposures already cover ignition. Doing a fire-grid
+	// check on every step of every spark was a measurable cost under heavy
+	// spark output (emitters, explosions).
 
 /datum/effect/effect/system/spark_spread
 

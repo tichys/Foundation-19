@@ -17,6 +17,8 @@
 	var/lum_r = 0
 	var/lum_g = 0
 	var/lum_b = 0
+	/// Signature of the last appearance we built; skip re-applying identical state.
+	var/tmp/last_overlay_sig
 
 	var/needs_update = FALSE
 
@@ -96,6 +98,13 @@
 	// This number is mostly arbitrary.
 	var/set_luminosity = max > 1e-6
 	#endif
+
+	// Skip reassigning appearance if the corner-derived values are unchanged
+	// (overlays can be queued by several corners; only rebuild if the result differs).
+	var/sig = "[set_luminosity]|[rr]|[rg]|[rb]|[gr]|[gg]|[gb]|[br]|[bg]|[bb]|[ar]|[ag]|[ab]"
+	if(sig == last_overlay_sig)
+		return
+	last_overlay_sig = sig
 
 	if((rr & gr & br & ar) && (rg + gg + bg + ag + rb + gb + bb + ab == 8))
 	//anything that passes the first case is very likely to pass the second, and addition is a little faster in this case

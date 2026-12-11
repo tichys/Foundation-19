@@ -79,6 +79,22 @@
 				if(G.resolve_openhand_attack())
 					return 1
 
+	// Offer the attack to a learned martial art before normal unarmed combat.
+	if(istype(H) && H.primary_martial_art && !H.incapacitated())
+		var/datum/martial_art/MA = H.primary_martial_art
+		var/martial_handled = FALSE
+		switch(M.a_intent)
+			if(I_HELP)
+				martial_handled = MA.help_act(H, src)
+			if(I_GRAB)
+				martial_handled = MA.grab_act(H, src)
+			if(I_HURT)
+				martial_handled = MA.harm_act(H, src)
+			if(I_DISARM)
+				martial_handled = MA.disarm_act(H, src)
+		if(martial_handled)
+			return 1
+
 	switch(M.a_intent)
 		if(I_HELP)
 			if(MUTATION_FERAL in M.mutations)

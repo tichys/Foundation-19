@@ -23,6 +23,9 @@ var/list/admin_verbs_admin = list(
 	/datum/admins/proc/toggleenter,		//toggles whether people can join the current game,
 	/datum/admins/proc/toggleguests,	//toggles whether guests can join the current game,
 	/datum/admins/proc/announce,		//priority announce something to all clients.,
+	/client/proc/cmd_admin_screen_text,	//show a cinematic typewriter screen text to a player,
+	/client/proc/cmd_admin_teach_martial_art,	//teach a martial art to a player,
+	/client/proc/station_traits_panel,	//view/revert the round's station traits,
 	/client/proc/colorooc,				//allows us to set a custom colour for everythign we say in ooc,
 	/client/proc/admin_ghost,			//allows us to ghost/reenter body at will,
 	/client/proc/toggle_view_range,		//changes how far we can see,
@@ -101,7 +104,12 @@ var/list/admin_verbs_admin = list(
 	/datum/admins/proc/sendFax,
 	/client/proc/open_offsite_panel,
 	/client/proc/check_fax_history,
-	/client/proc/cmd_admin_notarget
+	/client/proc/cmd_admin_notarget,
+	/client/proc/add_db_note,
+	/client/proc/view_db_notes,
+	/client/proc/add_watchlist,
+	/client/proc/view_watchlist,
+	/client/proc/set_weather_verb
 )
 var/list/admin_verbs_ban = list(
 	/client/proc/unban_panel,
@@ -110,7 +118,10 @@ var/list/admin_verbs_ban = list(
 	/client/proc/BCCM_toggle,
 	/client/proc/BCCM_WhitelistPanel,
 	/client/proc/scp_whitelist_panel,
-	/client/proc/cmd_admin_cryo
+	/client/proc/cmd_admin_cryo,
+	/client/proc/add_stickyban_verb,
+	/client/proc/view_stickybans_verb,
+	/client/proc/remove_stickyban_verb
 	)
 var/list/admin_verbs_sounds = list(
 	/client/proc/play_local_sound,
@@ -705,7 +716,7 @@ var/list/admin_verbs_mentors = list(
 	if(!S) return
 
 	var/datum/nano_module/law_manager/L = new(S)
-	L.ui_interact(usr, state = GLOB.admin_state)
+	L.tgui_interact(usr, state = GLOB.admin_tgui_state)
 	log_and_message_staff("has opened [S]'s law manager.")
 	SSstatistics.add_field_details("admin_verb","MSL") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
@@ -720,7 +731,7 @@ var/list/admin_verbs_mentors = list(
 	if(!H) return
 
 	log_and_message_staff("is altering the appearance of [H].")
-	H.change_appearance(APPEARANCE_ALL, FALSE, usr, state = GLOB.admin_state)
+	H.change_appearance(APPEARANCE_ALL, FALSE, usr, state = GLOB.admin_tgui_state)
 	SSstatistics.add_field_details("admin_verb","CHAA") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /client/proc/change_human_appearance_self()

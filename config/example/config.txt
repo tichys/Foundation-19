@@ -460,3 +460,5 @@ RADIATION_LOWER_LIMIT 0.15
 
 ## Whether or not timelocks for roles are enabled. Comment out to disable.
 USE_TIMELOCKS
+
+#profiler_is_enabled

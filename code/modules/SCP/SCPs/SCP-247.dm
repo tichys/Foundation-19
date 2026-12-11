@@ -1,7 +1,7 @@
 /mob/living/simple_animal/hostile/scp247
 	name = "cute kitty"
 	desc = "A cute cat."
-	icon = 'icons/scp/scp-247.dmi'
+	icon = 'icons/SCP/scp-247.dmi'
 
 	icon_state = "scp-247"
 	icon_living = "scp-247"

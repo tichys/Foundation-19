@@ -59,6 +59,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	var/obj/machinery/r_n_d/destructive_analyzer/linked_destroy = null	//Linked Destructive Analyzer
 	var/obj/machinery/r_n_d/protolathe/linked_lathe = null				//Linked Protolathe
 	var/obj/machinery/r_n_d/circuit_imprinter/linked_imprinter = null	//Linked Circuit Imprinter
+	var/obj/machinery/r_n_d/material_silo/linked_silo = null			//Linked Material Silo
 
 	var/screen = 1.0	//Which screen is currently showing.
 	var/id = 0			//ID of the computer (for server restrictions).
@@ -119,6 +120,10 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 		else if(istype(D, /obj/machinery/r_n_d/circuit_imprinter))
 			if(linked_imprinter == null)
 				linked_imprinter = D
+				D.linked_console = src
+		else if(istype(D, /obj/machinery/r_n_d/material_silo))
+			if(linked_silo == null)
+				linked_silo = D
 				D.linked_console = src
 	return
 

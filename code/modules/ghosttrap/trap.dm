@@ -75,7 +75,7 @@ var/list/ghost_traps
 	valid_targets |= target
 	for(var/mob/observer/ghost/O in GLOB.player_list)
 		if(!assess_candidate(O, target, FALSE))
-			return
+			continue
 		if(pref_check && !O.client.wishes_to_be_role(pref_check))
 			continue
 		if(O.client)

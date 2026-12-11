@@ -27,4 +27,4 @@
 
 	owner.set_eye_blur_if_lower(4 SECONDS)
 	if(prob(5))
-		owner.AdjustSleeping(10 SECONDS)
+		owner.AdjustSleeping(5)

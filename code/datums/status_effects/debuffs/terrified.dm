@@ -81,7 +81,7 @@
 			var/obj/item/organ/internal/heart/heart = C.internal_organs_by_name[BP_HEART]
 			heart.take_internal_damage(10)
 
-		owner.Sleeping(20 SECONDS)
+		owner.Sleeping(10)
 		qdel(src) //Victim passes out from fear, calming them down and permanently damaging their heart.
 
 /datum/status_effect/terrified/get_examine_text()

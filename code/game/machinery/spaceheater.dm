@@ -20,6 +20,10 @@
 	cell = new/obj/item/cell/high(src)
 	update_icon()
 
+/obj/machinery/space_heater/Destroy()
+	QDEL_NULL(cell)
+	return ..()
+
 /obj/machinery/space_heater/on_update_icon(rebuild_overlay = 0)
 	if(!on)
 		icon_state = "sheater-off"

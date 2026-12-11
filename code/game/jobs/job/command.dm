@@ -37,6 +37,8 @@
 	mechanical_difficulty = "Easy"
 	duties = "Communicate with your site's department heads. Delegate high-level responsibilities. Manage the site during on-going threats."
 
+	software_on_spawn = list(/datum/computer_file/program/directives, /datum/computer_file/program/site_command)
+
 /datum/job/captain/get_access()
 	return get_all_site_access()
 
@@ -70,7 +72,8 @@
 		ACCESS_CIV_COMMS,
 		ACCESS_ENGINEERING_LVL1,
 		ACCESS_KEYAUTH,
-		ACCESS_CHAPEL_OFFICE
+		ACCESS_CHAPEL_OFFICE,
+		ACCESS_REDACTION
 	)
 
 	minimal_access = list()
@@ -91,6 +94,8 @@
 	roleplay_difficulty = "Medium"
 	mechanical_difficulty = "Low - Medium"
 	duties = "Manage available jobs. Change people's jobs and access levels. Assist the Site Director with human resources."
+
+	software_on_spawn = list(/datum/computer_file/program/directives, /datum/computer_file/program/site_command)
 
 // COMMUNICATIONS
 
@@ -132,7 +137,8 @@
 		ACCESS_SCIENCE_LVL1,
 		ACCESS_SCIENCE_LVL2,
 		ACCESS_SCIENCE_LVL3,
-		ACCESS_KEYAUTH
+		ACCESS_KEYAUTH,
+		ACCESS_REDACTION
 	)
 
 	minimal_access = list()
@@ -176,6 +182,7 @@
 	class = CLASS_A
 	hud_icon = "huditdo"
 	access = list(
+		ACCESS_REDACTION,
 		ACCESS_ADMIN_LVL1,
 		ACCESS_ADMIN_LVL2,
 		ACCESS_ADMIN_LVL3,
@@ -219,6 +226,7 @@
 	class = CLASS_A
 	hud_icon = "hudecl"
 	access = list(
+		ACCESS_REDACTION,
 		ACCESS_ADMIN_LVL1,
 		ACCESS_ADMIN_LVL2,
 		ACCESS_ADMIN_LVL3,

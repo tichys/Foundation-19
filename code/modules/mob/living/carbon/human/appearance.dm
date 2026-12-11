@@ -1,6 +1,6 @@
-/mob/living/carbon/human/proc/change_appearance(flags, species, mob/user = src, datum/topic_state/state = GLOB.default_state)
+/mob/living/carbon/human/proc/change_appearance(flags, species, mob/user = src, datum/tgui_state/state = GLOB.default_tgui_state)
 	var/datum/nano_module/appearance_changer/changer = new(src, flags, species)
-	changer.ui_interact(user, state = state)
+	changer.tgui_interact(user, state = state)
 
 /mob/living/carbon/human/proc/change_species(new_species)
 	if(!new_species)

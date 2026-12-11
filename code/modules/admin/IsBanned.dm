@@ -9,6 +9,14 @@
 		message_staff(SPAN_NOTICE("Failed Login: [key] - Guests not allowed"))
 		return list("reason"="guest", "desc"="\nReason: Guests not allowed. Please sign in with a byond account.")
 
+	// sticky bans match the ckey; ip or computer id; telemetry only reports them so they're enforced here~
+	ensure_stickybans_loaded()
+	var/list/sticky = check_stickyban(key, address, computer_id)
+	if(sticky)
+		log_access("Failed Login: [key] [computer_id] [address] - Stickybanned [sticky["reason"]]")
+		message_staff(SPAN_NOTICE("Failed Login: [key] id:[computer_id] ip:[address] - Stickybanned [sticky["reason"]]"))
+		return list("reason"="stickyban", "desc"="\nReason: You, or another user of this computer or connection, is banned from playing here. The ban reason is:\n[sticky["reason"]]")
+
 	if(config.ban_legacy_system)
 
 		//Ban Checking

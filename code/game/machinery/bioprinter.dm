@@ -140,7 +140,7 @@
 	if (!choice || inoperable())
 		return FALSE
 	if (!QDELETED(user) && CanPhysicallyInteract(user))
-		ui_interact(user) // Refresh the window if we're still nearby
+		tgui_interact(user) // Refresh the window if we're still nearby
 	return print_organ(choice)
 
 /obj/machinery/organ_printer/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)

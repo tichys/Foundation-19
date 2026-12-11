@@ -155,6 +155,9 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 	if(!turf_scp || (area_user != area_scp && (turf_user.z != turf_scp.z || get_dist(turf_user, turf_scp) > 8)))
 		to_chat(tester, SPAN_WARNING("You must be physically inside SCP-[designation]'s containment chamber to conduct a test."))
 		return FALSE
+	if(SSethics && SSethics.manager && (risk_level == "high" || risk_level == "extreme") && !SSethics.manager.can_research_non_safe(tester.ckey))
+		to_chat(tester, SPAN_WARNING("Your ethics clearance is too low to authorize [risk_level]-risk testing."))
+		return FALSE
 	// D-class tests consume a request whose subject has actually arrived.
 	if(test_type == "dclass")
 		var/datum/dclass_request/request = null
@@ -191,6 +194,23 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 		if("extreme")
 			point_multiplier *= 3
 	var/points = round(25 * point_multiplier)
+	if(SSethics && SSethics.manager)
+		var/datum/ethics_manager/ethics = SSethics.manager
+		var/project_name = "SCP-[designation] [test_type] test ([risk_level] risk)"
+		if(risk_level == "extreme" || risk_level == "high" || test_type == "crosstest")
+			var/violation = (risk_level == "extreme") ? "major" : "moderate"
+			var/penalty = (risk_level == "extreme") ? 20 : 10
+			ethics.record_unethical_research(tester, project_name, violation, penalty)
+			if(SSfacility_morale)
+				SSfacility_morale.add_morale_modifier("unethical_test_[world.time]", -3, "all", 4 MINUTES, 0)
+			if(SSdepartment_reputation)
+				SSdepartment_reputation.adjust_reputation("Science", -2, "unethical_test")
+		else
+			ethics.record_ethical_research(tester, project_name, 3)
+			if(SSfacility_morale)
+				SSfacility_morale.add_morale_modifier("ethical_test_[world.time]", 1, "all", 2 MINUTES, 0)
+			if(SSdepartment_reputation)
+				SSdepartment_reputation.adjust_reputation("Science", 1, "ethical_test")
 	add_research_points(points, "test_[test_type]")
 	GLOB.scp_research_tracker.log_test(parent, tester, test_type, "+[points] points ([risk_level] risk) in [area_scp.name]")
 	// Codex: tests advance personal knowledge to detailed.

@@ -1,6 +1,10 @@
 //Amount of time in deciseconds to wait before deleting all drawn segments of a projectile.
 #define SEGMENT_DELETION_DELAY 5
 #define MUZZLE_EFFECT_PIXEL_INCREMENT 16
+//Spawn the hitscan glow light (an invislight atom + light_source) once every N
+//tiles travelled instead of on every tile. Reduces GC/lighting churn from
+//continuously-firing beams without a visible gap (light radius is >= 2 tiles).
+#define HITSCAN_LIGHT_TILE_STRIDE 3
 
 /obj/item/projectile
 	name = "projectile"
@@ -104,6 +108,10 @@
 	var/list/beam_segments	//assoc list of datum/point or datum/point/vector, start = end. Used for hitscan effect generation.
 	var/datum/point/beam_index
 	var/turf/hitscan_last	//last turf touched during hitscanning.
+	/// Counts tiles crossed during hitscanning so the per-tile glow light (the
+	/// main GC/lighting churn for continuously-firing beams like emitters and
+	/// gyrotrons) is only spawned every HITSCAN_LIGHT_TILE_STRIDE tiles.
+	var/hitscan_tiles_crossed = 0
 
 /obj/item/projectile/Initialize()
 	damtype = damage_type //TODO unify these vars properly
@@ -267,6 +275,14 @@
 		new_Angle += (rand(-5,5) * 5)
 	setAngle(new_Angle)
 
+/// TRUE if an aura on the target stopped this projectile; a personal shield for example~
+/// asked before bullet_act() on every path that hits a mob; i.e; attack_mob() for a round that flew and fire() for a target on the shooter's own tile~
+/obj/item/projectile/proc/stopped_by_aura(atom/target, zone)
+	if(!isliving(target))
+		return FALSE
+	var/mob/living/L = target
+	return !L.aura_check(AURA_TYPE_BULLET, src, zone)
+
 //Called when the projectile intercepts a mob. Returns 1 if the projectile hit the mob, 0 if it missed and should keep flying.
 /obj/item/projectile/proc/attack_mob(mob/living/target_mob, distance, special_miss_modifier=0)
 	if(!istype(target_mob))
@@ -304,7 +320,7 @@
 	var/result = PROJECTILE_FORCE_MISS
 	if(hit_zone)
 		def_zone = hit_zone //set def_zone, so if the projectile ends up hitting someone else later (to be implemented), it is more likely to hit the same part
-		if(!target_mob.aura_check(AURA_TYPE_BULLET, src,def_zone))
+		if(stopped_by_aura(target_mob, def_zone))
 			return TRUE
 		result = target_mob.bullet_act(src, def_zone)
 
@@ -413,11 +429,24 @@
 	return
 
 /obj/item/projectile/proc/after_move()
-	if(hitscan && tracer_type && !(locate(/obj/effect/projectile) in loc))
-		var/obj/effect/projectile/invislight/light = new
-		light.forceMove(loc)
-		light.copy_from(tracer_type)
-		QDEL_IN(light, 3)
+	if(!hitscan || !tracer_type)
+		return
+	hitscan_tiles_crossed++
+	// The visible beam is drawn by the tracer sprite (a single segment per
+	// shot); this invislight atom exists only to throw the beam's light glow,
+	// and each one carries a /datum/light_source. Spawning it on every tile is
+	// by far the largest source of hard-deleted effect atoms + light datums for
+	// rapid-fire hitscan beams (containment emitters, gyrotrons, RUST). The
+	// light has a radius of at least 2, so staggering it leaves no visible gap
+	// while roughly halving the churn.
+	if(hitscan_tiles_crossed % HITSCAN_LIGHT_TILE_STRIDE != 0)
+		return
+	if(locate(/obj/effect/projectile) in loc)
+		return
+	var/obj/effect/projectile/invislight/light = new
+	light.forceMove(loc)
+	light.copy_from(tracer_type)
+	QDEL_IN(light, 3)
 
 /obj/item/projectile/after_wounding(obj/item/organ/external/organ, datum/wound/wound)
 	//Check if we even broke skin in first place
@@ -453,7 +482,8 @@
 /obj/item/projectile/proc/fire(angle, atom/direct_target)
 	//If no Angle needs to resolve it from xo/yo!
 	if(direct_target)
-		direct_target.bullet_act(src, def_zone)
+		if(!stopped_by_aura(direct_target, def_zone))
+			direct_target.bullet_act(src, def_zone)
 		on_impact(direct_target)
 		qdel(src)
 		return

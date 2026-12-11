@@ -73,3 +73,81 @@
 	C.neutered = TRUE
 	symptoms += C
 	..()
+
+// Influenza
+/datum/disease/advance/influenza
+	copy_type = /datum/disease/advance
+
+/datum/disease/advance/influenza/New()
+	name = "Influenza"
+	symptoms += new /datum/symptom/fever
+	symptoms += new /datum/symptom/cough
+	symptoms += new /datum/symptom/sneeze
+	symptoms += new /datum/symptom/headache
+	..()
+
+// Gastroenteritis
+/datum/disease/advance/gastroenteritis
+	copy_type = /datum/disease/advance
+
+/datum/disease/advance/gastroenteritis/New()
+	name = "Gastroenteritis"
+	symptoms += new /datum/symptom/vomit
+	symptoms += new /datum/symptom/dizzy
+	symptoms += new /datum/symptom/fever
+	..()
+
+// Hemorrhagic Fever
+/datum/disease/advance/hemorrhagic_fever
+	copy_type = /datum/disease/advance
+
+/datum/disease/advance/hemorrhagic_fever/New()
+	name = "Hemorrhagic Fever"
+	symptoms += new /datum/symptom/fever
+	symptoms += new /datum/symptom/hemorrhage
+	symptoms += new /datum/symptom/pain
+	..()
+
+// Necrotizing Fasciitis
+/datum/disease/advance/necrotizing_fasciitis
+	copy_type = /datum/disease/advance
+
+/datum/disease/advance/necrotizing_fasciitis/New()
+	name = "Necrotizing Fasciitis"
+	symptoms += new /datum/symptom/flesh_eating
+	symptoms += new /datum/symptom/fever
+	symptoms += new /datum/symptom/pain
+	..()
+
+// Paranoid Psychosis
+/datum/disease/advance/paranoid_psychosis
+	copy_type = /datum/disease/advance
+
+/datum/disease/advance/paranoid_psychosis/New()
+	name = "Paranoid Psychosis"
+	symptoms += new /datum/symptom/paranoia
+	symptoms += new /datum/symptom/hallucigen
+	symptoms += new /datum/symptom/confusion
+	..()
+
+// Deafening Mumps
+/datum/disease/advance/deafening_mumps
+	copy_type = /datum/disease/advance
+
+/datum/disease/advance/deafening_mumps/New()
+	name = "Deafening Mumps"
+	symptoms += new /datum/symptom/deafness
+	symptoms += new /datum/symptom/fever
+	symptoms += new /datum/symptom/cough
+	..()
+
+// Hypothermic Virus
+/datum/disease/advance/hypothermic_virus
+	copy_type = /datum/disease/advance
+
+/datum/disease/advance/hypothermic_virus/New()
+	name = "Hypothermic Virus"
+	symptoms += new /datum/symptom/chills
+	symptoms += new /datum/symptom/dizzy
+	symptoms += new /datum/symptom/headache
+	..()

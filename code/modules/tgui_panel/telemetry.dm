@@ -50,6 +50,8 @@
 		message_staff("[key_name(client)] sent telemetry more than once.")
 		return
 	telemetry_analyzed_at = world.time
+	ensure_known_alts_loaded()
+	ensure_stickybans_loaded()
 	if(!payload)
 		return
 	telemetry_connections = payload["connections"]
@@ -90,38 +92,37 @@
 			found = row
 			break
 
+		var/list/sticky = check_stickyban(row["ckey"], row["address"], row["computer_id"])
+		if(sticky)
+			message_staff("[key_name(client)] has a connection history matching a STICKYBAN! (Matched: [row["ckey"]], [row["address"]], [row["computer_id"]] | Reason: [sticky["reason"]])")
+			log_admin("[key_name(client)] connection history matched a stickyban (reason: [sticky["reason"]]).")
+
 		CHECK_TICK
 
 	// This fucker has a history of playing on a banned account.
 	if(found)
-		var/msg = "[key_name(client)] has a banned account in connection history! (Matched: [found["ckey"]], [found["address"]], [found["computer_id"]])"
+		var/known = check_known_alt(ckey, found["ckey"])
+		var/msg = "[key_name(client)] has a banned account in connection history![known ? " (KNOWN ALT)" : ""] (Matched: [found["ckey"]], [found["address"]], [found["computer_id"]])"
 		message_staff(msg)
 		log_admin(msg)
 
 	// Only log them all at the end, since it's not as important as reporting an evader
-	for (var/list/one_query as anything in query_data)
-		var/datum/db_query/query = SSdbcore.NewQuery({"
-			INSERT INTO [format_table_name("telemetry_connections")] (
-				ckey,
-				telemetry_ckey,
-				address,
-				computer_id,
-				first_round_id,
-				latest_round_id
-			) VALUES(
-				:ckey,
-				:telemetry_ckey,
-				INET_ATON(:address),
-				:computer_id,
-				:round_id,
-				:round_id
-			) ON DUPLICATE KEY UPDATE latest_round_id = :round_id
-		"}, list(
-			"ckey" = ckey,
-			"telemetry_ckey" = one_query["telemetry_ckey"],
-			"address" = one_query["address"],
-			"computer_id" = one_query["computer_id"],
-			"round_id" = game_id,
-		))
-		query.Execute()
-		qdel(query)
+	if(length(query_data))
+		for(var/list/record_query in query_data)
+			add_known_alt(ckey, record_query["telemetry_ckey"])
+		var/list/rows = list()
+		for(var/list/one_query in query_data)
+			rows += list(list(
+				"ckey" = ckey,
+				"telemetry_ckey" = one_query["telemetry_ckey"],
+				"address" = one_query["address"],
+				"computer_id" = one_query["computer_id"],
+				"first_round_id" = game_id,
+				"latest_round_id" = game_id,
+			))
+		SSdbcore.MassInsert(
+			format_table_name("telemetry_connections"),
+			rows,
+			"\nON DUPLICATE KEY UPDATE latest_round_id = VALUES(latest_round_id)",
+			special_columns = list("address" = "INET_ATON(?)"),
+		)

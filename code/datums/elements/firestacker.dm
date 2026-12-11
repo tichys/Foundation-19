@@ -1,5 +1,4 @@
-// Firestacker: applies fire stacks on melee hits and throw impacts.
-// Adapted from daedalusdock, using our impact signal.
+
 /datum/element/firestacker
 	element_flags = ELEMENT_BESPOKE
 	id_arg_index = 2

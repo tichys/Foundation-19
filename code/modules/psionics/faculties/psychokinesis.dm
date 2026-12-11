@@ -81,3 +81,32 @@
 				user.visible_message(SPAN_NOTICE("\The [user] reaches out."))
 				return tk
 	return FALSE
+
+/decl/psionic_power/psychokinesis/shockwave
+	name =             "Shockwave"
+	cost =             12
+	cooldown =         60
+	use_melee =        TRUE
+	min_rank =         PSI_RANK_MASTER
+	use_description =  "Target your own chest while on grab intent to release a concussive blast of force, throwing back and bruising everything around you."
+
+/decl/psionic_power/psychokinesis/shockwave/invoke(mob/living/user, mob/living/target)
+	if(user.zone_sel.selecting != BP_CHEST)
+		return FALSE
+	. = ..()
+	if(.)
+		user.visible_message(SPAN_DANGER("\The [user] thrusts outward, and the air shrieks with concussive force!"))
+		to_chat(user, SPAN_DANGER("You release a shockwave of raw force all around you!"))
+		for(var/atom/movable/AM in orange(user, 2))
+			if(AM == user)
+				continue
+			var/knock_dir = get_dir(user, AM)
+			var/turf/edge = get_edge_target_turf(AM, knock_dir)
+			if(isliving(AM))
+				var/mob/living/M = AM
+				M.apply_damage(rand(5, 15), BRUTE, BP_GROIN)
+				if(!M.anchored)
+					M.throw_at(edge, 2, 1, user, TRUE)
+			else if(isobj(AM) && !AM.anchored)
+				AM.throw_at(edge, 2, 1, null, TRUE)
+		return TRUE

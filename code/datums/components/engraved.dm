@@ -1,5 +1,4 @@
-// Engraved: permanent wall engravings with examine text; removable with a
-// welder. Adapted from daedalusdock minus the SSPersistence save hook.
+
 /datum/component/engraved
 	var/engraved_description
 	var/icon_state_append

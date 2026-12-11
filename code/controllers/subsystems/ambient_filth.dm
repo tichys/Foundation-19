@@ -43,6 +43,7 @@ SUBSYSTEM_DEF(ambient_filth)
 	for(var/thing in GLOB.using_map.station_levels)
 		var/z = thing
 		for(var/turf/simulated/floor/T in block(locate(1, 1, z), locate(world.maxx, world.maxy, z)))
+			CHECK_TICK
 			var/area/A = get_area(T)
 			if(!A || (A.area_flags & AREA_FLAG_IS_NOT_PERSISTENT))
 				continue
@@ -105,7 +106,8 @@ SUBSYSTEM_DEF(ambient_filth)
 			/obj/effect/decal/cleanable/greenglow,
 			/obj/effect/decal/cleanable/molten_item,
 		)
-		new grime_type(T)
+		var/obj/effect/decal/cleanable/grime = new grime_type(T)
+		grime.AddElement(/datum/element/beauty, -2)
 
 // Maintenance areas occasionally grow a piece of forgotten trash.
 /datum/controller/subsystem/ambient_filth/proc/spawn_maintenance_trash(rate_mult)

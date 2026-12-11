@@ -70,7 +70,7 @@ export const DigitalWarrant = (props, context) => {
   const archivedwarrants = data.archivedwarrants || [];
   const showExit = data && data.PC_showexitprogram;
 
-  const editing = warrantname !== undefined;
+  const editing = !!data.editing;
   const isArrest = type === 'arrest';
 
   return (

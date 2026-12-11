@@ -141,8 +141,6 @@
 		return "Exploration"
 	return "Common"
 
-/// Currently active announcer datum (daedalusdock system). Drives which
-/// welcome/alert/command-report sounds play and can restyle announcements.
 GLOBAL_DATUM_INIT(centcom_announcer, /datum/centcom_announcer, new /datum/centcom_announcer/default)
 
 /**

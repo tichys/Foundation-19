@@ -1,6 +1,4 @@
-// Research Laboratory program -- ported from daedalusdock research_laboratory.
-// Laptop/tablet program exposing the site research overhaul: tech tree,
-// projects, teams, safety, logs. Uses the same director APIs as the console.
+
 
 /datum/computer_file/program/research_laboratory
 	filename = "research_lab"

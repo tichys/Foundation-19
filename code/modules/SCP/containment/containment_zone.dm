@@ -12,6 +12,11 @@ GLOBAL_LIST_EMPTY(containment_zones)
 	var/check_interval = 5 SECONDS
 	var/obj/machinery/scp_containment_monitor/monitor
 	var/last_verify_time = 0
+	/// Cached airlocks/lights in the zone, rebuilt on a slow timer so we don't
+	/// scan the whole area's contents every tick.
+	var/list/cached_airlocks
+	var/list/cached_lights
+	var/structure_cache_time = 0
 
 /datum/containment_zone/New(area/A, scp_desg)
 	zone_area = A
@@ -25,6 +30,8 @@ GLOBAL_LIST_EMPTY(containment_zones)
 	zone_area = null
 	linked_scp = null
 	monitor = null
+	cached_airlocks = null
+	cached_lights = null
 	return ..()
 
 /datum/containment_zone/proc/link_scp(datum/scp/scp_datum)
@@ -53,23 +60,43 @@ GLOBAL_LIST_EMPTY(containment_zones)
 	has_power = apc && apc.operating
 
 /datum/containment_zone/proc/check_integrity()
+	// The airlock/light set changes slowly, so rebuild it on a slow timer and
+	// iterate the cached lists instead of scanning the area's full contents
+	// (thousands of atoms incl. decals) every 5 seconds.
+	if(!cached_airlocks || (world.time - structure_cache_time) >= 30 SECONDS)
+		rebuild_structure_cache()
+
 	var/new_integrity = 100
 	// Containment tech branch: reinforced zones never fall below the floor.
 	var/floor = GLOB.scp_research_director ? GLOB.scp_research_director.tech_tree.get_containment_floor() : 0
 	if(!has_power)
 		new_integrity -= 30
-	if(zone_area)
-		for(var/obj/machinery/door/airlock/A in zone_area)
-			if(A.welded || A.locked || !A.density)
-				continue
-			if(A.health < A.maxhealth * 0.5)
-				new_integrity -= 5
-		for(var/obj/machinery/light/L in zone_area)
-			if(L.on)
-				new_integrity += 1
+	for(var/obj/machinery/door/airlock/A in cached_airlocks)
+		if(QDELETED(A) || A.welded || A.locked || !A.density)
+			continue
+		if(A.health < A.maxhealth * 0.5)
+			new_integrity -= 5
+	for(var/obj/machinery/light/L in cached_lights)
+		if(QDELETED(L))
+			continue
+		if(L.on)
+			new_integrity += 1
 	integrity = clamp(new_integrity, max(floor, 0), 100)
 	if(integrity < alert_threshold && linked_scp && linked_scp.research)
 		SEND_SIGNAL(linked_scp, COMSIG_CONTAINMENT_WARNING, src, integrity)
+
+/datum/containment_zone/proc/rebuild_structure_cache()
+	cached_airlocks = list()
+	cached_lights = list()
+	structure_cache_time = world.time
+	if(!zone_area)
+		return
+	// Single pass over the area contents instead of one scan per type.
+	for(var/atom/A in zone_area)
+		if(istype(A, /obj/machinery/door/airlock))
+			cached_airlocks += A
+		else if(istype(A, /obj/machinery/light))
+			cached_lights += A
 
 /datum/containment_zone/proc/check_scp_presence()
 	if(!linked_scp || !linked_scp.parent)

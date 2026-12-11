@@ -84,7 +84,7 @@
 		changer = new(user, APPEARANCE_HEAD|APPEARANCE_FACE)
 		changer.name = "SalonPro Nano-Mirror"
 		LAZYSET(ui_cache, W, changer)
-	changer.ui_interact(user)
+	changer.tgui_interact(user)
 
 /proc/clear_mirror_ui_cache(list/ui_cache)
 	for(var/W in ui_cache)

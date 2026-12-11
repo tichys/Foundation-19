@@ -130,6 +130,7 @@
 
 /obj/item/rig_module/Destroy()
 	deactivate()
+	holder = null
 	. = ..()
 
 // Called when the module is installed into a suit.

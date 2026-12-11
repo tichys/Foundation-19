@@ -54,6 +54,9 @@
 	/// 4x per payload across every open window.
 	var/list/tgui_pref_cache
 
+	/// Queue of cinematic typewriter texts (see code/modules/screen_alerts).
+	var/list/screen_texts
+
 	///custom movement keys for this client
 	var/list/movement_keys = list()
 	///Are we locking our movement input?

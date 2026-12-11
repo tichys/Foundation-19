@@ -396,6 +396,10 @@ By design, d1 is the smallest direction and d2 is the highest
 	for(var/obj/structure/cable/C in loc)
 		if(C.d1 == d1 || C.d2 == d1 || C.d1 == d2 || C.d2 == d2) // if either of C's d1 and d2 match either of ours
 			. += C
+	// Multi-Z hubs on our turf bridge into our network regardless of direction.
+	for(var/obj/structure/cable/multiz/M in loc)
+		if(M != src)
+			. += M
 
 	if(d1 == 0)
 		for(var/obj/machinery/power/P in loc)

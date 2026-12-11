@@ -37,6 +37,11 @@
 				gender = NEUTER
 	else
 		qdel(src)
+		return
+
+	// A shard is already brittle: a chance to snap off when jammed into someone.
+	if(!QDELING(src))
+		AddElement(/datum/element/easily_fragmented, 5)
 
 /obj/item/material/shard/on_update_icon()
 	if(material)

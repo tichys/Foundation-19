@@ -260,6 +260,20 @@ About Recipes:
 		result_amount
 			Amount of resulting reagent.
 
+		list/results
+			Optional multi-product map: reagent path -> amount per unit reaction volume.
+			Added on top of (or instead of) the single [result]. Yield scales with purity.
+
+		list/byproducts
+			Optional waste map: reagent path -> amount per unit reaction volume, scaled by
+			impurity (1 - purity). Only appears when [ideal_temperature] is set and the
+			holder is off-temperature.
+
+		ideal_temperature
+			Optional. If set, product yield and purity scale with how close the holder's
+			temperature is to this value (1.0 within 10K, down to a 0.3 floor far off).
+			Purity is stored in the product's data and readable via reagent.get_purity().
+
 		mix_message
 			Message that is shown to mobs when reaction happens.
 

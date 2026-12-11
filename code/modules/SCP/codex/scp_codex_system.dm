@@ -1,8 +1,4 @@
-// SCP Codex System for Foundation-19.
-// Ported from daedalusdock scp_codex_system.dm, adapted:
-//  - per-ckey unlock states persisted via SSscp_persistence's JSON file
-//  - discovery hooks: first examine, tests, breaches (fed from research system)
-//  - no TG persistent_progression XP; discovery is its own reward
+
 
 #define CODEX_LOCKED 0
 #define CODEX_BASIC 1
@@ -104,6 +100,27 @@
 		"containment_procedures" = state >= CODEX_FULL ? entry.containment_procedures : "CONTAINMENT PROTOCOLS CLASSIFIED",
 		"lore" = state >= CODEX_FULL ? entry.lore : "ADDITIONAL DATA CLASSIFIED"
 	)
+	if(state >= CODEX_DETAILED)
+		var/list/extra = list()
+		if(GLOB.scp_research_tracker)
+			var/datum/scp_research/R = GLOB.scp_research_tracker.get_research(designation)
+			if(R)
+				extra += "Research tier: [R.research_level]."
+				extra += "Containment rating: [R.containment_rating]."
+				extra += "Recorded breaches: [R.times_breached]."
+				extra += "Current status: [R.containment_status == SCP_BREACHED ? "BREACHED" : "CONTAINED"]."
+		if(SSscp_personality)
+			var/list/traits = SSscp_personality.get_traits_data(designation)
+			if(islist(traits) && length(traits))
+				extra += "Behavioral anomalies on record: [length(traits)]."
+		if(SSbreach_aftermath)
+			for(var/id in SSbreach_aftermath.active_aftermaths)
+				var/list/a = SSbreach_aftermath.active_aftermaths[id]
+				if(a["scp_id"] == designation)
+					extra += "ACTIVE AFTERMATH: structural damage [a["structural_damage"]], contamination [a["contamination_level"]], casualties [a["personnel_casualties"]]."
+					break
+		if(length(extra))
+			data["description"] = "[data["description"]]<br><br><b>Live Dossier:</b> [jointext(extra, " ")]"
 	return data
 
 /datum/codex_manager/proc/get_list_data(ckey)

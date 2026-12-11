@@ -16,16 +16,8 @@
 	var/max_toner = 60
 	var/maxcopies = 10	//how many copies can be copied at once- idea shamelessly stolen from bs12's copier!
 
-	// Form-blank system (ported from daedalusdock): forms live in
-	// config/blanks.json, grouped by "category" and printed by "code".
-	// The tgui dropdown filters by category (see Photocopier.js).
 	var/form_category
 
-	// Foundation typed forms: pre-styled paper objects with initialized
-	// content (headers, fields, footers) from foundation_paperwork.dm.
-	// Coexists with the blanks system -- blanks are freeform printable
-	// templates, typed forms are structured documents that other systems
-	// (test authorization autofill, research summaries) can reference.
 	var/static/list/form_templates = list(
 		"Blank Paper"						= /obj/item/paper,
 		"Incident Report"					= /obj/item/paper/foundation/incident_report,
@@ -90,7 +82,6 @@
 	data["can_copy"] = copyitem && toner > 0
 	data["is_silicon"] = istype(user, /mob/living/silicon)
 
-	// Blank forms from config/blanks.json (daedalusdock system)
 	var/list/blanks = get_blank_forms()
 	if(islist(blanks))
 		var/list/blank_entries = list()
@@ -155,7 +146,6 @@
 			form_category = params["category"]
 			return TRUE
 		if("print_blank")
-			// daedalusdock-style blank forms from config/blanks.json
 			if(toner <= 0)
 				return
 			var/print_code = params["code"]

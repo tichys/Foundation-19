@@ -85,6 +85,30 @@
 		/obj/item/stock_parts/power/apc/buildable = 1
 	)
 
+/obj/item/stock_parts/circuitboard/weapons_analyzer
+	name = T_BOARD("weapons analyzer")
+	build_path = /obj/machinery/r_n_d/weapons_analyzer
+	board_type = "machine"
+	origin_tech = list(TECH_DATA = 2, TECH_MAGNET = 1, TECH_COMBAT = 2)
+	req_components = list(
+							/obj/item/stock_parts/scanning_module = 2,
+							/obj/item/stock_parts/capacitor = 1,
+							/obj/item/stock_parts/console_screen = 1)
+	additional_spawn_components = list(
+		/obj/item/stock_parts/power/apc/buildable = 1
+	)
+
+/obj/item/stock_parts/circuitboard/material_silo
+	name = T_BOARD("material silo")
+	build_path = /obj/machinery/r_n_d/material_silo
+	board_type = "machine"
+	origin_tech = list(TECH_ENGINEERING = 2, TECH_DATA = 2)
+	req_components = list(
+							/obj/item/stock_parts/matter_bin = 3)
+	additional_spawn_components = list(
+		/obj/item/stock_parts/power/apc/buildable = 1
+	)
+
 /obj/item/stock_parts/circuitboard/mechfab
 	name = T_BOARD("exosuit fabricator")
 	build_path = /obj/machinery/robotics_fabricator

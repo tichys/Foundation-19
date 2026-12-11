@@ -1,5 +1,10 @@
 var/list/flooring_cache = list()
 
+/turf/simulated/floor
+	/// Signature of the overlay set + base appearance; lets on_update_icon skip the
+	/// cut/add rebuild (and neighbour cascades) when nothing visible changed.
+	var/tmp/floor_icon_signature
+
 /turf/simulated/floor/on_update_icon(update_neighbors)
 
 	update_flood_overlay()
@@ -10,6 +15,8 @@ var/list/flooring_cache = list()
 		return
 
 	var/has_smooth = 0 //This is just the has_border bitfield inverted for easier logic
+	var/list/pending = list() // overlays to (re)apply only if the appearance changed
+	var/list/sig = list()
 
 	if(flooring)
 		// Set initial icon and strings.
@@ -26,8 +33,7 @@ var/list/flooring_cache = list()
 				icon_state = "[icon_state][rand(0,flooring.has_base_range)]"
 				flooring_override = icon_state
 
-		// Apply edges, corners, and inner corners.
-		cut_overlays()
+		// Work out edges, corners and inner corners, collecting what we WOULD add.
 		var/has_border = 0
 		//Check the cardinal turfs
 		for(var/step_dir in GLOB.cardinal)
@@ -39,26 +45,30 @@ var/list/flooring_cache = list()
 				has_border |= step_dir
 
 				//Now, if we don't, then lets add a border
-				add_overlay(get_flooring_overlay("[flooring.icon]_[flooring.icon_base]-edge-[step_dir]", "[flooring.icon_base]_edges", step_dir, (flooring.flags & TURF_HAS_EDGES)))
+				pending += get_flooring_overlay("[flooring.icon]_[flooring.icon_base]-edge-[step_dir]", "[flooring.icon_base]_edges", step_dir, (flooring.flags & TURF_HAS_EDGES))
 
 		has_smooth = ~(has_border & (NORTH | SOUTH | EAST | WEST))
+		sig += "b[has_border]"
 
 		//We can only have inner corners if we're smoothed with something
 		if (has_smooth && flooring.flags & TURF_HAS_INNER_CORNERS)
 			for(var/direction in GLOB.cornerdirs)
 				if((has_smooth & direction) == direction)
 					if(!flooring.symmetric_test_link(src, get_step(src, direction)))
-						add_overlay(get_flooring_overlay("[flooring.icon]_[flooring.icon_base]-corner-[direction]", "[flooring.icon_base]_corners", direction))
+						pending += get_flooring_overlay("[flooring.icon]_[flooring.icon_base]-corner-[direction]", "[flooring.icon_base]_corners", direction)
+						sig += "ic[direction]"
 
 		//Next up, outer corners
 		if (has_border && flooring.flags & TURF_HAS_CORNERS)
 			for(var/direction in GLOB.cornerdirs)
 				if((has_border & direction) == direction)
 					if(!flooring.symmetric_test_link(src, get_step(src, direction)))
-						add_overlay(get_flooring_overlay("[flooring.icon]_[flooring.icon_base]-edge-[direction]", "[flooring.icon_base]_edges", direction,(flooring.flags & TURF_HAS_EDGES)))
+						pending += get_flooring_overlay("[flooring.icon]_[flooring.icon_base]-edge-[direction]", "[flooring.icon_base]_edges", direction,(flooring.flags & TURF_HAS_EDGES))
+						sig += "oc[direction]"
 
 		if(flooring.can_paint && length(decals))
-			add_overlay(decals)
+			pending += decals
+			sig += "de[decals.Join()]"
 
 		/*
 		//Now lets handle those fancy floors which have many centre icons
@@ -74,11 +84,22 @@ var/list/flooring_cache = list()
 	if(is_plating() && !(isnull(broken) && isnull(burnt))) //temp, todo
 		icon = 'icons/turf/flooring/plating.dmi'
 		icon_state = "dmg[rand(1,4)]"
+		sig += "plating"
 	else if(flooring)
 		if(!isnull(broken) && (flooring.flags & TURF_CAN_BREAK))
-			add_overlay(get_damage_overlay("broken[broken]", BLEND_MULTIPLY))
+			pending += get_damage_overlay("broken[broken]", BLEND_MULTIPLY)
+			sig += "br[broken]"
 		if(!isnull(burnt) && (flooring.flags & TURF_CAN_BURN))
-			add_overlay(get_damage_overlay("burned[burnt]"))
+			pending += get_damage_overlay("burned[burnt]")
+			sig += "bu[burnt]"
+
+	// Only rebuild the overlay stack when something visible actually changed.
+	var/signature = "[flooring?.type]|[icon]|[icon_state]|[color]|[sig.Join()]"
+	if(signature != floor_icon_signature)
+		floor_icon_signature = signature
+		cut_overlays()
+		for(var/thing in pending)
+			add_overlay(thing)
 
 	queue_ao(FALSE)
 	if(update_neighbors)
@@ -137,6 +158,7 @@ var/list/flooring_cache = list()
 		if(wall_smooth == SMOOTH_ALL)
 			for(var/obj/structure/wall_frame/WF in T.contents)
 				is_linked = TRUE
+				break
 
 		//If the floor is the same as us,then we're linked,
 		if (istype(src, t.flooring))

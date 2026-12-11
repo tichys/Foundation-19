@@ -127,24 +127,15 @@
 			to_chat(user, SPAN_WARNING("The core sampler is out of sample bags."))
 		else
 			//create a new sample bag which we'll fill with rock samples
-			filled_bag = new /obj/item/evidencebag(src)
-			filled_bag.SetName("sample bag")
-			filled_bag.desc = "a bag for holding research samples."
+			filled_bag = new /obj/item/evidencebag/sample(src)
 
 			icon_state = "sampler1"
 			--num_stored_bags
 
 			//put in a rock sliver
-			var/obj/item/rocksliver/R = new(filled_bag)
+			var/obj/item/rocksliver/R = new
 			R.geological_data = geo_data
-
-			//update the sample bag
-			filled_bag.icon_state = "evidence"
-			var/image/I = image("icon"=R, "layer"=FLOAT_LAYER)
-			filled_bag.add_overlay(I)
-			filled_bag.add_overlay("evidence")
-			filled_bag.w_class = ITEM_SIZE_TINY
-			filled_bag.stored_item = R
+			filled_bag.insert(R) // sets the stored item and size and redraws the bag~
 
 			to_chat(user, SPAN_NOTICE("You take a core sample of the [item_to_sample]."))
 	else

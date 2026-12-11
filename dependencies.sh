@@ -7,11 +7,9 @@
 export BYOND_MAJOR=516
 export BYOND_MINOR=1661
 
-#rust_g git tag
-export RUST_G_VERSION=0.5.0
-
-#rust_g git tag
-export RUST_G_VERSION=3.3.0
+#rust_g git tag (7.1.0 includes the `hash` feature by default; 3.3.0 did NOT,
+# which removed hash_file/hash_string and broke asset md5ing / TGUI)
+export RUST_G_VERSION=7.1.0
 
 #node version
 export NODE_VERSION_LTS=20.13.0

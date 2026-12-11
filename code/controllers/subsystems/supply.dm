@@ -26,8 +26,11 @@ SUBSYSTEM_DEF(supply)
 		"manifest" = "From exported manifests",
 		"crate" = "From exported crates",
 		"gep" = "From uploaded good explorer points",
+		"bounty" = "From completed export bounties",
 		"total" = "Total" // If you're adding additional point sources, add it here in a new line. Don't forget to put a comma after the old last line.
 	)
+	///Active export bounties for this round (see code/modules/cargo/bounty.dm).
+	var/list/active_bounties = list()
 
 /datum/controller/subsystem/supply/Initialize()
 	. = ..()
@@ -44,6 +47,8 @@ SUBSYSTEM_DEF(supply)
 	for(var/material/mat in SSmaterials.materials)
 		if(mat.sale_price > 0)
 			point_source_descriptions[mat.display_name] = "From exported [mat.display_name]"
+
+	generate_bounties()
 
 // Just add points over time.
 /datum/controller/subsystem/supply/fire()
@@ -91,6 +96,7 @@ SUBSYSTEM_DEF(supply)
 				for(var/atom in CR)
 					// Sell manifests
 					var/atom/A = atom
+					check_bounties(A)
 					if(find_slip && istype(A,/obj/item/paper/manifest))
 						var/obj/item/paper/manifest/slip = A
 						if(!slip.is_copy && slip.stamped && slip.stamped.len) //Any stamp works.

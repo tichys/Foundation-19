@@ -1,6 +1,4 @@
-// Tether: the parent living mob is leashed to a target atom; walls and
-// closed doors stop them at max slack. Ported from daedalusdock; our
-// pre-move signal uses the COMPONENT_MOVABLE_BLOCK_PRE_MOVE return.
+
 #define TETHER_COMPONENT_MAX_DIST 4
 
 /datum/component/tether

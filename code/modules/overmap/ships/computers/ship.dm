@@ -99,7 +99,7 @@ somewhere on that shuttle. Subtypes of these can be then used to perform ship ov
 	return FALSE
 
 /obj/machinery/computer/ship/interface_interact(mob/user)
-	ui_interact(user)
+	tgui_interact(user)
 	return TRUE
 
 /obj/machinery/computer/ship/OnTopic(mob/user, list/href_list)

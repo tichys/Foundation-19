@@ -1,6 +1,4 @@
-// Deployable: an item that unfolds into a structure in front of the user
-// after a short build delay. Adapted from daedalusdock; uses our
-// attack_self-less afterattack signal and do_after signature.
+
 /datum/component/deployable
 	var/deploy_time = 5 SECONDS
 	var/thing_to_be_deployed

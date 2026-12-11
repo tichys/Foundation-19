@@ -121,3 +121,25 @@
 			sparks.set_up(3, 0, get_turf(target))
 			sparks.start()
 		return TRUE
+
+/decl/psionic_power/energistics/overload
+	name =             "Overload"
+	cost =             15
+	cooldown =         60
+	use_melee =        TRUE
+	min_rank =         PSI_RANK_MASTER
+	use_description =  "Target your own chest while on harm intent to release a burst of crackling electricity, shocking and EMP-ing everything around you."
+
+/decl/psionic_power/energistics/overload/invoke(mob/living/user, mob/living/target)
+	if(user.zone_sel.selecting != BP_CHEST)
+		return FALSE
+	. = ..()
+	if(.)
+		user.visible_message(SPAN_DANGER("\The [user] erupts with a halo of arcing electricity!"))
+		to_chat(user, SPAN_DANGER("You release a violent burst of static into the air around you!"))
+		empulse(get_turf(user), 1, 3)
+		for(var/mob/living/M in orange(user, 2))
+			if(M == user)
+				continue
+			M.electrocute_act(rand(10, 30), user, 1)
+		return TRUE

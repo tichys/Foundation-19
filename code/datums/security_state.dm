@@ -93,6 +93,12 @@
 		new_security_level.switching_down_to()
 
 	log_and_message_staff("has changed the security level from [previous_security_level.name] to [new_security_level.name].")
+
+	// On escalation to a severe level (code red and above), flash a cinematic
+	// screen banner to everyone on the manifest -- this fires automatically on
+	// real containment breaches that raise the alert.
+	if(new_index > previous_index && current_security_level_is_same_or_higher_than(high_security_level))
+		broadcast_security_screen_alert("ATTENTION: [uppertext(new_security_level.name)] PROCEDURES IN EFFECT")
 	return TRUE
 
 // This proc decreases the current security level, if possible
@@ -103,9 +109,16 @@
 	return set_security_level(all_security_levels[current_index - 1], force_change)
 
 /decl/security_state/proc/notify_station()
-	SEND_SIGNAL(src, COMSIG_SECURITY_LEVEL_CHANGED)
+	SEND_SIGNAL(src, COMSIG_SECURITY_LEVEL_CHANGED, scp_security_tag(current_security_level))
 
 	post_status("alert")
+
+/// Flash a cinematic screen-text banner to every crew member (human w/ client).
+/decl/security_state/proc/broadcast_security_screen_alert(message)
+	for(var/mob/living/carbon/human/H in GLOB.player_list)
+		if(!H.client)
+			continue
+		H.play_screen_text(message, /atom/movable/screen/text/screen_text/security_alert)
 
 /decl/security_level
 	var/icon = 'icons/misc/security_state.dmi'

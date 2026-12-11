@@ -7,7 +7,7 @@
 	set src = usr.contents
 
 	if(wearer && wearer.back == src)
-		ui_interact(usr)
+		tgui_interact(usr)
 
 /obj/item/rig/verb/toggle_vision()
 

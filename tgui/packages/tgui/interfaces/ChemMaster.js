@@ -281,6 +281,16 @@ export const ChemMaster = (props, context) => {
                 content="Create Bottle"
                 onClick={() => act('createbottle')} />
             </Box>
+            <Box mt={1}>
+              <Button
+                icon="vial"
+                content="Create Ampule"
+                onClick={() => act('createampule')} />
+              <Button
+                icon="vials"
+                content="Create Multiple Ampules"
+                onClick={() => act('createampule_multiple')} />
+            </Box>
           </Section>
         )}
         {bufferChemicals.length > 0 && productionOptions !== CHEMMASTER_OPTIONS_BASE && (

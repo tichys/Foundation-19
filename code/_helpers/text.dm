@@ -495,6 +495,7 @@
 	t = replacetext(t, "\[mcflogo\]", "<img src = mcf.png>")
 	t = replacetext(t, "\[wwslogo\]", "<img src = wws.png>")
 	t = replacetext(t, "\[spclogo\]", "<img src = spc.png>")
+	t = replacetext(t, "\[redacted\]", "<span class=\"redacted\" style=\"background-color:#000;color:#000\">&#9608;&#9608;&#9608;&#9608;&#9608;</span>")
 	return t
 
 //pencode translation to html for tags exclusive to digital files (currently email, nanoword, report editor fields,
@@ -506,7 +507,7 @@
 	text = replacetext(text, "\[fontblue\]", "<font color=\"blue\">")//</font> to pass html tag integrity unit test
 	text = replacetext(text, "\[fontgreen\]", "<font color=\"green\">")
 	text = replacetext(text, "\[/font\]", "</font>")
-	text = replacetext(text, "\[redacted\]", "<span class=\"redacted\">R E D A C T E D</span>")
+	text = replacetext(text, "\[redacted\]", "<span class=\"redacted\" style=\"background-color:#000;color:#000\">&#9608;&#9608;&#9608;&#9608;&#9608;</span>")
 	return pencode2html(text)
 
 /// Scans for and replaces pencode ACS formats with usable HTML versions

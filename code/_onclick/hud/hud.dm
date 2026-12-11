@@ -9,6 +9,7 @@
 	var/datum/hud/hud_used = null
 	var/list/effects_planemasters = list()
 	var/datum/mood/mood_datum = null
+	var/next_mood_update = 0
 
 /mob/proc/InitializeHud()
 	if(hud_used)
@@ -109,6 +110,7 @@
 	hotkeybuttons = null
 	rest_button = null
 	facedir_button = null
+	QDEL_NULL(screentip_text)
 	mymob = null
 
 /datum/hud/proc/update_stamina()

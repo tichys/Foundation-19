@@ -1,5 +1,4 @@
-// Waddling: comical waddle animation while moving. Straight port from
-// daedalusdock minus the tg-only movement-loop checks.
+
 /datum/element/waddling
 
 /datum/element/waddling/Attach(datum/target)

@@ -147,14 +147,34 @@
 		return
 	queue.Cut(index, index + 1)
 
+/obj/machinery/r_n_d/protolathe/proc/get_linked_silo()
+	return linked_console ? linked_console.linked_silo : null
+
+/obj/machinery/r_n_d/protolathe/proc/available_material(material_name)
+	. = materials[material_name] || 0
+	var/obj/machinery/r_n_d/material_silo/silo = get_linked_silo()
+	if(silo)
+		. += silo.get_material_amount(material_name)
+
 /obj/machinery/r_n_d/protolathe/proc/canBuild(datum/design/D)
 	for(var/M in D.materials)
-		if(materials[M] < D.materials[M])
+		if(available_material(M) < D.materials[M])
 			return 0
 	for(var/C in D.chemicals)
 		if(!reagents.has_reagent(C, D.chemicals[C]))
 			return 0
 	return 1
+
+/obj/machinery/r_n_d/protolathe/getLackingMaterials(datum/design/D)
+	var/list/ret = list()
+	for(var/M in D.materials)
+		var/available = available_material(M)
+		if(available < D.materials[M])
+			ret += "[D.materials[M] - available] [M]"
+	for(var/C in D.chemicals)
+		if(!reagents.has_reagent(C, D.chemicals[C]))
+			ret += C
+	return english_list(ret)
 
 /obj/machinery/r_n_d/protolathe/proc/build(datum/design/D)
 	var/power = active_power_usage
@@ -162,8 +182,14 @@
 		power += round(D.materials[M] / 5)
 	power = max(active_power_usage, power)
 	use_power_oneoff(power)
+	var/obj/machinery/r_n_d/material_silo/silo = get_linked_silo()
 	for(var/M in D.materials)
-		materials[M] = max(0, materials[M] - D.materials[M] * mat_efficiency)
+		var/need = round(D.materials[M] * mat_efficiency)
+		var/take = min(materials[M] || 0, need)
+		materials[M] = max(0, (materials[M] || 0) - take)
+		need -= take
+		if(need > 0 && silo)
+			silo.remove_material(M, need)
 	for(var/C in D.chemicals)
 		reagents.remove_reagent(C, D.chemicals[C] * mat_efficiency)
 

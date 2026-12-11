@@ -7,6 +7,7 @@
 /atom/movable/Entered(atom/movable/atom, atom/old_loc)
 	. = ..()
 	QUEUE_TEMPERATURE_ATOMS(atom)
+	on_entered_recursive_contents(atom)
 
 /obj/temperature_coefficient = null
 

@@ -1,3 +1,6 @@
+// Every positioning device in the world lives here so units can see each other.
+GLOBAL_LIST_EMPTY(GPS_list)
+
 /obj/item/device/gps
 	name = "relay positioning device"
 	desc = "Triangulates the approximate co-ordinates using a nearby satellite network."
@@ -7,17 +10,129 @@
 	origin_tech = list(TECH_MATERIAL = 2, TECH_DATA = 2, TECH_BLUESPACE = 1)
 	matter = list(MATERIAL_ALUMINIUM = 250, MATERIAL_STEEL = 250, MATERIAL_GLASS = 50)
 	w_class = ITEM_SIZE_SMALL
+	slot_flags = SLOT_BELT
+	/// Short code broadcast to other units. Auto-assigned if left null.
+	var/gpstag = null
+	/// Whether this unit broadcasts to the network.
+	var/tracking = TRUE
+	/// Temporarily knocked out by an EMP.
+	var/emped = FALSE
+	/// Whether the UI auto-refreshes its signal list.
+	var/updating = TRUE
+	/// When FALSE, only signals on the same z-level are listed.
+	var/global_mode = TRUE
 
-/obj/item/device/gps/attack_self(mob/user as mob)
-	to_chat(user, SPAN_NOTICE("[icon2html(src, user)] \The [src] flashes <i>[get_coordinates()]</i>."))
+/obj/item/device/gps/Initialize()
+	var/static/gps_serial = 0
+	. = ..()
+	if(!gpstag)
+		gps_serial++
+		gpstag = "GPS[gps_serial]"
+	GLOB.GPS_list |= src
+
+/obj/item/device/gps/Destroy()
+	GLOB.GPS_list -= src
+	return ..()
+
+/obj/item/device/gps/proc/reboot()
+	emped = FALSE
+
+/obj/item/device/gps/proc/toggletracking(mob/user)
+	if(emped)
+		to_chat(user, SPAN_WARNING("\The [src] is unresponsive."))
+		return
+	tracking = !tracking
+	to_chat(user, SPAN_NOTICE("\The [src] is now [tracking ? "tracking, and visible to other GPS devices" : "no longer tracking, or visible to other GPS devices"]."))
+
+/obj/item/device/gps/attack_self(mob/user)
+	if(emped)
+		to_chat(user, SPAN_WARNING("\The [src] fizzles weakly."))
+		return
+	tgui_interact(user)
+
+/obj/item/device/gps/AltClick(mob/user)
+	toggletracking(user)
+
+/obj/item/device/gps/emp_act(severity)
+	emped = TRUE
+	SStgui.close_uis(src)
+	addtimer(CALLBACK(src, PROC_REF(reboot)), 30 SECONDS, TIMER_UNIQUE | TIMER_OVERRIDE)
 
 /obj/item/device/gps/examine(mob/user)
 	. = ..()
-	to_chat(user, SPAN_NOTICE("\The [src]'s screen shows: <i>[get_coordinates()]</i>."))
+	to_chat(user, SPAN_NOTICE("\The [src]'s screen shows: <i>[get_coordinates()]</i>. Alt-click to toggle tracking."))
 
 /obj/item/device/gps/proc/get_coordinates()
 	var/turf/T = get_turf(src)
 	return T ? "[T.x]:[T.y]:[T.z]" : "N/A"
+
+/obj/item/device/gps/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "Gps", name)
+		ui.open()
+	ui.set_autoupdate(updating)
+
+/obj/item/device/gps/tgui_data(mob/user)
+	var/list/data = list()
+	data["power"] = tracking
+	data["tag"] = gpstag
+	data["updating"] = updating
+	data["globalmode"] = global_mode
+	if(!tracking || emped)
+		return data
+	var/turf/curr = get_turf(src)
+	if(!curr)
+		return data
+	data["currentArea"] = get_area_name(curr)
+	data["currentCoords"] = "[curr.x], [curr.y], [curr.z]"
+	var/list/signals = list()
+	for(var/obj/item/device/gps/G in GLOB.GPS_list)
+		if(G == src || G.emped || !G.tracking)
+			continue
+		var/turf/pos = get_turf(G)
+		if(!pos || (!global_mode && pos.z != curr.z))
+			continue
+		var/list/signal = list()
+		signal["entrytag"] = G.gpstag
+		signal["coords"] = "[pos.x], [pos.y], [pos.z]"
+		if(pos.z == curr.z)
+			signal["dist"] = max(get_dist(curr, pos), 0)
+			signal["degrees"] = round(delta_to_angle(pos.x - curr.x, pos.y - curr.y))
+		signals += list(signal)
+	data["signals"] = signals
+	return data
+
+/obj/item/device/gps/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
+	switch(action)
+		if("rename")
+			var/new_tag = tgui_input_text(usr, "Enter the desired tag", "GPS Tag", gpstag, 20)
+			if(!new_tag)
+				return TRUE
+			gpstag = sanitize(new_tag, 20)
+			name = "relay positioning device ([gpstag])"
+			return TRUE
+		if("power")
+			toggletracking(usr)
+			return TRUE
+		if("updating")
+			updating = !updating
+			return TRUE
+		if("globalmode")
+			global_mode = !global_mode
+			return TRUE
+	return FALSE
+
+/obj/item/device/gps/science
+	gpstag = "SCI0"
+
+/obj/item/device/gps/engineering
+	gpstag = "ENG0"
+
+/obj/item/device/gps/mining
+	gpstag = "MIN0"
 
 /mob/living/carbon/human/get_status_tab_items()
 	.=..()
@@ -56,13 +171,7 @@
 /obj/item/storage/box/samplebags
 	name = "sample bag box"
 	desc = "A box claiming to contain sample bags."
-
-/obj/item/storage/box/samplebags/New()
-	..()
-	for(var/i = 1 to 7)
-		var/obj/item/evidencebag/S = new(src)
-		S.SetName("sample bag")
-		S.desc = "a bag for holding research samples."
+	startswith = list(/obj/item/evidencebag/sample = 7)
 
 /obj/item/device/ano_scanner
 	name = "\improper Alden-Saraspova counter"

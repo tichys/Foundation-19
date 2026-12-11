@@ -114,6 +114,9 @@ var/global/list/plant_seed_sprites = list()
 /obj/item/seeds/glowberryseed
 	seed_type = "glowberries"
 
+/obj/item/seeds/strawberryseed
+	seed_type = "strawberries"
+
 /obj/item/seeds/bananaseed
 	seed_type = "banana"
 

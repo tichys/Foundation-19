@@ -39,7 +39,9 @@
 // Subsystems shutdown in the reverse of the order they initialize in
 // The numbers just define the ordering, they are meaningless otherwise.
 
+#define SS_INIT_PROFILER         101
 #define SS_INIT_EARLY            100
+#define SS_INIT_SPATIAL_GRID     9
 #define SS_INIT_INPUT            99
 #define SS_INIT_GARBAGE          95
 #define SS_INIT_BCCM             94
@@ -85,6 +87,7 @@
 #define SS_INIT_STATPANELS      -80
 #define SS_INIT_CHAT            -90 // Should be lower to ensure chat remains smooth during init.
 #define SS_INIT_UNIT_TESTS      -100
+#define SS_INIT_PROFILER_INIT   -101
 
 // SS runlevels
 

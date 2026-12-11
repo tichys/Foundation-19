@@ -88,6 +88,11 @@
 
 	base_color = get_color()
 
+	AddElement(/datum/element/contextual_screentip_item_typechecks, list(
+		/obj/item/screwdriver = "Unscrew pane",
+		/obj/item/crowbar = "Pry frame",
+		/obj/item/weldingtool = "Weld frame"))
+
 	update_connections(1)
 	update_icon()
 	update_nearby_tiles(need_rebuild=1)

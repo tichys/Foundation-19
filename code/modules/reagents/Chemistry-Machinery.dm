@@ -129,6 +129,36 @@
 	reagents.trans_to_obj(P, bottle_dosage)
 	P.update_icon()
 
+/// seals the buffer into one or more glass ampules; each takes up to an ampule's volume~
+/obj/machinery/chem_master/proc/create_ampules(mob/user, multiple, datum/tgui_state/state)
+	if(production_options != CHEMMASTER_OPTIONS_BASE) // the button is hidden on a condimaster; refuse a hand-made request too~
+		return
+	if(!reagents.total_volume)
+		to_chat(user, SPAN_WARNING("\The [src] doesn't have any reagents to seal into an ampule."))
+		return
+	var/count = 1
+	if(multiple)
+		count = tgui_input_number(user, "Select the number of ampules to make.", "Max [max_pill_count]", pillamount, max_pill_count, 1)
+		if(!count)
+			return
+	var/obj/item/reagent_containers/glass/ampule/ampule_type = /obj/item/reagent_containers/glass/ampule
+	var/ampule_volume = initial(ampule_type.volume)
+	var/amount_per_ampule = min(reagents.total_volume / count, ampule_volume)
+	if(amount_per_ampule < 1)
+		return
+	var/ampule_name = tgui_input_text(user, "Name:", "Name your ampule!", "[reagents.get_master_reagent_name()] ([round(amount_per_ampule, 0.1)]u)", MAX_NAME_LEN)
+	if(!ampule_name)
+		return
+	// the prompts sleep; the buffer may be drained or the user gone by now~
+	if(!reagents.total_volume || tgui_status(user, state) != UI_INTERACTIVE)
+		return
+	amount_per_ampule = min(reagents.total_volume / count, ampule_volume)
+	for(var/i in 1 to count)
+		var/obj/item/reagent_containers/glass/ampule/ampule = new ampule_type(loc)
+		ampule.SetName("[ampule_name] ampule")
+		reagents.trans_to_obj(ampule, amount_per_ampule)
+		ampule.update_icon()
+
 /obj/machinery/chem_master/interface_interact(mob/user)
 	tgui_interact(user)
 	return TRUE
@@ -347,6 +377,9 @@
 
 		else if (action == "createbottle")
 			create_bottle(user)
+			return TRUE
+		else if (action == "createampule" || action == "createampule_multiple")
+			create_ampules(user, action == "createampule_multiple", state)
 			return TRUE
 		else if(action == "change_pill")
 			switching_sprite = CHEMMASTER_SWITCH_SPRITE_PILL

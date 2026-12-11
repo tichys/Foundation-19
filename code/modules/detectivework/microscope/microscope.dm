@@ -26,9 +26,8 @@
 			var/obj/item/evidencebag/B = W
 			if(B.stored_item)
 				to_chat(user, SPAN_NOTICE("You insert \the [B.stored_item] from \the [B] into the microscope."))
-				B.stored_item.forceMove(src)
 				sample = B.stored_item
-				B.empty()
+				sample.forceMove(src) // the bag's Exited() empties it~
 				return
 		if(!user.unEquip(W, src))
 			return

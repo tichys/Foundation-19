@@ -7,12 +7,17 @@
 	var/open = FALSE
 	var/obj/item/cell/power_cell = /obj/item/cell/high
 	var/shield_type = /obj/aura/personal_shield/device
-	var/shield_power_cost = 1000
+	/// capacitor charge one stopped projectile costs; charges are in Wh cell units~
+	/// the default /obj/item/cell/high holds 1000; the capacitor starts with 3 blocks and the cell refills 7 more like bay's 1 to 10 ratio~
+	var/shield_power_cost = 100
 	var/obj/aura/personal_shield/device/shield
 
 	VAR_PRIVATE/currently_stored_power = 0
-	VAR_PRIVATE/max_stored_power = 3000
-	VAR_PRIVATE/restored_power_per_tick = 5
+	VAR_PRIVATE/max_stored_power = 300
+	/// capacitor charge drawn from the cell per second; one block every 20 seconds~
+	VAR_PRIVATE/recharge_per_second = 5
+	/// world.time of the last recharge; recharging follows real time even when SSobj runs late~
+	VAR_PRIVATE/last_recharge_time = 0
 	VAR_PRIVATE/enable_when_powered = FALSE
 
 /obj/item/device/personal_shield/Initialize()
@@ -20,6 +25,8 @@
 	if(ispath(power_cell))
 		power_cell = new power_cell(src)
 		currently_stored_power = power_cell.use(max_stored_power)
+		if(currently_stored_power < max_stored_power)
+			start_recharging()
 
 /obj/item/device/personal_shield/Destroy()
 	QDEL_NULL(shield)
@@ -28,14 +35,35 @@
 	STOP_PROCESSING(SSobj, src)
 	return ..()
 
-/obj/item/device/personal_shield/Process(wait)
+/obj/item/device/personal_shield/Process()
 	if(!power_cell?.charge || currently_stored_power >= max_stored_power)
 		return PROCESS_KILL
-	var/amount_to_restore = min(restored_power_per_tick * wait, max_stored_power - currently_stored_power)
+	var/elapsed = world.time - last_recharge_time
+	last_recharge_time = world.time
+	var/amount_to_restore = min(recharge_per_second * elapsed / (1 SECOND), max_stored_power - currently_stored_power)
 	currently_stored_power += power_cell.use(amount_to_restore)
 
 	if(enable_when_powered && currently_stored_power >= shield_power_cost)
-		turn_on(get_holder_of_type(src, /mob))
+		var/mob/living/wearer = get_wearer()
+		if(wearer)
+			turn_on(wearer)
+
+/// starts drawing the cell into the capacitor; the first recharge is timed from now~
+/obj/item/device/personal_shield/proc/start_recharging()
+	if(!is_processing)
+		last_recharge_time = world.time
+	START_PROCESSING(SSobj, src)
+
+/// TRUE for the slots the shield works from; the belt and the hands~
+/obj/item/device/personal_shield/proc/works_in_slot(slot)
+	return slot == slot_belt || slot == slot_l_hand || slot == slot_r_hand
+
+/// the mob wearing this on the belt or holding it; null otherwise~
+/obj/item/device/personal_shield/proc/get_wearer()
+	var/mob/living/M = loc
+	if(!istype(M) || !works_in_slot(M.get_inventory_slot(src)))
+		return null
+	return M
 
 /obj/item/device/personal_shield/examine(mob/user, distance)
 	. = ..()
@@ -55,7 +83,7 @@
 		else if(user.unEquip(W, src))
 			user.visible_message("\The [user] installs \the [W] into \the [src].", SPAN_NOTICE("You install \the [W] into \the [src]."))
 			power_cell = W
-			START_PROCESSING(SSobj, src)
+			start_recharging()
 			update_icon()
 	if(isScrewdriver(W))
 		playsound(src, 'sounds/items/Screwdriver.ogg', 15, 1)
@@ -90,11 +118,13 @@
 	update_icon()
 
 /obj/item/device/personal_shield/dropped(mob/user)
+	enable_when_powered = FALSE // taken off; don't switch itself back on in someone's bag~
 	turn_off()
 	. = ..()
 
 /obj/item/device/personal_shield/equipped(mob/user, slot)
-	if(slot != slot_belt && slot != slot_l_hand && slot != slot_r_hand)
+	if(!works_in_slot(slot))
+		enable_when_powered = FALSE
 		turn_off()
 	. = ..()
 
@@ -113,6 +143,9 @@
 	enable_when_powered = FALSE
 	if(shield || open || !user)
 		return
+	if(!works_in_slot(user.get_inventory_slot(src)))
+		to_chat(user, SPAN_WARNING("\The [src] only works worn on a belt or held."))
+		return
 	if(!power_cell)
 		to_chat(user, SPAN_WARNING("\The [src] doesn't have a power supply."))
 		return
@@ -126,9 +159,7 @@
 /obj/item/device/personal_shield/proc/turn_off(mob/user)
 	if(!shield)
 		return
-	QDEL_NULL(shield)
-	update_name()
-	update_icon()
+	QDEL_NULL(shield) // the aura's Destroy() clears our link and redraws the name and icon~
 
 /obj/item/device/personal_shield/proc/toggle(mob/user)
 	if(shield)
@@ -155,7 +186,7 @@
 		return FALSE
 
 	currently_stored_power -= shield_power_cost
-	START_PROCESSING(SSobj, src)
+	start_recharging()
 
 	if(currently_stored_power < shield_power_cost)
 		enable_when_powered = TRUE

@@ -12,6 +12,8 @@
 	QDEL_NULL(l_general)
 	QDEL_NULL(l_plane)
 	hide_client_images()
+	clear_important_client_contents()
+	lose_hearing_sensitivity()
 	..()
 
 	my_client = null

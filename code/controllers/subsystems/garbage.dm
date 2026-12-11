@@ -1,3 +1,9 @@
+// Minimum time between "unable to be GC'd" log lines for the same type. Without
+// this, every failed soft-GC writes a synchronous log_world line (which TGS then
+// relays over the network), and transient effect types (accelerated_particle,
+// emitter projectiles, sparks) fail by the thousand every 2s during engine use.
+#define GC_FAILURE_LOG_COOLDOWN (1 MINUTES)
+
 SUBSYSTEM_DEF(garbage)
 	name = "Garbage"
 	priority = SS_PRIORITY_GARBAGE
@@ -6,7 +12,7 @@ SUBSYSTEM_DEF(garbage)
 	runlevels = RUNLEVELS_DEFAULT|RUNLEVEL_LOBBY
 	init_order = SS_INIT_GARBAGE
 
-	var/list/collection_timeout = list(2 MINUTES, 10 SECONDS) // deciseconds to wait before moving something up in the queue to the next level
+	var/list/collection_timeout = list(GC_FILTER_QUEUE, GC_CHECK_QUEUE, GC_DEL_QUEUE) // deciseconds to wait in each queue stage before moving up
 
 	//Stat tracking
 	var/delslasttick = 0 // number of del()'s we've done this tick
@@ -24,6 +30,8 @@ SUBSYSTEM_DEF(garbage)
 
 	//Queue
 	var/list/queues
+	/// type path -> last world.time we logged a soft-GC failure for it (log throttling)
+	var/list/last_failure_log = list()
 	#ifdef REFERENCE_TRACKING
 	var/list/reference_find_on_fail = list()
 	#endif
@@ -75,6 +83,9 @@ SUBSYSTEM_DEF(garbage)
 				dellog += "\tHard Deletes Over Threshold: [I.hard_deletes_over_threshold]"
 		if (I.slept_destroy)
 			dellog += "\tSleeps: [I.slept_destroy]"
+		if (I.extra_details)
+			for (var/detail in I.extra_details)
+				dellog += "\tDetail: [detail]"
 		if (I.no_respect_force)
 			dellog += "\tIgnored force: [I.no_respect_force] times"
 		if (I.no_hint)
@@ -83,10 +94,13 @@ SUBSYSTEM_DEF(garbage)
 
 /datum/controller/subsystem/garbage/fire()
 	//the fact that this resets its processing each fire (rather then resume where it left off) is intentional.
-	var/queue = GC_QUEUE_CHECK
+	var/queue = GC_QUEUE_FILTER
 
 	while (state == SS_RUNNING)
 		switch (queue)
+			if (GC_QUEUE_FILTER)
+				HandleQueue(GC_QUEUE_FILTER)
+				queue = GC_QUEUE_FILTER+1
 			if (GC_QUEUE_CHECK)
 				HandleQueue(GC_QUEUE_CHECK)
 				queue = GC_QUEUE_CHECK+1
@@ -106,8 +120,8 @@ SUBSYSTEM_DEF(garbage)
 			pass_counts[i] = 0
 			fail_counts[i] = 0
 
-/datum/controller/subsystem/garbage/proc/HandleQueue(level = GC_QUEUE_CHECK)
-	if (level == GC_QUEUE_CHECK)
+/datum/controller/subsystem/garbage/proc/HandleQueue(level = GC_QUEUE_FILTER)
+	if (level == GC_QUEUE_FILTER)
 		delslasttick = 0
 		gcedlasttick = 0
 	var/cut_off_time = world.time - collection_timeout[level] //ignore entries newer then this
@@ -129,18 +143,18 @@ SUBSYSTEM_DEF(garbage)
 	//Normally this isn't expensive, but the gc queue can grow to 40k items, and that gets costly/causes overrun.
 	for (var/i in 1 to length(queue))
 		var/list/L = queue[i]
-		if (length(L) < 2)
+		if (length(L) < GC_QUEUE_ITEM_INDEX_COUNT)
 			count++
 			if (MC_TICK_CHECK)
 				return
 			continue
 
-		var/GCd_at_time = L[1]
+		var/GCd_at_time = L[GC_QUEUE_ITEM_QUEUE_TIME]
 		if(GCd_at_time > cut_off_time)
 			break // Everything else is newer, skip them
 
 		count++
-		var/datum/D = L[2]
+		var/datum/D = L[GC_QUEUE_ITEM_REF]
 
 		// If that's all we've got, send er off
 		if (refcount(D) == REFS_WE_EXPECT) // So if something else coincidently gets the same ref, it's not deleted by mistake
@@ -180,13 +194,22 @@ SUBSYSTEM_DEF(garbage)
 				var/type = D.type
 				var/datum/qdel_item/I = items[type]
 
-				log_world("## TESTING: GC: -- \ref[D] | [type] was unable to be GC'd --")
-				#ifdef TESTING
-				for(var/client/admin as anything in GLOB.admins) //Using testing() here would fill the logs with ADMIN_VV garbage
-					if(!check_rights_for(admin, R_ADMIN))
-						continue
-					to_chat(admin, "## TESTING: GC: -- [ADMIN_VV(D)] | [type] was unable to be GC'd --")
-				#endif
+				// Throttle per-type: transient effect types fail by the thousand
+				// during engine use and each line is a synchronous log_world write
+				// relayed to TGS. Failures are still counted in I.failures below.
+				var/last_logged = last_failure_log[type]
+				if(isnull(last_logged) || (world.time - last_logged) >= GC_FAILURE_LOG_COOLDOWN)
+					last_failure_log[type] = world.time
+					log_world("## TESTING: GC: -- \ref[D] | [type] was unable to be GC'd --")
+					var/detail = D.dump_harddel_info()
+					if(detail)
+						LAZYADD(I.extra_details, detail)
+					#ifdef TESTING
+					for(var/client/admin as anything in GLOB.admins) //Using testing() here would fill the logs with ADMIN_VV garbage
+						if(!check_rights_for(admin, R_ADMIN))
+							continue
+						to_chat(admin, "## TESTING: GC: -- [ADMIN_VV(D)] | [type] was unable to be GC'd --")
+					#endif
 				I.failures++
 
 				if (I.qdel_flags & QDEL_ITEM_SUSPENDED_FOR_LAG)
@@ -216,7 +239,7 @@ SUBSYSTEM_DEF(garbage)
 
 #undef REFS_WE_EXPECT
 
-/datum/controller/subsystem/garbage/proc/Queue(datum/D, level = GC_QUEUE_CHECK)
+/datum/controller/subsystem/garbage/proc/Queue(datum/D, level = GC_QUEUE_FILTER)
 	if (isnull(D))
 		return
 	if (level > GC_QUEUE_COUNT)
@@ -228,7 +251,7 @@ SUBSYSTEM_DEF(garbage)
 		D.gc_destroyed = queue_time
 
 	var/list/queue = queues[level]
-	queue[++queue.len] = list(queue_time, D) // not += for byond reasons
+	queue[++queue.len] = list(queue_time, D, D.gc_destroyed) // not += for byond reasons
 
 //this is mainly to separate things profile wise.
 /datum/controller/subsystem/garbage/proc/HardDelete(datum/D)
@@ -236,6 +259,11 @@ SUBSYSTEM_DEF(garbage)
 	++totaldels
 	var/type = D.type
 	var/refID = "\ref[D]"
+
+	var/datum/qdel_item/detail_item = items[type]
+	var/detail = D.dump_harddel_info()
+	if(detail)
+		LAZYADD(detail_item.extra_details, detail)
 
 	var/tick_usage = TICK_USAGE
 	del(D)
@@ -284,6 +312,7 @@ SUBSYSTEM_DEF(garbage)
 	var/no_hint = 0 //!Number of times it's not even bother to give a qdel hint
 	var/slept_destroy = 0 //!Number of times it's slept in its destroy
 	var/qdel_flags = 0 //!Flags related to this type's trip thru qdel.
+	var/list/extra_details
 
 /datum/qdel_item/New(mytype)
 	name = "[mytype]"
@@ -360,3 +389,14 @@ SUBSYSTEM_DEF(garbage)
 				SSgarbage.Queue(D)
 	else if(D.gc_destroyed == GC_CURRENTLY_BEING_QDELETED)
 		CRASH("[D.type] destroy proc was called multiple times, likely due to a qdel loop in the Destroy logic")
+
+/// Qdel a datum, or a weakref to one (used by QDEL_IN so the timer holds no strong
+/// reference to the object and can't force it into a hard delete).
+/proc/qdel_weakref(item)
+	if(istype(item, /weakref))
+		var/weakref/W = item
+		var/datum/D = W.resolve()
+		if(D)
+			qdel(D)
+	else if(item)
+		qdel(item)

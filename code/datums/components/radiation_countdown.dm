@@ -1,6 +1,4 @@
-// Radiation countdown: warns the target before a minimum-exposure
-// irradiation lands, and clears if they leave in time. Adapted from
-// daedalusdock for our SSradiation.
+
 #define RADIATION_COUNTDOWN_LIFETIME (10 SECONDS)
 
 /datum/component/radiation_countdown

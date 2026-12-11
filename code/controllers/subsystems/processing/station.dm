@@ -34,6 +34,24 @@ PROCESSING_SUBSYSTEM_DEF(station)
 	pick_traits(STATION_TRAIT_NEUTRAL, neutral_trait_count)
 	pick_traits(STATION_TRAIT_NEGATIVE, negative_trait_count)
 
+	// Announce the round's reportable traits once the round actually starts.
+	if(SSticker)
+		SSticker.OnRoundstart(CALLBACK(src, PROC_REF(announce_traits_report)))
+
+///Print the "centcom report" lines for traits that opted into show_in_report.
+/datum/controller/subsystem/processing/station/proc/announce_traits_report()
+	var/list/lines = list()
+	for(var/datum/station_trait/T in station_traits)
+		if(!T.show_in_report)
+			continue
+		lines += T.get_report()
+	if(!length(lines))
+		return
+	to_world("<br><span class='notice'><b>Station Report</b></span>")
+	for(var/line in lines)
+		to_world(SPAN_NOTICE(line))
+	to_world("<br>")
+
 ///Picks traits of a specific category (e.g. bad or good) and a specified amount, then initializes them and adds them to the list of traits.
 /datum/controller/subsystem/processing/station/proc/pick_traits(trait_type, amount)
 	if(!amount)

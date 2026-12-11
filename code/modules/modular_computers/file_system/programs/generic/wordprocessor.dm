@@ -44,6 +44,83 @@
 		is_edited = 0
 		return TRUE
 
+/datum/computer_file/program/wordprocessor/proc/get_redaction_marker(mob/user)
+	if(!user)
+		return null
+	var/obj/item/I = user.get_active_hand()
+	if(istype(I, /obj/item/redaction_marker))
+		var/obj/item/redaction_marker/R = I
+		if(R.charges > 0)
+			return R
+	return null
+
+/datum/computer_file/program/wordprocessor/proc/can_redact(mob/user)
+	if(!user)
+		return FALSE
+	return !!(get_redaction_marker(user) && has_access(list(ACCESS_REDACTION), user.GetAccess()))
+
+// Tokenize pencode source into word spans, treating [bracket] pencode tags and
+// whitespace as separators. The clickable preview and the redact handler share
+// this tokenizer, so the word a player clicks always maps to the index we
+// black out. Returns a list of [start, end] char offsets.
+/datum/computer_file/program/wordprocessor/proc/tokenize_words(text)
+	var/list/spans = list()
+	if(!text)
+		return spans
+	var/len = length(text)
+	var/i = 1
+	var/start = 0
+	while(i <= len)
+		var/ch = copytext(text, i, i + 1)
+		if(ch == "\[")
+			if(start)
+				spans += list(list(start, i))
+				start = 0
+			var/close = findtext(text, "\]", i)
+			if(!close)
+				break
+			i = close + 1
+			continue
+		if(ch == " " || ch == "\n" || ch == "\t")
+			if(start)
+				spans += list(list(start, i))
+				start = 0
+			i++
+			continue
+		if(!start)
+			start = i
+		i++
+	if(start)
+		spans += list(list(start, len + 1))
+	return spans
+
+// Render the document with every word wrapped in a clickable span (redact mode).
+/datum/computer_file/program/wordprocessor/proc/get_redaction_preview()
+	var/list/spans = tokenize_words(loaded_data)
+	if(!spans.len)
+		return pencode2html(loaded_data)
+	var/out = ""
+	var/last = 1
+	var/n = 0
+	for(var/list/sp in spans)
+		n++
+		out += pencode2html(copytext(loaded_data, last, sp[1]))
+		var/word = copytext(loaded_data, sp[1], sp[2])
+		out += "<span data-nw-redact data-index='[n]' style='cursor:pointer'>[word]</span>"
+		last = sp[2]
+	out += pencode2html(copytext(loaded_data, last))
+	return out
+
+// Replace the index-th word with a permanent [redacted] black bar in the source.
+/datum/computer_file/program/wordprocessor/proc/redact_word(index)
+	var/list/spans = tokenize_words(loaded_data)
+	if(index < 1 || index > spans.len)
+		return FALSE
+	var/list/sp = spans[index]
+	loaded_data = copytext(loaded_data, 1, sp[1]) + "\[redacted\]" + copytext(loaded_data, sp[2])
+	is_edited = 1
+	return TRUE
+
 /datum/computer_file/program/wordprocessor/tgui_act(action, list/params, datum/tgui/ui)
 	if(..())
 		return TRUE
@@ -139,6 +216,23 @@
 				return TRUE
 			return TRUE
 
+		if("PRG_redact")
+			if(!can_redact(usr))
+				return TRUE
+			var/index = text2num(params["index"])
+			if(!index)
+				return TRUE
+			var/obj/item/redaction_marker/marker = get_redaction_marker(usr)
+			if(!marker || marker.charges <= 0)
+				return TRUE
+			if(redact_word(index))
+				marker.charges = max(0, marker.charges - 1)
+				playsound(computer, 'sounds/effects/pen1.ogg', 25, 1)
+				if(marker.charges <= 0)
+					to_chat(usr, SPAN_WARNING("\The [marker] runs dry — no redaction charges left."))
+				log_game("[key_name(usr)] redacted text in '[open_file]' on [computer]. ([marker.charges] charges left)")
+			return TRUE
+
 /datum/computer_file/program/wordprocessor/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
 	var/list/data = get_header_data()
 
@@ -154,6 +248,15 @@
 	data["usbfiles"] = list()
 	data["filedata"] = null
 	data["filename"] = null
+
+	data["redact_mode"] = FALSE
+	data["redact_charges"] = 0
+	var/redact_mode = FALSE
+	var/obj/item/redaction_marker/_marker = get_redaction_marker(user)
+	if(_marker && has_access(list(ACCESS_REDACTION), user.GetAccess()))
+		redact_mode = TRUE
+		data["redact_mode"] = TRUE
+		data["redact_charges"] = _marker.charges
 
 	if(browsing)
 		data["browsing"] = browsing
@@ -180,10 +283,10 @@
 						)))
 				data["usbfiles"] = usbfiles
 	else if(open_file)
-		data["filedata"] = pencode2html(loaded_data)
+		data["filedata"] = redact_mode ? get_redaction_preview() : pencode2html(loaded_data)
 		data["filename"] = is_edited ? "[open_file]*" : open_file
 	else
-		data["filedata"] = pencode2html(loaded_data)
+		data["filedata"] = redact_mode ? get_redaction_preview() : pencode2html(loaded_data)
 		data["filename"] = "UNNAMED"
 
 	return data

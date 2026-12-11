@@ -1,7 +1,3 @@
-// Facility Morale -- site-wide and per-zone personnel morale with timed
-// modifiers and threshold effects. Ported from daedalusdock, adapted:
-//  - priority_announcement instead of daedalus announce procs
-//  - zone keys kept generic (LCZ/HCZ/EZ/Surface/Engineering/Medical)
 
 #define FACILITY_MORALE_CRISIS 20
 #define FACILITY_MORALE_LOW 40
@@ -146,6 +142,15 @@ SUBSYSTEM_DEF(facility_morale)
 	if(global_morale >= FACILITY_MORALE_EUPHORIC)
 		return 0.7
 	return 1.0
+
+/datum/controller/subsystem/facility_morale/proc/get_speed_mult_gentle()
+	return clamp(get_speed_mult(), 0.85, 1.15)
+
+/datum/controller/subsystem/facility_morale/proc/get_research_mult_gentle()
+	return clamp(get_research_mult(), 0.85, 1.15)
+
+/datum/controller/subsystem/facility_morale/proc/get_breach_chance_mult_gentle()
+	return clamp(get_breach_chance_mult(), 0.85, 1.15)
 
 /obj/machinery/facility_morale_console
 	name = "Facility morale console"

@@ -11,6 +11,7 @@
 	. = ..()
 	if(icon_states.len)
 		icon_state = pick(icon_states)
+	AddElement(/datum/element/beauty, 4)
 
 /obj/structure/flora/tree/pine
 	name = "pine tree"

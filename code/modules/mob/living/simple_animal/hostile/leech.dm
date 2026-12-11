@@ -25,6 +25,7 @@
 /mob/living/simple_animal/hostile/leech/Initialize()
 	color = get_random_colour(0,75,190) // Our icon is greyscale, and can be painted just fine.  Uses same coloring range as flora.
 	. = ..()
+	AddElement(/datum/element/venomous, /datum/reagent/toxin/venom, 2)
 
 /datum/ai_holder/simple_animal/melee/leech/engage_target()
 	. = ..()

@@ -16,6 +16,12 @@
 #define MOOD_CATEGORY_DARKNESS "darkness"
 #define MOOD_CATEGORY_NIGHTMARE "nightmare"
 #define MOOD_CATEGORY_REVIVAL "revival"
+#define MOOD_CATEGORY_BEAUTY "beauty"
+#define MOOD_CATEGORY_ANOMALY "anomaly"
+#define MOOD_CATEGORY_BREACH "breach"
+#define MOOD_CATEGORY_DEATH_WITNESS "death_witness"
+#define MOOD_CATEGORY_ISOLATION "isolation"
+#define MOOD_CATEGORY_THERAPY "therapy"
 
 #define MOOD_SCREEN_ICON 'icons/hud/screen_gen.dmi'
 

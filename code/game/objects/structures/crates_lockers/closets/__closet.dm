@@ -38,6 +38,8 @@
 	if((setup & CLOSET_HAS_LOCK))
 		verbs += /obj/structure/closet/proc/togglelock_verb
 
+	AddElement(/datum/element/contextual_screentip_bare_hands, "Open/Close")
+
 	return INITIALIZE_HINT_LATELOAD
 
 /obj/structure/closet/LateInitialize(mapload, ...)

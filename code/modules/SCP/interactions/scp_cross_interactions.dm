@@ -1,13 +1,4 @@
-// Cross-SCP interaction system -- ported from daedalusdock scp_interactions.dm,
-// adapted to Foundation-19:
-//  - interactions keyed by F19 designation strings ("049", "035", ...)
-//  - research gating via GLOB.scp_research_tracker (per-SCP tier levels)
-//  - atoms resolved from GLOB.SCP_list (A.SCP.designation), prefix match for
-//    instanced SCPs like 008 zombies ("008-3" matches "008")
-//  - only pairs whose both SCPs exist on this map are registered
-// Discovery: interactions start hidden; researchers unlock them by testing the
-// involved SCPs (chance scales with each side's research tier). Discovered
-// interactions tick on a proximity/probability/cooldown loop.
+
 
 #define CROSS_INTERACT_TIER_1 1
 #define CROSS_INTERACT_TIER_5 5

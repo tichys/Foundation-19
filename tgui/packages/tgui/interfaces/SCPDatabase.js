@@ -17,7 +17,7 @@ export const SCPDatabase = (props, context) => {
 
 const SCPDatabaseContent = (props, context) => {
   const { act, data } = useBackend(context);
-  const { tab = 'overview' } = data;
+  const tab = typeof data.tab === 'string' ? data.tab : 'overview';
 
   return (
     <Box>
@@ -687,7 +687,10 @@ const SafetyTab = (props, context) => {
 
 const OverviewTab = (props, context) => {
   const { act, data } = useBackend(context);
-  const { scp_list = [], active_breaches = [], total_breaches = 0, dclass_requests = [] } = data;
+  const scp_list = Array.isArray(data.scp_list) ? data.scp_list : [];
+  const active_breaches = Array.isArray(data.active_breaches) ? data.active_breaches : [];
+  const dclass_requests = Array.isArray(data.dclass_requests) ? data.dclass_requests : [];
+  const total_breaches = data.total_breaches || 0;
 
   const statusColor = (status) => {
     switch (status) {
@@ -1029,7 +1032,7 @@ const DetailTab = (props, context) => {
 
 const BreachLogTab = (props, context) => {
   const { data } = useBackend(context);
-  const { breach_log = [] } = data;
+  const breach_log = Array.isArray(data.breach_log) ? data.breach_log : [];
 
   return (
     <Section title="Breach Log">
@@ -1056,7 +1059,7 @@ const BreachLogTab = (props, context) => {
 
 const TestLogTab = (props, context) => {
   const { data } = useBackend(context);
-  const { test_log = [] } = data;
+  const test_log = Array.isArray(data.test_log) ? data.test_log : [];
 
   return (
     <Section title="Test Log">
@@ -1085,7 +1088,9 @@ const TestLogTab = (props, context) => {
 
 const InteractionsTab = (props, context) => {
   const { act, data } = useBackend(context);
-  const { interactions = [], discovered_count = 0, total_count = 0 } = data;
+  const interactions = Array.isArray(data.interactions) ? data.interactions : [];
+  const discovered_count = data.discovered_count || 0;
+  const total_count = data.total_count || 0;
 
   const tierColor = (tier) => {
     switch (tier) {

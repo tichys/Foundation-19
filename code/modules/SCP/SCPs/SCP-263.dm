@@ -7,7 +7,7 @@
 /obj/scp263
 	name = "old telivision"
 	desc = "An old black and white television, but you can't quite tell which model it is. The logo THOMSOM appears at the bottom."
-	icon = 'icons/scp/scp-263.dmi'
+	icon = 'icons/SCP/scp-263.dmi'
 
 	icon_state = "off"
 

@@ -14,6 +14,11 @@
 	var/turf/source
 	var/movetotarget = TRUE
 	var/active = FALSE
+	/// Guards against more than one movement loop running on the same particle.
+	/// Both Initialize() and the fusion fuel injector start movement; a second
+	/// concurrent sleep-loop holds an extra reference to the atom, so it can't
+	/// be collected on the soft GC pass and floods the hard-delete/logging path.
+	var/moving = FALSE
 
 /obj/effect/accelerated_particle/Initialize(maploading, dir = 2)
 	. = ..()
@@ -22,6 +27,16 @@
 		movement_range = 20
 	active = TRUE
 	move(1)
+
+/obj/effect/accelerated_particle/Destroy()
+	// Stop the movement loop and drop turf references immediately so the atom
+	// collects on the soft GC pass instead of failing the refcount check and
+	// being force del()'d on the hard-delete pass.
+	active = FALSE
+	moving = FALSE
+	target = null
+	source = null
+	return ..()
 
 /obj/effect/accelerated_particle/Bump(atom/A)
 	if (!active)
@@ -66,27 +81,31 @@
 
 /obj/effect/accelerated_particle/proc/move(lag)
 	set waitfor = FALSE
-	if(QDELETED(src))
+	if(moving || !active || QDELETED(src))
 		return
-	if (!active)
-		return
-	var/destination
-	if(target)
-		destination = movetotarget ? get_step_towards(src, target) : get_step_away(src, source)
-	else
-		destination = get_step(src, dir)
-	if(!step_towards(src, destination))
-		if(QDELETED(src))
-			return
-		forceMove(destination)
-	if(target && movetotarget && (get_dist(src,target) < 1))
-		movetotarget = FALSE
-	movement_range--
-	if(movement_range <= 0)
+	moving = TRUE
+	while(active && !QDELETED(src) && movement_range > 0)
+		var/destination
+		if(target)
+			destination = movetotarget ? get_step_towards(src, target) : get_step_away(src, source)
+		else
+			destination = get_step(src, dir)
+		if(!destination)
+			break
+		if(!step_towards(src, destination))
+			if(QDELETED(src))
+				moving = FALSE
+				return
+			forceMove(destination)
+		if(target && movetotarget && (get_dist(src, target) < 1))
+			movetotarget = FALSE
+		movement_range--
+		if(movement_range <= 0)
+			break
+		sleep(lag)
+	moving = FALSE
+	if(!QDELETED(src))
 		qdel(src)
-		return
-	sleep(lag)
-	move(lag)
 
 /obj/effect/accelerated_particle/weak
 	movement_range = 8

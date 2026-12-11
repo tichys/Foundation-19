@@ -200,7 +200,8 @@
 	if(work_in_progress)
 		return
 	var/old_tier = get_stress_tier()
-	stress_level = min(max_stress, stress_level + stress_rate)
+	var/breach_pressure = SSfacility_morale ? SSfacility_morale.get_breach_chance_mult_gentle() : 1
+	stress_level = min(max_stress, stress_level + stress_rate * breach_pressure)
 	if(is_contained())
 		stress_level = max(0, stress_level - stress_decay_rate)
 	var/area/A = get_area(get_turf(owner))

@@ -1,9 +1,4 @@
-// D-Class Escapists core for Foundation-19.
-// Ported from daedalusdock code/modules/dclass, adapted:
-//  - per-ckey player datums with economy/trust/strikes/progression
-//  - single JSON persistence (data/dclass_players.json)
-//  - work assignments + contraband + escape routes systems trimmed to F19 map
-//  - factions with treasury + reputation
+
 
 // ===== DEFINES =====
 

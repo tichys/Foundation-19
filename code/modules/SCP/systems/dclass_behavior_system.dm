@@ -1,6 +1,4 @@
-// D-Class Behavior -- per-player compliance/trust/defiance tracking for
-// Class-D personnel. Ported from daedalusdock, adapted to F19:
-//  - find_mob_by_ckey replaced with a GLOB.player_list scan
+
 
 SUBSYSTEM_DEF(dclass_behavior)
 	name = "D-Class Behavior"

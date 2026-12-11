@@ -5,9 +5,13 @@
 	show_in_report = TRUE
 	report_message = "Due to distance to our supply station, the supply drone will have a slower flight time to your cargo department."
 	blacklist = list(/datum/station_trait/quick_shuttle)
+	can_revert = TRUE
 
 /datum/station_trait/slow_shuttle/on_round_start()
 	SSsupply.movetime = 1500
+
+/datum/station_trait/slow_shuttle/revert()
+	SSsupply.movetime = 1200 // Default supply shuttle travel time.
 
 /datum/station_trait/disabled_lighting
 	name = "Overloaded Lighting"

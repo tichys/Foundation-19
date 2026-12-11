@@ -11,6 +11,17 @@ type Evidence = {
   time: string;
   linked_investigation: string | null;
   verified: boolean;
+  source?: string;
+  target_name?: string;
+  scp_id?: string | null;
+  scan_tier?: number;
+  hazard?: boolean;
+  custody?: {
+    collected_by?: string;
+    ckey?: string;
+    zone?: string;
+    tool?: string;
+  };
 };
 
 type Investigation = {
@@ -53,6 +64,11 @@ export const ScpEvidenceBoardProgram = (props, context) => {
     investigations = [],
     total_evidence = 0,
   } = data;
+
+  const openInvFor = (scpId) =>
+    investigations.find(
+      (iv) => iv.status !== 'closed' && scpId && iv.scp_id === scpId
+    );
 
   const [submitType, setSubmitType] = useLocalState<string>(
     context,
@@ -329,8 +345,16 @@ export const ScpEvidenceBoardProgram = (props, context) => {
                   <Box style={{ color: C.textBright }}>
                     [{ev.type.toUpperCase()}] {ev.description}
                   </Box>
+                  {ev.source === 'scanner' && (
+                    <Box style={{ color: ev.hazard ? C.red : C.amber, fontSize: '9px' }}>
+                      SCAN{ev.scp_id ? ` · SCP-${ev.scp_id}` : ''}
+                      {ev.scan_tier ? ` · T${ev.scan_tier}` : ''}
+                      {ev.hazard ? ' · HAZARD' : ''}
+                    </Box>
+                  )}
                   <Box style={{ color: C.textDim }}>
-                    {ev.zone} - {ev.submitter} - {ev.time}
+                    {ev.target_name ? `TARGET: ${ev.target_name} - ` : ''}
+                    {ev.zone} - {ev.custody?.collected_by || ev.submitter} - {ev.time}
                     {ev.linked_investigation ? ` - LINKED: ${ev.linked_investigation}` : ''}
                   </Box>
                 </Box>
@@ -357,6 +381,26 @@ export const ScpEvidenceBoardProgram = (props, context) => {
                       onClick={() => act('verify_evidence', { evidence_id: ev.evidence_id })}
                     >
                       VERIFY
+                    </Button>
+                  )}
+                  {!ev.linked_investigation && openInvFor(ev.scp_id) && (
+                    <Button
+                      style={{
+                        padding: '3px 8px',
+                        background: C.panel,
+                        border: `1px solid ${C.border}`,
+                        color: C.textBright,
+                        fontFamily: C.mono,
+                        fontSize: '9px',
+                      }}
+                      onClick={() =>
+                        act('link_evidence', {
+                          investigation_id: openInvFor(ev.scp_id)?.id,
+                          evidence_id: ev.evidence_id,
+                        })
+                      }
+                    >
+                      LINK
                     </Button>
                   )}
                 </Box>

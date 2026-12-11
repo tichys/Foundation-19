@@ -199,7 +199,22 @@
 	M.radiation = max(M.radiation - 70 * removed, 0)
 	M.adjustToxLoss(-10 * removed)
 	if (prob(60))
-		M.take_organ_damage(4 * removed, 0, ORGAN_DAMAGE_FLESH_ONLY)
+		// Unstable medication: brittle bruising on a limb...
+		M.take_organ_damage(8 * removed, 0, ORGAN_DAMAGE_FLESH_ONLY)
+		// ...and slow damage to a random non-vital internal organ. Skips the brain
+		// and heart so a radiation treatment can't kill the patient outright.
+		if(ishuman(M))
+			var/mob/living/carbon/human/H = M
+			var/list/obj/item/organ/internal/candidates = list()
+			for(var/obj/item/organ/internal/I in H.internal_organs)
+				if(BP_IS_ROBOTIC(I) || I.is_broken())
+					continue
+				if(I.organ_tag == BP_BRAIN || I.organ_tag == BP_HEART)
+					continue
+				candidates += I
+			if(length(candidates))
+				var/obj/item/organ/internal/victim = pick(candidates)
+				victim.take_internal_damage(removed * 6)
 
 
 

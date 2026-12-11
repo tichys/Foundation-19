@@ -138,6 +138,10 @@ Pipelines + Other Objects -> Pipe network
 	// Is permitted to return null
 
 /obj/machinery/atmospherics/proc/disconnect(obj/machinery/atmospherics/reference)
+	if(node1 == reference)
+		node1 = null
+	if(node2 == reference)
+		node2 = null
 
 /obj/machinery/atmospherics/on_update_icon()
 	return null

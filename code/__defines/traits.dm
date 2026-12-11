@@ -126,6 +126,9 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 //mob traits
 /// Prevents the user from harming others. If you introduce some way to damage others (even indirectly), think about checking this.
 #define TRAIT_PACIFISM "pacifism"
+#define TRAIT_HEARING_SENSITIVE "hearing_sensitive"
+#define TRAIT_AREA_SENSITIVE "area_sensitive"
+#define TRAIT_GENERIC "generic_trait_source"
 /// The mob is clumsy and liable to mess things up in serious situations.
 #define TRAIT_CLUMSY "clumsy"
 /// The mob can't talk

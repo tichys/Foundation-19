@@ -1,8 +1,4 @@
-// Wet floor component: multi-strength floor wetness with per-source drying
-// timers. Adapted from daedalusdock's wet_floor; ours keeps the existing turf
-// `wet` var in sync (legacy slip logic in turf/simulated/Entered handles the
-// actual slipping). Strength tiers: 1 = damp, 2 = wet, 3 = lube-level; these
-// map to legacy turf.wet values 1 / 2 / 16 (legacy lube threshold is > 15).
+
 #define WET_FLOOR_DRY 0
 #define WET_FLOOR_DAMP 1
 #define WET_FLOOR_WET 2
@@ -45,7 +41,7 @@
 	last_process = world.time
 
 	var/dried_any = FALSE
-	for(var/key in time_left_list)
+	for(var/key in time_left_list.Copy()) // Copy: we mutate time_left_list below.
 		var/remaining = time_left_list[key] - elapsed
 		if(remaining <= 0)
 			time_left_list -= key

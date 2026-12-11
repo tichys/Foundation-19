@@ -95,6 +95,7 @@
 
 /obj/structure/sign/poster/New(newloc, placement_dir = null, give_poster_type = null)
 	..(newloc)
+	AddElement(/datum/element/beauty, 3)
 
 	if(!poster_type)
 		if(give_poster_type)

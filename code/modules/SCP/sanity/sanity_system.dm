@@ -1,11 +1,4 @@
-// Sanity System for Foundation-19.
-// Ported from daedalusdock code/datums/sanity_system.dm (AGPL), adapted:
-//  - uses F19 SSmobs processing pattern via Life() calls instead of SSobj datum
-//    processing (datum processing here lacks a per-datum processor)
-//  - hallucinations ride F19's existing adjust_hallucination() pipeline
-//  - medications hook into existing reagents/amnestics
-//  - no TG quirks/mood dependencies
-//  - state/trauma/insanity defines live in sanity_defines.dm (dme order)
+
 
 #define SANITY_NEUTRAL "neutral"
 #define SANITY_GOOD "good"
@@ -171,11 +164,15 @@
 	// Only witnessing counts: view distance of the owner.
 	if(!(dead_mob in view(7, owner)))
 		return
-	// Gibs hit harder.
-	var/severity = 15
-	if(gibbed)
-		severity = 25
+	if(!ishuman(dead_mob) && !istype(dead_mob, /mob/living/carbon))
+		return
+	var/severity
+	if(ishuman(dead_mob))
+		severity = gibbed ? 25 : 15
+	else
+		severity = gibbed ? 8 : 5
 	on_witness_death(severity)
+	scp_mood_add(MOOD_CATEGORY_DEATH_WITNESS, gibbed ? /datum/mood_event/witnessed_gruesome_death : /datum/mood_event/witnessed_death)
 
 /datum/sanity/Destroy()
 	UnregisterSignal(SSdcs, COMSIG_GLOB_MOB_DEATH)
@@ -269,12 +266,18 @@
 		// D-Class in isolation cells get flagged for the behavior console.
 		if(social_isolation >= 60 && owner.mind && owner.mind.assigned_role == "Class D")
 			SSdclass_behavior.record_incident(owner.ckey, "isolation_report", 0.1)
+	// Surface isolation (and its relief) as a mood imprint.
+	if(nearby_humans)
+		scp_mood_clear(MOOD_CATEGORY_ISOLATION)
+	else if(social_isolation >= 50)
+		scp_mood_add(MOOD_CATEGORY_ISOLATION, /datum/mood_event/isolated)
 	// Talking things out with a professional: passive therapy aura. Each
 	// nearby psychiatrist/counselor recovers an extra 0.25 sanity/tick
 	// and slowly coaxes down SCP-exposure trauma.
 	if(nearby_therapists)
 		adjust_sanity(0.25 * nearby_therapists, "therapy")
 		hallucination_level = max(0, hallucination_level - 0.5 * nearby_therapists)
+		scp_mood_add(MOOD_CATEGORY_THERAPY, /datum/mood_event/therapy)
 
 /datum/sanity/proc/update_environmental_factors()
 	// No longer drains sanity directly (see update_sanity). This proc now
@@ -299,6 +302,7 @@
 			// eventually accrues real exposure trauma.
 			scp_exposures[desg] = (scp_exposures[desg] || 0) + 1
 			hallucination_level = clamp(hallucination_level + 0.3 * scp_exposure_multiplier, 0, 100)
+			scp_mood_add(MOOD_CATEGORY_BREACH, /datum/mood_event/containment_breach)
 			if(scp_exposures[desg] > 30)
 				add_trauma(TRAUMA_SCP_EXPOSURE, 2)
 				scp_exposures[desg] = 0
@@ -334,6 +338,19 @@
 		if(active_medications[med] <= 0)
 			active_medications -= med
 
+	// Mood colours the mind's baseline: a lifted mood mends faster, a grim
+	// one erodes. This is the payoff that ties the SCP mood events above to
+	// real sanity movement, matching the shared mood HUD the player sees.
+	if(owner.mood_datum)
+		switch(owner.mood_datum.mood_level)
+			if(MOOD_LEVEL_HAPPY1 to MOOD_LEVEL_HAPPY4)
+				sanity_change += 0.4
+			if(MOOD_LEVEL_SAD4 to MOOD_LEVEL_SAD2)
+				sanity_change -= 0.5
+			if(MOOD_LEVEL_SAD1)
+				sanity_change -= 0.2
+
+	sanity_change = max(sanity_change, 0)
 	adjust_sanity(sanity_change)
 
 /datum/sanity/proc/adjust_sanity(amount, source)
@@ -343,6 +360,19 @@
 		total_sanity_lost += (old - sanity_level)
 	else if(sanity_level > old)
 		total_sanity_gained += (sanity_level - old)
+
+// --- Bridge to the shared /datum/mood system (see code/modules/mood). ---
+// Sanity horror events also leave a visible, HUD-backed mood imprint, and
+// the resulting mood_level feeds back into san recovery in update_sanity().
+/datum/sanity/proc/scp_mood_add(category, type)
+	if(!owner || !owner.mood_datum)
+		return
+	owner.mood_datum.add_mood_event(category, type)
+
+/datum/sanity/proc/scp_mood_clear(category)
+	if(!owner || !owner.mood_datum)
+		return
+	owner.mood_datum.clear_mood_event(category)
 
 /datum/sanity/proc/add_trauma(trauma_type, severity)
 	var/effective = severity * (trauma_resistances[trauma_type] || 1.0)
@@ -558,10 +588,6 @@
 	QDEL_NULL(sanity)
 	return ..()
 
-/mob/living/carbon/human/Life()
-	if(sanity)
-		sanity.process_sanity()
-	return ..()
 
 // SCP proximity/interaction exposure entry points.
 /mob/living/carbon/human/proc/adjust_sanity(amount, source)

@@ -56,6 +56,8 @@
 
 	//Component/device holders.
 	var/obj/item/tank/air_supply                       // Air tank, if any.
+	var/tmp/next_oxygen_warning = 0                    // world.time before which we won't re-flash the low-O2 visor alert.
+	var/tmp/next_power_warning = 0                     // world.time before which we won't re-flash the low-power visor alert.
 	var/obj/item/clothing/shoes/boots = null                  // Deployable boots, if any.
 	var/obj/item/clothing/suit/space/rig/chest                // Deployable chestpiece, if any.
 	var/obj/item/clothing/head/helmet/space/rig/helmet = null // Deployable helmet, if any.
@@ -191,6 +193,20 @@
 /obj/item/rig/Destroy()
 	for(var/obj/item/piece in list(gloves,boots,helmet,chest))
 		qdel(piece)
+	for(var/obj/item/rig_module/module in installed_modules)
+		module.holder = null
+		qdel(module)
+	installed_modules = null
+	selected_module = null
+	visor = null
+	speech = null
+	QDEL_NULL(air_supply)
+	QDEL_NULL(cell)
+	if(wearer)
+		if(wearer.wearing_rig == src)
+			wearer.wearing_rig = null
+		wearer = null
+	mob_icon = null
 	STOP_PROCESSING(SSobj, src)
 	qdel(wires)
 	wires = null
@@ -430,6 +446,18 @@
 		for(var/obj/item/rig_module/module in installed_modules)
 			if(!cell.checked_use(module.Process() * CELLRATE))
 				module.deactivate()//turns off modules when your cell is dry
+
+		// Flash a low-oxygen warning on the visor when the suit's air tank is
+		// nearly dry and the wearer is actually breathing from it.
+		if(istype(wearer) && air_supply && wearer.internal == air_supply && air_supply.air_contents)
+			if(air_supply.air_contents.return_pressure() <= 30 && world.time >= next_oxygen_warning)
+				next_oxygen_warning = world.time + 20 SECONDS
+				wearer.play_screen_text("!! LOW OXYGEN !!", /atom/movable/screen/text/screen_text/picture/hardsuit_visor)
+
+		// And a low-power warning while the cell is dying but the suit is still up.
+		if(istype(wearer) && cell && cell.maxcharge && cell.charge > 0 && (cell.charge / cell.maxcharge) <= 0.1 && world.time >= next_power_warning)
+			next_power_warning = world.time + 20 SECONDS
+			wearer.play_screen_text("!! LOW POWER !!", /atom/movable/screen/text/screen_text/picture/hardsuit_visor)
 
 //offline should not change outside this proc
 /obj/item/rig/proc/update_offline()

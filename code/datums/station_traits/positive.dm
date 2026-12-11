@@ -15,9 +15,13 @@
 	show_in_report = TRUE
 	report_message = "Due to proximity to our nearest supply outpost, your supply drone will have faster travel time."
 	blacklist = list(/datum/station_trait/slow_shuttle)
+	can_revert = TRUE
 
 /datum/station_trait/quick_shuttle/on_round_start()
 	SSsupply.movetime = 900
+
+/datum/station_trait/quick_shuttle/revert()
+	SSsupply.movetime = 1200 // Default supply shuttle travel time.
 
 /datum/station_trait/premium_crewbox
 	name = "Premium Survival Boxes"

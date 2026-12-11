@@ -1,6 +1,4 @@
-// Lifesteal: heals the wielder (items) or the mob itself (hostile mobs) on
-// successful attacks. Adapted from daedalusdock; our gun path hooks
-// COMSIG_GUN_FIRED since projectiles don't carry an on-hit signal.
+
 /datum/element/lifesteal
 	element_flags = ELEMENT_BESPOKE
 	id_arg_index = 2

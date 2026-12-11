@@ -29,6 +29,24 @@
 	..()
 	shield = user_shield
 
+/obj/aura/personal_shield/device/added_to(mob/living/L)
+	..()
+	// /mob/living/Destroy() only unlinks auras; this one deletes itself so the device and the mob can be freed~
+	RegisterSignal(user, COMSIG_PARENT_QDELETING, TYPE_PROC_REF(/obj/aura/personal_shield/device, on_user_deleted))
+
+/obj/aura/personal_shield/device/proc/on_user_deleted()
+	SIGNAL_HANDLER
+	qdel(src)
+
 /obj/aura/personal_shield/device/Destroy()
+	if(user)
+		UnregisterSignal(user, COMSIG_PARENT_QDELETING)
+	// turned off or its mob deleted or removed by an admin; the device must never think it's still on~
+	var/obj/item/device/personal_shield/device = shield
 	shield = null
+	if(device?.shield == src)
+		device.shield = null
+		if(!QDELETED(device))
+			device.update_name()
+			device.update_icon()
 	return ..()

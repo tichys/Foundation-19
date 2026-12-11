@@ -47,6 +47,8 @@
 
 	adjust_nutrition(M, alien, removed)
 	M.add_chemical_effect(CE_BLOODRESTORE, 4 * removed)
+	if(istype(M) && removed > 0)
+		M.apply_status_effect(/datum/status_effect/food_buff/refreshed)
 
 /datum/reagent/nutriment/proc/adjust_nutrition(mob/living/carbon/M, alien, removed)
 	var/nut_removed = removed
@@ -77,6 +79,11 @@
 		if(IS_SKRELL) return
 	M.adjust_nutrition(nutriment_factor * removed)
 
+/datum/reagent/nutriment/protein/affect_ingest(mob/living/carbon/M, alien, removed)
+	..()
+	if(istype(M) && removed > 0)
+		M.apply_status_effect(/datum/status_effect/food_buff/energized)
+
 /datum/reagent/nutriment/protein/egg // Also bad for skrell.
 	name = "egg yolk"
 	taste_description = "egg"
@@ -89,6 +96,11 @@
 	description = "A gooey pale bean paste."
 	taste_description = "healthy sadness"
 	color = "#ffffff"
+
+/datum/reagent/nutriment/softtofu/affect_ingest(mob/living/carbon/M, alien, removed)
+	..()
+	if(istype(M) && removed > 0)
+		M.apply_status_effect(/datum/status_effect/food_buff/healthy)
 
 /datum/reagent/nutriment/honey
 	name = "Honey"

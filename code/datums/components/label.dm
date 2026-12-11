@@ -1,5 +1,4 @@
-// Label: a single named label applied by a hand labeler or pen, shown in
-// the atom's name. Adapted from daedalusdock; one label per atom.
+
 /datum/component/label
 	dupe_mode = COMPONENT_DUPE_UNIQUE_PASSARGS
 	var/label_name

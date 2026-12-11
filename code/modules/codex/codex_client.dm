@@ -28,10 +28,8 @@
 	else
 		if(LAZYLEN(all_entries) > 1)
 			var/list/codex_data = list("<h3><b>[all_entries.len] matches</b> for '[searching]':</h3>")
-			if(LAZYLEN(all_entries) > MAX_CODEX_SEARCH_ENTRIES)
-				codex_data += "Showing first <b>[MAX_CODEX_SEARCH_ENTRIES]</b> entries. <b>[all_entries.len - MAX_CODEX_SEARCH_ENTRIES] result\s</b> omitted.</br>"
 			codex_data += "<table width = 100%>"
-			for(var/i = 1 to min(all_entries.len, MAX_CODEX_SEARCH_ENTRIES))
+			for(var/i = 1 to all_entries.len)
 				var/datum/codex_entry/entry = all_entries[i]
 				codex_data += "<tr><td>[entry.display_name]</td><td><a href='byond://?src=\ref[SScodex];show_examined_info=\ref[entry];show_to=\ref[mob]'>View</a></td></tr>"
 			codex_data += "</table>"

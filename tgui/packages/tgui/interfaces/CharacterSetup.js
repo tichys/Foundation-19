@@ -293,37 +293,20 @@ const BackgroundPage = (props, context) => {
   );
 };
 
-const QUIRK_GENRE_LABEL = {
-  [-1]: { text: 'BANE', color: C.redBright },
-  [0]: { text: 'NEUTRAL', color: C.textDim },
-  [1]: { text: 'BOON', color: C.green },
-};
-
 const QuirksPage = (props, context) => {
   const { act, data } = useBackend(context);
   const d = data.tab_data?.Quirks;
   if (!d) return null;
   return (
     <TermBox>
-      <TermHeader>QUIRK SELECTION — {d.points_left} SLOT(S) REMAINING</TermHeader>
+      <TermHeader>TRAITS &amp; BANES</TermHeader>
+      <TermRow><TermLabel>TRAIT POINTS</TermLabel><TermValue color={C.amber}>{d.remaining} remaining</TermValue></TermRow>
+      <TermRow><TermLabel>SPENT / GRANTED</TermLabel><TermValue color={C.textDim}>{d.spent} / {d.granted}</TermValue></TermRow>
       {d.selected ? (
         <TermRow><TermLabel>SELECTED</TermLabel><TermValue color={C.amber}>{d.selected}</TermValue></TermRow>
       ) : null}
       <TermDivider />
-      {d.quirks && d.quirks.map((quirk, i) => {
-        const genre = QUIRK_GENRE_LABEL[quirk.genre] || QUIRK_GENRE_LABEL[0];
-        return (
-          <TermRow key={i}>
-            <TermLabel color={genre.color}>{quirk.name}</TermLabel>
-            <TermButton
-              color={quirk.selected ? 'red' : 'green'}
-              onClick={() => act('toggle_quirk', { quirk_name: quirk.name })}
-            >
-              {quirk.selected ? 'UNEQUIP' : 'EQUIP'}
-            </TermButton>
-          </TermRow>
-        );
-      })}
+      <TermButton onClick={() => act('open_quirk_picker')}>OPEN TRAIT PICKER</TermButton>
     </TermBox>
   );
 };

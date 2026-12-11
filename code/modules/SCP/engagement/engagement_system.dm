@@ -1,9 +1,4 @@
-// Player Engagement Pack for Foundation-19.
-// Ported from daedalusdock persistent_progression (login_streak, prestige,
-// progressive_job_unlock, round_awards), consolidated and adapted:
-//  - single JSON persistence file data/player_engagement.json via rustg
-//  - no TG persistent_progression dependency; this datum IS the store
-//  - no skill system hooks; progressive unlock gates by playtime instead
+
 
 #define ENGAGEMENT_FILE "data/player_engagement.json"
 #define ENGAGEMENT_SAVE_INTERVAL 5 MINUTES
@@ -71,6 +66,7 @@ SUBSYSTEM_DEF(engagement)
 	var/total_xp = 0
 	var/prestige_level = 0
 	var/list/unlocked_titles = list()
+	var/current_title = null
 	var/list/round_awards = list()  // list of list(round, title, desc)
 
 /datum/engagement_data/New(new_ckey)
@@ -85,6 +81,7 @@ SUBSYSTEM_DEF(engagement)
 	total_xp = raw["total_xp"] || 0
 	prestige_level = raw["prestige_level"] || 0
 	unlocked_titles = raw["unlocked_titles"] || list()
+	current_title = raw["current_title"] || null
 	round_awards = raw["round_awards"] || list()
 
 /datum/engagement_data/proc/save_to()
@@ -97,6 +94,7 @@ SUBSYSTEM_DEF(engagement)
 		"total_xp" = total_xp,
 		"prestige_level" = prestige_level,
 		"unlocked_titles" = unlocked_titles,
+		"current_title" = current_title,
 		"round_awards" = round_awards
 	)
 
@@ -144,6 +142,10 @@ SUBSYSTEM_DEF(engagement)
 		to_chat(H, SPAN_NOTICE("Welcome back, [E.get_rank()]. It has been [round(time_since / (1 DAYS))] days."))
 
 	update_streak(H, E, now)
+	var/rank = E.get_rank()
+	if(!(rank in E.unlocked_titles))
+		E.unlocked_titles += rank
+		to_chat(H, SPAN_NOTICE("<b>Career:</b> Rank title unlocked -- [rank]."))
 	E.last_login = now
 	save_data()
 
@@ -213,3 +215,38 @@ SUBSYSTEM_DEF(engagement)
 	if(E.round_awards.len > 50)
 		E.round_awards.Cut(1, 2)
 	to_chat(player, SPAN_NOTICE("<b>Round Award:</b> [title] -- [desc]"))
+
+/mob/verb/career_status()
+	set name = "Career Status"
+	set category = "IC"
+	set desc = "View your Foundation career rank, XP, and unlocked titles."
+	if(!ckey)
+		return
+	var/datum/engagement_data/E = SSengagement?.get_player(ckey)
+	if(!E)
+		return
+	to_chat(src, SPAN_NOTICE("<b>Foundation Career -- [E.get_rank()]</b>"))
+	to_chat(src, SPAN_NOTICE("XP: [E.total_xp] | Prestige: [E.prestige_level] | Playtime: [E.playtime_hours()]h | Streak: [E.current_streak] day(s)"))
+	if(E.current_title)
+		to_chat(src, SPAN_NOTICE("Displayed title: <b>[E.current_title]</b>"))
+	if(length(E.unlocked_titles))
+		to_chat(src, SPAN_NOTICE("Unlocked titles: [jointext(E.unlocked_titles, ", ")]"))
+	else
+		to_chat(src, SPAN_NOTICE("No titles unlocked yet."))
+
+/mob/verb/select_career_title()
+	set name = "Select Career Title"
+	set category = "IC"
+	set desc = "Choose a title to display from those you have unlocked."
+	if(!ckey)
+		return
+	var/datum/engagement_data/E = SSengagement?.get_player(ckey)
+	if(!E || !length(E.unlocked_titles))
+		to_chat(src, SPAN_WARNING("You have not unlocked any titles yet."))
+		return
+	var/choice = input(src, "Select a title to display:", "Career Title") as null|anything in E.unlocked_titles
+	if(!choice)
+		return
+	E.current_title = choice
+	SSengagement.save_data()
+	to_chat(src, SPAN_NOTICE("You will now be recognized as: <b>[choice]</b>."))

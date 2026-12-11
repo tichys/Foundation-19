@@ -28,9 +28,20 @@
 	#endif
 #endif
 
+	var/harddel_deets_dumped = FALSE
+
 // The following vars cannot be edited by anyone
 /datum/VV_static()
 	return UNLINT(..()) + list("gc_destroyed", "is_processing")
+
+/datum/proc/dump_harddel_info()
+	return
+
+/image/dump_harddel_info()
+	if(harddel_deets_dumped)
+		return
+	harddel_deets_dumped = TRUE
+	return "Image icon: [icon] - icon_state: [icon_state] [loc ? "loc: [loc] ([loc.x],[loc.y],[loc.z])" : ""]"
 
 // Default implementation of clean-up code.
 // This should be overridden to remove all references pointing to the object being destroyed.

@@ -153,7 +153,8 @@
 	for(var/i in 1 to pellets)
 		var/old_zone = def_zone
 		def_zone = ran_zone(def_zone, base_spread)
-		direct_target.bullet_act(src, def_zone)
+		if(!stopped_by_aura(direct_target, def_zone)) // each pellet meets the shield, as split pellets do in attack_mob()
+			direct_target.bullet_act(src, def_zone)
 		def_zone = old_zone
 	on_impact(direct_target)
 	qdel(src)

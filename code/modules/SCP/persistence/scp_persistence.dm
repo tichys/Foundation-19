@@ -1,9 +1,4 @@
-// SCP cross-round persistence for Foundation-19.
-// Ported from daedalusdock's scp_persistence.dm, adapted:
-//  - keyed by our /datum/scp designation ("035", "082", ...)
-//  - no TG skill persistence (F19 has no /datum/skills)
-//  - no /mob/living/scp base class; works off atom.SCP like the rest of F19
-// Data file: data/scp_persistence.json via rustg_file_write / file2text.
+
 
 SUBSYSTEM_DEF(scp_persistence)
 	name = "SCP Persistence"
@@ -101,6 +96,12 @@ SUBSYSTEM_DEF(scp_persistence)
 			containment_status = "terminated"
 			current_state = "dead"
 			return
+		if(istype(L, /mob/living/scp))
+			var/mob/living/scp/S = L
+			if(S.containment_status == SCP_STATUS_BREACHED)
+				containment_status = "breached"
+				current_state = "breached"
+				return
 	var/area/A = get_area(O)
 	var/in_containment = FALSE
 	if(A)
@@ -117,13 +118,6 @@ SUBSYSTEM_DEF(scp_persistence)
 			total_recontained++
 		containment_status = "contained"
 		current_state = "normal"
-	else
-		if(containment_status != "breached")
-			containment_status = "breached"
-			times_breached_total++
-			last_breach = world.time
-			add_breach_record()
-		current_state = "breached"
 
 /datum/scp_instance/proc/add_breach_record(zone = "unknown")
 	breach_history += list(list(

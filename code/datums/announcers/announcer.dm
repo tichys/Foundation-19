@@ -1,6 +1,4 @@
-// Announcer sound keys (daedalusdock system). These are string keys mapped
-// to real sound files by the active announcer datum, so different announcer
-// personalities can sound different without any call-site changes.
+
 #define ANNOUNCER_AIMALF			"announcer_aimalf"
 #define ANNOUNCER_ALIENS			"announcer_aliens"
 #define ANNOUNCER_ANIMES			"announcer_animes"

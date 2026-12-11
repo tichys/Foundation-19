@@ -226,6 +226,20 @@
 	build_path = /obj/item/stock_parts/circuitboard/circuit_imprinter
 	sort_string = "HABAC"
 
+/datum/design/circuit/material_silo
+	name = "material silo"
+	id = "material_silo"
+	req_tech = list(TECH_DATA = 2, TECH_ENGINEERING = 2)
+	build_path = /obj/item/stock_parts/circuitboard/material_silo
+	sort_string = "HABAL"
+
+/datum/design/circuit/weapons_analyzer
+	name = "weapons analyzer"
+	id = "weapons_analyzer"
+	req_tech = list(TECH_DATA = 2, TECH_ENGINEERING = 2, TECH_COMBAT = 1)
+	build_path = /obj/item/stock_parts/circuitboard/weapons_analyzer
+	sort_string = "HABAM"
+
 /datum/design/circuit/autolathe
 	name = "autolathe board"
 	id = "autolathe"
