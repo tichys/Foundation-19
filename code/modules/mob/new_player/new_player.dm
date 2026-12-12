@@ -154,6 +154,8 @@
 	return data
 
 /mob/new_player/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
 	if(usr != src)
 		return TOPIC_NOACTION
 	if(!client)

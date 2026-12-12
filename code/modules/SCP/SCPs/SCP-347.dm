@@ -9,6 +9,7 @@
 	var/contentment_warning_given = FALSE
 	var/spawn_area
 	var/obj/effect/client_image_holder/thermal_shimmer
+	var/list/shimmer_seers
 
 /mob/living/carbon/human/scp347/Initialize(mapload, new_species = "SCP-347")
 	. = ..()
@@ -48,24 +49,41 @@
 
 // Thermal goggles reveal a faint body-heat silhouette (T2 countermeasure for SCP-347).
 /mob/living/carbon/human/scp347/proc/update_thermal_shimmer()
-	var/seers = list()
-	for(var/mob/living/carbon/human/H in view(7, src))
+	var/turf/my_turf = get_turf(src)
+	if(!my_turf)
+		return
+	var/list/seers = list()
+	for(var/mob/living/carbon/human/H in GLOB.human_mob_list)
 		if(H == src || !H.client)
 			continue
-		if(istype(H.glasses, /obj/item/clothing/glasses/scp_thermal))
-			seers += H
-	if(length(seers))
-		QDEL_NULL(thermal_shimmer)
-		thermal_shimmer = new(null, seers)
-		thermal_shimmer.image_icon = 'icons/SCP/scp347/scp-347-eyes.dmi'
-		thermal_shimmer.image_color = "#ff6a4a"
-		thermal_shimmer.loc = get_turf(src)
-		thermal_shimmer.shown_image = thermal_shimmer.generate_image()
-		thermal_shimmer.shown_image.alpha = 90
+		if(!istype(H.glasses, /obj/item/clothing/glasses/scp_thermal))
+			continue
+		if(get_dist(my_turf, H) > 7)
+			continue
+		seers += H
+	if(shimmer_seers && length(shimmer_seers) == length(seers))
+		var/unchanged = TRUE
 		for(var/mob/seer in seers)
-			thermal_shimmer.show_image_to(seer)
-	else if(thermal_shimmer)
+			if(!(seer in shimmer_seers))
+				unchanged = FALSE
+				break
+		if(unchanged && thermal_shimmer && !QDELETED(thermal_shimmer))
+			if(thermal_shimmer.loc != my_turf)
+				thermal_shimmer.forceMove(my_turf)
+			return
+	shimmer_seers = seers
+	if(!length(seers))
 		QDEL_NULL(thermal_shimmer)
+		return
+	QDEL_NULL(thermal_shimmer)
+	thermal_shimmer = new(null, seers)
+	thermal_shimmer.image_icon = 'icons/SCP/scp347/scp-347-eyes.dmi'
+	thermal_shimmer.image_color = "#ff6a4a"
+	thermal_shimmer.loc = my_turf
+	thermal_shimmer.shown_image = thermal_shimmer.generate_image()
+	thermal_shimmer.shown_image.alpha = 90
+	for(var/mob/seer in seers)
+		thermal_shimmer.show_image_to(seer)
 
 /mob/living/carbon/human/scp347/proc/check_containment_status()
 	if(!SCP || !SCP.research)

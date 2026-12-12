@@ -1,4 +1,4 @@
-// Neutral quirks — trade-offs, not strictly good or bad
+// Neutral quirks - trade-offs, not strictly good or bad
 /datum/quirk/glass_jaw
 	name = "Glass Jaw"
 	desc = "A solid hit that knocks you out also knocks you down more often."

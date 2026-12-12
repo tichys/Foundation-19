@@ -72,7 +72,7 @@
 	SSticker.minds -= src
 	. = ..()
 
-datum/mind/proc/transfer_to(mob/living/new_character)
+/datum/mind/proc/transfer_to(mob/living/new_character)
 	if(!new_character)
 		return
 	if(current)					//remove ourself from our old body's mind variable

@@ -156,12 +156,10 @@
 	. += "Containment: [containment_breached ? "BREACHED" : "Intact"]"
 
 /mob/living/scp/scp3199/proc/on_egg_laid(obj/item/scp3199_egg/egg)
-	hook_scp_breach("3199", src)
+	return
 
 /mob/living/scp/scp3199/proc/on_hatch(mob/living/scp/scp3199/hatchling)
-	if(!hatchling)
-		return
-	hook_scp_breach("3199", hatchling)
+	return
 
 /mob/living/scp/scp3199/proc/on_liquefaction_attack(mob/living/carbon/human/victim)
 	if(!victim)

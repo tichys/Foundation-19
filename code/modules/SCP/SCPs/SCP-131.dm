@@ -101,6 +101,8 @@
 
 /datum/ai_holder/simple_animal/passive/scp131/special_flee_check()
 	for(var/atom/scpInView in GLOB.SCP_list)
+		if(get_dist(holder, scpInView) > 7)
+			continue
 		if(!holder.can_see(scpInView))
 			continue
 		if(scpInView.SCP.classification == SCP_SAFE)
@@ -164,6 +166,8 @@
 			return
 
 	for(var/atom/scpInView in GLOB.SCP_list)
+		if(get_dist(src, scpInView) > 7)
+			continue
 		if(!can_see(scpInView))
 			continue
 		if(scpInView.SCP.classification == SCP_SAFE)

@@ -17,7 +17,7 @@
 	resistance = 10000	// Approx. 4 minutes.
 	max_contents = 2
 	stat = NOPOWER//Starts turned off
-	construct_state = /decl/machine_construction/default/panel_closed
+	construct_state = /decl/machine_construction/default/panel_closed/appliance
 	starts_with = list(
 		/obj/item/reagent_containers/cooking_container/fryer,
 		/obj/item/reagent_containers/cooking_container/fryer
@@ -93,7 +93,7 @@
 
 //Fryer gradually infuses any cooked food with oil. Moar calories
 //This causes a slow drop in oil levels, encouraging refill after extended use
-/obj/machinery/appliance/cooker/fryer/do_cooking_tick(var/datum/cooking_item/CI)
+/obj/machinery/appliance/cooker/fryer/do_cooking_tick(datum/cooking_item/CI)
 	if(..() && (CI.oil < CI.max_oil) && prob(20))
 		var/obj/reagent_buffer_host/buffer_host = new /obj/reagent_buffer_host(null)
 		buffer_host.atom_flags |= ATOM_FLAG_NO_REACT
@@ -107,7 +107,7 @@
 //To solve any odd logic problems with results having oil as part of their compiletime ingredients.
 //Upon finishing a recipe the fryer will analyse any oils in the result, and replace them with our oil
 //As well as capping the total to the max oil
-/obj/machinery/appliance/cooker/fryer/finish_cooking(var/datum/cooking_item/CI)
+/obj/machinery/appliance/cooker/fryer/finish_cooking(datum/cooking_item/CI)
 	..()
 	var/total_oil = 0
 	var/total_our_oil = 0
@@ -149,7 +149,7 @@
 							I.reagents.remove_reagent(R.type, R.volume*portion)
 					I.reagents.my_atom.temperature = T0C + 40 + rand(-5, 5) // warm, but not hot; avoiding aftereffects of the hot oil
 
-/obj/machinery/appliance/cooker/fryer/cook_mob(var/mob/living/victim, var/mob/user)
+/obj/machinery/appliance/cooker/fryer/cook_mob(mob/living/victim, mob/user)
 
 	if(!istype(victim))
 		return

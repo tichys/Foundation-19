@@ -27,7 +27,7 @@
 		else
 			CRASH("Unsupported platform: [world.system_type]")
 
-	var/init_result = call_ext(library, "init")("block")
+	var/init_result = call_ext(library, "init")()
 	if (init_result != "0")
 		CRASH("Error initializing byond-tracy: [init_result]")
 

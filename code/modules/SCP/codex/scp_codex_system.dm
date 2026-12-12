@@ -239,7 +239,7 @@
 	description = "Twelve grams of an anomalous Cannabis Sativa strain in a resealable plastic bag labeled 'A taste of the divine'. Ingestion by any route induces roughly ten hours of Christian-themed psychosis in the subject."
 	containment_procedures = "Stored in a standard OCL1x1x1 containment locker in cold storage. The magnetic key is held by the current Containment Overseer. Testing is to be done monthly at most, and only half a gram per test subject. Burning the herb indoors is prohibited. Chief Researcher Goddard is not to be allowed access to SCP-XXXX within or without a test."
 	threat_level = "Low"
-	lore = "Recovered from The Church of St. Fiacre after the congregation sang 'Angels We Have Heard On High' for six hours straight. An MTF operative was affected despite being entirely deaf. Subjects report the guidance of a Christian religious figure — the prophet Jesus, the prophet Moses, God the Father, God the Son, God the Holy Spirit, The Godhead, or American rapper Jelly Roll. Subjects do not stand by any statements made during the effects of SCP-XXXX."
+	lore = "Recovered from The Church of St. Fiacre after the congregation sang 'Angels We Have Heard On High' for six hours straight. An MTF operative was affected despite being entirely deaf. Subjects report the guidance of a Christian religious figure - the prophet Jesus, the prophet Moses, God the Father, God the Son, God the Holy Spirit, The Godhead, or American rapper Jelly Roll. Subjects do not stand by any statements made during the effects of SCP-XXXX."
 
 /datum/codex_entry/scp294
 	id = "294"

@@ -193,6 +193,8 @@ var/const/CHARACTER_PREFERENCE_INPUT_TITLE = "Character Preference"
 	return data
 
 /datum/category_group/player_setup_category/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
 	for(var/datum/category_item/player_setup_item/PI in items)
 		if(PI.act_setup(action, params, usr))
 			return TRUE
@@ -254,6 +256,8 @@ var/const/CHARACTER_PREFERENCE_INPUT_TITLE = "Character Preference"
 	return list()
 
 /datum/category_item/player_setup_item/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
 	var/mob/pref_mob = preference_mob()
 	if(!pref_mob || !pref_mob.client)
 		return FALSE

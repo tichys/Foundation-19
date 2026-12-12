@@ -82,16 +82,19 @@ SUBSYSTEM_DEF(facility_power)
 		zone.name = zone_defs[tag]
 		zone.zone_tag = tag
 		power_zones[tag] = zone
-	for(var/obj/machinery/power/apc/A as anything in SSmachines.machinery)
+	for(var/obj/machinery/power/apc/A in SSmachines.machinery)
 		var/datum/facility_power_zone/Z = get_zone_for_apc(A)
 		if(Z)
 			Z.zone_apcs += A
 	flags &= ~SS_NO_FIRE
 
 /datum/controller/subsystem/facility_power/proc/get_zone_for_apc(obj/machinery/power/apc/apc)
-	if(!apc || !apc.area)
+	if(!istype(apc))
 		return null
-	return power_zones[scp_zone_of(apc.area)]
+	var/area/A = get_area(apc)
+	if(!A)
+		return null
+	return power_zones[scp_zone_of(A)]
 
 /datum/controller/subsystem/facility_power/proc/check_zone_status(zone_tag)
 	var/datum/facility_power_zone/zone = power_zones[zone_tag]

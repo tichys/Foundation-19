@@ -123,6 +123,7 @@ SUBSYSTEM_DEF(jobs)
 	unassigned_roundstart = list()
 
 /datum/controller/subsystem/jobs/proc/get_by_title(rank)
+	RETURN_TYPE(/datum/job)
 	return titles_to_datums[rank]
 
 /datum/controller/subsystem/jobs/proc/get_by_path(path)
@@ -473,7 +474,7 @@ SUBSYSTEM_DEF(jobs)
 
 	H.job = rank
 
-	if(!joined_late || job.latejoin_at_spawnpoints)
+	if(job && (!joined_late || job.latejoin_at_spawnpoints))
 		var/obj/S = job.get_roundstart_spawnpoint()
 
 		if(istype(S, /obj/effect/landmark/start) && istype(S.loc, /turf))

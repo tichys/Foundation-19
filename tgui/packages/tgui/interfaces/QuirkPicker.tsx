@@ -1,5 +1,5 @@
 import { useBackend, useLocalState } from '../backend';
-import { Box, Button, Input, Section, Stack } from '../components';
+import { Box, Button, Flex, Input, Section } from '../components';
 import { Window } from '../layouts';
 
 type Quirk = {
@@ -8,6 +8,7 @@ type Quirk = {
   genre: number;
   points: number;
   selected: boolean;
+  incompatible?: boolean;
 };
 
 type QuirkPickerData = {
@@ -18,28 +19,51 @@ type QuirkPickerData = {
   remaining: number;
 };
 
-const QuirkRow = (props: { quirk: Quirk; onToggle: () => void }) => {
-  const { quirk, onToggle } = props;
+const QuirkSection = (props: { title: string; list: Quirk[]; act: Function }) => {
+  const { title, list, act } = props;
   return (
-    <Button
-      fluid
-      selected={quirk.selected}
-      onClick={onToggle}
-      style={{
-        textAlign: 'left',
-        height: 'auto',
-        padding: '4px 6px',
-        marginBottom: '3px',
-        whiteSpace: 'normal',
-      }}>
-      <Box bold>
-        {quirk.name}{' '}
-        <Box inline color={quirk.points < 0 ? '#e06' : '#6d6'}>
-          ({quirk.points > 0 ? `+${quirk.points}` : quirk.points})
-        </Box>
-      </Box>
-      <Box style={{ fontSize: '10px', opacity: 0.7 }}>{quirk.desc}</Box>
-    </Button>
+    <Section title={`${title} — ${list.length}`}>
+      {list.length === 0 ? (
+        <Box color="average">None</Box>
+      ) : (
+        list.map((q) => {
+          const blocked = !!q.incompatible && !q.selected;
+          return (
+            <Box
+              key={q.name}
+              mb={0.5}
+              p={0.5}
+              style={{ border: '1px solid rgba(255,255,255,0.12)' }}>
+              <Flex align="flex-start">
+                <Flex.Item>
+                  <Button
+                    icon={q.selected ? 'check-square-o' : 'square-o'}
+                    selected={!!q.selected}
+                    color={blocked ? 'bad' : undefined}
+                    disabled={blocked}
+                    onClick={() => act('toggle', { quirk: q.name })}
+                  />
+                </Flex.Item>
+                <Flex.Item grow ml={1}>
+                  <Box bold>
+                    {q.name}{' '}
+                    <Box inline color={q.points < 0 ? '#e06' : '#6d6'}>
+                      ({q.points > 0 ? `+${q.points}` : q.points})
+                    </Box>
+                  </Box>
+                  <Box style={{ fontSize: '11px', opacity: 0.7 }}>{q.desc}</Box>
+                  {blocked && (
+                    <Box color="bad" style={{ fontSize: '10px' }}>
+                      Incompatible with a selected trait
+                    </Box>
+                  )}
+                </Flex.Item>
+              </Flex>
+            </Box>
+          );
+        })
+      )}
+    </Section>
   );
 };
 
@@ -48,76 +72,52 @@ export const QuirkPicker = (props, context) => {
   const { quirks = [], spent = 0, granted = 0, available = 0, remaining = 0 } = data;
   const [search, setSearch] = useLocalState<string>(context, 'quirk_picker_search', '');
 
-  const filtered = quirks.filter((q) =>
-    q.name.toLowerCase().includes(search.toLowerCase()),
-  );
+  const filtered = quirks
+    .filter((q) => q.name.toLowerCase().includes(search.toLowerCase()))
+    .sort((a, b) => a.name.localeCompare(b.name));
   const boons = filtered.filter((q) => q.genre > 0);
   const banes = filtered.filter((q) => q.genre < 0);
   const neutrals = filtered.filter((q) => q.genre === 0);
-
-  const toggle = (name: string) => act('toggle', { quirk: name });
 
   return (
     <Window width={800} height={640} title="Traits & Banes">
       <Window.Content scrollable>
         <Section>
-          <Stack align="center">
-            <Stack.Item grow>
+          <Flex align="center">
+            <Flex.Item grow>
               <Input
                 fluid
                 placeholder="Search traits..."
                 value={search}
                 onInput={(e, value) => setSearch(value || '')}
               />
-            </Stack.Item>
-            <Stack.Item>
+            </Flex.Item>
+            <Flex.Item ml={1}>
               <Button color="bad" onClick={() => act('clear')}>
                 Clear All
               </Button>
-            </Stack.Item>
-            <Stack.Item>
+            </Flex.Item>
+            <Flex.Item ml={1}>
               <Button color="good" onClick={() => act('close')}>
                 Done
               </Button>
-            </Stack.Item>
-          </Stack>
+            </Flex.Item>
+          </Flex>
           <Box mt={1}>
             Trait points: <b>{remaining}</b> remaining &nbsp;|&nbsp; spent {spent} / available{' '}
             {available} (granted {granted})
           </Box>
         </Section>
-
-        <Stack>
-          <Stack.Item grow>
-            <Section title={`Boons (cost) — ${boons.length}`} fill>
-              {boons.length === 0 ? (
-                <Box color="average">None</Box>
-              ) : (
-                boons.map((q) => (
-                  <QuirkRow key={q.name} quirk={q} onToggle={() => toggle(q.name)} />
-                ))
-              )}
-            </Section>
-          </Stack.Item>
-          <Stack.Item grow>
-            <Section title={`Banes (grant) — ${banes.length}`} fill>
-              {banes.length === 0 ? (
-                <Box color="average">None</Box>
-              ) : (
-                banes.map((q) => (
-                  <QuirkRow key={q.name} quirk={q} onToggle={() => toggle(q.name)} />
-                ))
-              )}
-            </Section>
-          </Stack.Item>
-        </Stack>
-
+        <Flex align="flex-start">
+          <Flex.Item grow mr={1}>
+            <QuirkSection title="Boons (cost)" list={boons} act={act} />
+          </Flex.Item>
+          <Flex.Item grow>
+            <QuirkSection title="Banes (grant)" list={banes} act={act} />
+          </Flex.Item>
+        </Flex>
         {neutrals.length > 0 && (
-          <Section title={`Neutral — ${neutrals.length}`} fill>
-            {neutrals.map((q) => (
-              <QuirkRow key={q.name} quirk={q} onToggle={() => toggle(q.name)} />
-            ))}
-          </Section>
+          <QuirkSection title="Neutral" list={neutrals} act={act} />
         )}
       </Window.Content>
     </Window>

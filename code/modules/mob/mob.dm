@@ -524,7 +524,7 @@
 /// Adds this list to the output to the stat browser
 /mob/proc/get_status_tab_items()
 	. = list()
-	if(client.is_stealthed())
+	if(client && client.is_stealthed())
 		. += "Stealth: Engaged [client.holder.stealthy_ == 2 ? "(Auto)" : "(Manual)"]"
 
 /mob/verb/cancel_camera()

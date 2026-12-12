@@ -325,6 +325,8 @@ SUBSYSTEM_DEF(rehabilitation)
 		var/mob/living/carbon/human/H = C.mob
 		if(istype(H) && H.mind && H.mind.assigned_role == "Class D")
 			var/list/rehab_data = manager.initialize_player(H)
+			if(!islist(rehab_data))
+				continue
 			rehab_data["days_served"] += 0.001
 
 // === Integration hooks for other systems ===

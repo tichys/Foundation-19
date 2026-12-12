@@ -31,7 +31,7 @@
 	name = "Cosmozoan Protein"
 	taste_description = "cold, bitter slime"
 
-/datum/reagent/nutriment/protein/seafood/cosmozoan/affect_ingest(var/mob/living/carbon/M, var/alien, var/removed, var/datum/reagents/holder)
+/datum/reagent/nutriment/protein/seafood/cosmozoan/affect_ingest(mob/living/carbon/M, alien, removed, datum/reagents/holder)
 	M.add_chemical_effect(CE_PAINKILLER, 10)
 /datum/reagent/nutriment/protein/seafood/mollusc
 	name = "Mollusc Protein"

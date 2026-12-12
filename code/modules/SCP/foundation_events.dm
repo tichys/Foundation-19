@@ -42,6 +42,8 @@ SUBSYSTEM_DEF(foundation_events)
 		new /datum/foundation_event/equipment_malfunction(),
 		new /datum/foundation_event/recontainment_opportunity(),
 		new /datum/foundation_event/interdepartmental_meeting(),
+		new /datum/foundation_event/goi_sabotage(),
+		new /datum/foundation_event/goi_incursion(),
 	)
 
 /datum/controller/subsystem/foundation_events/proc/generate_schedule()
@@ -322,6 +324,34 @@ SUBSYSTEM_DEF(foundation_events)
 	if(SSdepartment_reputation)
 		for(var/dep in list("Science", "Security", "Medical", "Engineering", "Command"))
 			SSdepartment_reputation.adjust_reputation(dep, 3, "interdepartmental_meeting")
+
+/datum/foundation_event/goi_sabotage
+	name = "Group of Interest Interference"
+	description = "An external Group of Interest sabotages site containment systems."
+	duration = 8 MINUTES
+
+/datum/foundation_event/goi_sabotage/on_start()
+	var/group = GLOB.goi_manager.pick_hostile_group()
+	if(!group)
+		return
+	priority_announcement.Announce("Security has detected external interference with containment systems. Unauthorized personnel may be operating on site.", "Perimeter Alert", 'sounds/effects/siren.ogg')
+	if(SScontainment_integrity)
+		SScontainment_integrity.damage_random_scp(25)
+	if(SSfacility_morale)
+		SSfacility_morale.add_morale_modifier("goi_sabotage", -6, "all", 5 MINUTES, 0)
+	GLOB.goi_manager.adjust_relation(group, -5)
+
+/datum/foundation_event/goi_incursion
+	name = "Group of Interest Incursion"
+	description = "A hostile Group of Interest moves against the site."
+	duration = 5 MINUTES
+
+/datum/foundation_event/goi_incursion/on_start()
+	var/group = GLOB.goi_manager.pick_hostile_group()
+	if(!goi_dispatch_squad(group, "foundation event"))
+		return
+	if(group)
+		GLOB.goi_manager.adjust_relation(group, -3)
 
 /client/proc/force_foundation_event()
 	set name = "Force Foundation Event"

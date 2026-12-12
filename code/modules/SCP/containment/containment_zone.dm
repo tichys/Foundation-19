@@ -63,7 +63,7 @@ GLOBAL_LIST_EMPTY(containment_zones)
 	// The airlock/light set changes slowly, so rebuild it on a slow timer and
 	// iterate the cached lists instead of scanning the area's full contents
 	// (thousands of atoms incl. decals) every 5 seconds.
-	if(!cached_airlocks || (world.time - structure_cache_time) >= 30 SECONDS)
+	if(!cached_airlocks || (world.time - structure_cache_time) >= 60 SECONDS)
 		rebuild_structure_cache()
 
 	var/new_integrity = 100
@@ -91,8 +91,7 @@ GLOBAL_LIST_EMPTY(containment_zones)
 	structure_cache_time = world.time
 	if(!zone_area)
 		return
-	// Single pass over the area contents instead of one scan per type.
-	for(var/atom/A in zone_area)
+	for(var/obj/A in zone_area)
 		if(istype(A, /obj/machinery/door/airlock))
 			cached_airlocks += A
 		else if(istype(A, /obj/machinery/light))
@@ -131,7 +130,7 @@ GLOBAL_LIST_EMPTY(containment_zones)
 	var/check_path = "[A.type]"
 	return copytext(check_path, 1, length(zone_path) + 1) == zone_path && \
 		(length(check_path) > length(zone_path)) && \
-		copytext(check_path, length(zone_path) + 1, length(zone_path) + 2) == "/"
+		(copytext(check_path, length(zone_path) + 1, length(zone_path) + 2) in list("/", "_"))
 
 /datum/containment_zone/proc/get_data()
 	return list(

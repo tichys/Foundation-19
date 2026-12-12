@@ -62,6 +62,8 @@
 	return ..()
 
 /datum/build_mode/atmosphere/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
 	var/list/atmospheres = list()
 
 	switch (mode)

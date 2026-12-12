@@ -1,4 +1,4 @@
-// Site-wide SCP research web — replaces the old 5-tier tech tree.
+// Site-wide SCP research web - replaces the old 5-tier tech tree.
 //
 // The web is a directed graph of three node types:
 //  - CAPABILITY: bought with the site research pool; grants mechanical
@@ -7,12 +7,12 @@
 //  - INSIGHT: gated on a discovery TRIGGER (an event that must have
 //    happened at least once this site's lifetime), then bought with
 //    points like any node. Insights persist across rounds and never decay.
-//  - COUNTERMEASURE: tied to a specific SCP's research level — buying
+//  - COUNTERMEASURE: tied to a specific SCP's research level - buying
 //    requires both the pool cost and that SCP's research tier.
 //
 // Prerequisites are a list of AND-branches: list(list("a","b"), list("c"))
 // means (A AND B) OR (C). A node is unlockable when any branch is fully
-// satisfied. This is what makes the web a web — multiple routes to the
+// satisfied. This is what makes the web a web - multiple routes to the
 // same destination survive a bad round.
 //
 // Layout: tier is gone. Depth is computed from the prerequisite graph and
@@ -136,7 +136,7 @@
 	// node_type omitted = capability; bonus = list("research"=x, "sanity"=x, "floor"=x, "catalog"=list(type=name))
 	// extra = list("cm_scp"="513", "cm_tier"=3, "insight_hint"="...", "insight_trigger"="...")
 	var/list/tech_defs = list(
-		// ---------------- ANALYTICAL — the engine branch ----------------
+		// ---------------- ANALYTICAL - the engine branch ----------------
 		list("observational_basics", "Observational Basics", "Standard anomaly observation methodology. The foundation of all research.", TECH_CATEGORY_ANALYTICAL, 50, null, null, list("research" = 0.05)),
 		list("field_methodology", "Field Methodology", "Structured in-field data collection procedures.", TECH_CATEGORY_ANALYTICAL, 150, list(list("observational_basics")), null, list("research" = 0.10)),
 		list("pattern_recognition", "Anomaly Pattern Recognition", "Predictive modeling for SCP behavior.", TECH_CATEGORY_ANALYTICAL, 400, list(list("field_methodology")), null, list("research" = 0.15)),
@@ -172,7 +172,7 @@
 		list("amnestics_production", "Amnestics Production", "On-site amnestics manufacturing capability.", TECH_CATEGORY_MEDICAL, 500, list(list("anomalous_surgery", "cognitive_shielding")), null, list("catalog" = list(/obj/item/reagent_containers/pill/methylphenidate = "Class-A Amnestic Regimen"))),
 		list("anomalous_cure_synthesis", "Anomalous Cure Synthesis", "Targeted countermeasure development for anomalous pathogens.", TECH_CATEGORY_MEDICAL, 600, list(list("anomalous_virology", "anomalous_surgery")), null, list("catalog" = list(/obj/item/reagent_containers/glass/bottle/antitoxin = "Anomalous Exposure Cure Batch"))),
 		list("bioweapon_countermeasures", "Anomalous Bioweapon Countermeasures", "Large-scale countermeasures for weaponized anomalous pathogens.", TECH_CATEGORY_MEDICAL, 1500, list(list("bsl4_containment", "anomalous_cure_synthesis")), null, list("catalog" = list(/obj/item/storage/box/masks = "Early-Response Respirator Kit"))),
-		list("insight_resurrection_pathology", "Resurrection Pathology", "The 'Cure' transforms tissue — and transformation can be interrupted.", TECH_CATEGORY_MEDICAL, 700, list(list("anomalous_virology")), TECH_TYPE_INSIGHT, list("catalog" = list(/obj/item/reagent_containers/glass/bottle/antitoxin = "049 Cure Antidote (Prototype)")), list("insight_trigger" = "resurrection_pathology", "insight_hint" = "Witness SCP-049's cure process run to completion on a body.")),
+		list("insight_resurrection_pathology", "Resurrection Pathology", "The 'Cure' transforms tissue - and transformation can be interrupted.", TECH_CATEGORY_MEDICAL, 700, list(list("anomalous_virology")), TECH_TYPE_INSIGHT, list("catalog" = list(/obj/item/reagent_containers/glass/bottle/antitoxin = "049 Cure Antidote (Prototype)")), list("insight_trigger" = "resurrection_pathology", "insight_hint" = "Witness SCP-049's cure process run to completion on a body.")),
 		list("xk_biodefense", "XK-Class Biodefense Protocol", "Ultimate biodefense against existential anomalous pathogen threats.", TECH_CATEGORY_MEDICAL, 5000, list(list("bioweapon_countermeasures", "apollyon_theory")), null, list("sanity" = 0.05, "catalog" = list(/obj/item/storage/box/autoinjectors = "XK-Class Exposure Response Kit"))),
 		list("insight_939_vocal_cords", "939 Vocal Anatomy", "Learned vocalizations imply a structural basis for mimicry.", TECH_CATEGORY_MEDICAL, 400, list(list("pathogen_identification")), TECH_TYPE_INSIGHT, null, list("insight_trigger" = "n939_vocal_cords", "insight_hint" = "SCP-939 must learn three or more distinct voices.")),
 
@@ -180,7 +180,7 @@
 		list("cognitive_shielding", "Cognitive Hazard Shielding", "Basic memetic and cognitive hazard protection.", TECH_CATEGORY_COGNITIVE, 200, list(list("observational_basics")), null, list("sanity" = 0.10)),
 		list("memetic_countermeasures", "Memetic Countermeasures", "Advanced counter-memetic equipment.", TECH_CATEGORY_COGNITIVE, 500, list(list("cognitive_shielding")), null, list("sanity" = 0.10)),
 		list("telekill_alloy", "Telekill Alloy Research", "Psychic shielding alloy development.", TECH_CATEGORY_COGNITIVE, 1500, list(list("memetic_countermeasures")), null, list("sanity" = 0.05)),
-		list("insight_cognitohazard_inoculation", "Cognitohazard Inoculation", "Survived full cognitohazard-induced insanity — immunity data recovered.", TECH_CATEGORY_COGNITIVE, 600, list(list("cognitive_shielding")), TECH_TYPE_INSIGHT, list("sanity" = 0.05), list("insight_trigger" = "cognitohazard_inoculation", "insight_hint" = "A staff member must reach full insanity and then recover.")),
+		list("insight_cognitohazard_inoculation", "Cognitohazard Inoculation", "Survived full cognitohazard-induced insanity - immunity data recovered.", TECH_CATEGORY_COGNITIVE, 600, list(list("cognitive_shielding")), TECH_TYPE_INSIGHT, list("sanity" = 0.05), list("insight_trigger" = "cognitohazard_inoculation", "insight_hint" = "A staff member must reach full insanity and then recover.")),
 		list("mnemonics_training", "Mnemonics Training", "Memory-anchoring techniques resist amnestic fog.", TECH_CATEGORY_COGNITIVE, 400, list(list("cognitive_shielding")), null, null),
 		list("insight_013_neural_mapping", "013 Neural Mapping", "Repeated nebulizer use yields a neural pathway atlas.", TECH_CATEGORY_COGNITIVE, 500, list(list("mnemonics_training")), TECH_TYPE_INSIGHT, null, list("insight_trigger" = "o013_neural_mapping", "insight_hint" = "Use the Amnestic Nebulizer on three or more subjects.")),
 		list("dream_analysis", "Dream Analysis", "Structured rest protocols in secure zones aid recovery.", TECH_CATEGORY_COGNITIVE, 900, list(list("cognitive_shielding")), null, null),
@@ -282,7 +282,7 @@
 	return TRUE
 
 /// Insight discovery: marks the trigger as fired. The insight NODE still
-/// costs points — discovery only makes it purchasable. Persisted forever.
+/// costs points - discovery only makes it purchasable. Persisted forever.
 /datum/scp_tech_tree/proc/mark_insight_discovered(trigger_id, discoverer_ckey)
 	discovered_insights[trigger_id] = discoverer_ckey
 	var/target_node_id = insight_trigger_to_node(trigger_id)

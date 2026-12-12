@@ -125,7 +125,7 @@
 		var/threat_score = calculate_threat_score(H)
 		if(threat_score > 0)
 			threat_priorities[H] = threat_score
-	threat_priorities = sort_list(threat_priorities, /proc/cmp_numeric_dsc)
+	threat_priorities = sort_list(threat_priorities, GLOBAL_PROC_REF(cmp_numeric_dsc))
 
 /datum/scp682_threat_system/proc/calculate_threat_score(mob/living/carbon/human/target)
 	var/score = 0

@@ -142,7 +142,7 @@
 	)
 	result = /obj/item/reagent_containers/food/snacks/fortunecookie
 
-/datum/cooking_recipe/fortunecookie/make_food(var/obj/container as obj)
+/datum/cooking_recipe/fortunecookie/make_food(obj/container as obj)
 
 	var/obj/item/paper/paper
 
@@ -165,10 +165,7 @@
 	//Restore items list, so that making fortune cookies once doesnt break the oven
 	items = L
 
-
-		return
-
-/datum/cooking_recipe/fortunecookie/check_items(var/obj/container as obj)
+/datum/cooking_recipe/fortunecookie/check_items(obj/container as obj)
 	. = ..()
 	if (. != COOK_CHECK_FAIL)
 		var/obj/item/paper/paper = locate() in container

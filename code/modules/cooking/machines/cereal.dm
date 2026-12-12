@@ -10,7 +10,7 @@
 		"Cereal" = /obj/item/reagent_containers/food/snacks/variable/cereal
 	)
 
-/obj/machinery/appliance/mixer/cereal/combination_cook(var/datum/cooking_item/CI)
+/obj/machinery/appliance/mixer/cereal/combination_cook(datum/cooking_item/CI)
 
 	var/list/images = list()
 	var/num = 0

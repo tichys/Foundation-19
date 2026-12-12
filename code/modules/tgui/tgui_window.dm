@@ -111,7 +111,7 @@
 		asset.send(client)
 	if(length(inline_assets_str))
 		inline_assets_str = "<script>\n" + inline_assets_str + "</script>\n"
-	// NOTE: no trailing newline in the pattern — CRLF line endings in the
+	// NOTE: no trailing newline in the pattern - CRLF line endings in the
 	// compiled-in tgui.html would otherwise silently skip asset injection,
 	// leaving every window an empty black page.
 	html = replacetextEx(html, "<!-- tgui:assets -->", inline_assets_str)

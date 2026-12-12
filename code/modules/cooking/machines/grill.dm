@@ -38,10 +38,10 @@
 /obj/machinery/appliance/cooker/grill/get_efficiency()
 	return (temperature / optimal_temp) * 100
 
-/obj/machinery/appliance/cooker/grill/activation_message(var/mob/user)
+/obj/machinery/appliance/cooker/grill/activation_message(mob/user)
 	user.visible_message("<b>[user]</b> [stat ? "turns off" : "fires up"] \the [src].", "You [stat ? "turn off" : "fire up"] \the [src].")
 
-/obj/machinery/appliance/cooker/grill/has_space(var/obj/item/I)
+/obj/machinery/appliance/cooker/grill/has_space(obj/item/I)
 	if(istype(I, /obj/item/reagent_containers/cooking_container))
 		if(length(cooking_objs) < max_contents)
 			return TRUE

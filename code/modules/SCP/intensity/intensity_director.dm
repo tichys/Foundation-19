@@ -75,6 +75,11 @@ SUBSYSTEM_DEF(intensity_director)
 		if(SSfacility_morale)
 			SSfacility_morale.add_morale_modifier("casualty_[world.time]", -3 * new_deaths, "all", 8 MINUTES, 0)
 	last_dead_players = dead_players
+	if(dead_players > last_dead_players)
+		var/new_deaths = dead_players - last_dead_players
+		if(SSfacility_morale)
+			SSfacility_morale.add_morale_modifier("casualty_[world.time]", -3 * new_deaths, "all", 8 MINUTES, 0)
+	last_dead_players = dead_players
 	casualty_contribution = min(dead_players * 4, 20)
 
 	security_contribution = 0
@@ -203,6 +208,12 @@ SUBSYSTEM_DEF(intensity_director)
 			desg = pick_random_contained_scp()
 			if(desg)
 				minor_announcement.Announce("Behavioral sensors report elevated activity from SCP-[desg]. Monitoring escalated.", "Research Advisory")
+
+/datum/controller/subsystem/intensity_director/proc/trigger_escalation_event()
+	var/list/options = list("power_fluctuation", "stress_escalation", "single_breach", "anomaly")
+	var/choice = pick(options)
+	var/desg
+	switch(choice)
 		if("power_fluctuation")
 			priority_announcement.Announce("Power grid instability in containment sectors. Backup generators priming.", "Engineering")
 			flick_lights_random_zone()
@@ -216,10 +227,17 @@ SUBSYSTEM_DEF(intensity_director)
 				priority_announcement.Announce("WARNING: SCP-[desg] containment integrity compromised. Security to containment wing immediately.", "Containment Command")
 		if("anomaly")
 			spawn_random_anomaly()
+
+/datum/controller/subsystem/intensity_director/proc/trigger_crisis_event()
+	var/list/options = list("multi_warning", "lockdown_drill", "anomaly")
+	var/choice = pick(options)
+	switch(choice)
 		if("multi_warning")
 			priority_announcement.Announce("MULTIPLE containment integrity warnings active. Full security response authorized.", "Containment Command")
 		if("lockdown_drill")
 			priority_announcement.Announce("Site lockdown drill initiated. All personnel to emergency stations.", "Site Director")
+		if("anomaly")
+			spawn_random_anomaly()
 
 /datum/controller/subsystem/intensity_director/proc/spawn_random_anomaly()
 	var/list/candidates = list()

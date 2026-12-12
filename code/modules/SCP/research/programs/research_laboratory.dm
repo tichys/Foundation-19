@@ -273,7 +273,7 @@
 				if(GLOB.scp_research_director.invite_member(team, invited, user))
 					to_chat(user, SPAN_NOTICE("[invited] added to [team.name]."))
 				else
-					to_chat(user, SPAN_WARNING("Could not add [invited] — already a member or invalid ckey."))
+					to_chat(user, SPAN_WARNING("Could not add [invited] - already a member or invalid ckey."))
 				return TRUE
 			return TRUE
 		if("PRG_kick_member")

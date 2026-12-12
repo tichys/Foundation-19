@@ -32,11 +32,17 @@
 		. += SB.buffs[skill_path]
 
 /datum/skillset/proc/obtain_from_mob(mob/mob)
-	if(!istype(mob) || !skills_transferable || !mob.skillset?.skills_transferable)
+	if(!istype(mob) || !skills_transferable || !mob.skillset?.skills_transferable || mob.skillset == src)
 		return
 	skill_list = mob.skillset.skill_list
 	default_value = mob.skillset.default_value
-	skill_buffs = mob.skillset.skill_buffs
+	// buffs already on this body are kept; i.e; quirks are added before the mind moves in from the lobby~
+	// the old body's buffs move over instead of sharing one list; deleting the old body would delete them too~
+	for(var/datum/skill_buff/SB in mob.skillset.skill_buffs)
+		SB.skillset = src
+		LAZYADD(skill_buffs, SB)
+	mob.skillset.skill_buffs = null
+	tailor_buffs()
 	nm_type = mob.skillset.nm_type
 	QDEL_NULL(NM) //Clean all nano_modules for simplicity.
 	QDEL_NULL(mob.skillset.NM)
@@ -73,6 +79,7 @@
 	for(var/decl/hierarchy/skill/S in GLOB.skills)
 		var/min = job ? given_client.prefs.get_min_skill(job, S) : SKILL_MIN
 		skill_list[S.type] = min + (allocation[S] || 0)
+	tailor_buffs()
 	on_levels_change()
 
 /datum/skillset/proc/obtain_from_job(datum/job/job)
@@ -83,7 +90,18 @@
 
 	for(var/decl/hierarchy/skill/S in GLOB.skills)
 		skill_list[S.type] = job.get_min_skill(S)
+	tailor_buffs()
 	on_levels_change()
+
+/// clamps every buff again against the skill values now in skill_list; call it after skill_list is replaced~
+/// i.e; quirk buffs are added before the job loads the character's skills; without this a skill at SKILL_MAX could read one higher~
+/datum/skillset/proc/tailor_buffs()
+	if(!owner)
+		return
+	for(var/datum/skill_buff/SB in skill_buffs)
+		SB.buffs = list() // cleared first; each buff is then measured in order as if it was just applied~
+	for(var/datum/skill_buff/SB in skill_buffs)
+		SB.tailor_buff(owner)
 
 //Skill-related mob helper procs
 

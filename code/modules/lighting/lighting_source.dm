@@ -81,7 +81,7 @@
 	destroyed = TRUE
 	// If we were queued for an update, drop that reference now: otherwise the
 	// lighting subsystem queue pins this datum (and its source atom) through
-	// the GC pass, which shows up as "/datum/light_source unable to be GC'd".
+	// the GC pass, showing up as a /datum/light_source that can't be GC'd.
 	// This matters most for the high-volume transient lights (hitscan glow).
 	if(needs_update)
 		SSlighting.light_queue -= src

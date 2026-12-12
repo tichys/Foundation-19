@@ -147,9 +147,16 @@ Contains helper procs for airflow, handled in /connection_group.
 	. = ..()
 
 /zone/proc/movables()
+	if(SSair.zone_movables_cache)
+		var/list/cached = SSair.zone_movables_cache[src]
+		if(cached)
+			return cached
 	. = list()
 	for(var/turf/T in contents)
 		for(var/atom/movable/A in T)
 			if(!A.simulated || A.anchored || istype(A, /obj/effect) || isobserver(A))
 				continue
 			. += A
+	if(SSair.zone_movables_cache)
+		SSair.zone_movables_cache[src] = .
+	return .

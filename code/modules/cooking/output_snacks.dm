@@ -57,7 +57,7 @@
 		scale = min_scale
 	w_class = round(initial(w_class) * scale)
 
-/obj/item/reagent_containers/food/snacks/variable/update_icon(var/overwrite = FALSE)
+/obj/item/reagent_containers/food/snacks/variable/update_icon(overwrite = FALSE)
 	if (!scale || overwrite)
 		update_scale()
 

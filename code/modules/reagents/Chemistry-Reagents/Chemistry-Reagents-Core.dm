@@ -192,7 +192,7 @@
 	if(volume >= 2)
 		// Splash fractions from spray particles are small (a 40u particle
 		// lands ~8u per step), so the gate is low and strength scales up.
-		// Wetting is deliberately allowed in hot rooms — water pooling is
+		// Wetting is deliberately allowed in hot rooms - water pooling is
 		// SCP-457 counterplay, flash-boil flavor is kept above T100C only.
 		var/duration = min(30 SECONDS, volume * 3 SECONDS)
 		if(volume >= 6)
@@ -281,7 +281,7 @@
 		// the fire tiers and start guttering his health.
 		var/mob/living/simple_animal/hostile/scp457/S = L
 		S.ConsumeHeat(amount * 1)
-		L.visible_message(SPAN_DANGER("The [L]'s flame sizzles violently under the water!"), SPAN_DANGER("The water is agony — your flames are being torn away!"))
+		L.visible_message(SPAN_DANGER("The [L]'s flame sizzles violently under the water!"), SPAN_DANGER("The water is agony - your flames are being torn away!"))
 		remove_self(amount)
 		return
 

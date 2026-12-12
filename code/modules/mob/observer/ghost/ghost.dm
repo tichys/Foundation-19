@@ -596,7 +596,11 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 // Become an SCP lives in scp_select_menu.dm (tgui menu with lock reasons).
 
 /mob/observer/ghost/proc/canBecomeSCP(atom/PossibleSCP)
+	if(!PossibleSCP)
+		return FALSE
 	var/datum/scp/PSCP = PossibleSCP.SCP
+	if(!PSCP)
+		return FALSE
 	// Admin override: admins (R_ADMIN+) skip timers, player counts and
 	// whitelists when possessing an SCP. Hard state (occupied/deceased,
 	// playbans) still applies so they can't double-possess or ban-evade.

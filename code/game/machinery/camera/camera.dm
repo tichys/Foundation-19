@@ -92,18 +92,20 @@
 		ASSERT(src.network.len > 0)
 	..()
 
+var/global/list/camera_ctag_usage = list()
+
 /obj/machinery/camera/Initialize()
 	. = ..()
 	if(!c_tag)
-		number = 1
 		var/area/A = get_area(src)
 		if(A)
-			for(var/obj/machinery/camera/C in A)
-				if(C == src) continue
-				if(C.number)
-					number = max(number, C.number+1)
-			c_tag = "[A.name][number == 1 ? "" : " #[number]"]"
-		invalidateCameraCache()
+			c_tag = A.name
+	if(c_tag)
+		var/seen = camera_ctag_usage[c_tag]
+		camera_ctag_usage[c_tag] = seen + 1
+		if(seen)
+			c_tag = "[c_tag] #[seen + 1]"
+	invalidateCameraCache()
 
 
 /obj/machinery/camera/Destroy()

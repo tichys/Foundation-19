@@ -138,6 +138,7 @@
 /atom/movable/screen/text/screen_text/picture/hardsuit_visor
 	play_delay = 0.4
 	style_open = "<span class='maptext' style='font-size:24pt;text-align:center' valign='top'>"
+	style_close = "</span>"
 	image_state = "exclamation"
 
 /atom/movable/screen/text/screen_text/admin_announce

@@ -55,7 +55,7 @@
 	items = list(/obj/item/reagent_containers/food/snacks/meatball)
 	result = /obj/item/reagent_containers/food/snacks/salad/validsalad
 
-/datum/cooking_recipe/validsalad/make_food(var/obj/container as obj)
+/datum/cooking_recipe/validsalad/make_food(obj/container as obj)
 	. = ..(container)
 
 /datum/cooking_recipe/potato_salad //ported from tg

@@ -424,6 +424,7 @@
 	var/obj/item/projectile/P = projectile
 	if(!istype(P))
 		return //default behaviour only applies to true projectiles
+	P.point_blank = TRUE
 
 	//default point blank multiplier
 	var/max_mult = 1

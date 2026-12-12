@@ -148,6 +148,7 @@ SUBSYSTEM_DEF(scp610)
 /datum/scp610_biomass_source/proc/on_biomass_depletion()
 	if(master)
 		master.remove_biomass_source(src)
+	qdel(src)
 
 /datum/scp610_biomass_source/Destroy()
 	if(master)
@@ -339,16 +340,16 @@ SUBSYSTEM_DEF(scp610)
 			set_light(0)
 		if(SCP610_CORE_DORMANT)
 			icon_state = "static"
-			set_light(2, 1, 1, 2, COLOR_RED)
+			set_light(0.5, 1, 2, 2, COLOR_RED)
 		if(SCP610_CORE_ACTIVE)
 			icon_state = "pulsing"
-			set_light(4, 2, 2, 2, COLOR_RED)
+			set_light(0.7, 2, 4, 2, COLOR_RED)
 		if(SCP610_CORE_EXPANDED)
 			icon_state = "bursting"
-			set_light(6, 3, 3, 2, COLOR_RED)
+			set_light(0.85, 2, 6, 2, COLOR_RED)
 		if(SCP610_CORE_CRITICAL)
 			icon_state = "burst"
-			set_light(8, 4, 4, 2, COLOR_RED)
+			set_light(1, 3, 8, 2, COLOR_RED)
 
 /obj/structure/scp610_core/proc/activate()
 	if(core_state != SCP610_CORE_INACTIVE && core_state != SCP610_CORE_DORMANT)
@@ -469,7 +470,7 @@ SUBSYSTEM_DEF(scp610)
 		return FALSE
 	visible_message(SPAN_DANGER("[src] bursts with infectious spores!"))
 	var/spread_count = 0
-	for(var/turf/T in RANGE_TURFS(4, src))
+	for(var/turf/T in RANGE_TURFS(src, 4))
 		if(T.density)
 			continue
 		var/obj/structure/scp610_creep/existing = locate() in T
@@ -496,7 +497,6 @@ SUBSYSTEM_DEF(scp610)
 
 /obj/structure/scp610_core/proc/remove_biomass_source(datum/scp610_biomass_source/source)
 	biomass_sources -= source
-	qdel(source)
 
 /obj/structure/scp610_core/proc/register_node(datum/scp610_flesh_node/node)
 	nodes += node

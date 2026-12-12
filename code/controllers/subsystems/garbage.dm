@@ -155,6 +155,8 @@ SUBSYSTEM_DEF(garbage)
 
 		count++
 		var/datum/D = L[GC_QUEUE_ITEM_REF]
+		if(isnull(D))
+			continue
 
 		// If that's all we've got, send er off
 		if (refcount(D) == REFS_WE_EXPECT) // So if something else coincidently gets the same ref, it's not deleted by mistake

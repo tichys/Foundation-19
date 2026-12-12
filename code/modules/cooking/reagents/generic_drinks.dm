@@ -15,7 +15,7 @@
 	glass_name = "glass of carrot juice"
 	glass_desc = "It is just like a carrot but without crunching."
 
-/datum/reagent/drink/carrotjuice/affect_ingest(var/mob/living/carbon/M, var/alien, var/removed, var/datum/reagents/holder)
+/datum/reagent/drink/carrotjuice/affect_ingest(mob/living/carbon/M, alien, removed, datum/reagents/holder)
 	..()
 	if(alien == IS_DIONA)
 		return
@@ -34,7 +34,7 @@
 	glass_center_of_mass = "x=16;y=8"
 
 
-/datum/reagent/drink/doctorsdelight/affect_ingest(var/mob/living/carbon/M, var/alien, var/removed, var/datum/reagents/holder)
+/datum/reagent/drink/doctorsdelight/affect_ingest(mob/living/carbon/M, alien, removed, datum/reagents/holder)
 	..()
 	if(alien != IS_DIONA)
 		M.adjustOxyLoss(-4 * removed)
@@ -57,7 +57,7 @@
 	condiment_desc = "Full of vitamins and deliciousness!"
 	condiment_icon_state = "orangejuice"
 
-/datum/reagent/drink/orangejuice/affect_ingest(var/mob/living/carbon/M, var/alien, var/removed, var/datum/reagents/holder)
+/datum/reagent/drink/orangejuice/affect_ingest(mob/living/carbon/M, alien, removed, datum/reagents/holder)
 	..()
 	if(alien == IS_DIONA)
 		return

@@ -163,7 +163,7 @@ SUBSYSTEM_DEF(spatial_grid)
 	remove_from_pre_init_queue(movable_being_deleted, null)
 
 ///creates the spatial grid for a new z level
-/datum/controller/subsystem/spatial_grid/proc/propogate_spatial_grid_to_new_z(datum/controller/subsystem/processing/dcs/fucking_dcs, var/z_level)
+/datum/controller/subsystem/spatial_grid/proc/propogate_spatial_grid_to_new_z(datum/controller/subsystem/processing/dcs/fucking_dcs, z_level)
 	SIGNAL_HANDLER
 
 	var/list/new_cell_grid = list()
@@ -343,9 +343,11 @@ SUBSYSTEM_DEF(spatial_grid)
 
 /// Removes grid membership from the passed in atom, of the passed in type
 /datum/controller/subsystem/spatial_grid/proc/remove_grid_membership(atom/movable/remove_from, turf/target_turf, type)
-	if(!target_turf)
+	if(!remove_from)
 		return
 	if(initialized)
+		if(!target_turf || !remove_from.spatial_grid_key)
+			return
 		remove_single_type(remove_from, target_turf, type)
 	else //SSspatial_grid isnt init'd yet, remove ourselves from the queue
 		remove_from_pre_init_queue(remove_from, type)
@@ -359,8 +361,8 @@ SUBSYSTEM_DEF(spatial_grid)
 	if(!spatial_grid_categories[update.spatial_grid_key])
 		spatial_grid_categories[update.spatial_grid_key] = new_list
 	if(length(new_list))
-		RegisterSignal(update, COMSIG_MOVED, TYPE_PROC_REF(/atom/movable, spatial_grid_moved))
-		RegisterSignal(update, COMSIG_PARENT_QDELETING, TYPE_PROC_REF(/atom/movable, spatial_grid_qdel_cleanup))
+		update.RegisterSignal(update, COMSIG_MOVED, TYPE_PROC_REF(/atom/movable, spatial_grid_moved), override = TRUE)
+		update.RegisterSignal(update, COMSIG_PARENT_QDELETING, TYPE_PROC_REF(/atom/movable, spatial_grid_qdel_cleanup), override = TRUE)
 
 ///find the spatial map cell that target belongs to, then add the target to it, as its type prefers.
 ///make sure to provide the turf new_target is "in"

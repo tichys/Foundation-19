@@ -14,6 +14,7 @@
 	var/lose_text
 	var/medical_record_text
 	var/mob_trait
+	var/list/incompatible_quirks = list()
 
 /datum/quirk/Destroy()
 	if(quirk_holder)
@@ -167,6 +168,8 @@
 /mob/living/proc/transfer_quirk_datums(mob/living/to_mob)
 	var/datum/preferences/to_pass = client || to_mob.client
 	for(var/datum/quirk/quirk as anything in quirks)
+		if((quirk.quirk_flags & QUIRK_HUMAN_ONLY) && !ishuman(to_mob))
+			continue
 		quirk.remove_from_current_holder(quirk_transfer = TRUE)
 		quirk.add_to_holder(to_mob, quirk_transfer = TRUE, client_source = to_pass)
 

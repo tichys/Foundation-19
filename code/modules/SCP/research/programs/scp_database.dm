@@ -97,6 +97,22 @@
 				return
 			R.cancel(usr)
 			return TRUE
+		if("PRG_start_experiment")
+			if(!selected_scp)
+				return
+			if(!program_has_access(usr, 1, ACCESS_SCIENCE_LVL3))
+				to_chat(usr, SPAN_WARNING("Access denied. Level 3 science clearance required to run experiments."))
+				return
+			start_scp_experiment(params["experiment_id"], usr, selected_scp)
+			return TRUE
+		if("PRG_abort_experiment")
+			if(!selected_scp)
+				return
+			if(!program_has_access(usr, 1, ACCESS_SCIENCE_LVL3))
+				to_chat(usr, SPAN_WARNING("Access denied. Level 3 science clearance required."))
+				return
+			abort_scp_experiment(selected_scp, usr)
+			return TRUE
 		if("PRG_clear_selection")
 			selected_scp = null
 			current_tab = "overview"

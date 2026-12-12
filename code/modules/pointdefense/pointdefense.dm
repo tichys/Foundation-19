@@ -41,6 +41,8 @@
 	return TRUE
 
 /obj/machinery/pointdefense_control/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
 
 	if(action == "toggle_active")
 		var/obj/machinery/pointdefense/PD = locate(params["toggle_active"])

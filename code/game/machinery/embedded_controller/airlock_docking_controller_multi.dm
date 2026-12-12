@@ -36,6 +36,8 @@
 	return data
 
 /obj/machinery/embedded_controller/radio/docking_port_multi/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
 	return TRUE
 
 /obj/machinery/embedded_controller/radio/airlock/docking_port_multi

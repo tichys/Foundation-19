@@ -494,6 +494,8 @@ Helpers
 	//Ask the event manager to print round end information
 	SSevent.RoundEnd()
 
+	broadcast_foundation_round_report()
+
 	//Print a list of antagonists to the server log
 	var/list/total_antagonists = list()
 	//Look into all mobs in world, dead or alive

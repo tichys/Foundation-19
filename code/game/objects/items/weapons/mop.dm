@@ -58,11 +58,8 @@
 		user.visible_message(SPAN_WARNING("\The [user] begins to clean \the [T]."))
 
 		if(do_after(user, mopspeed, T, bonus_percentage = 25))
-			if(T)
-				T.clean(src, user) //Make sure the tile is properly cleaned up before getting rid of nasty decals below.
-				var/obj/effect/decal/cleanable/D = locate() in T
-				qdel(D) //If Soap can do it, why can't we do it too!
-			to_chat(user, SPAN_NOTICE("You have finished mopping!"))
+			if(T?.scrub(src, user)) // the do_after above already ran; scrub clears every decal not just one~
+				to_chat(user, SPAN_NOTICE("You have finished mopping!"))
 
 
 /obj/effect/attackby(obj/item/I, mob/user)

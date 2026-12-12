@@ -56,6 +56,8 @@ var/global/list/minor_air_alarms = list()
 	..()
 
 /obj/machinery/computer/atmos_alert/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
 	if(action == "clear_alarm")
 		var/datum/alarm/alarm = locate(params["clear_alarm"]) in GLOB.atmosphere_alarm.alarms
 		if(alarm)

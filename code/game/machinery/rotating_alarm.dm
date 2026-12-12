@@ -2,7 +2,7 @@
 	var/spin_rate = 1 SECOND
 	var/_size = 48
 	var/_factor = 0.5
-	var/_density = 4
+	var/_ray_dens = 4
 	var/_offset = 30
 	var/_color = COLOR_ORANGE
 	plane = EFFECTS_ABOVE_LIGHTING_PLANE
@@ -12,7 +12,7 @@
 
 /obj/spinning_light/Initialize()
 	. = ..()
-	filters = filter(type="rays", size = _size, color = _color, factor = _factor, density = _density, flags = FILTER_OVERLAY, offset = _offset)
+	filters = filter(type="rays", size = _size, color = _color, factor = _factor, density = _ray_dens, flags = FILTER_OVERLAY, offset = _offset)
 
 	alpha = 200
 
@@ -29,7 +29,7 @@
 
 
 /obj/spinning_light/set_color(_color)
-	filters = filter(type="rays", size = _size, color = _color, factor = _factor, density = _density, flags = FILTER_OVERLAY, offset = _offset)
+	filters = filter(type="rays", size = _size, color = _color, factor = _factor, density = _ray_dens, flags = FILTER_OVERLAY, offset = _offset)
 
 
 /obj/machinery/rotating_alarm
@@ -85,18 +85,18 @@
 
 
 /obj/machinery/rotating_alarm/proc/update_direction_offsets(ndir)
-    pixel_x = 0
-    pixel_y = 0
+	pixel_x = 0
+	pixel_y = 0
 
-    switch(ndir)
-        if(NORTH)
-            pixel_y = -13
-        if(SOUTH)
-            pixel_y = 28
-        if(WEST)
-            pixel_x = 20
-        if(EAST)
-            pixel_x = -20
+	switch(ndir)
+		if(NORTH)
+			pixel_y = -13
+		if(SOUTH)
+			pixel_y = 28
+		if(WEST)
+			pixel_x = 20
+		if(EAST)
+			pixel_x = -20
 
 
 /obj/machinery/rotating_alarm/set_color(new_color)

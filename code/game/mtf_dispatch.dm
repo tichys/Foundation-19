@@ -53,7 +53,7 @@ GLOBAL_LIST_INIT(mtf_task_forces, list(
 // Epsilon-11 specialization loadouts (same unit, different kits).
 /datum/mtf_task_force/epsilon_11_assault
 	name = "Epsilon-11 \"Nine-Tailed Fox\" (Breacher Kit)"
-	description = "Epsilon-11 with breacher/medic/pointman kits — heavy entry package for fortified anomalies."
+	description = "Epsilon-11 with breacher/medic/pointman kits - heavy entry package for fortified anomalies."
 	outfit_type = /decl/hierarchy/outfit/mtf/epsilon_11/breacher
 	leader_outfit_type = /decl/hierarchy/outfit/mtf/epsilon_11/leader
 	role_text = "MTF Epsilon-11 Breacher"
@@ -63,12 +63,12 @@ GLOBAL_LIST_INIT(mtf_task_forces, list(
 
 /datum/mtf_task_force/eta_10
 	name = "Eta-10 \"See No Evil\""
-	description = "Non-standard anomaly specialists. Optics and C4 — suited to cognitohazard and stealth work."
+	description = "Non-standard anomaly specialists. Optics and C4 - suited to cognitohazard and stealth work."
 	outfit_type = /decl/hierarchy/outfit/mtf/eta_10
 	role_text = "MTF Eta-10 Operative"
 	role_text_leader = "MTF Eta-10 Commander"
 	announce_text = "Mobile Task Force Eta-10 \"See No Evil\""
-	welcome_text = "You are an operative of MTF Eta-10. What you cannot see cannot hurt you — what you hear is already close."
+	welcome_text = "You are an operative of MTF Eta-10. What you cannot see cannot hurt you - what you hear is already close."
 
 /datum/mtf_task_force/beta_7
 	name = "Beta-7 \"Maz Hatters\""
@@ -81,7 +81,7 @@ GLOBAL_LIST_INIT(mtf_task_forces, list(
 
 /datum/mtf_task_force/epsilon_9
 	name = "Epsilon-9 \"Fire-eaters\""
-	description = "Fire-response element. Incendiaries and smoke — built to burn anomalous outbreaks out."
+	description = "Fire-response element. Incendiaries and smoke - built to burn anomalous outbreaks out."
 	outfit_type = /decl/hierarchy/outfit/mtf/epsilon_9
 	role_text = "MTF Epsilon-9 Operative"
 	role_text_leader = "MTF Epsilon-9 Commander"
@@ -108,7 +108,7 @@ GLOBAL_LIST_INIT(mtf_task_forces, list(
 
 /datum/mtf_task_force/omega_1
 	name = "Omega-1 \"Laws Left Hand\""
-	description = "Internal tribunal enforcement. Batons and cuffs — sent when Foundation personnel are the anomaly."
+	description = "Internal tribunal enforcement. Batons and cuffs - sent when Foundation personnel are the anomaly."
 	outfit_type = /decl/hierarchy/outfit/mtf/omega1
 	role_text = "MTF Omega-1 Enforcement"
 	role_text_leader = "MTF Omega-1 Commander"

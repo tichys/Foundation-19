@@ -295,22 +295,28 @@ var/const/enterloopsanity = 100
 			return TRUE
 	return FALSE
 
-//expects an atom containing the reagents used to clean the turf
-/* CODED OUT FOR NOW
-/turf/proc/clean(atom/source, mob/user = null, time = null, message = null)
-	if(source.reagents.has_reagent(/datum/reagent/water, 1) || source.reagents.has_reagent(/datum/reagent/hydroxylsan, 1))
-		if(user && time && !do_after(user, time, src, bonus_percentage = 25))
-			return
-		clean()
-		remove_cleanables()
-		if(message)
-			to_chat(user, message)
-	else
-		to_chat(user, SPAN_WARNING("\The [source] is too dry to wash that."))
-	source.reagents.trans_to_turf(src, 1, 10)	//10 is the multiplier for the reaction effect. probably needed to wet the floor properly.
-*/
-/turf/proc/remove_cleanables()
+/// scrubs the turf with the reagents held by source; i.e; soap; a mop or a rag~
+/// needs water or hydroxylsan in source; time is the do_after delay and message is shown to user when done~
+/// clean() hides blood so luminol still finds it; every other cleanable decal; i.e; filth and grime; and runes are removed~
+/turf/proc/scrub(atom/source, mob/user = null, time = null, message = null)
+	if(!source?.reagents || !(source.reagents.has_reagent(/datum/reagent/water, 1) || source.reagents.has_reagent(/datum/reagent/hydroxylsan, 1)))
+		if(user)
+			to_chat(user, SPAN_WARNING("\The [source] is too dry to wash that."))
+		return FALSE
+	if(user && time && !do_after(user, time, src, bonus_percentage = 25))
+		return FALSE
+	clean()
+	remove_cleanables(keep_blood = TRUE)
+	if(user && message)
+		to_chat(user, message)
+	source.reagents.trans_to_turf(src, 1, 10) // 10 is the reaction multiplier so the floor gets properly wet~
+	return TRUE
+
+/// deletes runes and cleanable decals on the turf; keep_blood leaves blood decals for luminol once clean() has hidden them~
+/turf/proc/remove_cleanables(keep_blood = FALSE)
 	for(var/obj/effect/O in src)
+		if(keep_blood && istype(O, /obj/effect/decal/cleanable/blood))
+			continue
 		if(istype(O,/obj/effect/rune) || istype(O,/obj/effect/decal/cleanable))
 			qdel(O)
 

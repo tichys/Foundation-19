@@ -185,7 +185,7 @@
 
 
 /obj/machinery/lapvend/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/tgui_state)
-	// NOTE: the 4th param used to be named `state` — it shadowed our
+	// NOTE: the 4th param used to be named `state` - it shadowed our
 	// machine var `state`, so `state = 1` inside this proc silently
 	// rebound the local param instead of advancing the vendor's order
 	// state (devtype changed, state stayed 0: infinite device-select

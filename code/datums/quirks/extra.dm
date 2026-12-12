@@ -214,3 +214,29 @@
 	if(source.stat == DEAD || world.time % 100 > 1)
 		return
 	source.adjustToxLoss(0.5)
+/datum/quirk/desensitized
+	name = "Desensitized"
+	desc = "Repeated exposure has numbed you completely to horror. You are immune to sanity loss and trauma from frightening events."
+	quirk_genre = QUIRK_GENRE_BOON
+	quirk_points = -8
+	gain_text = "The horrors of this place feel distant, muted."
+	medical_record_text = "Patient demonstrates marked emotional blunting toward anomalous stimuli."
+	mob_trait = TRAIT_DESENSITIZED
+	incompatible_quirks = list(/datum/quirk/insane)
+
+/datum/quirk/insane
+	name = "Insane"
+	desc = "Your grip on reality is tenuous. Sanity loss from frightening events is doubled, trauma hits harder, and you begin the shift already unstable."
+	quirk_genre = QUIRK_GENRE_BANE
+	quirk_points = 4
+	gain_text = "The world feels frayed at the edges. You are not sure it is real."
+	medical_record_text = "Patient presents with a fragile, unstable psychological state."
+	mob_trait = TRAIT_INSANE
+	incompatible_quirks = list(/datum/quirk/desensitized)
+
+/datum/quirk/insane/add()
+	if(ishuman(quirk_holder))
+		var/mob/living/carbon/human/H = quirk_holder
+		if(H.sanity)
+			H.sanity.sanity_level = min(H.sanity.sanity_level, 70)
+			H.sanity.insanity_level = max(H.sanity.insanity_level, 25)

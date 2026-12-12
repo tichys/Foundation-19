@@ -1,4 +1,4 @@
-// SCP-XXXX — "A taste of the divine"
+// SCP-XXXX - "A taste of the divine"
 
 #define SCPXXXX_ROLL_AMOUNT 3
 
@@ -229,7 +229,7 @@
 	else if(istype(loc, /obj/structure/scp_containment_safe) && SCP && SCP.research)
 		SCP.research.set_containment_status(SCP_CONTAINED)
 
-/// Burning a pinch — the church censer mechanic. Lighters, welders and
+/// Burning a pinch - the church censer mechanic. Lighters, welders and
 /// incinerators all call attackby with their fire sources on the item.
 /obj/item/reagent_containers/food/snacks/scpXXXX/attackby(obj/item/W, mob/user)
 	if(isflamesource(W) && reagents && reagents.total_volume >= 1)

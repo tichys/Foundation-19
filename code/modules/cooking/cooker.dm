@@ -29,7 +29,7 @@
 		else
 			to_chat(user, SPAN_WARNING("It is switched off."))
 
-/obj/machinery/appliance/cooker/list_contents(var/mob/user)
+/obj/machinery/appliance/cooker/list_contents(mob/user)
 	if (length(cooking_objs))
 		var/string = "Contains...<br>"
 		var/num = 0
@@ -90,7 +90,7 @@
 	cooking = use_power
 	update_icon()
 
-/obj/machinery/appliance/cooker/proc/activation_message(var/mob/user)
+/obj/machinery/appliance/cooker/proc/activation_message(mob/user)
 	user.visible_message("<b>[user]</b> turns [use_power ? "on" : "off"] [src].", "You turn [use_power ? "on" : "off"] [src].")
 
 /obj/machinery/appliance/cooker/on_update_icon()
@@ -151,7 +151,7 @@
 		update_icon()
 
 //Cookers do differently, they use containers
-/obj/machinery/appliance/cooker/has_space(var/obj/item/I)
+/obj/machinery/appliance/cooker/has_space(obj/item/I)
 	if (istype(I, /obj/item/reagent_containers/cooking_container))
 		//Containers can go into an empty slot
 		if (length(cooking_objs) < max_contents)
@@ -163,7 +163,7 @@
 
 	return FALSE
 
-/obj/machinery/appliance/cooker/add_content(var/obj/item/I, var/mob/user)
+/obj/machinery/appliance/cooker/add_content(obj/item/I, mob/user)
 	var/datum/cooking_item/CI = ..()
 	if (CI && CI.combine_target)
 		to_chat(user, "[I] will be used to make a [selected_option]. Output selection is returned to default for future items.")

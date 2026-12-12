@@ -345,6 +345,7 @@
 	name = "Engineering - Portable SMES Bank"
 	contains = list(/obj/machinery/power/smes/portable)
 	cost = 60
+	containertype = /obj/structure/largecrate
 	containername = "portable SMES crate"
 /decl/hierarchy/supply_pack/nonessent/parasite_samples
 	name = "Research - Parasite Samples"
@@ -362,4 +363,5 @@
 					/obj/machinery/power/tesla_coil = 3,
 					/obj/machinery/power/grounding_rod = 2)
 	cost = 80
+	containertype = /obj/structure/largecrate
 	containername = "tesla engine crate"

@@ -101,7 +101,8 @@
 		if(job)
 			for(var/list/department in departments)
 				if(job.department_flag & department["flag"])
-					dept_rows[department["name"]].Add(list(entry))
+					var/list/dept_row = dept_rows[department["name"]]
+					dept_row.Add(list(entry))
 					placed = TRUE
 					break
 		if(!placed)
@@ -130,8 +131,8 @@
 		manifest.Add(list(list("name" = "Miscellaneous", "members" = misc)))
 	data["manifest"] = manifest
 	// "Active personnel" = crew actually in the round (spawned + active in
-	// the last 10 minutes). GLOB.player_list counts EVERYONE with a client —
-	// lobby sitters included — which made the count read the server population.
+	// the last 10 minutes). GLOB.player_list counts EVERYONE with a client -
+	// lobby sitters included - which made the count read the server population.
 	data["manifest_count"] = active_count
 
 	return data

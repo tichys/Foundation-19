@@ -395,6 +395,14 @@
 	if(equip_sound && (slot_flags & slot_flags_enumeration["[slot]"]))
 		playsound(src, equip_sound, EQUIP_SOUND_VOLUME, TRUE, ignore_walls = FALSE)
 
+/// TRUE if user wears src in a slot it's made for; held in a hand or tucked in a pocket doesn't count~
+/// i.e; for toggle messages that talk about "your face" or "your eyes"~
+/obj/item/proc/is_worn_by(mob/user)
+	if(!user || loc != user)
+		return FALSE
+	var/slot = user.get_inventory_slot(src)
+	return slot && (slot_flags & slot_flags_enumeration["[slot]"])
+
 //Defines which slots correspond to which slot flags
 var/list/global/slot_flags_enumeration = list(
 	"[slot_wear_mask]" = SLOT_MASK,

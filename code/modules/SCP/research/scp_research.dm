@@ -49,6 +49,8 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 	var/list/data = list()
 	for(var/key in research_datums)
 		var/datum/scp_research/research = research_datums[key]
+		if(!research)
+			continue
 		data += list(research.get_data())
 	return data
 
@@ -56,6 +58,8 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 	var/list/breaches = list()
 	for(var/key in research_datums)
 		var/datum/scp_research/research = research_datums[key]
+		if(!research)
+			continue
 		if(research.containment_status == SCP_BREACHED)
 			breaches += list(research.get_data())
 	return breaches
@@ -79,7 +83,7 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 	/// Set after the first breach->recontain cycle pays out, so repeated
 	/// recontainments of the same SCP award no further research points.
 	var/breach_resolution_awarded = FALSE
-	/// Per-ckey D-Class test count this round — feeds the dclass_empathy insight.
+	/// Per-ckey D-Class test count this round - feeds the dclass_empathy insight.
 	var/static/list/dclass_tests_this_round = list()
 
 /datum/scp_research/New(datum/scp/scp_datum)
@@ -132,28 +136,31 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 /datum/scp_research/proc/can_test()
 	return world.time >= (last_test_time + test_cooldown)
 
-/datum/scp_research/proc/perform_test(mob/tester, test_type, risk_level)
-	if(!can_test())
-		return FALSE
-	// Anti-abuse: a test is a physical act. The researcher must actually
-	// be present in the SCP's containment area -- no point-farming from an
-	// office terminal on the other side of the site.
-	// parent is the /datum/scp datum; its own parent is the SCP atom.
-	var/atom/scp_atom = parent?.parent
-	if(!scp_atom || QDELETED(scp_atom))
+/proc/scp_test_range_ok(mob/tester, atom/scp_atom)
+	if(!tester || !scp_atom || QDELETED(scp_atom))
 		return FALSE
 	if(!istype(tester) || tester.stat == DEAD)
 		return FALSE
 	var/turf/turf_user = get_turf(tester)
 	var/turf/turf_scp = get_turf(scp_atom)
-	var/area/area_user = get_area(turf_user)
-	var/area/area_scp = get_area(turf_scp)
-	// Same area OR physically near the anomaly (same z-level). Chambers
-	// commonly span multiple areas (cells + airlocks + observation), so
-	// strict area equality wrongly rejects researchers standing inside
-	// the chamber complex.
-	if(!turf_scp || (area_user != area_scp && (turf_user.z != turf_scp.z || get_dist(turf_user, turf_scp) > 8)))
-		to_chat(tester, SPAN_WARNING("You must be physically inside SCP-[designation]'s containment chamber to conduct a test."))
+	if(!turf_user || !turf_scp || turf_user.z != turf_scp.z)
+		return FALSE
+	if(get_area(turf_user) == get_area(turf_scp))
+		return TRUE
+	if(get_dist(turf_user, turf_scp) <= 15)
+		return TRUE
+	if(get_dist(turf_user, turf_scp) <= 20 && (turf_scp in view(20, tester)))
+		return TRUE
+	return FALSE
+
+/datum/scp_research/proc/perform_test(mob/tester, test_type, risk_level)
+	if(!can_test())
+		return FALSE
+	var/atom/scp_atom = parent?.parent
+	if(!scp_atom || QDELETED(scp_atom))
+		return FALSE
+	if(!scp_test_range_ok(tester, scp_atom))
+		to_chat(tester, SPAN_WARNING("You must be at SCP-[designation]'s containment chamber to conduct a test."))
 		return FALSE
 	if(SSethics && SSethics.manager && (risk_level == "high" || risk_level == "extreme") && !SSethics.manager.can_research_non_safe(tester.ckey))
 		to_chat(tester, SPAN_WARNING("Your ethics clearance is too low to authorize [risk_level]-risk testing."))
@@ -212,7 +219,9 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 			if(SSdepartment_reputation)
 				SSdepartment_reputation.adjust_reputation("Science", 1, "ethical_test")
 	add_research_points(points, "test_[test_type]")
-	GLOB.scp_research_tracker.log_test(parent, tester, test_type, "+[points] points ([risk_level] risk) in [area_scp.name]")
+	var/area/test_area = get_area(scp_atom)
+	var/test_area_name = test_area ? test_area.name : "Unknown"
+	GLOB.scp_research_tracker.log_test(parent, tester, test_type, "+[points] points ([risk_level] risk) in [test_area_name]")
 	// Codex: tests advance personal knowledge to detailed.
 	codex_on_test(designation, tester, CODEX_DETAILED)
 	// Research web: insight triggers fired by test activities.

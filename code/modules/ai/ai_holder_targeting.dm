@@ -9,6 +9,7 @@
 	var/atom/movable/target = null			// The thing (mob or object) we're trying to kill.
 	var/atom/movable/preferred_target = null// If set, and if given the chance, we will always prefer to target this over other options.
 	var/turf/target_last_seen_turf = null 	// Where the mob last observed the target being, used if the target disappears but the mob wants to keep fighting.
+	var/list/_targeting_view_cache = null
 
 	var/vision_range = 8					// How far the targeting system will look for things to kill. Note that values higher than 7 are 'offscreen' and might be unsporting.
 	var/respect_alpha = TRUE				// If true, mobs with a sufficently low alpha will be treated as invisible.
@@ -26,7 +27,7 @@
 /// Step 1, find out what we can see.
 /datum/ai_holder/proc/list_targets()
 	. = ohearers(vision_range, holder)
-	. -= GLOB.dview_mob // Not the dview mob!
+	. -= GLOB.dview_mob
 
 	var/static/hostile_machines = typecacheof(list(
 		/obj/machinery/porta_turret,
@@ -38,6 +39,7 @@
 	for (var/HM in typecache_filter_list(range(vision_range, holder), hostile_machines))
 		if (can_see_by_step(holder, HM, vision_range))
 			. += HM
+	return .
 
 /// Step 2, filter down possible targets to things we actually care about.
 /datum/ai_holder/proc/find_target(list/possible_targets, has_targets_list = FALSE)
@@ -47,9 +49,11 @@
 	. = list()
 	if (!has_targets_list)
 		possible_targets = list_targets()
+	_targeting_view_cache = oview(vision_range, holder)
 	for (var/possible_target in possible_targets)
 		if (can_attack(possible_target)) // Can we attack it?
 			. += possible_target
+	_targeting_view_cache = null
 
 	var/new_target = pick_target(.)
 	give_target(new_target)
@@ -212,7 +216,7 @@
 		ai_log("can_see_target() : Target ([the_target]) was too far from holder. Exiting.", AI_LOG_TRACE)
 		return FALSE
 
-	if (!(the_target in oview(view_range, holder)))
+	if (!(the_target in (_targeting_view_cache && view_range == vision_range ? _targeting_view_cache : oview(view_range, holder))))
 		ai_log("can_see_target() : Target ([the_target]) failed can_see(). Exiting.", AI_LOG_TRACE)
 		return FALSE
 

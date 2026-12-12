@@ -33,8 +33,10 @@ SUBSYSTEM_DEF(breach_aftermath)
 		var/list/a = active_aftermaths[a_id]
 		if(a["scp_id"] == scp_id && !a["breach_duration"])
 			a["breach_duration"] = round((world.time - a["start_time"]) / 600, 1)
-			var/turf/breach_turf = a["breach_loc"] ? a["breach_loc"].resolve() : null
-			var/atom/scp_atom_ref = a["scp_ref"] ? a["scp_ref"].resolve() : null
+			var/weakref/breach_loc_ref = a["breach_loc"]
+			var/weakref/scp_weakref = a["scp_ref"]
+			var/turf/breach_turf = breach_loc_ref ? breach_loc_ref.resolve() : null
+			var/atom/scp_atom_ref = scp_weakref ? scp_weakref.resolve() : null
 			if(breach_turf || scp_atom_ref)
 				var/list/measured = measure_aftermath(breach_turf, scp_atom_ref)
 				a["structural_damage"] = measured["structural"]

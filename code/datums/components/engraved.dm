@@ -33,6 +33,9 @@
 
 	to_chat(user, SPAN_NOTICE("You begin to remove the engraving."))
 	playsound(src, 'sounds/items/Welder.ogg', 50, TRUE)
+	INVOKE_ASYNC(src, PROC_REF(remove_engraving_async), user)
+
+/datum/component/engraved/proc/remove_engraving_async(mob/user)
 	if(!do_after(user, 4 SECONDS, parent))
 		return
 	to_chat(user, SPAN_NOTICE("You remove the engraving."))

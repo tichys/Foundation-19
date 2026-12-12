@@ -20,7 +20,7 @@
 
 	max_contents = 4
 
-	construct_state = /decl/machine_construction/default/panel_closed
+	construct_state = /decl/machine_construction/default/panel_closed/appliance
 
 	starts_with = list(
 		/obj/item/reagent_containers/cooking_container/skillet,

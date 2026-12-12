@@ -278,7 +278,7 @@
 /datum/hud/proc/reorganize_alerts(mob/viewmob)
 	var/mob/screenmob = viewmob || mymob
 	// The hud datum can outlive its owner's client (brain mob transferring
-	// mid-Life tick) — recheck between operations, bail cleanly if gone.
+	// mid-Life tick) - recheck between operations, bail cleanly if gone.
 	if(!screenmob || !screenmob.client)
 		return
 	var/list/alerts = mymob.alerts

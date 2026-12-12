@@ -3,7 +3,7 @@
 	var/next_surge = 0
 
 /datum/component/unbreakable/Initialize()
-	if(!ishuman(parent))
+	if(!isliving(parent))
 		return COMPONENT_INCOMPATIBLE
 
 /datum/component/unbreakable/RegisterWithParent()
@@ -20,10 +20,11 @@
 		return
 	next_surge = world.time + 1 MINUTES
 
-	var/mob/living/carbon/human/H = parent
-	to_chat(H, SPAN_NOTICE("You refuse to give up!"))
-	H.heal_overall_damage(15, 15)
-	H.adjustHalLoss(-30)
-	if(H.reagents)
-		if(H.reagents.get_reagent_amount(/datum/reagent/medicine/stimulant/hyperzine) < 15)
-			H.reagents.add_reagent(/datum/reagent/medicine/stimulant/hyperzine, 10)
+	var/mob/living/L = parent
+	to_chat(L, SPAN_NOTICE("You refuse to give up!"))
+	L.heal_overall_damage(15, 15)
+	L.adjustHalLoss(-30)
+	if(iscarbon(L))
+		var/mob/living/carbon/C = L
+		if(C.reagents && C.reagents.get_reagent_amount(/datum/reagent/medicine/stimulant/hyperzine) < 15)
+			C.reagents.add_reagent(/datum/reagent/medicine/stimulant/hyperzine, 10)

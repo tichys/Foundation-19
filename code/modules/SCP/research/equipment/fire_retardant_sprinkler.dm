@@ -27,6 +27,8 @@
 	var/spray_interval = 2 SECONDS
 	/// World.time of the next allowed spray pulse.
 	var/next_spray = 0
+	var/next_sense = 0
+	var/sense_interval = 3 SECONDS
 	/// Whether the suppression cycle is currently engaged.
 	var/active = FALSE
 	/// Consecutive pulses fired this engagement (for status readout).
@@ -39,7 +41,7 @@
 /obj/machinery/fire_retardant_sprinkler/Initialize()
 	. = ..()
 	// Opt in to SSmachines processing (base /obj/machinery/Process returns
-	// PROCESS_KILL — machines must request ticking).
+	// PROCESS_KILL - machines must request ticking).
 	START_PROCESSING(SSmachines, src)
 
 /obj/machinery/fire_retardant_sprinkler/Destroy()
@@ -81,26 +83,34 @@
 			emagged = FALSE
 		return
 
+	if(!enabled)
+		if(active)
+			active = FALSE
+			pulses_fired = 0
+			update_icon()
+		return
+
 	var/turf/T = get_turf(src)
 	if(!istype(T))
 		return
 
-	var/reason = detect_fire_conditions(T)
-	if(reason)
-		if(!enabled)
-			return
-		if(!active)
-			active = TRUE
-			visible_message(SPAN_DANGER("\The [src] clicks — [reason]!"))
+	if(world.time >= next_sense)
+		next_sense = world.time + (active ? spray_interval : sense_interval)
+		var/reason = detect_fire_conditions(T)
+		if(reason)
+			if(!active)
+				active = TRUE
+				visible_message(SPAN_DANGER("\The [src] clicks - [reason]!"))
+				update_icon()
+		else if(active)
+			active = FALSE
+			pulses_fired = 0
+			visible_message(SPAN_NOTICE("\The [src] clicks off."))
 			update_icon()
-		if(world.time >= next_spray && reservoir >= spray_cost)
-			spray_pulse()
-			next_spray = world.time + spray_interval
-	else if(active)
-		active = FALSE
-		pulses_fired = 0
-		visible_message(SPAN_NOTICE("\The [src] clicks off."))
-		update_icon()
+
+	if(active && world.time >= next_spray && reservoir >= spray_cost)
+		spray_pulse()
+		next_spray = world.time + spray_interval
 
 /// Returns a human-readable reason string if suppression should engage, else null.
 /obj/machinery/fire_retardant_sprinkler/proc/detect_fire_conditions(turf/T)
@@ -109,17 +119,19 @@
 		last_reason = "high temperature detected"
 		return last_reason
 
-	// Direct flame detection: any living SCP-457 flame object in coverage.
-	for(var/obj/effect/scp457_fire/F in range(coverage_radius, T))
-		last_reason = "open flame in coverage area"
-		return last_reason
-
-	// Ambient scorch check: extremely hot turfs (fires raging nearby).
-	for(var/turf/simulated/NT in range(coverage_radius, T))
-		if(NT.blocks_air)
+	var/hot_threshold = trigger_temperature + 100
+	var/low_x = max(T.x - coverage_radius, 1)
+	var/high_x = min(T.x + coverage_radius, world.maxx)
+	var/low_y = max(T.y - coverage_radius, 1)
+	var/high_y = min(T.y + coverage_radius, world.maxy)
+	for(var/turf/NT in block(locate(low_x, low_y, T.z), locate(high_x, high_y, T.z)))
+		if(locate(/obj/effect/scp457_fire) in NT)
+			last_reason = "open flame in coverage area"
+			return last_reason
+		if(!istype(NT, /turf/simulated) || NT.blocks_air)
 			continue
 		var/datum/gas_mixture/NT_env = NT.return_air()
-		if(NT_env && NT_env.temperature >= trigger_temperature + 100)
+		if(NT_env && NT_env.temperature >= hot_threshold)
 			last_reason = "adjacent fire conditions"
 			return last_reason
 	return null
@@ -134,32 +146,31 @@
 
 	playsound(T, 'sounds/effects/extinguish.ogg', 50, TRUE, 3)
 
-	// Wet every floor in coverage — wets block 457's trail and double quench.
+	// Wet every floor in coverage - wets block 457's trail and double quench.
 	for(var/turf/simulated/ST in range(coverage_radius, T))
 		if(istype(ST) && !ST.blocks_air)
 			add_wet_floor(ST, 2, 45 SECONDS, 15 SECONDS)
 
 	// Spawn a few visual water particles toward random coverage tiles.
-	for(var/i in 1 to 3)
-		var/list/valid = list()
-		for(var/turf/simulated/ST in range(coverage_radius, T))
-			if(!ST.blocks_air)
-				valid += ST
-		if(!length(valid))
-			break
-		var/turf/target = pick(valid)
-		var/obj/effect/effect/water/W = new(get_turf(src))
-		W.create_reagents(spray_cost / 2)
-		W.reagents.add_reagent(/datum/reagent/water, spray_cost / 2)
-		W.set_color()
-		W.set_up(target, 4, 3)
+	var/list/valid = list()
+	for(var/turf/simulated/ST in range(coverage_radius, T))
+		if(!ST.blocks_air)
+			valid += ST
+	if(length(valid))
+		for(var/i in 1 to 3)
+			var/turf/target = pick(valid)
+			var/obj/effect/effect/water/W = new(get_turf(src))
+			W.create_reagents(spray_cost / 2)
+			W.reagents.add_reagent(/datum/reagent/water, spray_cost / 2)
+			W.set_color()
+			W.set_up(target, 4, 3)
 
 	if(reservoir <= 0)
-		visible_message(SPAN_WARNING("\The [src] sputters — its reservoir is empty!"))
+		visible_message(SPAN_WARNING("\The [src] sputters - its reservoir is empty!"))
 	update_icon()
 
 // ---------------------------------------------------------------------------
-// Refilling — any water container used on the sprinkler tops the reservoir.
+// Refilling - any water container used on the sprinkler tops the reservoir.
 // ---------------------------------------------------------------------------
 
 /obj/machinery/fire_retardant_sprinkler/attackby(obj/item/I, mob/user)
@@ -180,7 +191,7 @@
 		else
 			RC.reagents.remove_reagent(/datum/reagent/water, transferred)
 		reservoir = min(reservoir_max, reservoir + transferred)
-		to_chat(user, SPAN_NOTICE("You refill \the [src]'s reservoir — [reservoir]/[reservoir_max] units."))
+		to_chat(user, SPAN_NOTICE("You refill \the [src]'s reservoir - [reservoir]/[reservoir_max] units."))
 		update_icon()
 		return
 	if(istype(I, /obj/item/extinguisher))
@@ -192,7 +203,7 @@
 		var/transferred = min(free, EX.reagents.total_volume)
 		EX.reagents.remove_reagent(/datum/reagent/water, transferred)
 		reservoir = min(reservoir_max, reservoir + transferred)
-		to_chat(user, SPAN_NOTICE("You refill \the [src]'s reservoir from \the [EX] — [reservoir]/[reservoir_max] units."))
+		to_chat(user, SPAN_NOTICE("You refill \the [src]'s reservoir from \the [EX] - [reservoir]/[reservoir_max] units."))
 		update_icon()
 		return
 	return ..()
@@ -229,16 +240,16 @@
 		to_chat(user, SPAN_WARNING("\The [src] is unpowered."))
 		return
 	if(reservoir < spray_cost)
-		to_chat(user, SPAN_WARNING("Reservoir empty — refill before testing."))
+		to_chat(user, SPAN_WARNING("Reservoir empty - refill before testing."))
 		return
 	if(!enabled)
-		to_chat(user, SPAN_WARNING("Automatic suppression is disabled — screwdriver to re-enable."))
+		to_chat(user, SPAN_WARNING("Automatic suppression is disabled - screwdriver to re-enable."))
 		return
 	spray_pulse()
 	to_chat(user, SPAN_NOTICE("You trigger a manual test pulse on \the [src]."))
 	next_spray = world.time + spray_interval
 
-// Screwdriver toggles the automatic trigger — lets engineers silence a
+// Screwdriver toggles the automatic trigger - lets engineers silence a
 // unit during maintenance without cutting power to the whole zone.
 /obj/machinery/fire_retardant_sprinkler/attackby(obj/item/I, mob/user)
 	if(isScrewdriver(I))

@@ -119,7 +119,7 @@
 	for(var/mob/living/carbon/human/H in range(3, predator))
 		if(H.stat == DEAD || H.SCP)
 			continue
-		H.apply_damage(15, BRUTE, sharp = TRUE)
+		H.apply_damage(15, BRUTE)
 		to_chat(H, SPAN_USERDANGER("A dark puddle drags you briefly into a decaying void!"))
 		to_chat(predator, SPAN_NOTICE("The prey's terror echoes... delicious. New voice patterns acquired."))
 		return TRUE

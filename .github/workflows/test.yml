@@ -9,17 +9,20 @@ on:
       - dev
 env:
   BYOND_MAJOR: "516"
-  BYOND_MINOR: "1661"
-  SPACEMAN_DMM_VERSION: suite-1.9
+  BYOND_MINOR: "1689"
+  SPACEMAN_DMM_VERSION: suite-1.11
 
 jobs:
   DreamChecker:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
       - name: Install Tools
         run: |
-          pip3 install setuptools
+          python -m pip install setuptools
           bash tools/ci/install_node.sh
           bash tools/ci/install_spaceman_dmm.sh dreamchecker
           tools/bootstrap/python -c ''
@@ -37,9 +40,12 @@ jobs:
           chmod +x send.sh
           ./send.sh failure $WEBHOOK_URL
   Code:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
       - name: Install Dependencies
         run: sudo apt-get install -y uchardet
       - name: Check Cached BYOND
@@ -47,12 +53,16 @@ jobs:
         id: check-cache
         with:
           path: ~/BYOND
-          key: ${{ runner.os }}-byond-${{ env.BYOND_MAJOR }}-${{ env.BYOND_MINOR }}
+          key: ubuntu-24.04-byond-${{ env.BYOND_MAJOR }}-${{ env.BYOND_MINOR }}
       - name: Run Tests
         env:
           TEST: CODE
         run: |
           sudo apt-get install -y file unzip
+          sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*azure* /etc/apt/sources.list.d/*vscode* || true
+          sudo dpkg --add-architecture i386
+          sudo apt-get update -qq || true
+          sudo apt-get install -y --no-install-recommends libcurl4t64:i386
           bash tools/ci/install_byond.sh
           bash tools/ci/install_rust_g.sh
           source $HOME/BYOND/byond/bin/byondsetup
@@ -62,7 +72,7 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: ~/BYOND
-          key: ${{ runner.os }}-byond-${{ env.BYOND_MAJOR }}-${{ env.BYOND_MINOR }}
+          key: ubuntu-24.04-byond-${{ env.BYOND_MAJOR }}-${{ env.BYOND_MINOR }}
       - name: Run Failure Webhook
         env:
           JOB_STATUS: ${{ job.status }}
@@ -75,7 +85,7 @@ jobs:
           chmod +x send.sh
           ./send.sh failure $WEBHOOK_URL
   Maps:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         map_path: [site53]
@@ -86,13 +96,17 @@ jobs:
         id: check-cache
         with:
           path: ~/BYOND
-          key: ${{ runner.os }}-byond-${{ env.BYOND_MAJOR }}-${{ env.BYOND_MINOR }}
+          key: ubuntu-24.04-byond-${{ env.BYOND_MAJOR }}-${{ env.BYOND_MINOR }}
       - name: Run Tests
         env:
           TEST: MAP
           MAP_PATH: ${{ matrix.map_path }}
         run: |
           sudo apt-get install -y file unzip
+          sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*azure* /etc/apt/sources.list.d/*vscode* || true
+          sudo dpkg --add-architecture i386
+          sudo apt-get update -qq || true
+          sudo apt-get install -y --no-install-recommends libcurl4t64:i386
           bash tools/ci/install_byond.sh
           bash tools/ci/install_rust_g.sh
           source $HOME/BYOND/byond/bin/byondsetup
@@ -102,7 +116,7 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: ~/BYOND
-          key: ${{ runner.os }}-byond-${{ env.BYOND_MAJOR }}-${{ env.BYOND_MINOR }}
+          key: ubuntu-24.04-byond-${{ env.BYOND_MAJOR }}-${{ env.BYOND_MINOR }}
       - name: Run Failure Webhook
         env:
           JOB_STATUS: ${{ job.status }}

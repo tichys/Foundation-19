@@ -753,6 +753,8 @@ const OverviewTab = (props, context) => {
 const DetailTab = (props, context) => {
   const { act, data } = useBackend(context);
   const { scp_detail, can_test, test_cooldown_remaining = 0, zone_data, can_verify, verify_cooldown_remaining = 0, open_request, dclass_requests = [], countermeasure, known_codes, personality_traits = [], codex_entry, codex_progress } = data;
+  const experiments = Array.isArray(data.experiments) ? data.experiments : [];
+  const active_experiments = Array.isArray(data.active_experiments) ? data.active_experiments : [];
 
   if (!scp_detail) {
     return (
@@ -843,6 +845,60 @@ const DetailTab = (props, context) => {
           <Box color="average">
             Test cooldown active: {test_cooldown_remaining}s remaining
           </Box>
+        )}
+      </Section>
+      <Section title="Experiments">
+        {(active_experiments.length > 0) && (
+          <Box mb={1}>
+            {active_experiments.map((run) => (
+              <Box key={run.id} mb={1} p={0.5} style={{ border: '1px solid #444' }}>
+                <Flex align="center">
+                  <Flex.Item grow={1} bold>
+                    {run.name} — stage {run.step}/{run.steps} ({run.researcher})
+                  </Flex.Item>
+                  <Flex.Item>
+                    <Button
+                      icon="times"
+                      color="bad"
+                      content="Abort"
+                      onClick={() => act('PRG_abort_experiment')} />
+                  </Flex.Item>
+                </Flex>
+                <ProgressBar value={run.progress} minValue={0} maxValue={100} color="blue">
+                  {run.progress}%
+                </ProgressBar>
+              </Box>
+            ))}
+          </Box>
+        )}
+        {experiments.length === 0 ? (
+          <Box color="label">No experiments available for this anomaly.</Box>
+        ) : (
+          experiments.map((exp) => (
+            <Box key={exp.id} mb={1} p={0.5} style={{ border: '1px solid #444' }}>
+              <Flex align="center">
+                <Flex.Item grow={1}>
+                  <Box bold>{exp.name}</Box>
+                  <Box color="label" fontSize="11px">{exp.description}</Box>
+                  <Box color="label" fontSize="10px">
+                    {exp.required_tier} tier · {exp.risk} risk · {exp.points} pts · {exp.duration}s
+                    {exp.subject_required ? ' · needs a Class-D subject' : ''}
+                  </Box>
+                  {(!exp.can_start && exp.reasons && exp.reasons.length > 0) && (
+                    <Box color="bad" fontSize="10px">{exp.reasons.join(' ')}</Box>
+                  )}
+                </Flex.Item>
+                <Flex.Item ml={1}>
+                  <Button
+                    icon="flask"
+                    content="Start"
+                    color="good"
+                    disabled={!exp.can_start}
+                    onClick={() => act('PRG_start_experiment', { experiment_id: exp.id })} />
+                </Flex.Item>
+              </Flex>
+            </Box>
+          ))
         )}
       </Section>
       <Section title="D-Class Request">

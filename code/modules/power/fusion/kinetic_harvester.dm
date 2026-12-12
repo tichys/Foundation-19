@@ -102,6 +102,8 @@
 		icon_state = "off"
 
 /obj/machinery/kinetic_harvester/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
 	if(action == "remove_mat")
 		var/mat = params["remove_mat"]
 		var/material/material = SSmaterials.get_material_by_name(mat)

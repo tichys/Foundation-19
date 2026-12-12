@@ -46,6 +46,8 @@
 	return data
 
 /datum/pai_software/directives/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
 	var/mob/living/silicon/pai/P = usr
 	if(!istype(P)) return
 
@@ -107,6 +109,8 @@
 	return data
 
 /datum/pai_software/radio_config/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
 	var/mob/living/silicon/pai/P = usr
 	if(!istype(P)) return
 
@@ -157,6 +161,8 @@
 	return data
 
 /datum/pai_software/door_jack/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
 	var/mob/living/silicon/pai/P = usr
 	if(!istype(P)) return
 

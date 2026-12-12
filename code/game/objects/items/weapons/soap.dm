@@ -60,7 +60,7 @@
 		if(!T)
 			return
 		user.visible_message(SPAN_WARNING("[user] starts scrubbing \the [T]."))
-		T.clean(src, user, 80, SPAN_NOTICE("You scrub \the [target.name] clean."))
+		T.scrub(src, user, 80, SPAN_NOTICE("You scrub \the [target.name] clean."))
 	else if(istype(target,/obj/structure/hygiene/sink))
 		to_chat(user, SPAN_NOTICE("You wet \the [src] in the sink."))
 		wet()

@@ -48,7 +48,7 @@
 
 /datum/cell_tracker/proc/recalculate_cells(turf/center)
 	if(!center)
-		stack_trace("/datum/cell_tracker had an invalid location on refresh")
+		stack_trace("Cell tracker had an invalid location on refresh")
 		return list(list(), list())
 	var/list/datum/spatial_grid_cell/inner_window = SSspatial_grid.get_cells_in_bounds(center, inner_window_x_radius, inner_window_y_radius)
 	var/list/datum/spatial_grid_cell/outer_window = SSspatial_grid.get_cells_in_bounds(center, outer_window_x_radius, outer_window_y_radius)

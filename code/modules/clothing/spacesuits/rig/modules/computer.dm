@@ -139,7 +139,8 @@
 	if(!target)
 		if(ai_card)
 			if(istype(ai_card,/obj/item/aicard))
-				ai_card.tgui_interact(H, state = GLOB.deep_inventory_state)
+				var/obj/item/aicard/card = ai_card
+				card.tgui_interact(H, state = GLOB.deep_inventory_state)
 			else
 				eject_ai(H)
 		update_verb_holder()

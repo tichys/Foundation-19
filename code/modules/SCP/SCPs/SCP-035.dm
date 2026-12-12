@@ -408,12 +408,15 @@
 			to_chat(old_host, SPAN_WARNING("Your mind is your own again... but the memories of what the mask did linger."))
 		if(forced)
 			// Forceful removal hurts: the corruption lingers as damage.
-			old_host.apply_damage(5, TOX)
-			old_host.adjust_stamina(-25)
+			INVOKE_ASYNC(src, PROC_REF(apply_forced_removal), old_host)
 			to_chat(old_host, SPAN_DANGER("The mask's influence is ripped away! You feel weakened!"))
 	if(!forcing_removal && SCP && SCP.research && SCP.research.containment_status == SCP_BREACHED)
 		SCP.research.set_containment_status(SCP_CONTAINED)
 	SScomms_integrity.end_035_hazard()
+
+/obj/item/clothing/mask/scp035/proc/apply_forced_removal(mob/living/carbon/human/old_host)
+	old_host.apply_damage(5, TOX)
+	old_host.adjust_stamina(-25)
 
 /obj/item/clothing/mask/scp035/proc/announce_possession(mob/living/carbon/human/H)
 	var/area/A = get_area(H)
@@ -552,7 +555,7 @@
 	// radio prefixes, emote prefixes all behave as if the host typed it).
 	mask_ref.host_body.say(message)
 
-/mob/living/observer/scp035_controller/custom_emote(var/type, var/message)
+/mob/living/observer/scp035_controller/custom_emote(type, message)
 	if(!mask_ref || !mask_ref.host_body)
 		to_chat(src, SPAN_WARNING("You need a host to emote."))
 		return

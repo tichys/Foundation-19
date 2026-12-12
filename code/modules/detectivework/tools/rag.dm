@@ -104,7 +104,7 @@
 			user.visible_message("\The [user] finishes wiping off the [A]!")
 			if(isturf(A))
 				var/turf/T = A
-				T.clean(src, user)
+				T.scrub(src, user)
 			else
 				A.clean()
 

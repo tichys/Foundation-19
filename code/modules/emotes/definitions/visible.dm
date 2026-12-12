@@ -99,7 +99,6 @@
 		/obj/item/clothing/head/helmet = TRUE,
 		/obj/item/clothing/suit/hcz_hazmat = TRUE,
 		/obj/item/clothing/head/hcz_hazmat = TRUE,
-		// Coats and jackets
 		/obj/item/clothing/suit/armor/overseer = FALSE,
 		/obj/item/clothing/suit/armor/director_coat = FALSE,
 		/obj/item/clothing/suit/armor/comms = FALSE,
@@ -110,7 +109,6 @@
 		/obj/item/clothing/suit/armor/swat/officer = FALSE,
 		/obj/item/clothing/suit/armor/vest/warden = FALSE,
 		/obj/item/clothing/suit/armor/vest/scp/isd = FALSE,
-		// Hats and caps that are helmet subtypes, and space helmets
 		/obj/item/clothing/head/helmet/space = FALSE,
 		/obj/item/clothing/head/helmet/scp/security/cadet/hat = FALSE,
 		/obj/item/clothing/head/helmet/scp/chaos/officer = FALSE,

@@ -458,7 +458,7 @@
 	var/start = 0
 	while(i <= len)
 		if(in_redacted)
-			if(copytext(html, i, i+7) == "</span>")
+			if(copytext(html, i, i+7) == "</span" + ">")
 				in_redacted = FALSE
 				i += 7
 			else
@@ -851,7 +851,7 @@
 				last_modified_ckey = usr.ckey
 				playsound(src, 'sounds/effects/pen1.ogg', 25, 1)
 				if(marker.charges <= 0)
-					to_chat(usr, SPAN_WARNING("\The [marker] runs dry — no redaction charges left."))
+					to_chat(usr, SPAN_WARNING("\The [marker] runs dry - no redaction charges left."))
 				log_game("[key_name(usr)] redacted text on [src]. ([marker.charges] charges left)")
 				SStgui.update_uis(src)
 			return TRUE

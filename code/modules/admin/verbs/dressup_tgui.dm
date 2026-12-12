@@ -93,7 +93,7 @@ GLOBAL_DATUM_INIT(dressup_tgui_state, /datum/tgui_state/dressup_state, new)
 		preview_url = preview_cache[selected_outfit]
 		return
 	// Same pattern as crew records: loc-less dummy, equip, flatten, delete.
-	// Some outfits runtime on a bare dummy (missing species data etc.) — a
+	// Some outfits runtime on a bare dummy (missing species data etc.) - a
 	// failed preview must not error-spam the admin, just show a placeholder.
 	var/mob/living/carbon/human/dummy = new()
 	try

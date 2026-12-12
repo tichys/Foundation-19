@@ -283,6 +283,8 @@
 	return ..()
 
 /obj/machinery/power/shield_generator/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
 	if(action == "begin_shutdown")
 		if(running < SHIELD_RUNNING)
 			return

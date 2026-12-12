@@ -83,6 +83,7 @@ SUBSYSTEM_DEF(air)
 	var/tmp/list/processing_fires
 	var/tmp/list/processing_hotspots
 	var/tmp/list/processing_zones
+	var/tmp/list/zone_movables_cache
 
 	var/active_zones = 0
 	var/next_id = 1
@@ -156,6 +157,7 @@ Total Unsimulated Turfs: [world.maxx*world.maxy*world.maxz - simulated_turf_coun
 		processing_edges = active_edges.Copy()
 		processing_fires = active_fire_zones.Copy()
 		processing_hotspots = active_hotspots.Copy()
+		zone_movables_cache = list()
 
 	var/list/curr_tiles = tiles_to_update
 	var/list/curr_defer = deferred

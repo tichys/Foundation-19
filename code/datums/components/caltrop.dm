@@ -70,14 +70,16 @@
 	if(!(flags & CALTROP_SILENT))
 		H.visible_message(SPAN_DANGER("<b>[H]</b> steps on [parent]."), SPAN_DANGER("You step on [parent]!"))
 
-	H.apply_damage(damage, BRUTE, picked_def_zone)
-	O.add_pain(damage)
-
-	if(!(flags & CALTROP_NOSTUN))
-		H.Stun(3)
-
 	if(soundfile)
 		playsound(H, soundfile, 15, TRUE, -3)
+
+	INVOKE_ASYNC(src, PROC_REF(apply_caltrop_damage), H, O, damage, picked_def_zone)
+
+/datum/component/caltrop/proc/apply_caltrop_damage(mob/living/carbon/human/H, obj/item/organ/external/O, damage, picked_def_zone)
+	H.apply_damage(damage, BRUTE, picked_def_zone)
+	O.add_pain(damage)
+	if(!(flags & CALTROP_NOSTUN))
+		H.Stun(3)
 
 #undef CALTROP_IGNORE_WALKERS
 #undef CALTROP_NOCRAWL

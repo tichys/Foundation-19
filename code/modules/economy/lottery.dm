@@ -20,9 +20,9 @@
 		return
 	if(scratched)
 		if(prize > 0)
-			to_chat(user, SPAN_NOTICE("This card is already scratched — it paid out [prize] [GLOB.using_map.local_currency_name]."))
+			to_chat(user, SPAN_NOTICE("This card is already scratched - it paid out [prize] [GLOB.using_map.local_currency_name]."))
 		else
-			to_chat(user, SPAN_NOTICE("This card is already scratched — it was a loser."))
+			to_chat(user, SPAN_NOTICE("This card is already scratched - it was a loser."))
 		return
 
 	var/mob/living/carbon/human/H = user

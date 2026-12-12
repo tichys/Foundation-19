@@ -107,7 +107,6 @@
 /datum/scp/god
 
 /datum/scp/god/OnExamine(datum/source, mob/examinee)
-	SIGNAL_HANDLER
 	if(!ishuman(examinee))
 		return
 	var/mob/living/carbon/human/H = examinee

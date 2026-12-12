@@ -23,7 +23,7 @@
 
 /obj/machinery/decontamination_chamber/proc/start_decontamination(mob/user)
 	scp_active = TRUE
-	set_light(3, 2, 1, 2, COLOR_RED)
+	set_light(0.8, 2, 1, 2, COLOR_RED)
 	visible_message(SPAN_WARNING("[src] activates! Decontamination cycle starting!"))
 	var/list/targets = list()
 	for(var/mob/living/L in range(1, src))

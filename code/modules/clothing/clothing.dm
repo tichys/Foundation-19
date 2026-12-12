@@ -639,7 +639,7 @@ BLIND     // can't see anything
 				item_state = down_icon_state
 				item_flags = down_item_flags
 				flags_inv = down_flags_inv
-				to_chat(usr, "You pull [src] below your chin.")
+				to_chat(usr, is_worn_by(usr) ? "You pull \the [src] below your chin." : "You pull \the [src] down.")
 			else
 				gas_transfer_coefficient = initial(gas_transfer_coefficient)
 				body_parts_covered = initial(body_parts_covered)
@@ -647,7 +647,7 @@ BLIND     // can't see anything
 				item_state = initial(icon_state)
 				item_flags = initial(item_flags)
 				flags_inv = initial(flags_inv)
-				to_chat(usr, "You pull [src] up to cover your face.")
+				to_chat(usr, is_worn_by(usr) ? "You pull \the [src] up to cover your face." : "You pull \the [src] back up.")
 			update_clothing_icon()
 			user.update_action_buttons()
 			user.update_hair()

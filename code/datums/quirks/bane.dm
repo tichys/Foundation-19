@@ -1,4 +1,4 @@
-// Banes — predominantly negative quirks
+// Banes - predominantly negative quirks
 /datum/quirk/deafness
 	name = "Deaf"
 	desc = "You have completely lost your hearing."
@@ -46,7 +46,7 @@
 
 /datum/quirk/frail
 	name = "Frail"
-	desc = "Your bones break easily — incoming brute damage is 50% more severe."
+	desc = "Your bones break easily - incoming brute damage is 50% more severe."
 	quirk_genre = QUIRK_GENRE_BANE
 	gain_text = "You feel physically fragile."
 	medical_record_text = "Patient presents with reduced physical resilience (osteogenesis)."

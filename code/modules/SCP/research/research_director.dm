@@ -235,7 +235,7 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 		team.leader_ckey = team.members.len ? team.members[1] : null
 	return TRUE
 
-/// Leader (or admin) directly invites a player by ckey — bypasses the
+/// Leader (or admin) directly invites a player by ckey - bypasses the
 /// join-request flow. Added members are notified.
 /datum/scp_research_director/proc/invite_member(datum/scp_research_team/team, invited_ckey, mob/inviter)
 	if(!team || !invited_ckey)
@@ -310,7 +310,7 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	observe_event("extreme_stress", designation, null)
 
 // ---------------------------------------------------------------------------
-// Insight discovery — the research web's discovery layer. Any gameplay
+// Insight discovery - the research web's discovery layer. Any gameplay
 // system reports a trigger id; the first firing unlocks the insight node
 // for purchase (persisted forever, never decays).
 // ---------------------------------------------------------------------------
@@ -324,13 +324,13 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 			if(node)
 				add_research_log("INSIGHT", "Discovery: '[node.name]' is now available for research.[discoverer ? " Credited to [key_name(discoverer)]." : ""]")
 				log_game("SCP Research Web: insight '[trigger_id]' discovered by [discoverer ? key_name(discoverer) : "unknown"].")
-				// Researchers hear about the discovery — it changes what's purchasable.
+				// Researchers hear about the discovery - it changes what's purchasable.
 				for(var/mob/living/carbon/human/H in GLOB.human_mob_list)
 					if(H.stat == DEAD)
 						continue
 					var/datum/job/job = SSjobs.get_by_title(H.job)
 					if(job && (job.department_flag & SCI))
-						to_chat(H, SPAN_NOTICE("<b>Research Discovery:</b> New phenomenon documented by [discoverer ? discoverer.real_name : "field personnel"] — '[node.name]' is now available in the research web."))
+						to_chat(H, SPAN_NOTICE("<b>Research Discovery:</b> New phenomenon documented by [discoverer ? discoverer.real_name : "field personnel"] - '[node.name]' is now available in the research web."))
 			return TRUE
 	return FALSE
 
@@ -339,14 +339,14 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 /datum/scp_research_director/proc/on_round_end_breach(designation)
 	var/datum/scp_tech_node/victim = tech_tree.apply_round_decay(designation)
 	if(victim)
-		add_research_log("DECAY", "Site instability degraded research node '[victim.name]' — it must be re-purchased (half cost).")
+		add_research_log("DECAY", "Site instability degraded research node '[victim.name]' - it must be re-purchased (half cost).")
 		log_game("SCP Research Web: node '[victim.name]' decayed due to unrecontained Keter breach.")
 		for(var/mob/living/carbon/human/H in GLOB.human_mob_list)
 			if(H.stat == DEAD)
 				continue
 			var/datum/job/job = SSjobs.get_by_title(H.job)
 			if(job && (job.department_flag & SCI))
-				to_chat(H, SPAN_WARNING("<b>Research Setback:</b> Site instability has invalidated '[victim.name]' — it must be re-researched."))
+				to_chat(H, SPAN_WARNING("<b>Research Setback:</b> Site instability has invalidated '[victim.name]' - it must be re-researched."))
 
 // ---------------------------------------------------------------------------
 // Logging & data for UIs

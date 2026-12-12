@@ -102,7 +102,7 @@
 	QDEL_LIST(contents)
 	reagents.clear_reagents()
 
-/obj/item/reagent_containers/cooking_container/proc/label(var/number, var/CT = null)
+/obj/item/reagent_containers/cooking_container/proc/label(number, CT = null)
 	//This returns something like "Fryer basket 1 - empty"
 	//The latter part is a brief reminder of contents
 	//This is used in the removal menu
@@ -120,7 +120,7 @@
 		return . + R.name//Append name of most voluminous reagent
 	return . + "empty"
 
-/obj/item/reagent_containers/cooking_container/proc/can_fit(var/obj/item/I)
+/obj/item/reagent_containers/cooking_container/proc/can_fit(obj/item/I)
 	var/total = 0
 	for (var/contained in contents)
 		var/obj/item/J = contained
@@ -131,7 +131,7 @@
 
 //Takes a reagent holder as input and distributes its contents among the items in the container
 //Distribution is weighted based on the volume already present in each item
-/obj/item/reagent_containers/cooking_container/proc/soak_reagent(var/datum/reagents/holder)
+/obj/item/reagent_containers/cooking_container/proc/soak_reagent(datum/reagents/holder)
 	var/total = 0
 	var/list/weights = list()
 	for (var/contained in contents)
@@ -287,7 +287,8 @@
 
 	var/l = length(results)
 	if (l && usr)
-		var/name = results[1].name
+		var/atom/result_atom = results[1]
+		var/name = result_atom.name
 		if (l > 1)
 			to_chat(usr, SPAN_NOTICE("You made some [pluralize_word(name)]!"))
 		else

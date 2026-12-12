@@ -367,6 +367,10 @@ This saves us from having to call add_fingerprint() any time something is put in
 	else
 		return 0
 
+	if(istype(W, /obj/item/clothing) && !QDELETED(src))
+		var/obj/item/clothing/C = W
+		if(C.needs_vision_update())
+			handle_vision() // taking off goggles or a welding mask changes sight now; not on the next Life() tick~
 	update_action_buttons()
 	return 1
 
@@ -519,6 +523,7 @@ This saves us from having to call add_fingerprint() any time something is put in
 		if(gear["slot"] == slot)
 			W.screen_loc = gear["loc"]
 	if(W.action_button_name)
+		handle_actions() // grants the item's action button now; Life() would only do it on its next tick~
 		update_action_buttons()
 
 	// if we replaced an item, delete the old item. do this at the end to make the replacement seamless

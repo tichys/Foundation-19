@@ -267,6 +267,8 @@ GLOBAL_LIST_INIT(tgui_log_flood, list())
 	var/window_id = href_list["window_id"]
 	var/datum/tgui_window/window
 	if(window_id)
+		if(!usr.client)
+			return TRUE
 		window = usr.client.tgui_windows[window_id]
 		if(!window)
 			log_tgui(usr,

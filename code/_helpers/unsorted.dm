@@ -1289,8 +1289,10 @@ GLOBAL_DATUM_INIT(dview_mob, /mob/dview, new)
 /proc/fade_blurb(client/C, obj/T, fade_time = 5)
 	animate(T, alpha = 0, time = fade_time)
 	sleep(fade_time)
-	C.screen -= T
-	qdel(T)
+	if(C)
+		C.screen -= T
+	if(T)
+		qdel(T)
 
 /proc/show_global_blurb(duration, blurb_text, fade_time = 5, our_loc = "LEFT+1,BOTTOM+2", our_style = "font-family: 'Fixedsys'; -dm-text-outline: 1 black; font-size: 11px;", typeout = TRUE) // Shows a blurb to every living player
 	for(var/mob/M in GLOB.player_list)

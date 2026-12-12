@@ -11,11 +11,11 @@
 	var/show_detailed = FALSE
 
 /obj/item/device/scp_containment_meter/attack_self(mob/user)
-	// The meter's readings are unreliable inside a 173 chamber — it refuses to
+	// The meter's readings are unreliable inside a 173 chamber - it refuses to
 	// display while being used there.
 	var/area/current_area = get_area(user)
 	if(istype(current_area, /area/site53/ulcz/scp173))
-		visible_message(SPAN_WARNING("\The [src]'s display fills with static — the readings are wrong here."))
+		visible_message(SPAN_WARNING("\The [src]'s display fills with static - the readings are wrong here."))
 		return
 	tgui_interact(user)
 

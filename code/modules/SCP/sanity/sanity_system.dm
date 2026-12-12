@@ -1,27 +1,5 @@
 
 
-#define SANITY_NEUTRAL "neutral"
-#define SANITY_GOOD "good"
-#define SANITY_STRESSED "stressed"
-#define SANITY_DISTRESSED "distressed"
-#define SANITY_PANIC "panic"
-#define SANITY_INSANE "insane"
-#define SANITY_CATASTROPHIC "catastrophic"
-
-#define TRAUMA_SCP_EXPOSURE "scp_exposure"
-#define TRAUMA_VIOLENCE "violence"
-#define TRAUMA_DEATH "death"
-#define TRAUMA_ISOLATION "isolation"
-#define TRAUMA_PSYCHOLOGICAL "psychological"
-#define TRAUMA_PHYSICAL "physical"
-
-#define INSANITY_PARANOIA "paranoia"
-#define INSANITY_DELUSIONS "delusions"
-#define INSANITY_AGGRESSION "aggression"
-#define INSANITY_DEPRESSION "depression"
-#define INSANITY_ANXIETY "anxiety"
-#define INSANITY_DISSOCIATION "dissociation"
-
 // Core sanity datum, attached to humans on init.
 // (State/trauma/insanity defines are in sanity_defines.dm.)
 /datum/sanity
@@ -55,6 +33,8 @@
 	// SCP exposure tracking
 	var/list/scp_exposures = list()
 	var/scp_exposure_multiplier = 1.0
+	var/list/seen_creatures = list()
+	var/max_seen_creatures = 30
 
 	// Social isolation 0..100
 	var/social_isolation = 0
@@ -64,8 +44,9 @@
 	// DISTRESSED+ and removed when the state recovers, so the skill UI
 	// and all skill_check() calls read the reduced values everywhere.
 	var/datum/skill_buff/sanity/skill_debuff
-	var/panic_pulse_cooldown = 0
-	var/collapse_cooldown = 0
+	var/datum/sanity_episode/episode
+	var/episode_cooldown = 0
+	var/mob/living/carbon/human/paranoia_target
 
 	// Medication: reagent name -> remaining effect ticks
 	var/list/active_medications = list()
@@ -180,6 +161,8 @@
 	UnregisterSignal(owner, COMSIG_REAGENT_INGESTED)
 	UnregisterSignal(owner, COMSIG_SMOKED_SMOKABLE)
 	remove_skill_debuff()
+	QDEL_NULL(episode)
+	paranoia_target = null
 	owner = null
 	return ..()
 
@@ -228,29 +211,38 @@
 
 // Called from the owner's Life() in human_life.dm.
 /datum/sanity/proc/process_sanity()
-	if(!owner || owner.stat == DEAD)
+	if(!owner)
 		return
-	update_isolation()
-	update_environmental_factors()
+	if(owner.stat == DEAD)
+		if(episode)
+			end_episode()
+		return
+	var/list/visible = view(7, owner)
+	update_isolation(visible)
+	update_seen_creatures(visible)
+	update_environmental_factors(visible)
 	update_sanity()
 	update_hallucinations()
 	update_insanity_effects()
 	check_sanity_state_change()
 	apply_behavioral_effects()
+	update_episode()
 
 // Social isolation tracking: humans near other humans count as social
 // contact, sustained solitude builds isolation. D-Class locked alone in
 // cells, hermit researchers, lost explorers -- all naturally covered by
 // this shared Life-tick path (no per-job special-casing needed).
-/datum/sanity/proc/update_isolation()
+/datum/sanity/proc/update_isolation(list/visible)
 	// Playable SCPs live alone by nature of their containment; isolation
 	// would be a meaningless constant drain on them.
 	if(owner.SCP)
 		social_isolation = 0
 		return
+	if(!visible)
+		visible = view(7, owner)
 	var/nearby_humans = 0
 	var/nearby_therapists = 0
-	for(var/mob/living/carbon/human/H in view(7, owner))
+	for(var/mob/living/carbon/human/H in visible)
 		if(H == owner || H.stat == DEAD)
 			continue
 		nearby_humans++
@@ -279,33 +271,59 @@
 		hallucination_level = max(0, hallucination_level - 0.5 * nearby_therapists)
 		scp_mood_add(MOOD_CATEGORY_THERAPY, /datum/mood_event/therapy)
 
-/datum/sanity/proc/update_environmental_factors()
-	// No longer drains sanity directly (see update_sanity). This proc now
-	// only tracks exposure for hallucination pressure: standing near a
-	// BREACHED SCP builds pressure, contained anomalies are routine.
-	// Playable SCPs are anomalies themselves: their own body is an SCP
-	// atom inside view(); their kin's presence is their normal environment.
+/datum/sanity/proc/update_environmental_factors(list/visible)
 	if(owner.SCP)
 		return
+	if(owner && HAS_TRAIT(owner, TRAIT_DESENSITIZED))
+		return
+	if(!visible)
+		visible = view(7, owner)
 	var/list/seen_designations = list()
-	for(var/atom/scp_atom in view(7, owner))
+	for(var/atom/scp_atom in visible)
 		if(scp_atom == owner)
 			continue
 		if(scp_atom.SCP)
 			var/desg = scp_atom.SCP.designation || "unknown"
 			seen_designations[desg] = (seen_designations[desg] || 0) + 1
+	var/breach_pressure = 0
 	for(var/desg in seen_designations)
 		var/datum/scp_research/research = GLOB.scp_research_tracker.get_research(desg)
 		if(research && research.containment_status == SCP_BREACHED)
-			// A loose anomaly in sight is an ongoing traumatic scene:
-			// hallucination pressure creeps up, and prolonged staring
-			// eventually accrues real exposure trauma.
 			scp_exposures[desg] = (scp_exposures[desg] || 0) + 1
 			hallucination_level = clamp(hallucination_level + 0.3 * scp_exposure_multiplier, 0, 100)
 			scp_mood_add(MOOD_CATEGORY_BREACH, /datum/mood_event/containment_breach)
+			breach_pressure += 0.4 * scp_exposure_multiplier
 			if(scp_exposures[desg] > 30)
 				add_trauma(TRAUMA_SCP_EXPOSURE, 2)
 				scp_exposures[desg] = 0
+	if(breach_pressure > 0)
+		if(GLOB.scp_research_director && GLOB.scp_research_director.tech_tree)
+			breach_pressure *= max(0, 1 - GLOB.scp_research_director.tech_tree.get_sanity_resist())
+		if(breach_pressure > 0)
+			adjust_sanity(-min(breach_pressure, 1.0), "breach_exposure")
+
+/datum/sanity/proc/update_seen_creatures(list/visible)
+	if(!owner)
+		return
+	if(!visible)
+		visible = view(7, owner)
+	for(var/mob/M in visible)
+		if(M == owner)
+			continue
+		if(!ishuman(M) && !M.SCP)
+			continue
+		var/key = REF(M)
+		if(key in seen_creatures)
+			continue
+		var/mob/living/L = M
+		var/icon/flat = getFlatIcon(L)
+		if(!flat)
+			continue
+		seen_creatures[key] = list("icon" = flat, "name" = L.real_name || L.name)
+		if(length(seen_creatures) > max_seen_creatures)
+			for(var/old_key in seen_creatures)
+				seen_creatures -= old_key
+				break
 
 /datum/sanity/proc/update_sanity()
 	// Sanity only falls from traumatic EVENTS (witnessed deaths, SCP
@@ -354,6 +372,10 @@
 	adjust_sanity(sanity_change)
 
 /datum/sanity/proc/adjust_sanity(amount, source)
+	if(amount < 0 && owner && HAS_TRAIT(owner, TRAIT_DESENSITIZED))
+		return
+	if(amount < 0 && owner && HAS_TRAIT(owner, TRAIT_INSANE))
+		amount *= 2
 	var/old = sanity_level
 	sanity_level = clamp(sanity_level + amount, min_sanity, max_sanity)
 	if(sanity_level < old)
@@ -375,6 +397,10 @@
 	owner.mood_datum.clear_mood_event(category)
 
 /datum/sanity/proc/add_trauma(trauma_type, severity)
+	if(owner && HAS_TRAIT(owner, TRAIT_DESENSITIZED))
+		return
+	if(owner && HAS_TRAIT(owner, TRAIT_INSANE))
+		severity *= 1.5
 	var/effective = severity * (trauma_resistances[trauma_type] || 1.0)
 	traumas[trauma_type] = clamp((traumas[trauma_type] || 0) + effective, 0, 100)
 	insanity_level = clamp(insanity_level + effective * 0.3, 0, 100)
@@ -389,6 +415,8 @@
 
 // Public entry points used by SCP interactions and events.
 /datum/sanity/proc/on_scp_exposure(designation, severity = 10)
+	if(owner && HAS_TRAIT(owner, TRAIT_DESENSITIZED))
+		return
 	// Site tech tree (Cognitive branch) reduces SCP exposure severity.
 	if(GLOB.scp_research_director)
 		severity = round(severity * (1 - GLOB.scp_research_director.tech_tree.get_sanity_resist()), 1)
@@ -463,7 +491,6 @@
 			current_sanity_state = SANITY_CATASTROPHIC
 	if(current_sanity_state == SANITY_CATASTROPHIC && previous_sanity_state != SANITY_CATASTROPHIC)
 		sanity_breakdowns++
-		owner.visible_message(SPAN_DANGER("[owner] breaks down completely, screaming and clawing at the air!"))
 		owner.emote("scream")
 	// Research web: surviving full insanity and recovering is an insight trigger.
 	if(previous_sanity_state in list(SANITY_INSANE, SANITY_CATASTROPHIC))
@@ -481,8 +508,6 @@
 		owner.hallucination_duration = max(owner.hallucination_duration, 5)
 
 	update_skill_suppression()
-	update_panic_pulse()
-	update_collapse()
 
 // ---------------------------------------------------------------------------
 // Mechanical teeth
@@ -536,35 +561,202 @@
 /datum/skill_buff/sanity
 	limit = 1
 
-// Panic pulse: surging adrenaline feedback while PANIC/INSANE -- a burst
-// of screen-descriptor symptoms and stamina loss. Cooldown keeps it a
-// pulse, not constant harassment.
-/datum/sanity/proc/update_panic_pulse()
-	if(current_sanity_state != SANITY_PANIC && current_sanity_state != SANITY_INSANE)
-		return
-	if(world.time < panic_pulse_cooldown)
-		return
-	panic_pulse_cooldown = world.time + 45 SECONDS
-	owner.adjust_stamina(-30)
-	owner.adjust_eye_blur(4 SECONDS)
-	owner.adjust_stutter(4 SECONDS)
-	to_chat(owner, SPAN_USERDANGER(pick(
-		"Your heart is racing out of control!",
-		"You can't breathe -- everything is closing in!",
-		"Your hands are shaking too badly to hold steady!",
-		"You feel like you're about to lose it completely!",
-	)))
+// Episode engine: descending into PANIC/INSANE/CATASTROPHIC starts a timed
+// episode that escalates through build/climax/fade phases. This supersedes
+// the old fixed panic/collapse pulses; the mechanical symptoms (stamina,
+// blur, stutter, weaken, hallucinations) live in the episode subclasses.
 
-// Collapse tier: CATASTROPHIC sanity periodically drops the owner where
-// they stand. Pain-crit-style repetition, but driven by the mind.
-/datum/sanity/proc/update_collapse()
-	if(current_sanity_state != SANITY_CATASTROPHIC)
+/datum/sanity/proc/update_episode()
+	if(episode)
+		if(!QDELETED(episode) && (current_sanity_state in list(SANITY_PANIC, SANITY_INSANE, SANITY_CATASTROPHIC)))
+			episode.tick()
+			if(world.time >= episode.ends_at)
+				end_episode()
+		else
+			end_episode()
 		return
-	if(world.time < collapse_cooldown)
+	if(world.time < episode_cooldown)
 		return
-	collapse_cooldown = world.time + 60 SECONDS
+	var/episode_type = get_episode_for_state()
+	if(episode_type)
+		start_episode(episode_type)
+
+/datum/sanity/proc/get_episode_for_state()
+	switch(current_sanity_state)
+		if(SANITY_PANIC)
+			return /datum/sanity_episode/panic_attack
+		if(SANITY_INSANE)
+			return /datum/sanity_episode/psychotic_break
+		if(SANITY_CATASTROPHIC)
+			return /datum/sanity_episode/catatonic
+	return null
+
+/datum/sanity/proc/start_episode(episode_type)
+	episode = new episode_type(src)
+	episode.start()
+	episode_cooldown = world.time + episode.duration + 30 SECONDS
+
+/datum/sanity/proc/end_episode()
+	if(!episode)
+		return
+	episode.on_end()
+	QDEL_NULL(episode)
+	paranoia_target = null
+
+/datum/sanity_episode
+	var/datum/sanity/sanity
+	var/mob/living/carbon/human/owner
+	var/started_at
+	var/duration = 30 SECONDS
+	var/ends_at
+	var/next_symptom = 0
+	var/symptom_interval = 5 SECONDS
+	var/phase = "build"
+
+/datum/sanity_episode/New(datum/sanity/S)
+	sanity = S
+	owner = S ? S.owner : null
+
+/datum/sanity_episode/Destroy()
+	sanity = null
+	owner = null
+	return ..()
+
+/datum/sanity_episode/proc/start()
+	started_at = world.time
+	ends_at = world.time + duration
+	next_symptom = world.time + symptom_interval
+	on_start()
+
+/datum/sanity_episode/proc/tick()
+	if(!owner || owner.stat == DEAD)
+		return
+	var/progress = ends_at > started_at ? clamp(round((world.time - started_at) / (ends_at - started_at) * 100), 0, 100) : 100
+	if(progress < 35)
+		phase = "build"
+	else if(progress < 75)
+		phase = "climax"
+	else
+		phase = "fade"
+	if(world.time >= next_symptom)
+		next_symptom = world.time + symptom_interval
+		on_symptom(phase)
+
+/datum/sanity_episode/proc/on_start()
+	return
+
+/datum/sanity_episode/proc/on_symptom(episode_phase)
+	return
+
+/datum/sanity_episode/proc/on_end()
+	return
+
+/datum/sanity_episode/panic_attack
+	duration = 30 SECONDS
+	symptom_interval = 5 SECONDS
+
+/datum/sanity_episode/panic_attack/on_start()
+	if(!owner)
+		return
+	to_chat(owner, SPAN_USERDANGER("Your heart hammers against your ribs. The room tilts around you."))
+	owner.adjust_stamina(-15)
+
+/datum/sanity_episode/panic_attack/on_symptom(episode_phase)
+	if(!owner)
+		return
+	switch(episode_phase)
+		if("build")
+			owner.adjust_stamina(-10)
+			owner.adjust_eye_blur(3 SECONDS)
+			owner.adjust_stutter(3 SECONDS)
+		if("climax")
+			owner.adjust_stamina(-20)
+			owner.adjust_eye_blur(5 SECONDS)
+			owner.adjust_stutter(5 SECONDS)
+			to_chat(owner, SPAN_USERDANGER(pick(
+				"You can't breathe -- everything is closing in!",
+				"Your hands are shaking too badly to hold steady!",
+				"You feel like you're about to lose it completely!",
+				"Your pulse thunders in your ears.",
+			)))
+		if("fade")
+			owner.adjust_stamina(-5)
+			owner.adjust_eye_blur(2 SECONDS)
+			owner.adjust_stutter(2 SECONDS)
+
+/datum/sanity_episode/panic_attack/on_end()
+	if(owner)
+		to_chat(owner, SPAN_NOTICE("The panic begins to ebb, leaving you shaky and hollow."))
+
+/datum/sanity_episode/psychotic_break
+	duration = 40 SECONDS
+	symptom_interval = 5 SECONDS
+
+/datum/sanity_episode/psychotic_break/on_start()
+	if(!owner)
+		return
+	pick_paranoia_target()
+	sanity.hallucination_level = clamp(sanity.hallucination_level + 15, 0, 100)
+	owner.adjust_hallucination(20 SECONDS, 45)
+	to_chat(owner, SPAN_USERDANGER("Something in your mind gives way. You can no longer trust what you see."))
+
+/datum/sanity_episode/psychotic_break/proc/pick_paranoia_target()
+	if(!owner || !sanity)
+		return
+	var/list/candidates = list()
+	for(var/mob/living/carbon/human/H in oview(owner, 7))
+		if(H != owner && H.stat != DEAD)
+			candidates += H
+	if(length(candidates))
+		sanity.paranoia_target = pick(candidates)
+
+/datum/sanity_episode/psychotic_break/on_symptom(episode_phase)
+	if(!owner || !sanity)
+		return
+	owner.adjust_hallucination(10 SECONDS, 20)
+	if(prob(35))
+		owner.do_unique_hallucination(list(/datum/hallucination/peripheral_figure))
+	if(sanity.paranoia_target && !QDELETED(sanity.paranoia_target))
+		var/mob/living/carbon/human/target = sanity.paranoia_target
+		to_chat(owner, SPAN_WARNING(pick(
+			"[target] keeps glancing at you. Why?",
+			"Do you see how [target] watches you? They know.",
+			"[target] is planning something. You can feel it.",
+			"[target] is not who they say they are.",
+			"Don't turn your back on [target].",
+			"[target] means you harm. You are certain of it.",
+		)))
+
+/datum/sanity_episode/psychotic_break/on_end()
+	if(owner)
+		to_chat(owner, SPAN_NOTICE("The waking nightmare recedes. The faces around you resolve into people again."))
+
+/datum/sanity_episode/catatonic
+	duration = 30 SECONDS
+	symptom_interval = 6 SECONDS
+
+/datum/sanity_episode/catatonic/on_start()
+	if(!owner)
+		return
 	owner.visible_message(SPAN_DANGER("[owner] crumples to the floor, overwhelmed by [pick("hysteria", "uncontrollable sobbing", "sheer terror", "blinding panic")]!"))
 	owner.Weaken(6)
+
+/datum/sanity_episode/catatonic/on_symptom(episode_phase)
+	if(!owner)
+		return
+	switch(episode_phase)
+		if("build")
+			owner.adjust_stutter(4 SECONDS)
+		if("climax")
+			owner.Weaken(4)
+			owner.adjust_stutter(6 SECONDS)
+			owner.adjust_eye_blur(4 SECONDS)
+		if("fade")
+			owner.adjust_eye_blur(2 SECONDS)
+
+/datum/sanity_episode/catatonic/on_end()
+	if(owner)
+		to_chat(owner, SPAN_NOTICE("Sensation slowly returns. You push yourself upright, hollow and spent."))
 
 /datum/sanity/proc/get_data()
 	return list(
@@ -572,7 +764,9 @@
 		"state" = current_sanity_state,
 		"insanity" = round(insanity_level),
 		"traumas" = traumas.Copy(),
-		"hallucination" = round(hallucination_level)
+		"hallucination" = round(hallucination_level),
+		"episode" = episode ? "[episode.type]" : null,
+		"paranoia_target" = paranoia_target ? paranoia_target.real_name : null
 	)
 
 // ---------------------------------------------------------------------------

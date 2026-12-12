@@ -43,6 +43,7 @@ GLOBAL_REAL(Failsafe, /datum/controller/failsafe)
 	// deleted datum would fail GC ("unable to be GC'd").
 	if(Failsafe == src)
 		Failsafe = null
+	..()
 	return QDEL_HINT_HARDDEL_NOW
 
 /datum/controller/failsafe/proc/Loop()

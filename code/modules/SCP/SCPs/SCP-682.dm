@@ -389,7 +389,6 @@
 
 /mob/living/scp/scp682/proc/on_evolution(new_stage)
 	evolution_stage = new_stage
-	hook_scp_breach("682", src)
 	if(threat_system)
 		for(var/mob/living/carbon/human/H in threat_system.threat_memory)
 			if(QDELETED(H))

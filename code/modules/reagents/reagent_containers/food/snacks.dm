@@ -151,7 +151,7 @@
 		to_chat(user, SPAN_NOTICE("You could microwave it to turn it into \a [initial(cooks_into.name)]."))
 
 //Drying support for grown food
-/obj/item/reagent_containers/food/snacks/proc/on_dry(var/newloc)
+/obj/item/reagent_containers/food/snacks/proc/on_dry(newloc)
 	if (dried_type == type)
 		name = "dried [name]"
 		color = "#AAAAAA"

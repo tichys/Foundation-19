@@ -92,7 +92,7 @@
 // ---------------------------------------------------------------------------
 // Feeding: anyone may offer SCP-999 food. Any snack gets gobbled up and
 // heals it a little; sugary treats (candy, donuts, sweet fruit...) trigger a
-// sugar rush — a bigger heal, a happy jiggle and a temporarily wider
+// sugar rush - a bigger heal, a happy jiggle and a temporarily wider
 // morale aura.
 // ---------------------------------------------------------------------------
 
@@ -112,7 +112,7 @@
 
 	if(S.eat_sound)
 		playsound(loc, pick(S.eat_sound), 50, TRUE)
-	visible_message(SPAN_NOTICE("[src] gobbles up \the [S][sugary ? " — it wobbles with delight!" : " happily!"]"))
+	visible_message(SPAN_NOTICE("[src] gobbles up \the [S][sugary ? " - it wobbles with delight!" : " happily!"]"))
 	qdel(S)
 
 	adjustBruteLoss(-10)
@@ -127,7 +127,7 @@
 		adjustToxLoss(-15)
 		adjustOxyLoss(-10)
 		last_morale_buff = 0 // pulse the morale aura right away
-		src.visible_message(SPAN_NOTICE("[src] jiggles excitedly — the whole room seems a little brighter!"))
+		src.visible_message(SPAN_NOTICE("[src] jiggles excitedly - the whole room seems a little brighter!"))
 		animate(src, pixel_x = 6, time = 3, easing = SINE_EASING)
 		animate(pixel_x = -6, time = 3, easing = SINE_EASING)
 		animate(pixel_x = 0, time = 3, easing = SINE_EASING)

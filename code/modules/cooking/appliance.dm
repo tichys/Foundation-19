@@ -1,4 +1,8 @@
 // Root type for cooking machines. See following files for specific implementations.
+
+/decl/machine_construction/default/panel_closed/appliance
+	cannot_print = TRUE
+
 /obj/machinery/appliance
 	name = "cooker"
 	icon = 'icons/obj/cooking/cooking_machines.dmi'
@@ -10,7 +14,8 @@
 	idle_power_usage = 5			// Power used when turned on, but not processing anything
 	active_power_usage = 1000		// Power used when turned on and actively cooking something
 
-	construct_state = /decl/machine_construction/default/panel_closed
+	maximum_component_parts = list(/obj/item/stock_parts = 20)
+	construct_state = /decl/machine_construction/default/panel_closed/appliance
 	init_flags = INIT_MACHINERY_PROCESS_SELF
 
 	var/cooking_power = 0			// Effectiveness/speed at cooking
@@ -69,7 +74,7 @@
 		qdel(CI)
 	. = ..()
 
-/obj/machinery/appliance/proc/list_contents(var/mob/user)
+/obj/machinery/appliance/proc/list_contents(mob/user)
 	. = list()
 	if (isemptylist(cooking_objs))
 		. = SPAN_NOTICE("It is empty.")
@@ -79,7 +84,7 @@
 		. += "<li>\a [CI.container.label(null, CI.combine_target)], [report_progress(CI)]</li>"
 	. += "</ul>"
 
-/obj/machinery/appliance/proc/report_progress(var/datum/cooking_item/CI)
+/obj/machinery/appliance/proc/report_progress(datum/cooking_item/CI)
 	if (!CI || !CI.max_cookwork)
 		return null
 
@@ -100,7 +105,7 @@
 		return SPAN_WARNING("it looks overcooked, get it out!")
 	return SPAN_DANGER("it is burning!")
 
-/obj/machinery/appliance/proc/get_cooking_item_from_container(var/obj/item/reagent_containers/cooking_container/CC)
+/obj/machinery/appliance/proc/get_cooking_item_from_container(obj/item/reagent_containers/cooking_container/CC)
 	for (var/C in cooking_objs)
 		var/datum/cooking_item/CI = C
 		if (CI.container == CC)
@@ -149,7 +154,7 @@
 	to_chat(usr, SPAN_NOTICE("You decide to make [choice == "Default" ? "nothing specific" : choice] with [src]."))
 
 //Handles all validity checking and error messages for inserting things
-/obj/machinery/appliance/proc/can_insert(var/obj/item/I, var/mob/user)
+/obj/machinery/appliance/proc/can_insert(obj/item/I, mob/user)
 	// We are trying to cook a grabbed mob.
 	var/obj/item/grab/G = I
 	if (istype(G))
@@ -188,7 +193,7 @@
 	return CAN_INSERT
 
 //This function is overridden by cookers that do stuff with containers
-/obj/machinery/appliance/proc/has_space(var/obj/item/I)
+/obj/machinery/appliance/proc/has_space(obj/item/I)
 	if (length(cooking_objs) >= max_contents)
 		return FALSE
 	return TRUE
@@ -209,7 +214,7 @@
 	update_icon()
 
 //Override for container mechanics
-/obj/machinery/appliance/proc/add_content(var/obj/item/I, var/mob/user)
+/obj/machinery/appliance/proc/add_content(obj/item/I, mob/user)
 	if (!user.unEquip(I))
 		return
 
@@ -245,7 +250,7 @@
 
 	return CI
 
-/obj/machinery/appliance/proc/get_cooking_work(var/datum/cooking_item/CI)
+/obj/machinery/appliance/proc/get_cooking_work(datum/cooking_item/CI)
 	for (var/obj/item/J in CI.container)
 		oilwork(J, CI)
 
@@ -265,7 +270,7 @@
 	CI.max_cookwork = 4 * (1 - 0.95**brackets)/0.05
 
 //Just a helper to save code duplication in the above
-/obj/machinery/appliance/proc/oilwork(var/obj/item/I, var/datum/cooking_item/CI)
+/obj/machinery/appliance/proc/oilwork(obj/item/I, datum/cooking_item/CI)
 	var/obj/item/reagent_containers/food/snacks/S = I
 	var/work = 0
 	if (istype(S) && S.reagents)
@@ -295,7 +300,7 @@
 	CI.max_cookwork += work
 
 //Called every tick while we're cooking something
-/obj/machinery/appliance/proc/do_cooking_tick(var/datum/cooking_item/CI)
+/obj/machinery/appliance/proc/do_cooking_tick(datum/cooking_item/CI)
 	if (!CI.max_cookwork)
 		return FALSE
 
@@ -349,7 +354,7 @@
 	if (can_burn_food)
 		adjust_smoke()
 
-/obj/machinery/appliance/proc/finish_cooking(var/datum/cooking_item/CI)
+/obj/machinery/appliance/proc/finish_cooking(datum/cooking_item/CI)
 	if (finish_verb)
 		audible_message(SPAN_NOTICE("<b>[src]</b> [finish_verb]"))
 	if (cooked_sound)
@@ -406,7 +411,7 @@
 	apply_cooking_skill(CI)
 
 /// Applies the Cooking skill of whoever prepared the contents of a cooking item to all the finished food inside it.
-/obj/machinery/appliance/proc/apply_cooking_skill(var/datum/cooking_item/CI)
+/obj/machinery/appliance/proc/apply_cooking_skill(datum/cooking_item/CI)
 	if (!CI?.container || !CI.cook_skill_level)
 		return
 	for (var/obj/item/reagent_containers/food/snacks/S in CI.container)
@@ -440,7 +445,7 @@
 
 //Combination cooking involves combining the names and reagents of ingredients into a predefined output object
 //The ingredients represent flavours or fillings. EG: donut pizza, cheese bread
-/obj/machinery/appliance/proc/combination_cook(var/datum/cooking_item/CI)
+/obj/machinery/appliance/proc/combination_cook(datum/cooking_item/CI)
 	if (!CI.combine_target)
 		return
 	var/cook_path = output_options[CI.combine_target]
@@ -515,7 +520,7 @@
 	return result
 
 //Helper proc for standard modification cooking
-/obj/machinery/appliance/proc/modify_cook(var/obj/item/input, var/datum/cooking_item/CI)
+/obj/machinery/appliance/proc/modify_cook(obj/item/input, datum/cooking_item/CI)
 	var/obj/item/reagent_containers/food/snacks/result
 	if (istype(input, /obj/item/holder))
 		result = create_mob_food(input, CI)
@@ -536,7 +541,7 @@
 	// Update strings.
 	change_product_strings(result, CI)
 
-/obj/machinery/appliance/proc/burn_food(var/datum/cooking_item/CI)
+/obj/machinery/appliance/proc/burn_food(datum/cooking_item/CI)
 	// You dun goofed.
 	CI.burned = TRUE
 	CI.container.clear()
@@ -549,21 +554,21 @@
 	smoke.set_up(10, 0, get_turf(src))
 	smoke.start()
 
-/obj/machinery/appliance/CtrlClick(var/mob/user)
+/obj/machinery/appliance/CtrlClick(mob/user)
 	var/error = use_check_and_message(user, 0, src)
 	if (error)
 		to_chat(user, SPAN_WARNING(error))
 		return
 	attempt_toggle_power(user)
 
-/obj/machinery/appliance/attack_hand(var/mob/user)
+/obj/machinery/appliance/attack_hand(mob/user)
 	if (isemptylist(cooking_objs))
 		return ..()
 	if (removal_menu(user))
 		return
 	. = ..()
 
-/obj/machinery/appliance/proc/removal_menu(var/mob/user)
+/obj/machinery/appliance/proc/removal_menu(mob/user)
 	var/error = use_check_and_message(user, 0, src)
 	if (error)
 		to_chat(user, SPAN_WARNING(error))
@@ -609,7 +614,7 @@
 
 /// Takes one item out of a container that stays in the machine, scaling
 /// the cooking progress to the remaining contents.
-/obj/machinery/appliance/proc/remove_single_item(var/datum/cooking_item/CI, var/obj/item/I, var/mob/user)
+/obj/machinery/appliance/proc/remove_single_item(datum/cooking_item/CI, obj/item/I, mob/user)
 	if (!I || !CI || !CI.container)
 		return
 	I.forceMove(get_turf(src))
@@ -627,10 +632,10 @@
 	if (CI.max_cookwork > 0 && old_max > 0)
 		CI.cookwork = old_work * (CI.max_cookwork / old_max)
 
-/obj/machinery/appliance/proc/can_remove_items(var/mob/user)
+/obj/machinery/appliance/proc/can_remove_items(mob/user)
 	return isnull(use_check_and_message(user, 0, src))
 
-/obj/machinery/appliance/proc/eject(var/datum/cooking_item/CI, var/mob/user = null)
+/obj/machinery/appliance/proc/eject(datum/cooking_item/CI, mob/user = null)
 	var/obj/item/thing
 	var/delete = TRUE
 	var/status = CI.container.check_contents()
@@ -649,20 +654,20 @@
 	else
 		CI.reset()//reset instead of deleting if the container is left inside
 
-/obj/machinery/appliance/proc/cook_mob(var/mob/living/victim, var/mob/user)
+/obj/machinery/appliance/proc/cook_mob(mob/living/victim, mob/user)
 	return
 
-/obj/machinery/appliance/proc/change_product_strings(var/obj/item/reagent_containers/food/snacks/product, var/datum/cooking_item/CI)
+/obj/machinery/appliance/proc/change_product_strings(obj/item/reagent_containers/food/snacks/product, datum/cooking_item/CI)
 	product.name = "[cook_type] [product.name]"
 	product.desc = "[product.desc]\nIt has been [cook_type]."
 
-/obj/machinery/appliance/proc/change_product_appearance(var/obj/item/reagent_containers/food/snacks/product, var/datum/cooking_item/CI)
+/obj/machinery/appliance/proc/change_product_appearance(obj/item/reagent_containers/food/snacks/product, datum/cooking_item/CI)
 	if (!product.coating) //Coatings change colour through a new sprite
 		product.color = food_color
 	product.filling_color = food_color
 
 //This function creates a food item which represents a dead mob
-/obj/machinery/appliance/proc/create_mob_food(var/obj/item/holder/H, var/datum/cooking_item/CI)
+/obj/machinery/appliance/proc/create_mob_food(obj/item/holder/H, datum/cooking_item/CI)
 	var/mob/living/victim = locate(/mob/living) in H.contents
 	if (!istype(H) || !victim)
 		qdel(H)
@@ -679,7 +684,7 @@
 			reagent_amount = SA.meat_amount * 9 // at a rate of 9 protein per meat
 	var/digest_product_type = victim.get_digestion_product() // RETURNS A PATH
 	if(!ispath(digest_product_type))
-		return // Nothing to digest (e.g. items with no digestion product) —
+		return // Nothing to digest (e.g. items with no digestion product) -
 		// adding an empty reagent type would spam warnings.
 	var/list/data
 	var/meat_name = result.kitchen_tag || victim.name
@@ -722,7 +727,7 @@
 	// The Cooking skill level of whoever last added ingredients to this item.
 	var/cook_skill_level = null
 
-/datum/cooking_item/New(var/obj/item/I)
+/datum/cooking_item/New(obj/item/I)
 	container = I
 
 //This is called for containers whose contents are ejected without removing the container

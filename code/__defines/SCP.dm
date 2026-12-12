@@ -64,7 +64,7 @@
 #define SCP_RESEARCH_THRESHOLDS list(50, 150, 350, 700, 1500)
 
 // Research web node types (used across research_director / tech tree /
-// console / program files — defined here so include order never matters)
+// console / program files - defined here so include order never matters)
 #define TECH_TYPE_CAPABILITY		"capability"
 #define TECH_TYPE_INSIGHT			"insight"
 #define TECH_TYPE_COUNTERMEASURE	"countermeasure"

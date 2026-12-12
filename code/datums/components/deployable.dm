@@ -31,6 +31,9 @@
 	deploying = TRUE
 	to_chat(user, SPAN_NOTICE("You begin deploying \the [source]..."))
 	playsound(source, 'sounds/items/Ratchet.ogg', 50, TRUE)
+	INVOKE_ASYNC(src, PROC_REF(deploy_async), source, user, deploy_location)
+
+/datum/component/deployable/proc/deploy_async(obj/item/source, mob/user, turf/deploy_location)
 	if(!do_after(user, deploy_time, source))
 		deploying = FALSE
 		return

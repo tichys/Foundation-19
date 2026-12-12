@@ -8,7 +8,10 @@
 /datum/antag_skill_setter/proc/initialize_skills(datum/skillset/skillset)
 	skillset.skill_list = base_skill_list.Copy()
 	skillset.default_value = default_value
-	QDEL_NULL_LIST(skillset.skill_buffs)
+	// only the antag pick is redone here; quirk; augment and other buffs stay and are clamped to the new skills~
+	for(var/datum/skill_buff/antag/old_pick in skillset.skill_buffs)
+		qdel(old_pick)
+	skillset.tailor_buffs()
 	if(nm_type)
 		skillset.nm_type = nm_type
 		QDEL_NULL(skillset.NM)

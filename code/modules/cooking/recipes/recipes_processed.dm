@@ -34,7 +34,7 @@
 	reagents = list(/datum/reagent/water = 5, /datum/reagent/ethanol/vodka = 5, /datum/reagent/toxin/amatoxin = 5)
 	result = /obj/item/reagent_containers/food/snacks/amanitajelly
 
-/datum/cooking_recipe/amanitajelly/make_food(var/obj/container as obj)
+/datum/cooking_recipe/amanitajelly/make_food(obj/container as obj)
 	. = ..(container)
 
 /datum/cooking_recipe/mint

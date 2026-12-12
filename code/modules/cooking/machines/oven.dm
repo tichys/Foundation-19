@@ -15,7 +15,7 @@
 	optimal_power = 1.2
 	light_x = 2
 	max_contents = 5
-	construct_state = /decl/machine_construction/default/panel_closed
+	construct_state = /decl/machine_construction/default/panel_closed/appliance
 	var/open = FALSE // Start closed so people don't heat up ovens with the door open
 	///Looping sound for the oven
 	var/datum/looping_sound/oven/oven_loop
@@ -111,12 +111,12 @@
 	else
 		oven_loop.stop()
 
-/obj/machinery/appliance/cooker/oven/proc/manip(var/obj/item/I)
+/obj/machinery/appliance/cooker/oven/proc/manip(obj/item/I)
 	// check if someone's trying to manipulate the machine
 
 	return isCrowbar(I) || isScrewdriver(I) || istype(I, /obj/item/storage/part_replacer) || istype(I, /obj/item/stock_parts)
 
-/obj/machinery/appliance/cooker/oven/can_insert(var/obj/item/I, var/mob/user)
+/obj/machinery/appliance/cooker/oven/can_insert(obj/item/I, mob/user)
 	if (!open && !manip(I, user))
 		to_chat(user, SPAN_WARNING("You can't put anything in while the door is closed!"))
 		return FALSE
@@ -124,7 +124,7 @@
 	else
 		return ..()
 
-/obj/machinery/appliance/cooker/oven/can_remove_items(var/mob/user)
+/obj/machinery/appliance/cooker/oven/can_remove_items(mob/user)
 	if (!open)
 		to_chat(user, SPAN_WARNING("You can't take anything out while the door is closed!"))
 		return FALSE
@@ -132,7 +132,7 @@
 
 //Oven has lots of recipes and combine options. The chance for interference is high, so
 //If a combine target is set the oven will do it instead of checking recipes
-/obj/machinery/appliance/cooker/oven/finish_cooking(var/datum/cooking_item/CI)
+/obj/machinery/appliance/cooker/oven/finish_cooking(datum/cooking_item/CI)
 	if(CI.combine_target)
 		visible_message("<b>[src]</b> pings!")
 		combination_cook(CI)

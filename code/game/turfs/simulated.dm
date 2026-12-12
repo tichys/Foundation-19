@@ -63,8 +63,8 @@
 			dirtoverlay = new/obj/effect/decal/cleanable/dirt(src)
 		dirtoverlay.alpha = min((dirt - 50) * 5, 255)
 
-/turf/simulated/remove_cleanables()
-	dirt = 0
+/turf/simulated/remove_cleanables(keep_blood = FALSE)
+	dirt = 0 // footstep dirt; i.e; what ambient filth builds up on hallways~
 	. = ..()
 
 /turf/simulated/Entered(atom/A, atom/OL)

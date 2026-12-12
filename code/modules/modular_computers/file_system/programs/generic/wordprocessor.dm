@@ -229,7 +229,7 @@
 				marker.charges = max(0, marker.charges - 1)
 				playsound(computer, 'sounds/effects/pen1.ogg', 25, 1)
 				if(marker.charges <= 0)
-					to_chat(usr, SPAN_WARNING("\The [marker] runs dry — no redaction charges left."))
+					to_chat(usr, SPAN_WARNING("\The [marker] runs dry - no redaction charges left."))
 				log_game("[key_name(usr)] redacted text in '[open_file]' on [computer]. ([marker.charges] charges left)")
 			return TRUE
 

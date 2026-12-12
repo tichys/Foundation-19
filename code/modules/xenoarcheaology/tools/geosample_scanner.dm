@@ -312,6 +312,8 @@
 		scanned_item = null
 
 /obj/machinery/radiocarbon_spectrometer/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
 	if(action == "scanItem")
 		if(scanning)
 			stop_scanning()

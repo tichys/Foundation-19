@@ -337,7 +337,7 @@
 	damage += amount
 	if(damage > maxdamage)
 		if(gc_destroyed)
-			return // Already exploding/deleting — the explosion's damage
+			return // Already exploding/deleting - the explosion's damage
 			// re-enters bullet_act here, which re-calls take_damage and
 			// qdel: infinite loop. One death is enough.
 		visible_message(SPAN_DANGER("\The [src] explodes in large rain of sparks and smoke!"))

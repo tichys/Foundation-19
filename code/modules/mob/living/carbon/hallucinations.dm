@@ -435,3 +435,153 @@
 	if(!holder || !holder.client)
 		return
 	holder.play_screen_text(pick(screen_messages))
+
+// A dark humanoid silhouette glimpsed at the edge of vision that drifts and
+// then vanishes. Client-only image; no mob is created.
+/datum/hallucination/peripheral_figure
+	min_power = 25
+	duration = 7 SECONDS
+	allow_duplicates = 0
+	var/image/figure
+
+/datum/hallucination/peripheral_figure/can_affect(mob/living/carbon/C)
+	if(!..())
+		return 0
+	for(var/turf/T in view(7, C))
+		if(get_dist(C, T) >= 6)
+			return 1
+	return 0
+
+/datum/hallucination/peripheral_figure/start()
+	if(!holder || !holder.client)
+		return
+	var/list/candidates = list()
+	for(var/turf/T in view(7, holder))
+		if(get_dist(holder, T) >= 6)
+			candidates += T
+	if(!length(candidates))
+		return
+	var/turf/spot = pick(candidates)
+	figure = image(icon = 'icons/mob/human.dmi', loc = spot, icon_state = "body_m_s", layer = MOB_LAYER + 0.1)
+	figure.color = "#0b0b0d"
+	figure.alpha = 220
+	figure.pixel_x = rand(-8, 8)
+	figure.pixel_y = rand(-4, 4)
+	holder.client.images += figure
+	if(prob(50))
+		holder.playsound_local(get_turf(holder), pick('sounds/hallucinations/far_noise.ogg', 'sounds/hallucinations/veryfar_noise.ogg', 'sounds/hallucinations/look_up1.ogg'), 35)
+	spawn(20)
+		if(figure && holder && holder.client)
+			figure.pixel_x += rand(-24, 24)
+			figure.pixel_y += rand(-16, 16)
+
+/datum/hallucination/peripheral_figure/end()
+	if(figure && holder && holder.client)
+		holder.client.images -= figure
+	qdel(figure)
+
+/datum/hallucination/apparition
+	min_power = 35
+	duration = 16 SECONDS
+	allow_duplicates = 0
+	var/image/ghost
+	var/borrowed_name
+	var/turf/ghost_turf
+
+/datum/hallucination/apparition/start()
+	if(!holder || !holder.client)
+		return
+	var/list/source = pick_source()
+	var/turf/spot = pick_spawn_turf()
+	if(!spot)
+		return
+	ghost_turf = spot
+	if(source && source["icon"])
+		borrowed_name = source["name"]
+		ghost = image(icon = source["icon"], loc = spot, layer = MOB_LAYER + 0.1)
+		to_chat(holder, SPAN_WARNING("[borrowed_name] is standing there, watching you. They should not be here."))
+		holder.playsound_local(get_turf(holder), pick('sounds/hallucinations/i_see_you1.ogg', 'sounds/hallucinations/i_see_you2.ogg', 'sounds/hallucinations/behind_you1.ogg'), 45)
+	else
+		ghost = image(icon = 'icons/mob/human.dmi', icon_state = "body_m_s", loc = spot, layer = MOB_LAYER + 0.1)
+		ghost.color = "#0b0b0d"
+		ghost.alpha = 220
+		to_chat(holder, SPAN_WARNING("A featureless figure stands at the edge of your vision."))
+	holder.client.images += ghost
+	run_actor()
+
+/datum/hallucination/apparition/proc/pick_source()
+	var/mob/living/carbon/human/H = holder
+	if(!istype(H) || !H.sanity)
+		return null
+	var/list/seen = H.sanity.seen_creatures
+	if(!length(seen))
+		return null
+	return seen[pick(seen)]
+
+/datum/hallucination/apparition/proc/pick_spawn_turf()
+	var/list/candidates = list()
+	for(var/turf/T in view(7, holder))
+		if(get_dist(holder, T) >= 5 && !T.density)
+			candidates += T
+	return length(candidates) ? pick(candidates) : null
+
+/datum/hallucination/apparition/proc/remove_ghost()
+	if(ghost)
+		if(holder && holder.client)
+			holder.client.images -= ghost
+		QDEL_NULL(ghost)
+
+/datum/hallucination/apparition/proc/run_actor()
+	set waitfor = FALSE
+	for(var/i in 1 to 10)
+		if(!ghost || !holder || !holder.client)
+			return
+		var/turf/dest = get_step_towards(ghost_turf, get_turf(holder))
+		if(!dest || dest == ghost_turf)
+			break
+		ghost_turf = dest
+		ghost.loc = ghost_turf
+		if((i == 3 || i == 6) && prob(75))
+			speak_line()
+			sleep(12)
+		if(get_dist(ghost_turf, get_turf(holder)) <= 1)
+			break
+		sleep(7)
+	if(!ghost)
+		return
+	var/ghost_name = borrowed_name ? borrowed_name : "The figure"
+	if(holder && holder.client)
+		to_chat(holder, SPAN_USERDANGER("[ghost_name] is gone the instant you look straight at it."))
+	remove_ghost()
+
+/datum/hallucination/apparition/proc/speak_line()
+	if(!holder || !holder.client || !ghost_turf)
+		return
+	var/image/typing = image('icons/mob/talk.dmi', ghost_turf, "typing")
+	holder.client.images += typing
+	sleep(8)
+	if(holder && holder.client)
+		holder.client.images -= typing
+	qdel(typing)
+	var/speaker = borrowed_name ? borrowed_name : "A faceless figure"
+	var/list/lines = list(
+		"Can you see me?",
+		"You should not have come here.",
+		"You left me behind.",
+		"Help me.",
+		"Don't look away.",
+		"It is already too late.",
+		"I am still here.",
+		"Why didn't you save me?",
+	)
+	var/message = pick(lines)
+	to_chat(holder, SPAN_CLASS("game say", "<span class='name'>[speaker]</span> [holder.say_quote(message)], <span class='message'><span class='body'>\"[message]\"</span></span>"))
+	var/image/bubble = image('icons/mob/talk.dmi', ghost_turf, "h[holder.say_test(message)]")
+	holder.client.images += bubble
+	spawn(12)
+		if(holder && holder.client)
+			holder.client.images -= bubble
+		qdel(bubble)
+
+/datum/hallucination/apparition/end()
+	remove_ghost()

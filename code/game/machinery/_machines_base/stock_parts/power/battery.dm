@@ -32,7 +32,7 @@
 	if(cell)
 		return
 	cell = new_cell
-	RegisterSignal(cell, COMSIG_PARENT_QDELETING, PROC_REF(remove_cell))
+	RegisterSignal(cell, COMSIG_PARENT_QDELETING, PROC_REF(on_cell_qdeleting))
 	if(!machine)
 		machine = loc
 	if(istype(machine))
@@ -41,6 +41,10 @@
 	set_status(machine, PART_STAT_CONNECTED)
 	update_icon()
 	return cell
+
+/obj/item/stock_parts/power/battery/proc/on_cell_qdeleting(datum/source)
+	SIGNAL_HANDLER
+	remove_cell()
 
 /obj/item/stock_parts/power/battery/proc/remove_cell()
 	if(cell)

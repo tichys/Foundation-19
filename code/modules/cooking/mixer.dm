@@ -49,7 +49,7 @@ fundamental differences
 	var/datum/cooking_item/CI = cooking_objs[1]
 	CI.combine_target = selected_option
 
-/obj/machinery/appliance/mixer/has_space(var/obj/item/I)
+/obj/machinery/appliance/mixer/has_space(obj/item/I)
 	var/datum/cooking_item/CI = cooking_objs[1]
 	if (!CI || !CI.container)
 		return FALSE
@@ -59,7 +59,7 @@ fundamental differences
 
 	return FALSE
 
-/obj/machinery/appliance/mixer/can_remove_items(var/mob/user)
+/obj/machinery/appliance/mixer/can_remove_items(mob/user)
 	var/error = use_check_and_message(user, 0, src)
 	if (error)
 		to_chat(user, SPAN_WARNING(error))
@@ -70,7 +70,7 @@ fundamental differences
 	return FALSE
 
 //Container is not removable
-/obj/machinery/appliance/mixer/removal_menu(var/mob/user)
+/obj/machinery/appliance/mixer/removal_menu(mob/user)
 	var/error = use_check_and_message(user, 0, src)
 	if (error)
 		to_chat(user, SPAN_WARNING(error))
@@ -94,7 +94,7 @@ fundamental differences
 	update_icon()
 	return TRUE
 
-/obj/machinery/appliance/mixer/attempt_toggle_power(var/mob/user, ranged = FALSE)
+/obj/machinery/appliance/mixer/attempt_toggle_power(mob/user, ranged = FALSE)
 	. = ..(user, ranged)
 	if (!use_power)
 		return
@@ -103,13 +103,13 @@ fundamental differences
 		CI.combine_target = selected_option
 	get_cooking_work(cooking_objs[1])
 
-/obj/machinery/appliance/mixer/can_insert(var/obj/item/I, var/mob/user)
+/obj/machinery/appliance/mixer/can_insert(obj/item/I, mob/user)
 	if (!stat)
 		to_chat(user, SPAN_WARNING("You can't add items while [src] is running. Wait for it to finish or turn the power off to abort"))
 		return FALSE
 	return ..()
 
-/obj/machinery/appliance/mixer/finish_cooking(var/datum/cooking_item/CI)
+/obj/machinery/appliance/mixer/finish_cooking(datum/cooking_item/CI)
 	..()
 	stat |= POWEROFF
 	playsound(src, 'sounds/machines/click.ogg', 40, 1)

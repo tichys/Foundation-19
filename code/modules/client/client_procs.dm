@@ -221,6 +221,8 @@
 
 	. = ..()	//calls mob.Login()
 
+	try_reconnect_to_body()
+
 	GLOB.using_map.map_info(src)
 
 	if (config.event)
@@ -291,6 +293,28 @@
 	/// Initializes jobtime datum
 	jobtime = new /datum/jobtime(src)
 
+/client/proc/try_reconnect_to_body()
+	if(!ckey)
+		return FALSE
+	var/mob/living/body
+	for(var/mob/living/M in GLOB.living_mob_list_)
+		if(QDELETED(M) || M.client || M.stat == DEAD)
+			continue
+		if(!M.mind || ckey(M.mind.key) != ckey)
+			continue
+		body = M
+		break
+	if(!body)
+		return FALSE
+	var/mob/old_mob = mob
+	body.ckey = ckey
+	if(mob != body)
+		return FALSE
+	if(old_mob && old_mob != body)
+		qdel(old_mob)
+	to_chat(body, SPAN_NOTICE("You reconnect to your body after the disconnect."))
+	return TRUE
+
 //////////////
 //DISCONNECT//
 //////////////
@@ -352,8 +376,8 @@
 	stoplag(2 SECONDS)
 	if(!src)
 		return
-	var/datum/asset/simple/tgui_v19 = get_asset_datum(/datum/asset/simple/tgui_v19)
-	tgui_v19.send(src)
+	var/datum/asset/simple/tgui_v23 = get_asset_datum(/datum/asset/simple/tgui_v23)
+	tgui_v23.send(src)
 	var/datum/asset/simple/tgui_panel = get_asset_datum(/datum/asset/simple/tgui_panel)
 	tgui_panel.send(src)
 

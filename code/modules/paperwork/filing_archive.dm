@@ -98,10 +98,6 @@ SUBSYSTEM_DEF(filing_archive)
 		"kind" = "paper",
 		"type" = "[P.type]",
 		"name" = P.name,
-		// P.info is already rendered HTML. Store it verbatim: round-tripping
-		// through html2pencode() is lossy (unknown tags such as <small>,
-		// <font face=...> or <H1> get stripped instead of converted, leaving
-		// literal [/h1]-style junk on the restored paper).
 		"raw" = P.info,
 		"stamped" = P.stamped ? P.stamped.Copy() : list(),
 		"stamps_text" = P.stamps,

@@ -165,10 +165,10 @@
 		if(isobj(A))
 			CorrodeObject(A)
 			return
-		// Turfs (walls, floors) are structural matter — his corrosion
+		// Turfs (walls, floors) are structural matter - his corrosion
 		// doesn't melt load-bearing walls. He phases through them instead.
 		if(isturf(A))
-			to_chat(src, SPAN_WARNING("Walls are too structural to corrode — phase through them instead."))
+			to_chat(src, SPAN_WARNING("Walls are too structural to corrode - phase through them instead."))
 			return
 		return ..()
 
@@ -192,14 +192,14 @@
 		to_chat(src, SPAN_WARNING("\The [O] resists your corrosion."))
 		return
 	if(istype(O, /obj/structure/girder) || istype(O, /obj/structure/window) || istype(O, /obj/structure/grille))
-		to_chat(src, SPAN_WARNING("\The [O] is structural — your corrosion slides off load-bearing matter."))
+		to_chat(src, SPAN_WARNING("\The [O] is structural - your corrosion slides off load-bearing matter."))
 		return
 	if(world.time < corrode_cooldown)
 		to_chat(src, SPAN_WARNING("Your touch needs a moment to build up corrosion again."))
 		return
 	corrode_cooldown = world.time + 3 SECONDS
 
-	visible_message(SPAN_DANGER("\The [src] grips \the [O] — it begins to hiss and blacken in [src]'s grasp!"))
+	visible_message(SPAN_DANGER("\The [src] grips \the [O] - it begins to hiss and blacken in [src]'s grasp!"))
 	playsound(get_turf(O), 'sounds/effects/meatsizzle.ogg', 40, TRUE)
 
 	// Structures and machines are sturdier: heavy damage, not instant deletion.

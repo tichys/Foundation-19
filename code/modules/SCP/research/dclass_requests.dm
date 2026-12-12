@@ -150,6 +150,7 @@ var/next_dclass_request_id = 1
 	return "Unknown"
 
 /proc/get_open_dclass_request(designation)
+	RETURN_TYPE(/datum/dclass_request)
 	for(var/datum/dclass_request/R in GLOB.dclass_requests)
 		if(R.scp_designation == designation && (R.status == DCLASS_REQUEST_OPEN || R.status == DCLASS_REQUEST_ARRIVED))
 			return R

@@ -71,7 +71,7 @@
 		to_chat(user, SPAN_NOTICE("You put [P] in [src]."))
 		flick("[initial(icon_state)]-open",src)
 		updateUsrDialog()
-		// A stamped paper just joined the archive — persist immediately so
+		// A stamped paper just joined the archive - persist immediately so
 		// a crash/reboot mid-round can't lose the round's paperwork.
 		var/obj/item/paper/filed_paper = P
 		if(istype(filed_paper) && length(filed_paper.stamped))

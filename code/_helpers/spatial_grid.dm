@@ -21,6 +21,10 @@
 	mouse_opacity = 0
 	var/list/references = list()
 
+/mob/oranges_ear/Initialize()
+	. = ..()
+	STOP_PROCESSING(SSmobs, src)
+
 /mob/oranges_ear/Move()
 	return 0
 

@@ -39,6 +39,10 @@
 		return
 
 	var/damage_actual = min(eyes.damage + damage, 30)
+	user.visible_message(SPAN_DANGER("[user] stabs \the [source] into [H]'s eyes!"))
+	INVOKE_ASYNC(src, PROC_REF(apply_eyestab_damage), H, head_organ, eyes, damage, damage_actual)
+
+/datum/element/eyestab/proc/apply_eyestab_damage(mob/living/carbon/human/H, obj/item/organ/external/head/head_organ, obj/item/organ/internal/eyes/eyes, damage, damage_actual)
 	eyes.take_internal_damage(damage, TRUE)
 
 	if(damage_actual >= EYESTAB_BLEEDING_THRESHOLD)
@@ -46,7 +50,6 @@
 		head_organ.take_external_damage(damage * 0.5, 0, (DAM_SHARP|DAM_EDGE))
 
 	H.custom_pain("Something stabs you in the eye!", 30)
-	user.visible_message(SPAN_DANGER("[user] stabs \the [source] into [H]'s eyes!"))
 
 	if(prob(25))
 		H.set_eye_blur_if_lower(rand(3, 5) SECONDS)

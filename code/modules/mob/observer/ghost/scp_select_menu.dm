@@ -66,7 +66,7 @@
 
 /// Cached flattened icons for the SCP select menu, keyed by SCP type. The
 /// menu used to run getFlatIcon per SCP on every rebuild (every ghost open,
-/// every shared-state update) — the icons are static previews, so flatten
+/// every shared-state update) - the icons are static previews, so flatten
 /// once per round. Per-client asset delivery still happens per request via
 /// icon2html on the cached icon.
 GLOBAL_LIST_EMPTY(scp_menu_flat_icons)

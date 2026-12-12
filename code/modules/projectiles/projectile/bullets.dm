@@ -194,6 +194,7 @@
 	P.hitchance_mod = hitchance_mod
 	P.dispersion = dispersion
 	P.silenced = silenced
+	P.point_blank = point_blank
 	P.shot_from = shot_from
 	P.p_x = p_x
 	P.p_y = p_y
@@ -286,7 +287,7 @@
 	distance_falloff = 2.5
 	armor_penetration = 12 // from the cartridge, not the role carrying it: a hotter .44 that gets through 45 and 50 vests, under every rifle
 
-/// The O5 representative's load, enhanced for their protection, so the cartridge rule above does not bind it. It gets through armor
+/// The O5 representative's revolver, enhanced for their protection, so the cartridge rule above does not bind it. It gets through armor
 /// below 75 (Chaos Insurgency armor is 65) and hits anomalies half again as hard; against people it keeps the 42 damage cap.
 /obj/item/projectile/bullet/revolver/heavy/enhanced
 	armor_penetration = 33
@@ -600,7 +601,7 @@
 	fire_sound = 'sounds/weapons/guns/t12/fire1.ogg'
 	damage = DAM_BULLET_10X24 // If you buff the damage I will murder you, it is meant to have high AP low damage
 	armor_penetration = 85
-	anomaly_damage_mult = 1.5 // an enhanced round, issued only to Alpha-1: people still take 22, anomalies 33
+	anomaly_damage_mult = 1.5 // a "thaumaturgically"/anomaly treated round, issued only to Alpha-1: people still take 22, anomalies 33
 
 /obj/item/projectile/bullet/rifle/m16
 	fire_sound = 'sounds/weapons/gunshot/m16.ogg'

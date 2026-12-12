@@ -144,6 +144,8 @@
 	return data
 
 /obj/item/device/suit_sensor_jammer/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
 	if (action == "enable_jammer")
 		enable()
 		return TRUE
