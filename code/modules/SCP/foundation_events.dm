@@ -44,6 +44,8 @@ SUBSYSTEM_DEF(foundation_events)
 		new /datum/foundation_event/interdepartmental_meeting(),
 		new /datum/foundation_event/goi_sabotage(),
 		new /datum/foundation_event/goi_incursion(),
+		new /datum/foundation_event/anomalous_fauna_incursion(),
+		new /datum/foundation_event/anomalous_object_recovery(),
 	)
 
 /datum/controller/subsystem/foundation_events/proc/generate_schedule()
@@ -352,6 +354,26 @@ SUBSYSTEM_DEF(foundation_events)
 		return
 	if(group)
 		GLOB.goi_manager.adjust_relation(group, -3)
+
+/datum/foundation_event/anomalous_fauna_incursion
+	name = "Anomalous Fauna Incursion"
+	description = "Hostile anomalous fauna manifest across the site, drawn toward personnel."
+	duration = 8 MINUTES
+
+/datum/foundation_event/anomalous_fauna_incursion/on_start()
+	priority_announcement.Announce("FOUNDATION EVENT: Anomalous fauna incursion detected. Armed personnel respond to reported sightings.", "SECURITY DIVISION")
+	SSintensity_director.spawn_fauna_near_personnel()
+	SSintensity_director.spawn_fauna_near_personnel()
+
+/datum/foundation_event/anomalous_object_recovery
+	name = "Anomalous Object Recovery"
+	description = "Anomalous objects manifest across the site. Research personnel recover and study them."
+	duration = 10 MINUTES
+
+/datum/foundation_event/anomalous_object_recovery/on_start()
+	priority_announcement.Announce("FOUNDATION EVENT: Anomalous objects reported across the site. Research Division recover and catalogue them.", "RESEARCH DIVISION")
+	SSintensity_director.spawn_anomalous_item_near_personnel()
+	SSintensity_director.spawn_anomalous_item_near_personnel()
 
 /client/proc/force_foundation_event()
 	set name = "Force Foundation Event"

@@ -6,6 +6,8 @@ type Infection = {
   ref: string;
   name: string;
   ckey: string | null;
+  pathogen_class: string;
+  phase: string;
   stage: number;
   max_stages: number;
 };
@@ -42,7 +44,7 @@ export const QuarantineControl = (props, context) => {
           <LabeledList>
             <LabeledList.Item label="Current Area">{here_name}</LabeledList.Item>
             <LabeledList.Item label="Area State">{here_quarantined ? 'QUARANTINED' : 'CLEAR'}</LabeledList.Item>
-            <LabeledList.Item label="Active BSL-4 Infections">{total}</LabeledList.Item>
+            <LabeledList.Item label="Active Infections">{total}</LabeledList.Item>
             <LabeledList.Item label="Actions">
               <Button
                 color="bad"
@@ -71,11 +73,11 @@ export const QuarantineControl = (props, context) => {
         <Section title="Infections">
           <LabeledList>
             {infections.length === 0 ? (
-              <LabeledList.Item label="None">No BSL-4 infections detected.</LabeledList.Item>
+              <LabeledList.Item label="None">No active infections detected.</LabeledList.Item>
             ) : (
               infections.map((inf) => (
                 <LabeledList.Item key={inf.ref} label={inf.name}>
-                  Stage {inf.stage}/{inf.max_stages}
+                  Stage {inf.stage}/{inf.max_stages} ({inf.pathogen_class}, {inf.phase})
                   <Button content="Cure" ml={1} onClick={() => act('cure', { ref: inf.ref })} />
                 </LabeledList.Item>
               ))

@@ -6,6 +6,8 @@
 	meat_amount = 4
 	maxHealth = 200
 	health = 200
+	ai_holder_type = null
+	ai_controller_type = /datum/ai_controller/basic_hostile/guard
 	natural_weapon = /obj/item/natural_weapon/bite/spider/strong
 	poison_per_bite = 5
 	movement_cooldown = 5
@@ -17,14 +19,6 @@
 	var/mob/living/simple_animal/hostile/giant_spider/nurse/paired_nurse
 
 /obj/item/natural_weapon/bite/spider/strong
-
-/datum/ai_holder/simple_animal/melee/spider/guard
-	var/datum/ai_holder/simple_animal/melee/spider/nurse/paired_nurse
-
-/datum/ai_holder/simple_animal/melee/spider/guard/find_target(list/possible_targets, has_targets_list)
-	. = ..()
-	var/mob/living/simple_animal/hostile/giant_spider/guard/G = holder
-	G.find_nurse(possible_targets)
 
 /mob/living/simple_animal/hostile/giant_spider/guard/Life()
 	. = ..()
@@ -44,6 +38,8 @@
 	divorce()
 
 /mob/living/simple_animal/hostile/giant_spider/guard/proc/divorce()
+	if(ai_controller && ai_controller.get_blackboard_value(AI_BB_LEADER) == paired_nurse)
+		ai_controller.clear_blackboard_key(AI_BB_LEADER)
 	if(paired_nurse)
 		if(paired_nurse.paired_guard)
 			paired_nurse.paired_guard = null
@@ -55,7 +51,8 @@
 			continue
 		paired_nurse = N
 		paired_nurse.paired_guard = src
-		ai_holder.set_follow(paired_nurse)
+		if(ai_controller)
+			ai_controller.set_blackboard_key(AI_BB_LEADER, paired_nurse)
 		return 1
 
 /mob/living/simple_animal/hostile/giant_spider/guard/proc/go_berserk()

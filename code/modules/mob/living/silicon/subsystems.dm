@@ -38,7 +38,9 @@
 		. += list(list("[sub_stat.name]", "\ref[sub_stat]"))
 
 /mob/living/silicon/proc/init_subsystems()
-	for(var/subsystem_type in silicon_subsystems)
+	for(var/subsystem_type in silicon_subsystems.Copy())
+		if(!ispath(subsystem_type))
+			continue
 		init_subsystem(subsystem_type)
 
 	if(/datum/tgui_module/alarm_monitor/all/robot in silicon_subsystems)
@@ -69,6 +71,9 @@
 
 /mob/living/silicon/proc/open_subsystem(subsystem_type, mob/given = src)
 	var/stat_silicon_subsystem/SSS = silicon_subsystems[subsystem_type]
+	if(!istype(SSS))
+		init_subsystem(subsystem_type)
+		SSS = silicon_subsystems[subsystem_type]
 	if(!istype(SSS))
 		return FALSE
 	SSS.Click(given)

@@ -799,3 +799,36 @@ Ccomp's first proc.
 			show_blurb(M.client, 15, message, null, "center", "center", new_color, null, null, 1)
 			log_admin("[key_name(src)] sent an admin alert to [key_name(M)] with custom message [message].")
 			message_staff("[key_name(src)] sent an admin alert to [key_name(M)] with custom message [message].")
+
+/client/proc/cmd_admin_induce_hallucination(atom/A)
+	set popup_menu = FALSE
+	set category = "Special Verbs"
+	set name = "Induce Hallucination"
+	set desc = "Force a specific hallucination on a player."
+
+	if(!check_rights(R_ADMIN))
+		return
+
+	var/mob/M
+	if(ismob(A))
+		M = A
+	if(!M)
+		M = input("Induce a hallucination in who?", "Active Players") as null|anything in get_mob_with_client_list()
+	if(!istype(M, /mob/living/carbon))
+		to_chat(src, SPAN_WARNING("That is not a carbon mob that can hallucinate."))
+		return
+	var/mob/living/carbon/C = M
+	if(!C.client)
+		to_chat(src, SPAN_WARNING("That mob has no client to receive hallucinations."))
+		return
+
+	var/list/types = list()
+	for(var/T in subtypesof(/datum/hallucination/))
+		types += T
+	var/chosen = input("Which hallucination?", "Induce Hallucination") as null|anything in types
+	if(!chosen)
+		return
+
+	C.do_unique_hallucination(list(chosen))
+	log_and_message_staff(" - InduceHallucination [chosen] in ([C.name]/[C.key]).")
+	SSstatistics.add_field_details("admin_verb","HALL")

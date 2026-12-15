@@ -96,30 +96,13 @@ var/global/vs_control/vsc = new
 	settings -= "plc"
 
 /vs_control/proc/ChangeSettingsDialog(mob/user,list/L)
-	//var/which = input(user,"Choose a setting:") in L
-	var/dat = ""
-	for(var/ch in L)
-		if(findtextEx(ch,"_RANDOM") || findtextEx(ch,"_DESC") || findtextEx(ch,"_METHOD") || findtextEx(ch,"_NAME")) continue
-		var/vw
-		var/vw_desc = "No Description."
-		var/vw_name = ch
-		if(ch in plc.settings)
-			vw = plc.vars[ch]
-			if("[ch]_DESC" in plc.vars) vw_desc = plc.vars["[ch]_DESC"]
-			if("[ch]_NAME" in plc.vars) vw_name = plc.vars["[ch]_NAME"]
-		else
-			vw = vars[ch]
-			if("[ch]_DESC" in vars) vw_desc = vars["[ch]_DESC"]
-			if("[ch]_NAME" in vars) vw_name = vars["[ch]_NAME"]
-		dat += "<b>[vw_name] = [vw]</b> <A href='byond://?src=\ref[src];changevar=[ch]'>\[Change\]</A><br>"
-		dat += "<i>[vw_desc]</i><br><br>"
-	show_browser(user, dat,"window=settings")
+	new /datum/zas_settings_menu(user, L)
 
 /vs_control/Topic(href,href_list)
 	if("changevar" in href_list)
 		ChangeSetting(usr,href_list["changevar"])
 
-/vs_control/proc/ChangeSetting(mob/user,ch)
+/vs_control/proc/ChangeSetting(mob/user,ch,redraw = TRUE)
 	var/vw
 	var/how = "Text"
 	var/display_description = ch
@@ -170,10 +153,11 @@ var/global/vs_control/vsc = new
 	if(how == "Toggle")
 		newvar = (newvar?"ON":"OFF")
 	to_world(SPAN_NOTICE("<b>[key_name(user)] changed the setting [display_description] to [newvar].</b>"))
-	if(ch in plc.settings)
-		ChangeSettingsDialog(user,plc.settings)
-	else
-		ChangeSettingsDialog(user,settings)
+	if(redraw)
+		if(ch in plc.settings)
+			ChangeSettingsDialog(user,plc.settings)
+		else
+			ChangeSettingsDialog(user,settings)
 
 /vs_control/proc/RandomizeWithProbability()
 	for(var/V in settings)
@@ -365,3 +349,54 @@ var/global/vs_control/vsc = new
 		else
 			newvalue = vars[V]
 		vars[V] = newvalue
+
+/datum/zas_settings_menu
+	var/list/settings_list
+
+/datum/zas_settings_menu/New(mob/user, list/L)
+	settings_list = L
+	tgui_interact(user)
+
+/datum/zas_settings_menu/tgui_state(mob/user)
+	return GLOB.admin_tgui_state
+
+/datum/zas_settings_menu/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		var/title = (settings_list == vsc.settings) ? "Airflow Settings" : "Phoron Settings"
+		ui = new(user, src, "ZasSettings", title, 560, 640)
+		ui.open()
+
+/datum/zas_settings_menu/tgui_data(mob/user)
+	var/list/data = list()
+	var/list/entries = list()
+	for(var/ch in settings_list)
+		if(findtextEx(ch,"_RANDOM") || findtextEx(ch,"_DESC") || findtextEx(ch,"_METHOD") || findtextEx(ch,"_NAME"))
+			continue
+		var/vw
+		var/vw_desc = "No Description."
+		var/vw_name = ch
+		if(ch in vsc.plc.settings)
+			vw = vsc.plc.vars[ch]
+			if("[ch]_DESC" in vsc.plc.vars)
+				vw_desc = vsc.plc.vars["[ch]_DESC"]
+			if("[ch]_NAME" in vsc.plc.vars)
+				vw_name = vsc.plc.vars["[ch]_NAME"]
+		else
+			vw = vsc.vars[ch]
+			if("[ch]_DESC" in vsc.vars)
+				vw_desc = vsc.vars["[ch]_DESC"]
+			if("[ch]_NAME" in vsc.vars)
+				vw_name = vsc.vars["[ch]_NAME"]
+		entries += list(list("key" = ch, "name" = vw_name, "value" = "[vw]", "desc" = vw_desc))
+	data["settings"] = entries
+	return data
+
+/datum/zas_settings_menu/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
+	if(action == "change")
+		vsc.ChangeSetting(usr, params["key"], FALSE)
+		SStgui.update_uis(src)
+		return TRUE
+	return FALSE

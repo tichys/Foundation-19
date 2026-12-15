@@ -19,15 +19,10 @@
 	var/max_damage = 8
 	var/static/spawn_count = 1 //Keeps track of how many have been spawned
 
-	ai_holder_type = /datum/ai_holder/simple_animal/retaliate/cooperative/scp1507
+	ai_holder_type = null
+	ai_controller_type = /datum/ai_controller/basic_hostile/scp1507
 	say_list_type = /datum/say_list/scp1507
 	natural_weapon = /obj/item/natural_weapon/scp1507
-
-/datum/ai_holder/simple_animal/retaliate/cooperative/scp1507/react_to_attack(atom/movable/attacker)
-	. = ..()
-	var/mob/living/simple_animal/hostile/retaliate/scp1507/G = holder
-	if(G.stat == CONSCIOUS)
-		G.Enrage(G.enrage_potency)
 
 /obj/item/natural_weapon/scp1507
 	name = "pink plastic"
@@ -55,10 +50,21 @@
 	spawn_count += 1
 
 /mob/living/simple_animal/hostile/retaliate/scp1507/proc/FlockCall()
+	if(!ai_controller)
+		return
+	var/mob/living/target = ai_controller.get_blackboard_value(AI_BB_TARGET)
+	if(!target)
+		return
 	for(var/mob/living/simple_animal/hostile/retaliate/scp1507/F in range(10, src))
 		if(F == src || F.stat)
 			continue
-		F.ai_holder.set_stance(STANCE_ATTACK)
+		if(F.ai_controller)
+			F.ai_controller.set_blackboard_key(AI_BB_TARGET, target)
+
+/mob/living/simple_animal/hostile/retaliate/scp1507/ai_react_to_attack(atom/movable/attacker)
+	. = ..()
+	if(stat == CONSCIOUS)
+		Enrage(enrage_potency)
 
 /mob/living/simple_animal/hostile/retaliate/scp1507/lay_down()
 	..()
@@ -68,7 +74,3 @@
 	var/obj/item/W = get_natural_weapon()
 	if(W)
 		W.force = min((W.force + potency), max_damage)
-
-/datum/ai_holder/simple_animal/retaliate/cooperative/scp1507 //A customized AI with shorter view range
-	vision_range = 4
-	hostile = TRUE

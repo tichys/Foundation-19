@@ -13,7 +13,7 @@
 	glasses = /obj/item/clothing/glasses/sunglasses
 	id_type = /obj/item/card/id/adminlvl5
 	l_ear = /obj/item/device/radio/headset/heads/captain
-	backpack_contents = list(/obj/item/ammo_magazine/scp/m1911 = 1)
+	backpack_contents = list(/obj/item/ammo_magazine/scp/m1911 = 1, /obj/item/modular_computer/laptop/preset/o5 = 1)
 	belt = /obj/item/gun/projectile/scp/pistol/m1911/gold
 
 /decl/hierarchy/outfit/job/command/headofhr

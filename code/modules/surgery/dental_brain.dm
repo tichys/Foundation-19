@@ -36,6 +36,7 @@
 		U.drop_from_inventory(pill)
 	pill.forceMove(target)
 	LAZYADD(target.dental_implants, pill)
+	add_verb(target, /mob/living/carbon/human/proc/activate_dental_implant)
 	user.visible_message(
 		SPAN_NOTICE("[user] implants \the [pill] beneath [target]'s tooth."),
 		SPAN_NOTICE("You implant \the [pill] beneath [target]'s tooth."))
@@ -49,15 +50,18 @@
 		U.drop_from_inventory(tool)
 	tool.forceMove(get_turf(target))
 
-/mob/living/carbon/human/verb/activate_dental_implant()
+/mob/living/carbon/human/proc/activate_dental_implant()
 	set name = "Activate Dental Implant"
 	set category = "IC"
 	set desc = "Bite down hard to burst an implanted pill."
 	if(!length(dental_implants))
 		to_chat(src, SPAN_WARNING("You have no dental implant to activate."))
+		remove_verb(src, /mob/living/carbon/human/proc/activate_dental_implant)
 		return
 	var/obj/item/reagent_containers/pill/pill = dental_implants[1]
-	dental_implants -= pill
+	LAZYREMOVE(dental_implants, pill)
+	if(!length(dental_implants))
+		remove_verb(src, /mob/living/carbon/human/proc/activate_dental_implant)
 	if(!pill || QDELETED(pill))
 		return
 	visible_message(

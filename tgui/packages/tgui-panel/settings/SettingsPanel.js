@@ -77,13 +77,18 @@ export const SettingsGeneral = (props, context) => {
           <Dropdown
             selected={theme}
             options={THEMES}
-            onSelected={(value) =>
+            onSelected={(value) => {
               dispatch(
                 updateSettings({
                   theme: value,
+                  lightMode: value === 'light',
                 })
-              )
-            }
+              );
+              // Drive the server-side pref so TGUI windows lighten too.
+              Byond.sendMessage('settings/setLightMode', {
+                light: value === 'light' ? 1 : 0,
+              });
+            }}
           />
         </LabeledList.Item>
         <LabeledList.Item label="Font style">

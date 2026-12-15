@@ -175,6 +175,8 @@
 	return ..()
 
 /datum/scp682_combat_system/proc/process_combat()
+	if(owner && owner.ai_controller)
+		return
 	if(world.time < last_combat_action + combat_action_interval)
 		return
 	last_combat_action = world.time

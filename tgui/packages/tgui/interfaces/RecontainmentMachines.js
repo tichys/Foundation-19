@@ -184,3 +184,41 @@ export const ScpSpeaker = (props, context) => {
     </RecontainmentWindow>
   );
 };
+
+export const ScpBearCrate = (props, context) => {
+  const { data } = useBackend(context);
+  return (
+    <RecontainmentWindow
+      title="SCP-1048 CONTAINMENT CRATE"
+      subtitle="ATTRACTANT LURE PROTOCOL 1048-A"
+      active={data.active}
+      time_left={data.time_left || 0}
+      status={data.scp1048_status}
+    >
+      <Section title="Attractant Lure">
+        <Box style={{ color: '#6a6a70' }}>
+          A reinforced toy crate lined with an attractant. SCP-1048 is drawn to it and sealed for containment.
+        </Box>
+      </Section>
+    </RecontainmentWindow>
+  );
+};
+
+export const ScpSterilizer = (props, context) => {
+  const { data } = useBackend(context);
+  return (
+    <RecontainmentWindow
+      title="SCP-610 STERILIZATION ARRAY"
+      subtitle="HIGH-HEAT PURGE PROTOCOL 610-S"
+      active={data.active}
+      time_left={data.time_left || 0}
+      status="n/a"
+    >
+      <Section title="Sterilization Field">
+        <Box style={{ color: '#6a6a70' }}>
+          Burns flesh creep and structures in a radius and starves any SCP-610 core. Cores in range: {data.cores_in_range || 0}.
+        </Box>
+      </Section>
+    </RecontainmentWindow>
+  );
+};

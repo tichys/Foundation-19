@@ -109,7 +109,7 @@
 			for(var/i in attached_organs)
 				var/obj/item/organ/I = target.internal_organs_by_name[i]
 				options[i] = image(icon = I.icon, icon_state = I.icon_state)
-			organ_to_remove = show_radial_menu(user, target, options, radius = 32)
+			organ_to_remove = show_radial_menu(user, target, options, radius = 32, require_near = TRUE)
 		if(organ_to_remove)
 			return organ_to_remove
 	return FALSE
@@ -160,11 +160,11 @@
 		else
 			var/obj/item/organ/organ_to_remove = removable_organs[1]
 			if(removable_organs.len > 1)
+				// keyed by the organ itself so the radial hands back the organ, not a list index
 				var/list/options = list()
-				for(var/i = 1 to removable_organs.len)
-					var/obj/item/organ/I = removable_organs[i]
-					options[i] = image(icon = I.icon, icon_state = I.icon_state)
-				organ_to_remove = show_radial_menu(user, target, options, radius = 32)
+				for(var/obj/item/organ/I in removable_organs)
+					options[I] = image(icon = I.icon, icon_state = I.icon_state)
+				organ_to_remove = show_radial_menu(user, target, options, radius = 32, require_near = TRUE)
 			if(organ_to_remove)
 				return organ_to_remove
 	return FALSE
@@ -195,18 +195,17 @@
 	// Extract the organ!
 	var/obj/item/organ/O = LAZYACCESS(target.surgeries_in_progress, target_zone)
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
-	if(istype(O) && istype(affected))
-		affected.implants -= O
-		O.dropInto(target.loc)
-		if(!BP_IS_ROBOTIC(affected))
-			playsound(target.loc, 'sounds/effects/squelch1.ogg', 15, 1)
-		else
-			playsound(target.loc, 'sounds/items/Ratchet.ogg', 50, 1)
-	if(istype(O, /obj/item/organ/internal/mmi_holder))
-		var/obj/item/organ/internal/mmi_holder/brain = O
-		brain.transfer_and_delete()
+	// the organ was picked before the step's delay; it has to still be in this limb~
+	if(!istype(O) || !istype(affected) || !(O in affected.implants))
+		return
+	affected.implants -= O
+	O.dropInto(target.loc)
+	if(!BP_IS_ROBOTIC(affected))
+		playsound(target.loc, 'sounds/effects/squelch1.ogg', 15, 1)
+	else
+		playsound(target.loc, 'sounds/items/Ratchet.ogg', 50, 1)
 
-	// Just in case somehow the organ we're extracting from an organic is an MMI
+	// Covers an MMI pulled out of an organic limb as well.
 	if(istype(O, /obj/item/organ/internal/mmi_holder))
 		var/obj/item/organ/internal/mmi_holder/brain = O
 		brain.transfer_and_delete()
@@ -334,7 +333,13 @@
 	if(!LAZYLEN(attachable_organs))
 		return FALSE
 
-	var/obj/item/organ/organ_to_replace = input(user, "Which organ do you want to reattach?") as null|anything in attachable_organs
+	var/obj/item/organ/organ_to_replace = attachable_organs[1]
+	if(attachable_organs.len > 1)
+		var/list/options = list()
+		for(var/obj/item/organ/I in attachable_organs)
+			options[I] = image(icon = I.icon, icon_state = I.icon_state)
+		organ_to_replace = show_radial_menu(user, target, options, radius = 32, require_near = TRUE)
+	// closing the menu or walking away returns null
 	if(!organ_to_replace)
 		return FALSE
 
@@ -415,10 +420,9 @@
 	var/obj/item/organ/internal/organ_to_fix = dead_organs[1]
 	if(dead_organs.len > 1)
 		var/list/options = list()
-		for(var/i in dead_organs)
-			var/obj/item/organ/I = target.internal_organs_by_name[i]
-			options[i] = image(icon = I.icon, icon_state = I.icon_state)
-		organ_to_fix = show_radial_menu(user, target, options, radius = 32)
+		for(var/obj/item/organ/internal/I in dead_organs)
+			options[I] = image(icon = I.icon, icon_state = I.icon_state)
+		organ_to_fix = show_radial_menu(user, target, options, radius = 32, require_near = TRUE)
 	if(!organ_to_fix)
 		return FALSE
 	if(!organ_to_fix.can_recover())

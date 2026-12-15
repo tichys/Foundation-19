@@ -43,6 +43,7 @@
 		ans = alert(src, "Change your keyboard language to ENG and press Ok", "Reset macros")
 
 	if(skip_alert || ans == "Ok")
+		prefs?.check_keybindings()
 		set_macros()
 		to_chat(src, SPAN_NOTICE("Keybindings were fixed.")) // not yet but set_macros works fast enough
 

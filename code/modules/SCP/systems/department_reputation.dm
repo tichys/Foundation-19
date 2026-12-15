@@ -19,6 +19,36 @@ SUBSYSTEM_DEF(department_reputation)
 		"Service" = 50,
 		"Supply" = 50,
 	)
+	load_data()
+	return ..()
+
+/datum/controller/subsystem/department_reputation/proc/save_data()
+	var/list/data = list("reputation" = department_reputation)
+	var/result = rustg_file_write(json_encode(data), "data/department_reputation.json")
+	if(result && result != "ok" && result != "true")
+		log_game("Department Reputation: save error [result]")
+
+/datum/controller/subsystem/department_reputation/proc/load_data()
+	var/filename = "data/department_reputation.json"
+	if(!fexists(filename))
+		return
+	var/raw = file2text(filename)
+	if(!raw || !rustg_json_is_valid(raw))
+		return
+	var/list/data = json_decode(raw)
+	if(!data)
+		return
+	var/list/persisted = data["reputation"] || list()
+	for(var/dept in persisted)
+		var/value = persisted[dept]
+		if(istext(value))
+			value = text2num(value)
+		if(isnum(value))
+			department_reputation[dept] = clamp(value, 0, 100)
+	log_game("Department Reputation: loaded [length(persisted)] department records")
+
+/datum/controller/subsystem/department_reputation/Shutdown()
+	save_data()
 	return ..()
 
 /datum/controller/subsystem/department_reputation/proc/adjust_reputation(department, amount, source)

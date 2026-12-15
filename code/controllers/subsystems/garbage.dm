@@ -155,8 +155,6 @@ SUBSYSTEM_DEF(garbage)
 
 		count++
 		var/datum/D = L[GC_QUEUE_ITEM_REF]
-		if(isnull(D))
-			continue
 
 		// If that's all we've got, send er off
 		if (refcount(D) == REFS_WE_EXPECT) // So if something else coincidently gets the same ref, it's not deleted by mistake
@@ -202,7 +200,9 @@ SUBSYSTEM_DEF(garbage)
 				var/last_logged = last_failure_log[type]
 				if(isnull(last_logged) || (world.time - last_logged) >= GC_FAILURE_LOG_COOLDOWN)
 					last_failure_log[type] = world.time
+					#ifdef TESTING
 					log_world("## TESTING: GC: -- \ref[D] | [type] was unable to be GC'd --")
+					#endif
 					var/detail = D.dump_harddel_info()
 					if(detail)
 						LAZYADD(I.extra_details, detail)

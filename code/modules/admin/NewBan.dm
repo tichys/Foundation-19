@@ -169,30 +169,7 @@ var/savefile/Banlist
 		return timeleftstring
 
 /datum/admins/proc/unbanpanel()
-	var/count = 0
-	var/dat
-	//var/dat = "<HR><B>Unban Player:</B> <span class='notice'>(U) = Unban , (E) = Edit Ban</span> <span class='good'>(Total<HR><table border=1 rules=all frame=void cellspacing=0 cellpadding=3 ></span>"
-	Banlist.cd = "/base"
-	for (var/A in Banlist.dir)
-		count++
-		Banlist.cd = "/base/[A]"
-		var/ref		= "\ref[src]"
-		var/key		= Banlist["key"]
-		var/id		= Banlist["id"]
-		var/ip		= Banlist["ip"]
-		var/reason	= Banlist["reason"]
-		var/by		= Banlist["bannedby"]
-		var/expiry
-		if(Banlist["temp"])
-			expiry = GetExp(Banlist["minutes"])
-			if(!expiry)		expiry = "Removal Pending"
-		else				expiry = "Permaban"
-
-		dat += text("<tr><td><A href='byond://?src=[ref];unbanf=[key][id]'>(U)</A><A href='byond://?src=[ref];unbane=[key][id]'>(E)</A> Key: <B>[key]</B></td><td>ComputerID: <B>[id]</B></td><td>IP: <B>[ip]</B></td><td> [expiry]</td><td>(By: [by])</td><td>(Reason: [reason])</td></tr>")
-
-	dat += "</table>"
-	dat = "<HR><B>Bans:</B> <FONT COLOR=blue>(U) = Unban , (E) = Edit Ban</FONT> - <FONT COLOR=green>([count] Bans)</FONT><HR><table border=1 rules=all frame=void cellspacing=0 cellpadding=3 >[dat]"
-	show_browser(usr, dat, "window=unbanp;size=875x400")
+	new /datum/admin_unban_panel(usr)
 
 //////////////////////////////////// DEBUG ////////////////////////////////////
 
@@ -251,3 +228,103 @@ var/savefile/Banlist
 	if(!reason)
 		return
 	AddBan(M.ckey, M.computer_id, reason, key, TRUE, mins, M.lastKnownIP)
+
+/datum/admin_unban_panel/New(mob/user)
+	tgui_interact(user)
+
+/datum/admin_unban_panel/tgui_state(mob/user)
+	return GLOB.admin_tgui_state
+
+/datum/admin_unban_panel/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "AdminUnbanPanel", "Unban Panel", 800, 600)
+		ui.open()
+
+/datum/admin_unban_panel/tgui_data(mob/user)
+	var/list/data = list()
+	var/list/bans = list()
+	if(Banlist)
+		Banlist.cd = "/base"
+		for(var/A in Banlist.dir)
+			Banlist.cd = "/base/[A]"
+			var/expiry
+			if(Banlist["temp"])
+				expiry = GetExp(Banlist["minutes"])
+				if(!expiry)
+					expiry = "Removal Pending"
+			else
+				expiry = "Permaban"
+			bans += list(list(
+				"folder" = A,
+				"key" = Banlist["key"],
+				"id" = Banlist["id"],
+				"ip" = Banlist["ip"],
+				"reason" = Banlist["reason"],
+				"by" = Banlist["bannedby"],
+				"expiry" = expiry
+			))
+		Banlist.cd = "/base"
+	data["bans"] = bans
+	return data
+
+/datum/admin_unban_panel/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
+	if(!check_rights(R_BAN))
+		return TRUE
+	if(!Banlist)
+		return TRUE
+	var/folder = params["folder"]
+	if(!folder)
+		return TRUE
+	if(action == "unban")
+		Banlist.cd = "/base/[folder]"
+		var/key = Banlist["key"]
+		if(alert(usr, "Are you sure you want to unban [key]?", "Confirmation", "Yes", "No") == "Yes")
+			if(!RemoveBan(folder))
+				to_chat(usr, "This ban has already been lifted / does not exist.")
+			SStgui.update_uis(src)
+		return TRUE
+	if(action == "edit")
+		UpdateTime()
+		Banlist.cd = "/base/[folder]"
+		var/reason2 = Banlist["reason"]
+		var/temp = Banlist["temp"]
+		var/minutes = Banlist["minutes"]
+		var/banned_key = Banlist["key"]
+		Banlist.cd = "/base"
+		var/duration
+		var/reason
+		switch(alert(usr, "Temporary Ban?", "Edit Ban", "Yes", "No", "Cancel"))
+			if("Yes")
+				temp = 1
+				var/mins = 0
+				if(minutes > CMinutes)
+					mins = minutes - CMinutes
+				mins = input(usr, "How long (in minutes)? (Default: 1440)", "Ban time", mins ? mins : 1440) as num|null
+				if(!mins)
+					return TRUE
+				mins = min(525599, mins)
+				minutes = CMinutes + mins
+				duration = GetExp(minutes)
+			if("No")
+				temp = 0
+				duration = "Perma"
+			else
+				return TRUE
+		reason = sanitize(input(usr, "Reason?", "reason", reason2) as text|null)
+		if(!reason)
+			return TRUE
+		ban_unban_log_save("[key_name(usr)] edited [banned_key]'s ban. Reason: [reason] Duration: [duration]")
+		log_and_message_staff("edited [banned_key]'s ban. Reason: [reason] Duration: [duration]")
+		Banlist.cd = "/base/[folder]"
+		to_save(Banlist["reason"], reason)
+		to_save(Banlist["temp"], temp)
+		to_save(Banlist["minutes"], minutes)
+		to_save(Banlist["bannedby"], usr.ckey)
+		Banlist.cd = "/base"
+		SSstatistics.add_field("ban_edit",1)
+		SStgui.update_uis(src)
+		return TRUE
+	return FALSE

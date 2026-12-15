@@ -130,6 +130,8 @@ GLOBAL_LIST_INIT(zombie_species, list(\
 
 /datum/species/zombie/handle_npc(mob/living/carbon/human/H)
 	H.resting = FALSE
+	if(H.ai_controller)
+		return
 
 	if (prob(5))
 		H.custom_emote("wails!")
@@ -285,6 +287,8 @@ GLOBAL_LIST_INIT(zombie_species, list(\
 
 	species = all_species[SPECIES_ZOMBIE]
 	species.handle_post_spawn(src)
+	if(!ai_controller)
+		ai_controller = new /datum/ai_controller/humanoid_hunter(src)
 
 	var/turf/T = get_turf(src)
 	playsound(T, 'sounds/hallucinations/wail.ogg', 25, 1)

@@ -262,6 +262,9 @@ var/list/_client_preferences_by_type
 	// Push the new config (with light_mode) to every open tgui window so
 	// the theme flips live instead of on next reopen.
 	SStgui.update_user_uis(preference_mob)
+	// Keep the chat panel's own theme in sync with the same pref.
+	if(preference_mob?.client?.tgui_panel)
+		preference_mob.client.tgui_panel.send_config()
 
 /datum/client_preference/fast_mc_refresh
 	description = "Fast MC Refresh"

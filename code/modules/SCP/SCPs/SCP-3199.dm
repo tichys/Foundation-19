@@ -8,7 +8,8 @@
 	max_scp_health = 100
 	scp_health = 100
 	persistence_id = "SCP-3199"
-	ai_enabled = TRUE
+	ai_enabled = FALSE
+	ai_controller_type = /datum/ai_controller/basic_hostile
 
 	var/egg_cooldown = 0
 	var/egg_time = 3000

@@ -11,6 +11,8 @@
 		crash_with("[src] destroyed with elements in its progressbars_recipient list")
 		progressbars_recipient = null
 	QDEL_NULL(hud_used)
+	QDEL_LIST_ASSOC_VAL(effects_planemasters)
+	QDEL_NULL_LIST(click_handlers)
 	if(istype(skillset))
 		QDEL_NULL(skillset)
 	for(var/obj/item/grab/G in grabbed_by)

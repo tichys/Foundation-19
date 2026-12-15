@@ -15,7 +15,7 @@ var/global/list/floating_chat_colors = list()
 /atom/movable
 	var/list/stored_chat_text
 
-/atom/movable/proc/animate_chat(message, datum/language/language, small, list/show_to, whisper = FALSE, unique_messages = null, duration = CHAT_MESSAGE_LIFESPAN)
+/atom/movable/proc/animate_chat(message, datum/language/language, small, list/show_to, whisper = FALSE, unique_messages = null, duration = CHAT_MESSAGE_LIFESPAN, audible = TRUE)
 	set waitfor = FALSE
 
 	/// Get rid of any URL schemes that might cause BYOND to automatically wrap something in an anchor tag
@@ -55,12 +55,12 @@ var/global/list/floating_chat_colors = list()
 
 		show_to -= client //remove the client from the normal list if we're giving them a unique response to this
 
-		if(client.mob.can_hear(src) && (client.get_preference_value(/datum/client_preference/floating_messages) == GLOB.PREF_SHOW))
+		if((audible ? client.mob.can_hear(src) : client.mob.can_see(src)) && (client.get_preference_value(/datum/client_preference/floating_messages) == GLOB.PREF_SHOW))
 			client.images += unique
 
 
 	for(var/client/C in show_to)
-		if(C.mob.can_hear(src) && C.get_preference_value(/datum/client_preference/floating_messages) == GLOB.PREF_SHOW)
+		if((audible ? C.mob.can_hear(src) : C.mob.can_see(src)) && C.get_preference_value(/datum/client_preference/floating_messages) == GLOB.PREF_SHOW)
 			if(C.mob.say_understands(null, language))
 				C.images += understood
 			else
@@ -80,7 +80,7 @@ var/global/list/floating_chat_colors = list()
 
 	style = "font-family: 'Small Fonts'; -dm-text-outline: 1px black; font-size: [size]px; line-height: 1.1; [style]"
 	I.maptext = "<center><span style=\"[style]\">[message]</span></center>"
-	animate(I, CHAT_MESSAGE_SPAWN_TIME, alpha = 255, pixel_z = 16)
+	animate(I, CHAT_MESSAGE_SPAWN_TIME, alpha = 255, pixel_z = 32)
 
 	var/move_up_z = 10
 	for(var/image/old in holder.stored_chat_text)

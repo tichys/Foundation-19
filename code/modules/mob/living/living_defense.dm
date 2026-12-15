@@ -121,6 +121,8 @@
 	visible_message(SPAN_DANGER("\The [src] has been [I.attack_verb.len? pick(I.attack_verb) : "attacked"][weapon_mention] by \the [user]!"))
 
 	. = standard_weapon_hit_effects(I, user, effective_force, hit_zone)
+	hit_twitch(src)
+	attack_particle(user, src)
 
 	if(I.damtype == BRUTE && prob(33)) // Added blood for whacking non-humans too
 		var/turf/simulated/location = get_turf(src)

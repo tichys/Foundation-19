@@ -439,3 +439,73 @@ GLOBAL_LIST_EMPTY(recontainment_devices)
 	if(scp1507 && get_dist(scp1507, src) <= 3 && scp1507.SCP.research)
 		scp1507.SCP.research.set_containment_status(SCP_CONTAINED)
 		hook_scp_recontained("1507", scp1507)
+
+// ============================================================================
+// SCP-1048 CONTAINMENT CRATE
+
+/obj/machinery/scp_recontainment/bear_crate
+	name = "SCP-1048 Containment Crate"
+	desc = "A reinforced toy crate lined with an attractant. Lures SCP-1048 out of hiding and seals it for containment."
+	icon_state = "crate"
+	target_designation = "1048"
+	activate_duration = 40 SECONDS
+	var/lure_pending = FALSE
+
+/obj/machinery/scp_recontainment/bear_crate/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "ScpBearCrate", "SCP-1048 CONTAINMENT CRATE")
+		ui.open()
+
+/obj/machinery/scp_recontainment/bear_crate/tgui_data(mob/user)
+	var/list/data = list()
+	data["active"] = active
+	data["time_left"] = active ? max(0, round((active_until - world.time) / 10)) : 0
+	var/mob/living/scp/scp1048/bear = find_bear()
+	var/status = "unknown"
+	if(bear && bear.SCP && bear.SCP.research)
+		status = bear.SCP.research.containment_status
+	data["scp1048_status"] = status
+	return data
+
+/obj/machinery/scp_recontainment/bear_crate/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
+	if(action == "activate")
+		start_activation(usr)
+		return TRUE
+
+/obj/machinery/scp_recontainment/bear_crate/proc/find_bear()
+	for(var/atom/A in GLOB.SCP_list)
+		if(istype(A, /mob/living/scp/scp1048))
+			return A
+	return null
+
+/obj/machinery/scp_recontainment/bear_crate/on_activation(mob/user)
+	var/mob/living/scp/scp1048/bear = find_bear()
+	if(!bear)
+		visible_message(SPAN_WARNING("The crate cycles, but nothing answers the attractant."))
+		return
+	priority_announcement.Announce("SCP-1048 containment crate engaged. Luring the Builder Bear.", "Containment Protocol")
+	lure_pending = TRUE
+
+/obj/machinery/scp_recontainment/bear_crate/Process()
+	if(active && lure_pending)
+		var/mob/living/scp/scp1048/bear = find_bear()
+		if(bear)
+			if(get_dist(bear, src) > 1)
+				lure_scp(bear)
+			else
+				complete_recontainment(bear)
+	..()
+
+/obj/machinery/scp_recontainment/bear_crate/proc/complete_recontainment(mob/living/scp/scp1048/bear)
+	lure_pending = FALSE
+	active = FALSE
+	if(!bear)
+		return
+	if(bear.SCP && bear.SCP.research)
+		bear.SCP.research.set_containment_status(SCP_CONTAINED)
+	hook_scp_recontained("1048", bear)
+	visible_message(SPAN_NOTICE("SCP-1048 is sealed inside the containment crate and returned to containment."))
+

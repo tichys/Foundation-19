@@ -96,6 +96,30 @@
 	. = ..()
 	color = reagents.get_color()
 
+/obj/effect/decal/cleanable/feces
+	name = "feces"
+	desc = "A foul, runny mess. Someone is having a very bad day."
+	gender = PLURAL
+	icon = 'icons/effects/vomit.dmi'
+	icon_state = "vomit_1"
+	persistent = TRUE
+	generic_filth = TRUE
+	var/feces_color = "#5a3d1e"
+
+/obj/effect/decal/cleanable/feces/New()
+	random_icon_states = icon_states(icon)
+	feces_color = pick("#5a3d1e", "#4a3013", "#6b4a22")
+	..()
+	create_reagents(100, src)
+	if(prob(75))
+		var/matrix/M = matrix()
+		M.Turn(pick(90, 180, 270))
+		transform = M
+
+/obj/effect/decal/cleanable/feces/on_update_icon()
+	. = ..()
+	color = feces_color
+
 /obj/effect/decal/cleanable/tomato_smudge
 	name = "tomato smudge"
 	desc = "It's red."

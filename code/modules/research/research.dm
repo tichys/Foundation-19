@@ -52,8 +52,7 @@ research holder datum.
 /datum/research/New()		//Insert techs into possible_tech here. Known_tech automatically updated.
 	for(var/T in typesof(/datum/tech) - /datum/tech)
 		known_tech += new T(src)
-	for(var/D in typesof(/datum/design) - /datum/design)
-		possible_designs += new D(src)
+	possible_designs = SSresearch.get_design_catalog().Copy()
 	RefreshResearch()
 
 /datum/research/techonly

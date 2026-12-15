@@ -70,19 +70,13 @@
 /datum/tgui_panel/proc/on_message(type, payload)
 	if(type == "ready")
 		broken = FALSE
-		window.send_message("update", list(
-			"config" = list(
-				"client" = list(
-					"ckey" = client.ckey,
-					"address" = client.address,
-					"computer_id" = client.computer_id,
-				),
-				"window" = list(
-					"fancy" = FALSE,
-					"locked" = FALSE,
-				),
-			),
-		))
+		send_config()
+		return TRUE
+	if(type == "settings/setLightMode")
+		// The chat panel "Theme" control drives the same pref the TGUI
+		// windows read, so one switch lightens the whole client.
+		if(client.prefs)
+			client.set_preference(/datum/client_preference/tgui_light_mode, payload["light"] ? GLOB.PREF_YES : GLOB.PREF_NO)
 		return TRUE
 	if(type == "audio/setAdminMusicVolume")
 		client.admin_music_volume = payload["volume"]
@@ -90,6 +84,31 @@
 	if(type == "telemetry")
 		analyze_telemetry(payload)
 		return TRUE
+
+/**
+ * public
+ *
+ * Pushes the current client config (including light_mode) to the chat
+ * panel. Called on ready and again whenever the light mode pref changes.
+ */
+/datum/tgui_panel/proc/send_config()
+	if(!is_ready())
+		return
+	window.send_message("update", list(
+		"config" = list(
+			"client" = list(
+				"ckey" = client.ckey,
+				"address" = client.address,
+				"computer_id" = client.computer_id,
+			),
+			"light_mode" = client.get_preference_value(/datum/client_preference/tgui_light_mode) == GLOB.PREF_YES,
+			"font_color" = client.prefs?.tgui_font_color || null,
+			"window" = list(
+				"fancy" = FALSE,
+				"locked" = FALSE,
+			),
+		),
+	))
 
 /**
  * public

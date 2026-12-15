@@ -4,7 +4,13 @@
 }
 
 html, body {
+	background-color: #ffffff;
+	color: #000000;
 	scrollbar-color: var(--scrollbar-base) var(--scrollbar-thumb);
+}
+
+html.dark {
+	background-color: #131313;
 }
 
 body {
@@ -111,7 +117,8 @@ li a:hover:not(.active) {
 	min-width: 40px;
 }
 
-.dark button {
+.dark button,
+.dark .button {
 	background-color: #222222;
 	border-color: #343434;
 	color: rgba(255, 255, 255, 0.5);
@@ -122,7 +129,8 @@ li a:hover:not(.active) {
 	transition-duration: 0;
 }
 
-.dark button:hover {
+.dark button:hover,
+.dark .button:hover {
 	background-color: #2e2e2e;
 }
 

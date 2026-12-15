@@ -46,6 +46,8 @@
 	desc = "A junky looking robot with four spiky legs. It's equipped with some kind of small-bore gun."
 	ranged = 1
 	movement_cooldown = 5
+	ai_holder_type = null
+	ai_controller_type = /datum/ai_controller/basic_ranged_hostile
 
 /mob/living/simple_animal/hostile/hivebot/rapid
 	ranged = 1

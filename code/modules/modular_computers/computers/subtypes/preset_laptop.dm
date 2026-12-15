@@ -64,3 +64,17 @@
 	..()
 	hard_drive.store_file(new/datum/computer_file/program/records())
 	hard_drive.store_file(new/datum/computer_file/program/wordprocessor())
+
+/obj/item/modular_computer/laptop/preset/o5
+	name = "O5 command laptop"
+
+/obj/item/modular_computer/laptop/preset/o5/install_default_hardware()
+	..()
+	processor_unit = new/obj/item/stock_parts/computer/processor_unit(src)
+	tesla_link = new/obj/item/stock_parts/computer/tesla_link(src)
+	hard_drive = new/obj/item/stock_parts/computer/storage/hard_drive/o5(src)
+	network_card = new/obj/item/stock_parts/computer/network_card/advanced(src)
+	nano_printer = new/obj/item/stock_parts/computer/nano_printer(src)
+	card_slot = new/obj/item/stock_parts/computer/card_slot(src)
+	battery_module = new/obj/item/stock_parts/computer/battery_module/advanced(src)
+	battery_module.charge_to_full()

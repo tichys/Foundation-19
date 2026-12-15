@@ -128,6 +128,9 @@ export const ResearchLab = (props, context) => {
             <Tabs.Tab selected={tab === 'scps'} onClick={() => setTab('scps')}>
               SCPs
             </Tabs.Tab>
+            <Tabs.Tab selected={tab === 'progress'} onClick={() => setTab('progress')}>
+              PROGRESSION
+            </Tabs.Tab>
           </Tabs>
           <Box mt={1}>
             {tab === 'tree' && <TreeTab />}
@@ -135,6 +138,7 @@ export const ResearchLab = (props, context) => {
             {tab === 'teams' && <TeamsTab />}
             {tab === 'log' && <LogTab />}
             {tab === 'scps' && <ScpsTab />}
+            {tab === 'progress' && <ProgressionTab />}
           </Box>
         </Box>
       </Window.Content>
@@ -655,6 +659,70 @@ const LogTab = (props, context) => {
               </Box>
             </Box>
           ))
+        )}
+      </Panel>
+    </Box>
+  );
+};
+
+const ProgressionTab = (props, context) => {
+  const { act, data } = useBackend(context);
+  const prog = data.progression || {};
+  const options = prog.spec_options || [];
+
+  if (!data.progression) {
+    return <ResearchOffline />;
+  }
+
+  return (
+    <Box>
+      <Panel title="RESEARCHER RECORD">
+        <LabeledList>
+          <LabeledList.Item label="RANK">{prog.rank || 'Research Assistant'}</LabeledList.Item>
+          <LabeledList.Item label="LEVEL">{prog.level || 1}</LabeledList.Item>
+          <LabeledList.Item label="EXPERIENCE">
+            <ProgressBar
+              value={prog.xp || 0}
+              minValue={0}
+              maxValue={Math.max(prog.next_level_xp || 1, prog.xp || 0, 1)}
+              color="good">
+              {prog.max_level ? `${prog.xp} XP (MAX)` : `${prog.xp} / ${prog.next_level_xp} XP`}
+            </ProgressBar>
+          </LabeledList.Item>
+          <LabeledList.Item label="TESTS RUN">{prog.tests_completed || 0}</LabeledList.Item>
+          <LabeledList.Item label="POINTS CONTRIBUTED">{prog.points_contributed || 0}</LabeledList.Item>
+          <LabeledList.Item label="FIRST CONTACTS">{prog.first_contacts || 0}</LabeledList.Item>
+          <LabeledList.Item label="DISCOVERIES">{prog.discoveries || 0}</LabeledList.Item>
+          <LabeledList.Item label="SPECIALIZATION">
+            <Box style={{ color: C.amber }}>{prog.specialization_name || 'Unassigned'}</Box>
+          </LabeledList.Item>
+        </LabeledList>
+      </Panel>
+      <Panel title="SPECIALIZATIONS">
+        {options.length === 0 ? (
+          <Box style={{ color: C.dim }}>No specializations available.</Box>
+        ) : (
+          options.map((opt) => {
+            const selected = opt.id === prog.specialization;
+            return (
+              <Box key={opt.id} mb={1}>
+                <Box style={{ color: selected ? '#44ff44' : C.amber, fontWeight: 'bold' }}>
+                  {opt.name}
+                </Box>
+                <Box style={{ color: C.dim, fontSize: '10px' }}>{opt.description}</Box>
+                <Box style={{ color: C.text, fontSize: '10px', marginTop: '2px' }}>
+                  BONUS: {opt.bonus_text}
+                </Box>
+                <Button
+                  icon="check"
+                  content={selected ? 'Selected' : 'Select'}
+                  selected={selected}
+                  disabled={selected}
+                  mt={0.5}
+                  onClick={() => act('PRG_select_specialization', { specialization: opt.id })} />
+              </Box>
+            );
+          })
         )}
       </Panel>
     </Box>

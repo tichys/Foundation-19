@@ -20,6 +20,7 @@
 					/obj/item/reagent_containers/glass/bottle/antitoxin,
 					/obj/item/reagent_containers/glass/bottle/inaprovaline,
 					/obj/item/reagent_containers/glass/bottle/stoxin,
+					/obj/item/device/pathogen_swab,
 					/obj/item/storage/box/syringes,
 					/obj/item/storage/box/autoinjectors)
 	cost = 70
@@ -371,3 +372,89 @@
 	containertype = /obj/structure/closet/crate/secure
 	containername = "spider venom crate"
 	access = ACCESS_CHEMISTRY
+
+/obj/structure/closet/crate/pathogen_samples
+	name = "pathogen sample crate"
+	desc = "A refrigerated crate of sealed pathogen samples."
+
+/obj/structure/closet/crate/pathogen_samples/Initialize()
+	. = ..()
+	for(var/dtype in get_disease_types())
+		var/obj/item/reagent_containers/glass/bottle/pathogen_sample/B = new(src)
+		B.set_disease(dtype)
+	return .
+
+/obj/structure/closet/crate/pathogen_samples/proc/get_disease_types()
+	return list()
+
+/obj/structure/closet/crate/pathogen_samples/bacterial
+	name = "bacterial sample crate"
+
+/obj/structure/closet/crate/pathogen_samples/bacterial/get_disease_types()
+	return subtypesof(/datum/disease/bacterial)
+
+/obj/structure/closet/crate/pathogen_samples/fungal
+	name = "fungal sample crate"
+
+/obj/structure/closet/crate/pathogen_samples/fungal/get_disease_types()
+	return subtypesof(/datum/disease/fungal)
+
+/obj/structure/closet/crate/pathogen_samples/protozoan
+	name = "protozoan sample crate"
+
+/obj/structure/closet/crate/pathogen_samples/protozoan/get_disease_types()
+	return subtypesof(/datum/disease/protozoan)
+
+/obj/structure/closet/crate/pathogen_samples/helminth
+	name = "helminth sample crate"
+
+/obj/structure/closet/crate/pathogen_samples/helminth/get_disease_types()
+	return subtypesof(/datum/disease/helminth)
+
+/obj/structure/closet/crate/pathogen_samples/prion
+	name = "prion sample crate"
+
+/obj/structure/closet/crate/pathogen_samples/prion/get_disease_types()
+	return subtypesof(/datum/disease/prion) - list(/datum/disease/prion/scp008)
+
+/obj/structure/closet/crate/pathogen_samples/viral
+	name = "viral sample crate"
+
+/obj/structure/closet/crate/pathogen_samples/viral/get_disease_types()
+	return SSdisease.advance_types + list(/datum/disease/cold, /datum/disease/rage, /datum/disease/transformation, /datum/disease/transformation/infestation)
+
+/decl/hierarchy/supply_pack/medical/samples_bacterial
+	name = "Virology - Bacterial samples"
+	containertype = /obj/structure/closet/crate/pathogen_samples/bacterial
+	cost = 45
+	containername = "bacterial sample crate"
+
+/decl/hierarchy/supply_pack/medical/samples_fungal
+	name = "Virology - Fungal samples"
+	containertype = /obj/structure/closet/crate/pathogen_samples/fungal
+	cost = 45
+	containername = "fungal sample crate"
+
+/decl/hierarchy/supply_pack/medical/samples_protozoan
+	name = "Virology - Protozoan samples"
+	containertype = /obj/structure/closet/crate/pathogen_samples/protozoan
+	cost = 45
+	containername = "protozoan sample crate"
+
+/decl/hierarchy/supply_pack/medical/samples_helminth
+	name = "Virology - Helminth samples"
+	containertype = /obj/structure/closet/crate/pathogen_samples/helminth
+	cost = 45
+	containername = "helminth sample crate"
+
+/decl/hierarchy/supply_pack/medical/samples_prion
+	name = "Virology - Prion samples"
+	containertype = /obj/structure/closet/crate/pathogen_samples/prion
+	cost = 60
+	containername = "prion sample crate"
+
+/decl/hierarchy/supply_pack/medical/samples_viral
+	name = "Virology - Viral samples"
+	containertype = /obj/structure/closet/crate/pathogen_samples/viral
+	cost = 45
+	containername = "viral sample crate"

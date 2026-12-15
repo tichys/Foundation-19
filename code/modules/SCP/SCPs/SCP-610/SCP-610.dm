@@ -361,6 +361,9 @@
 
 
 
+	ai_holder_type = null
+	ai_controller_type = /datum/ai_controller/basic_hostile
+	say_list_type = /datum/say_list/scp610
 	var/infection_chance = 30
 	var/infection_cooldown = 0
 	var/infection_cooldown_time = 20 SECONDS
@@ -392,6 +395,12 @@
 		var/mob/living/carbon/human/H = A
 		scp610_infect(H, 40)
 
+/mob/living/simple_animal/hostile/scp610_fleshman/apply_melee_effects(atom/A)
+	if(ishuman(A) && prob(infection_chance))
+		var/mob/living/carbon/human/H = A
+		if(H.stat != DEAD && !H.SCP)
+			scp610_infect(H, 40)
+
 /mob/living/simple_animal/hostile/scp610_fleshman/examine(mob/user)
 	. = ..()
 	if(iscarbon(user) && get_dist(user, src) <= 2)
@@ -418,6 +427,9 @@
 
 
 
+	ai_holder_type = null
+	ai_controller_type = /datum/ai_controller/basic_hostile
+	say_list_type = /datum/say_list/scp610
 	var/infection_chance = 45
 	var/infection_cooldown = 0
 	var/infection_cooldown_time = 15 SECONDS
@@ -449,6 +461,12 @@
 		var/mob/living/carbon/human/H = A
 		scp610_infect(H, 50)
 
+/mob/living/simple_animal/hostile/scp610_flesh_walker/apply_melee_effects(atom/A)
+	if(ishuman(A) && prob(infection_chance))
+		var/mob/living/carbon/human/H = A
+		if(H.stat != DEAD && !H.SCP)
+			scp610_infect(H, 50)
+
 /mob/living/simple_animal/hostile/scp610_flesh_walker/examine(mob/user)
 	. = ..()
 	if(iscarbon(user) && get_dist(user, src) <= 2)
@@ -474,6 +492,9 @@
 
 
 
+	ai_holder_type = null
+	ai_controller_type = /datum/ai_controller/basic_hostile
+	say_list_type = /datum/say_list/scp610
 	var/transform_timer = 120 SECONDS
 	var/infection_chance = 20
 
@@ -514,6 +535,16 @@
 	if(. && ishuman(A) && prob(infection_chance))
 		var/mob/living/carbon/human/H = A
 		scp610_infect(H, 30)
+
+/mob/living/simple_animal/hostile/scp610_half_infested/apply_melee_effects(atom/A)
+	if(ishuman(A) && prob(infection_chance))
+		var/mob/living/carbon/human/H = A
+		if(H.stat != DEAD && !H.SCP)
+			scp610_infect(H, 30)
+
+/datum/say_list/scp610
+	emote_hear = list("gurgles wetly", "lets out a wet, rattling moan", "squelches horribly", "wails from a dozen ruined throats", "chitters with loose, bony teeth")
+	emote_see = list("twitches violently", "writhes and splits its flesh", "swings its head around blindly", "seizes up as new growths erupt", "drags itself upright again")
 
 // ============================================================================
 // SCP-610 INFECTION HELPER PROC

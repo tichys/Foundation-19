@@ -110,151 +110,134 @@ var/list/ticket_panels = list()
 	src.msg = msg
 	src.time_stamp = time_stamp()
 
+
+GLOBAL_DATUM_INIT(ticket_tgui_state, /datum/tgui_state/ticket_state, new)
+
+/datum/tgui_state/ticket_state/can_use_tgui_topic(src_object, mob/user)
+	if(user.client)
+		return UI_INTERACTIVE
+	return UI_CLOSE
+
 /datum/ticket_panel
 	var/datum/ticket/open_ticket = null
-	var/datum/browser/ticket_panel_window
 
-/datum/ticket_panel/proc/get_dat()
-	var/client/C = ticket_panel_window.user.client
+/datum/ticket_panel/tgui_state(mob/user)
+	return GLOB.ticket_tgui_state
+
+/datum/ticket_panel/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "TicketPanel", "Ticket Manager", 1024, 768)
+		ui.open()
+
+/datum/ticket_panel/tgui_data(mob/user)
+	var/client/C = user.client
 	if(!C)
-		return
-
-	var/list/dat = list()
-
-	var/list/ticket_dat = list()
+		return list()
+	var/is_admin = check_rights(R_ADMIN|R_MOD, FALSE, C)
+	var/list/data = list()
+	data["is_admin"] = is_admin
+	var/list/ticket_list = list()
 	for(var/id = tickets.len, id >= 1, id--)
 		var/datum/ticket/ticket = tickets[id]
-		if(check_rights(R_ADMIN|R_MOD, FALSE, C) || ticket.owner.ckey == C.ckey)
-			var/client/owner_client = client_by_ckey(ticket.owner.ckey)
-			var/open = 0
-			var/status = "Unknown status"
-			var/color = "#6aa84f"
-			switch(ticket.status)
-				if(TICKET_OPEN)
-					open = 1
-					status = "Opened [round((world.time - ticket.opened_time) / (1 MINUTE))] minute\s ago, unassigned"
-				if(TICKET_ASSIGNED)
-					open = 2
-					status = "Assigned to [english_list(ticket.assigned_admin_keys(), "no one")]"
-					color = "#ffffff"
-				if(TICKET_CLOSED)
-					if(ticket.timeout == FALSE)
-						status = "Closed by [ticket.closed_by.key]"
-					else
-						status = "Closed by timeout"
-					color = "#cc2222"
-			ticket_dat += "<li style='padding-bottom:10px;color:[color]'>"
-			if(open_ticket && open_ticket == ticket)
-				ticket_dat += "<i>"
-			ticket_dat += "Ticket #[id] - [ticket.owner.key_name(0)] [owner_client ? "" : "(DC)"]<br />[status]<br /><a href='byond://?src=\ref[src];action=view;ticket=\ref[ticket]'>VIEW</a>"
-			if(open)
-				ticket_dat += " - <a href='byond://?src=\ref[src];action=pm;ticket=\ref[ticket]'>PM</a>"
-				if(check_rights(R_ADMIN|R_MOD, FALSE, C))
-					ticket_dat += " - <a href='byond://?src=\ref[src];action=take;ticket=\ref[ticket]'>[(open == 1) ? "TAKE" : "JOIN"]</a>"
-				if(ticket.status != TICKET_CLOSED && (check_rights(R_ADMIN|R_MOD, FALSE, C) || ticket.status == TICKET_OPEN))
-					ticket_dat += " - <a href='byond://?src=\ref[src];action=close;ticket=\ref[ticket]'>CLOSE</a>"
-			if(check_rights(R_ADMIN|R_MOD, FALSE, C))
-				if(owner_client && owner_client.mob)
-					ticket_dat += " - [ADMIN_FULLMONTY_NONAME(owner_client.mob)]"
-					if(ticket.status != TICKET_CLOSED)
-						ticket_dat +=  " - <a href='byond://?_src_=holder;autoresponse=\ref[owner_client.mob]'>Autoresponse</a>"
-			if(open_ticket && open_ticket == ticket)
-				ticket_dat += "</i>"
-			ticket_dat += "</li>"
-
-	if(ticket_dat.len)
-		dat += "<br /><div style='width:50%;float:left;'><p><b>Available tickets:</b></p><ul>[jointext(ticket_dat, null)]</ul></div>"
-
-		if(open_ticket)
-			dat += "<div style='width:50%;float:left;'><p><b>\[<a href='byond://?src=\ref[src];action=unview;'>X</a>\] Messages for ticket #[open_ticket.id]:</b></p>"
-
-			var/list/msg_dat = list()
-			for(var/datum/ticket_msg/msg in open_ticket.msgs)
-				var/msg_to = msg.msg_to ? msg.msg_to : "Adminhelp"
-				msg_dat += "<li>\[[msg.time_stamp]\] [msg.msg_from] -> [msg_to]: [C.holder ? generate_ahelp_key_words(C.mob, msg.msg) : msg.msg]</li>"
-
-			if(msg_dat.len)
-				dat += "<ul>[jointext(msg_dat, null)]</ul></div>"
-			else
-				dat += "<p>No messages to display.</p></div>"
+		if(!(is_admin || ticket.owner.ckey == C.ckey))
+			continue
+		var/client/owner_client = client_by_ckey(ticket.owner.ckey)
+		var/status
+		switch(ticket.status)
+			if(TICKET_OPEN)
+				status = "Opened [round((world.time - ticket.opened_time) / (1 MINUTE))] minute\s ago, unassigned"
+			if(TICKET_ASSIGNED)
+				status = "Assigned to [english_list(ticket.assigned_admin_keys(), "no one")]"
+			if(TICKET_CLOSED)
+				if(ticket.timeout)
+					status = "Closed by timeout"
+				else
+					status = "Closed by [ticket.closed_by ? ticket.closed_by.key : "Unknown"]"
+		ticket_list += list(
+			"id" = id,
+			"ref" = "\ref[ticket]",
+			"owner" = ticket.owner.key_name(0),
+			"connected" = owner_client ? TRUE : FALSE,
+			"status" = status,
+			"state" = ticket.status,
+			"open" = (ticket.status != TICKET_CLOSED),
+			"is_selected" = (open_ticket == ticket),
+			"can_take" = is_admin && ticket.status != TICKET_CLOSED,
+			"take_label" = (ticket.status == TICKET_OPEN) ? "TAKE" : "JOIN",
+			"can_close" = (ticket.status != TICKET_CLOSED && (is_admin || ticket.status == TICKET_OPEN))
+		)
+	data["tickets"] = ticket_list
+	if(open_ticket)
+		var/list/msgs = list()
+		for(var/datum/ticket_msg/msg in open_ticket.msgs)
+			msgs += list(
+				"from" = msg.msg_from,
+				"to" = msg.msg_to ? msg.msg_to : "Adminhelp",
+				"time" = msg.time_stamp,
+				"msg" = C.holder ? generate_ahelp_key_words(user, msg.msg) : msg.msg
+			)
+		data["open"] = list("id" = open_ticket.id, "messages" = msgs)
 	else
-		dat += "<p>No tickets to display.</p>"
-	dat += "</body></html>"
+		data["open"] = null
+	return data
 
-	return jointext(dat, null)
-
-/datum/ticket_panel/Topic(href, href_list)
-	if(usr && usr.client && usr != ticket_panel_window.user)
-		if(href_list["close"]) // catch the case where a user switches mobs, then closes the window that was linked to the old mob
-			ticket_panels -= usr.client
-		else
-			usr.client.view_tickets()
-			var/datum/ticket_panel/new_panel = ticket_panels[usr.client]
-			new_panel.open_ticket = open_ticket
-			new_panel.Topic(href, href_list)
-			return
-
-	..()
-
-	if(href_list["close"])
-		ticket_panels -= usr.client
-
-	switch(href_list["action"])
-		if("unview")
-			open_ticket = null
-			ticket_panel_window.set_content(get_dat())
-			ticket_panel_window.update()
-
-	var/datum/ticket/ticket = locate(href_list["ticket"])
+/datum/ticket_panel/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
+	var/client/C = usr.client
+	if(!C)
+		return TRUE
+	if(action == "unview")
+		open_ticket = null
+		return TRUE
+	var/datum/ticket/ticket = params["ref"] ? locate(params["ref"]) : null
 	if(!ticket)
-		return
-
-	if(!(check_rights(R_ADMIN|R_MOD, FALSE, usr)) && (ticket.owner.ckey != usr.ckey))
-		return
-
-	switch(href_list["action"])
+		return TRUE
+	var/is_admin = check_rights(R_ADMIN|R_MOD, FALSE, C)
+	if(!is_admin && ticket.owner.ckey != C.ckey)
+		return TRUE
+	switch(action)
 		if("view")
 			open_ticket = ticket
-			ticket_panel_window.set_content(get_dat())
-			ticket_panel_window.update()
 		if("take")
-			ticket.take(client_repository.get_lite_client(usr.client))
+			if(is_admin)
+				ticket.take(client_repository.get_lite_client(C))
 		if("close")
-			ticket.close(client_repository.get_lite_client(usr.client))
+			ticket.close(client_repository.get_lite_client(C))
 		if("pm")
-			ticket.take(client_repository.get_lite_client(usr.client))
-			if(check_rights(R_ADMIN|R_MOD, FALSE, usr) && ticket.owner.ckey != usr.ckey)
-				usr.client.cmd_admin_pm(client_by_ckey(ticket.owner.ckey), ticket = ticket)
+			ticket.take(client_repository.get_lite_client(C))
+			if(is_admin && ticket.owner.ckey != C.ckey)
+				C.cmd_admin_pm(client_by_ckey(ticket.owner.ckey), ticket = ticket)
 			else if(ticket.status == TICKET_ASSIGNED)
-				// manually check that the target client exists here as to not spam the usr for each logged out admin on the ticket
 				var/admin_found = 0
 				for(var/datum/client_lite/admin in ticket.assigned_admins)
 					var/client/admin_client = client_by_ckey(admin.ckey)
 					if(admin_client)
 						admin_found = 1
-						usr.client.cmd_admin_pm(admin_client, ticket = ticket)
+						C.cmd_admin_pm(admin_client, ticket = ticket)
 						break
 				if(!admin_found)
 					to_chat(usr, SPAN_WARNING("Error: Private-Message: Client not found. They may have lost connection, so please be patient!"))
 			else
-				usr.client.adminhelp(input(usr,"", "adminhelp \"text\"") as text)
+				C.adminhelp(input(usr, "", "adminhelp \"text\"") as text)
+	SStgui.update_uis(src)
+	return TRUE
 
 /client/verb/view_tickets()
 	set name = "View Tickets"
 	set category = "Admin"
-
-	var/datum/ticket_panel/ticket_panel = new()
-	ticket_panels[src] = ticket_panel
-	ticket_panel.ticket_panel_window = new(src.mob, "ticketpanel", "Ticket Manager", 1024, 768, ticket_panel)
-
-	ticket_panel.ticket_panel_window.set_content(ticket_panel.get_dat())
-	ticket_panel.ticket_panel_window.open()
+	if(!mob)
+		return
+	var/datum/ticket_panel/ticket_panel = ticket_panels[src]
+	if(!ticket_panel)
+		ticket_panel = new()
+		ticket_panels[src] = ticket_panel
+	ticket_panel.tgui_interact(mob)
 
 /proc/update_ticket_panels()
 	for(var/client/C in ticket_panels)
 		var/datum/ticket_panel/ticket_panel = ticket_panels[C]
-		if(C.mob != ticket_panel.ticket_panel_window.user)
-			C.view_tickets()
-		else
-			ticket_panel.ticket_panel_window.set_content(ticket_panel.get_dat())
-			ticket_panel.ticket_panel_window.update()
+		if(ticket_panel)
+			SStgui.update_uis(ticket_panel)
+

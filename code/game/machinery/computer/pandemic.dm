@@ -112,9 +112,12 @@
 				to_chat(usr, SPAN_WARNING("The vaccine bottle cannot be manufactered yet. Try again later."))
 				return TRUE
 			var/id = params["id"]
+			if(!id)
+				return TRUE
 			var/datum/disease/D = SSdisease.archive_diseases[id]
+			var/nm = D ? D.get_display_name() : "Unknown pathogen"
 			var/obj/item/reagent_containers/glass/bottle/B = new(get_turf(src))
-			B.name = "[D.name] vaccine bottle"
+			B.name = "[nm] vaccine bottle"
 			B.reagents.add_reagent(/datum/reagent/vaccine, 15, list(id))
 			vaccine_cooldown = world.time + 30 SECONDS
 			playsound(src, 'sounds/machines/ping.ogg', 30, TRUE)
@@ -141,8 +144,9 @@
 /obj/machinery/computer/pandemic/proc/GetVirusesData(datum/reagent/blood/B)
 	. = list()
 	var/list/V = B.GetDiseases()
-	var/index = 1
+	var/index = 0
 	for(var/virus in V)
+		index++
 		var/datum/disease/D = virus
 		if(!istype(D) || D.visibility_flags & HIDDEN_PANDEMIC)
 			continue
@@ -165,11 +169,13 @@
 			this["stealth"] = A.TotalStealth()
 			this["stage_speed"] = A.TotalStageSpeed()
 			this["transmission"] = A.TotalTransmittable()
-		this["index"] = index++
+		this["index"] = index
 		this["agent"] = D.agent
 		this["description"] = D.desc || "none"
 		this["spread"] = D.spread_text || "none"
-		this["cure"] = D.cure_text || "none"
+		this["cure"] = D.cure_text || D.get_treatment_text()
+		this["titer"] = round(D.viral_load)
+		this["max_titer"] = D.max_viral_load
 
 		. += list(this)
 
@@ -194,11 +200,9 @@
 	var/list/resistances = B.data["resistances"]
 	for(var/id in resistances)
 		var/list/this = list()
+		this["id"] = id
 		var/datum/disease/D = SSdisease.archive_diseases[id]
-		if(D)
-			this["id"] = id
-			this["name"] = D.name
-
+		this["name"] = D ? D.get_display_name() : "Unknown pathogen"
 		. += list(this)
 
 /obj/machinery/computer/pandemic/proc/EjectBeaker()
@@ -207,3 +211,4 @@
 			beaker.dropInto(get_turf(src))
 		beaker = null
 		update_icon()
+		SStgui.close_uis(src)

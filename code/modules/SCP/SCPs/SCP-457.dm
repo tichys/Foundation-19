@@ -44,6 +44,9 @@
 	can_pull_size = 0
 	a_intent = "harm"
 	can_be_buckled = FALSE
+	ai_holder_type = null
+	ai_controller_type = /datum/ai_controller/scp457
+	say_list_type = /datum/say_list/scp457
 	// F19 simple_animal has no speed var; movement speed handled by move delay.
 
 	maxbodytemp = INFINITY
@@ -114,6 +117,7 @@
 
 /mob/living/simple_animal/hostile/scp457/Destroy()
 	CleanupFires()
+	QDEL_NULL(SCP)
 	return ..()
 
 // ===========================================================================
@@ -861,9 +865,10 @@
 
 /datum/action/scp457_fireball/Activate()
 	var/mob/living/simple_animal/hostile/scp457/S = owner
-	if(!istype(S) || S.current_heat < 10 || world.time < S.fireball_cooldown)
+	if(!istype(S) || S.stat == DEAD)
 		return
-	S.fireball_cooldown = world.time + 20 SECONDS
+	if(S.current_heat < 10 || world.time < S.fireball_cooldown)
+		return
 	var/list/targets = list()
 	for(var/mob/living/L in view(7, S))
 		if(L != S && L.stat != DEAD)
@@ -873,24 +878,30 @@
 		return
 	var/mob/living/target = tgui_input_list(S, "Choose a target:", "Fireball", targets)
 	if(!target || QDELETED(target))
-		S.fireball_cooldown = 0
 		return
-	// Fireballs don't phase through matter: opaque walls AND glass count
-	// as cover (the flame can't throw through a window it would melt).
-	// view(7) above lists people behind glass, so check the path.
-	if(!S.CanThrowFireballAt(target))
+	if(!S.throw_fireball_at(target))
 		to_chat(S, SPAN_WARNING("No clear path -- the fireball would just splatter against cover."))
-		S.fireball_cooldown = 0
-		return
-	S.ConsumeHeat(10)
-	var/damage = 5 + (S.current_heat / 4)
-	target.visible_message(SPAN_DANGER("A fireball from [S] strikes [target]!"), SPAN_USERDANGER("A fireball hits you!"))
+
+/mob/living/simple_animal/hostile/scp457/proc/throw_fireball_at(mob/living/target)
+	if(!istype(target) || QDELETED(target))
+		return FALSE
+	if(current_heat < 10 || world.time < fireball_cooldown)
+		return FALSE
+	if(get_dist(src, target) > 7)
+		return FALSE
+	if(!CanThrowFireballAt(target))
+		return FALSE
+	fireball_cooldown = world.time + 20 SECONDS
+	ConsumeHeat(10)
+	var/damage = 5 + (current_heat / 4)
+	target.visible_message(SPAN_DANGER("A fireball from [src] strikes [target]!"), SPAN_USERDANGER("A fireball hits you!"))
 	target.apply_damage(damage, BURN)
-	if(S.CanIgnite(target))
+	if(CanIgnite(target))
 		target.adjust_fire_stacks(3)
 		target.IgniteMob()
-	playsound(S, 'sounds/effects/explosion1.ogg', 60, 1)
-	S.CreateFireAtTurf(get_turf(target))
+	playsound(src, 'sounds/effects/explosion1.ogg', 60, 1)
+	CreateFireAtTurf(get_turf(target))
+	return TRUE
 
 // Fireball LOS: every turf along the Bresenham line must be clear --
 // anything opaque (walls, closed doors, curtains) or dense (glass) blocks it.
@@ -1194,3 +1205,45 @@
 #undef SCP457_ESCALATION_TOTAL_TIME
 #undef SCP457_ESCALATION_MAX_STAGE
 #undef SCP457_INFERNO_BLAST_MELT_TIME
+
+/datum/say_list/scp457
+	emote_hear = list("crackles hungrily", "roars like a furnace", "hisses as the air burns", "pops and spits embers", "howls as its flames surge")
+	emote_see = list("flickers wildly", "flares brightly", "surges taller", "spits sparks", "dances with unnatural heat")
+
+/datum/bt_node/action/scp457_fireball/tick(datum/ai_controller/controller)
+	var/mob/living/pawn = controller.get_pawn()
+	if(!istype(pawn, /mob/living/simple_animal/hostile/scp457))
+		return BT_FAILURE
+	var/mob/living/simple_animal/hostile/scp457/flame = pawn
+	var/mob/living/target = controller.get_blackboard_value(AI_BB_TARGET)
+	if(!target || QDELETED(target))
+		return BT_FAILURE
+	if(get_dist(flame, target) <= 1)
+		return BT_FAILURE
+	if(!flame.throw_fireball_at(target))
+		return BT_FAILURE
+	return BT_SUCCESS
+
+/datum/ai_controller/scp457
+	var/target_range = 7
+
+/datum/ai_controller/scp457/setup_behavior()
+	var/datum/bt_node/selector/root = new
+	var/datum/bt_node/sequence/ranged_sequence = new
+	var/datum/bt_node/action/acquire_target/ranged_target = new
+	ranged_target.range = target_range
+	ranged_sequence.add_child(ranged_target)
+	ranged_sequence.add_child(new /datum/bt_node/action/scp457_fireball)
+	root.add_child(ranged_sequence)
+	var/datum/bt_node/sequence/melee_sequence = new
+	var/datum/bt_node/action/acquire_target/melee_target = new
+	melee_target.range = target_range
+	melee_sequence.add_child(melee_target)
+	melee_sequence.add_child(new /datum/bt_node/action/move_to_key)
+	melee_sequence.add_child(new /datum/bt_node/action/attack_key)
+	root.add_child(melee_sequence)
+	var/datum/bt_node/selector/idle = new
+	idle.add_child(new /datum/bt_node/action/speak)
+	idle.add_child(new /datum/bt_node/action/wander)
+	root.add_child(idle)
+	behavior = root

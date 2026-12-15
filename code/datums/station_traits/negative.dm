@@ -1,9 +1,9 @@
 /datum/station_trait/slow_shuttle
-	name = "Slow Shuttle"
+	name = "Supply Route Delays"
 	trait_type = STATION_TRAIT_NEGATIVE
 	weight = 2
 	show_in_report = TRUE
-	report_message = "Due to distance to our supply station, the supply drone will have a slower flight time to your cargo department."
+	report_message = "A Foundation supply convoy has been delayed in transit; deliveries will take longer this shift."
 	blacklist = list(/datum/station_trait/quick_shuttle)
 	can_revert = TRUE
 
@@ -14,11 +14,11 @@
 	SSsupply.movetime = 1200 // Default supply shuttle travel time.
 
 /datum/station_trait/disabled_lighting
-	name = "Overloaded Lighting"
+	name = "Electrical Grid Instability"
 	trait_type = STATION_TRAIT_NEGATIVE
 	weight = 3
 	show_in_report = TRUE
-	report_message = "The ship has been through a light electrical storm, and as such, some light bulbs might need replacement."
+	report_message = "A recent power surge has left several light fixtures in need of replacement."
 
 /datum/station_trait/disabled_lighting/on_round_start()
 	for(var/obj/machinery/power/apc/C in SSmachines.machinery)

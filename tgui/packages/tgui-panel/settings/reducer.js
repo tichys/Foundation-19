@@ -16,7 +16,13 @@ const initialState = {
   fontFamily: FONTS[0],
   lineHeight: 1.2,
   maxMessages: 2500,
-  theme: 'light',
+  // Fallback only; the server light_mode pref overrides this once loaded.
+  // Default dark matches the default pref so a fresh load doesn't flash.
+  theme: 'dark',
+  // Authoritative light-mode value pushed by the server (tgui_light_mode
+  // pref). null until the panel receives its config; when set it overrides
+  // `theme` so TGUI windows and the chat panel always agree.
+  lightMode: null,
   // 'new' = daedalus goon/SCP-terminal chat, 'old' = previous tgchat look.
   // Both are shipped in the bundle; Panel.js scopes them via classes.
   chatStyle: 'new',

@@ -15,6 +15,10 @@ var/list/admin_verbs_default = list(
 //	/client/proc/deadchat				//toggles deadchat on/off,
 	)
 var/list/admin_verbs_admin = list(
+	/client/proc/goi_adjust_relations,
+	/client/proc/goi_force_interference,
+	/client/proc/goi_force_incursion,
+	/client/proc/spawn_pocket_dimension,
 	/client/proc/invisimin,				//allows our mob to go invisible/visible,
 //	/datum/admins/proc/show_traitor_panel,	//interface which shows a mob's mind, -Removed due to rare practical use. Moved to debug verbs ~Errorage,
 	/datum/admins/proc/show_game_mode,  //Configuration window for the current game mode.,
@@ -24,6 +28,7 @@ var/list/admin_verbs_admin = list(
 	/datum/admins/proc/toggleguests,	//toggles whether guests can join the current game,
 	/datum/admins/proc/announce,		//priority announce something to all clients.,
 	/client/proc/cmd_admin_screen_text,	//show a cinematic typewriter screen text to a player,
+	/client/proc/cmd_admin_induce_hallucination,	//force a specific hallucination on a player,
 	/client/proc/cmd_admin_teach_martial_art,	//teach a martial art to a player,
 	/client/proc/station_traits_panel,	//view/revert the round's station traits,
 	/client/proc/colorooc,				//allows us to set a custom colour for everythign we say in ooc,
@@ -117,7 +122,7 @@ var/list/admin_verbs_ban = list(
 	/client/proc/ban_panel,
 	/client/proc/BCCM_toggle,
 	/client/proc/BCCM_WhitelistPanel,
-	/client/proc/scp_whitelist_panel,
+	/client/proc/scp_blacklist_panel,
 	/client/proc/cmd_admin_cryo,
 	/client/proc/add_stickyban_verb,
 	/client/proc/view_stickybans_verb,
@@ -173,7 +178,8 @@ var/list/admin_verbs_server = list(
 	/client/proc/panicbunker,
 	/client/proc/panicbunker_ckey_bypass,
 	/datum/admins/proc/shutdown_server,
-	/client/proc/BCCM_ASNPanel
+	/client/proc/BCCM_ASNPanel,
+	/client/proc/cmd_admin_import_legacy_bans
 	)
 var/list/admin_verbs_debug = list(
 	/datum/admins/proc/jump_to_fluid_source,

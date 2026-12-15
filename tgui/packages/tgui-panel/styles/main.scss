@@ -214,9 +214,110 @@
   100% { opacity: 1; }
 }
 
-// Light theme variant of the new chat (Panel applies .theme-light above)
+// Light theme variant of the new chat (Panel applies .theme-light above).
+// chat-light only recolors the message text classes, so the surrounding
+// terminal chrome (sections, tabs, buttons, inputs, chat base color and
+// the CRT overlays) must be re-skinned here on a light surface, otherwise
+// the panel stays half-dark with pale text on a pale background.
 .theme-light .chat-style-new {
   @include meta.load-css('./goon/chat-light.scss');
+
+  background-color: #f2f1ee;
+  color: #1a1a1a;
+
+  .Section {
+    background-color: #ffffff;
+    border-color: #b4b2aa;
+
+    .Section__title {
+      color: #8a6a00;
+      border-bottom-color: #b4b2aa;
+    }
+  }
+
+  .Button {
+    background-color: #ffffff;
+    border-color: #b4b2aa;
+    color: #1a1a1a;
+
+    &:hover {
+      border-color: #8b0000;
+      background-color: rgba(#8b0000, 0.08);
+      color: #000000;
+    }
+  }
+
+  .Button--selected {
+    background-color: #5c0000;
+    border-color: #8b0000;
+    color: #f2f1ee;
+    box-shadow: none;
+  }
+
+  .Tabs .Tab {
+    color: #5f5d56;
+
+    &--selected {
+      color: #f2f1ee;
+      background-color: #5c0000;
+      border-bottom: 2px solid #8b0000;
+    }
+
+    &:hover {
+      color: #8a6a00;
+      background-color: rgba(#8b0000, 0.08);
+    }
+  }
+
+  .Input {
+    background-color: #ffffff;
+    border-color: #b4b2aa;
+    color: #1a1a1a;
+  }
+
+  .Tooltip {
+    background-color: #ffffff;
+    border-color: #b4b2aa;
+    color: #1a1a1a;
+  }
+
+  .Chat {
+    color: #1a1a1a;
+  }
+
+  .ChatMessage {
+    text-shadow: none;
+  }
+
+  .Chat__badge {
+    color: #f2f1ee;
+  }
+
+  .Chat__reconnected::before {
+    color: #8b0000;
+    background-color: #ffffff;
+    border-color: #8b0000;
+  }
+
+  .Chat__reconnected::after {
+    border-bottom-color: #8b0000;
+  }
+
+  .Chat__highlight {
+    color: #1a1a1a;
+    background-color: #f6d873;
+  }
+
+  .Chat__highlight--restricted {
+    color: #f2f1ee;
+    background-color: #8b0000;
+  }
+
+  // The heavy CRT scanline/vignette overlays only suit the dark terminal.
+  .ChatTerminal__scanlines,
+  .ChatTerminal__vignette {
+    display: none;
+  }
 }
 
 // Unread badge — styled per chat style (ChatTabs uses the class instead

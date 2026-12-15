@@ -401,3 +401,74 @@
 
 /obj/item/reagent_containers/glass/bottle/rage
 	spawned_disease = /datum/disease/rage
+
+/obj/item/reagent_containers/glass/bottle/prion
+	icon_state = "bottle-3"
+	spawned_disease = /datum/disease/prion/spongiform
+
+/obj/item/reagent_containers/glass/bottle/sepsis
+	icon_state = "bottle-3"
+	spawned_disease = /datum/disease/bacterial/sepsis
+
+/obj/item/reagent_containers/glass/bottle/cholera
+	icon_state = "bottle-2"
+	spawned_disease = /datum/disease/bacterial/cholera
+
+/obj/item/reagent_containers/glass/bottle/dysentery
+	icon_state = "bottle-2"
+	spawned_disease = /datum/disease/protozoan/dysentery
+
+/obj/item/reagent_containers/glass/bottle/aspergillosis
+	icon_state = "bottle-2"
+	spawned_disease = /datum/disease/fungal/aspergillosis
+
+/obj/item/reagent_containers/glass/bottle/ascariasis
+	icon_state = "bottle-2"
+	spawned_disease = /datum/disease/helminth/ascariasis
+
+/obj/item/reagent_containers/glass/bottle/pathogen_water
+	name = "contaminated water sample"
+	icon_state = "bottle-2"
+
+/obj/item/reagent_containers/glass/bottle/pathogen_water/New()
+	. = ..()
+	reagents.add_reagent(/datum/reagent/toxin/pathogen_water, 30)
+
+/obj/item/reagent_containers/glass/bottle/pathogen_random
+	name = "unknown pathogen sample"
+	icon_state = "bottle-2"
+
+/obj/item/reagent_containers/glass/bottle/pathogen_random/SpawnDisease()
+	var/chosen_type = SSdisease.get_random_pathogen_type()
+	if(!chosen_type)
+		chosen_type = /datum/disease/bacterial/cholera
+	return new chosen_type()
+
+/obj/item/reagent_containers/glass/bottle/virus_known
+	name = "viral sample"
+	icon_state = "bottle-2"
+
+/obj/item/reagent_containers/glass/bottle/virus_known/SpawnDisease()
+	var/chosen_type = SSdisease.get_random_advance_type()
+	if(!chosen_type)
+		chosen_type = /datum/disease/advance/flu
+	return new chosen_type()
+
+/obj/item/reagent_containers/glass/bottle/pathogen_sample
+	name = "pathogen sample"
+	icon_state = "bottle-3"
+
+/obj/item/reagent_containers/glass/bottle/pathogen_sample/proc/set_disease(dtype)
+	if(!dtype)
+		return
+	set_disease_instance(new dtype())
+
+/obj/item/reagent_containers/glass/bottle/pathogen_sample/proc/set_disease_instance(datum/disease/D)
+	if(!D)
+		return
+	D.viral_load = D.max_viral_load
+	reagents.add_reagent(/datum/reagent/blood, 20, list("viruses" = list(D)))
+	var/nm = D.get_display_name()
+	name = "[nm] sample"
+	desc = "A sealed blood sample containing [nm]."
+	update_icon()

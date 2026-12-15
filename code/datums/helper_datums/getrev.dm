@@ -7,10 +7,22 @@ var/global/datum/getrev/revdata = new()
 	var/list/testmerge = list()
 
 /datum/getrev/New()
-	commit = rustg_git_revparse("HEAD")
-	if(commit)
+	var/head = rustg_git_revparse("HEAD")
+	if(is_valid_git_hash(head))
+		commit = copytext(head, 1, 41)
 		date = rustg_git_commit_date(commit)
-	originmastercommit = rustg_git_revparse("origin/dev")
+	var/origin = rustg_git_revparse("origin/dev")
+	if(is_valid_git_hash(origin))
+		originmastercommit = copytext(origin, 1, 41)
+
+/proc/is_valid_git_hash(h)
+	if(!istext(h) || length(h) < 7)
+		return FALSE
+	var/check_len = min(length(h), 40)
+	for(var/i in 1 to check_len)
+		if(!findtext("0123456789abcdef", lowertext(copytext(h, i, i+1))))
+			return FALSE
+	return TRUE
 
 /datum/getrev/proc/load_tgs_info()
 	testmerge = world.TgsTestMerges()

@@ -41,6 +41,8 @@
 			argument_list = args.Copy(2)
 		if(argument_list || do_initialize == INITIALIZATION_INSSATOMS_LATE)
 			created[src] = argument_list
+		else
+			SSatoms.untracked_atoms = TRUE
 
 	if(atom_flags & ATOM_FLAG_CLIMBABLE)
 		verbs += /atom/proc/climb_on

@@ -1,6 +1,10 @@
 #define DEFAULT_HUNGER_FACTOR 0.03 // Factor of how fast mob nutrition decreases
 #define DEFAULT_THIRST_FACTOR 0.03 // Factor of how fast mob hydration decreases
 
+#define ACTIVITY_HUNGER_MULT  0.1
+#define ACTIVITY_HUNGER_DECAY 0.5
+#define ACTIVITY_HUNGER_MAX   10
+
 #define REM 0.2 // Means 'Reagent Effect Multiplier'. This is how many units of reagent are consumed per tick
 
 #define CHEM_TOUCH 1
@@ -40,6 +44,8 @@
 #define CE_BRAIN_REGEN   "brainfix"     // Alkysine.
 #define CE_ANTIVIRAL     "antiviral"    // Anti-virus effect.
 #define CE_ANTIPARASITE  "antiparasite" // Purges internal parasites.
+#define CE_ANTIFUNGAL    "antifungal"   // Clears fungal infections.
+#define CE_ANTIPROTOZOAL "antiprotozoal"// Clears protozoal infections.
 #define CE_TOXIN         "toxins"       // Generic toxins, stops autoheal.
 #define CE_BREATHLOSS    "breathloss"   // Breathing depression, makes you need more air
 #define CE_HALLUCINATION "hallucination"// Hallucinations.

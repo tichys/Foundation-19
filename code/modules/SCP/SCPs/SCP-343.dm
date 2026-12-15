@@ -11,6 +11,25 @@
 
 	roundstart_traits = list(TRAIT_ADVANCED_TOOL_USER)
 
+	/// Next world.time the benevolent presence may speak.
+	var/next_phrase = 0
+	/// How often the presence murmurs a calming line.
+	var/phrase_interval = 45 SECONDS
+	/// Range at which his calming presence is felt.
+	var/presence_range = 6
+	var/static/list/pleasant_phrases = list(
+		"Peace be with you.",
+		"Do not be afraid. All things pass.",
+		"Every ending is a beginning.",
+		"The universe is kinder than you think.",
+		"You are loved, whether you know it or not.",
+		"Be gentle with yourself.",
+		"Even the longest night ends.",
+		"Kindness costs nothing and means everything.",
+		"You are more than your suffering.",
+		"The walls of this place are... suggestions.",
+	)
+
 	//Config
 
 	///Cooldown for our phasing ability
@@ -79,7 +98,7 @@
 		"strange elderly man",
 		SCP_SAFE,
 		"343",
-		SCP_PLAYABLE|SCP_ROLEPLAY|SCP_WHITELISTED
+		SCP_PLAYABLE|SCP_ROLEPLAY
 	)
 
 	add_language(LANGUAGE_ENGLISH)
@@ -128,6 +147,28 @@
 		to_chat(examinee, SPAN_CLASS("scp", "You know this is SCP-[designation]!"))
 
 //Mechanics
+
+/mob/living/carbon/human/scp343/Life()
+	. = ..()
+	if(stat == DEAD)
+		return
+	process_benevolent_presence()
+
+/mob/living/carbon/human/scp343/proc/process_benevolent_presence()
+	if(world.time < next_phrase)
+		return
+	next_phrase = world.time + phrase_interval
+	var/list/hearers = list()
+	for(var/mob/living/carbon/human/H in range(presence_range, src))
+		if(H == src || H.stat == DEAD || H.SCP)
+			continue
+		if(H.client)
+			hearers += H
+		if(H.sanity)
+			H.sanity.adjust_sanity(1, "scp343_presence")
+			H.sanity.hallucination_level = max(0, H.sanity.hallucination_level - 2)
+	if(length(hearers) && length(pleasant_phrases))
+		say(pick(pleasant_phrases))
 
 //Overrides
 

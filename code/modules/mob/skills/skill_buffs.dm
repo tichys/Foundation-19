@@ -75,8 +75,10 @@
 /mob/proc/buff_skill(to_buff, duration, buff_type = /datum/skill_buff)
 	var/datum/skill_buff/buff = new buff_type(to_buff)
 	if(!buff.can_buff(src))
+		qdel(buff)
 		return
 	if(!buff.tailor_buff(src))
+		qdel(buff)
 		return //Turns out there's nothing to buff.
 	LAZYADD(skillset.skill_buffs, buff)
 	buff.skillset = skillset

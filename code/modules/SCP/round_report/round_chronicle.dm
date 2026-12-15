@@ -281,6 +281,14 @@ GLOBAL_DATUM_INIT(foundation_chronicle_panel, /datum/foundation_chronicle_panel,
 			event_lines += event.name
 		sections += list(list("title" = "Site Events", "lines" = event_lines))
 
+	if(SSstation_goals && SSstation_goals.goal)
+		var/datum/station_goal/goal = SSstation_goals.goal
+		var/list/goal_lines = list()
+		goal_lines += "Objective: [goal.name] ([goal.department])"
+		goal_lines += goal.completed ? "Outcome: COMPLETED - [goal.reward_text]" : "Outcome: INCOMPLETE ([goal.get_percent()]%, [goal.progress]/[goal.target])"
+		goal_lines += "Requirement: [goal.get_progress_hint()]"
+		sections += list(list("title" = "Site Objective", "lines" = goal_lines))
+
 	sections += list(list("title" = "Intensity", "lines" = list(
 		"Intensity: [intensity_name] ([intensity_score])",
 		"Storyteller policy: [policy_name]",
@@ -342,28 +350,45 @@ GLOBAL_DATUM_INIT(foundation_chronicle_panel, /datum/foundation_chronicle_panel,
 	return html
 
 /proc/write_foundation_chronicle(list/sections)
+	var/mode_name = (SSticker && SSticker.mode) ? SSticker.mode.name : "Unknown"
 	var/list/entry = list(
 		"time" = station_time_timestamp(),
 		"world_time" = world.time,
-		"mode" = (SSticker && SSticker.mode) ? SSticker.mode.name : "Unknown",
+		"mode" = mode_name,
 		"sections" = sections,
 	)
-	var/list/history = list()
-	if(fexists("data/foundation_chronicle.json"))
-		var/raw = file2text("data/foundation_chronicle.json")
-		if(raw)
-			try
-				history = json_decode(raw)
-			catch
-				history = list()
-	if(!islist(history))
-		history = list()
-	history += list(entry)
-	if(length(history) > 200)
-		history.Cut(1, length(history) - 199)
-	var/chronicle_file = file("data/foundation_chronicle.json")
-	chronicle_file << json_encode(history)
-	log_game("Foundation Chronicle: round entry recorded ([SSticker && SSticker.mode ? SSticker.mode.name : "Unknown"]).")
+	var/inserted = FALSE
+	if(SSdbcore.Connect())
+		var/datum/db_query/Q = SSdbcore.NewQuery("INSERT INTO erro_foundation_chronicle (entry_time, world_time, mode, sections) VALUES (:t, :wt, :m, :s)", list(
+			"t" = entry["time"],
+			"wt" = entry["world_time"],
+			"m" = entry["mode"],
+			"s" = json_encode(sections)
+		))
+		inserted = Q.Execute()
+		qdel(Q)
+	if(inserted)
+		var/datum/db_query/C = SSdbcore.NewQuery("DELETE FROM erro_foundation_chronicle WHERE id NOT IN (SELECT id FROM (SELECT id FROM erro_foundation_chronicle ORDER BY id DESC LIMIT 200) AS keep)")
+		C.Execute()
+		qdel(C)
+	else
+		var/list/history = list()
+		if(fexists("data/foundation_chronicle.json"))
+			var/raw = file2text("data/foundation_chronicle.json")
+			if(raw)
+				try
+					history = json_decode(raw)
+				catch
+					history = list()
+		if(!islist(history))
+			history = list()
+		history += list(entry)
+		if(length(history) > 200)
+			history.Cut(1, length(history) - 199)
+		var/chronicle_file = file("data/foundation_chronicle.json")
+		fdel(chronicle_file)
+		chronicle_file << json_encode(history)
+	log_game("Foundation Chronicle: round entry recorded ([mode_name]).")
 
 /proc/write_foundation_chronicle_text(list/sections)
 	var/list/text_lines = list()

@@ -45,7 +45,8 @@
 	speak_emote = list("chitters")
 
 	say_list_type = /datum/say_list/spider
-	ai_holder_type = /datum/ai_holder/simple_animal/melee
+	ai_holder_type = null
+	ai_controller_type = /datum/ai_controller/basic_hostile
 
 	var/poison_type = /datum/reagent/toxin/venom //By default.
 	var/poison_chance = 10			// Chance for injection to occur.

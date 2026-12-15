@@ -1,3 +1,11 @@
+// Hallucination special flags (adapted from Aurora.3's hallucination subsystem).
+// HAL_HEARING_DEPENDENT: won't manifest for a holder who cannot hear.
+// HAL_NO_EMOTE: the holder won't visibly emote in reaction.
+// HAL_NO_THOUGHT: the datum won't send its thought/to_chat line.
+#define HAL_HEARING_DEPENDENT (1<<0)
+#define HAL_NO_EMOTE (1<<1)
+#define HAL_NO_THOUGHT (1<<2)
+
 /mob/living/carbon/var/hallucination_power = 0
 /mob/living/carbon/var/hallucination_duration = 0
 /mob/living/carbon/var/next_hallucination
@@ -82,6 +90,7 @@
 	var/duration = 0
 	var/min_power = 0 //at what levels of hallucination power mobs should get it
 	var/max_power = INFINITY
+	var/special_flags = 0 // HAL_* flags controlling hearing/emote/thought behaviour
 
 /datum/hallucination/proc/start()
 
@@ -90,6 +99,10 @@
 /datum/hallucination/proc/can_affect(mob/living/carbon/C)
 	if(!C.client)
 		return 0
+	if((special_flags & HAL_HEARING_DEPENDENT) && ishuman(C))
+		var/mob/living/carbon/human/H = C
+		if(!H.can_hear())
+			return 0
 	if(min_power > C.hallucination_power)
 		return 0
 	if(max_power < C.hallucination_power)
@@ -97,6 +110,31 @@
 	if(!allow_duplicates && (locate(type) in C.hallucinations))
 		return 0
 	return 1
+
+// True if the holder is currently unable to hear (so sound-based effects should be skipped).
+/datum/hallucination/proc/holder_is_deaf()
+	if(ishuman(holder))
+		var/mob/living/carbon/human/H = holder
+		return !H.can_hear()
+	return FALSE
+
+// Make the holder visibly emote in reaction, unless this hallucination is flagged silent.
+/datum/hallucination/proc/hal_emote(emote_type)
+	if(!holder || (special_flags & HAL_NO_EMOTE))
+		return
+	holder.emote(emote_type)
+
+// Send the holder a thought/chat line, unless this hallucination is flagged thoughtless.
+/datum/hallucination/proc/hal_think(message)
+	if(!holder || (special_flags & HAL_NO_THOUGHT))
+		return
+	to_chat(holder, message)
+
+// Play a local sound to the holder, skipping if they cannot hear.
+/datum/hallucination/proc/hal_playsound(atom/origin, soundin, volume)
+	if(!holder || holder_is_deaf())
+		return
+	holder.playsound_local(origin, soundin, volume)
 
 /datum/hallucination/Destroy()
 	. = ..()
@@ -116,11 +154,12 @@
 
 //Playing a random sound
 /datum/hallucination/sound
+	special_flags = HAL_HEARING_DEPENDENT
 	var/list/sounds = list('sounds/machines/airlock.ogg','sounds/effects/explosionfar.ogg','sounds/machines/windowdoor.ogg','sounds/machines/twobeep.ogg')
 
 /datum/hallucination/sound/start()
 	var/turf/T = locate(holder.x + rand(6,11), holder.y + rand(6,11), holder.z)
-	holder.playsound_local(T,pick(sounds),70)
+	hal_playsound(T, pick(sounds), 70)
 
 /datum/hallucination/sound/tools
 	sounds = list('sounds/items/Ratchet.ogg','sounds/items/Welder.ogg','sounds/items/Crowbar.ogg','sounds/items/Screwdriver.ogg')
@@ -139,6 +178,7 @@
 
 //Hearing someone being shot twice
 /datum/hallucination/gunfire
+	special_flags = HAL_HEARING_DEPENDENT
 	var/gunshot
 	var/turf/origin
 	duration = 15
@@ -147,12 +187,15 @@
 /datum/hallucination/gunfire/start()
 	gunshot = pick('sounds/weapons/gunshot/gunshot_strong.ogg', 'sounds/weapons/gunshot/gunshot2.ogg', 'sounds/weapons/gunshot/shotgun.ogg', 'sounds/weapons/gunshot/gunshot.ogg','sounds/weapons/Taser.ogg')
 	origin = locate(holder.x + rand(4,8), holder.y + rand(4,8), holder.z)
-	holder.playsound_local(origin,gunshot,50)
+	hal_playsound(origin, gunshot, 50)
 
 /datum/hallucination/gunfire/end()
-	holder.playsound_local(origin,gunshot,50)
+	hal_playsound(origin, gunshot, 50)
 
 //Hearing someone talking to/about you.
+/datum/hallucination/talking
+	special_flags = HAL_HEARING_DEPENDENT
+
 /datum/hallucination/talking/can_affect(mob/living/carbon/C)
 	if(!..())
 		return 0
@@ -190,6 +233,9 @@
 			return
 
 //Spiderling skitters
+/datum/hallucination/skitter
+	special_flags = HAL_HEARING_DEPENDENT
+
 /datum/hallucination/skitter/start()
 	to_chat(holder,SPAN_NOTICE("The spiderling skitters[pick(" away"," around","")]."))
 
@@ -291,8 +337,8 @@
 
 /datum/hallucination/whisper/start()
 	to_chat(holder, SPAN_WARNING("<b>[pick(voices)]</b> whispers directly into your mind, <i>\"[pick(messages)]\"</i>"))
-	holder.playsound_local(get_turf(holder), pick('sounds/hallucinations/behind_you1.ogg', 'sounds/hallucinations/behind_you2.ogg', 'sounds/hallucinations/i_see_you1.ogg', 'sounds/hallucinations/i_see_you2.ogg', 'sounds/hallucinations/turn_around1.ogg', 'sounds/hallucinations/turn_around2.ogg'), 50)
-	holder.emote("shiver")
+	hal_playsound(get_turf(holder), pick('sounds/hallucinations/behind_you1.ogg', 'sounds/hallucinations/behind_you2.ogg', 'sounds/hallucinations/i_see_you1.ogg', 'sounds/hallucinations/i_see_you2.ogg', 'sounds/hallucinations/turn_around1.ogg', 'sounds/hallucinations/turn_around2.ogg'), 50)
+	hal_emote("shiver")
 
 // Imagining a nearby person acting against you.
 /datum/hallucination/paranoia
@@ -469,7 +515,7 @@
 	figure.pixel_y = rand(-4, 4)
 	holder.client.images += figure
 	if(prob(50))
-		holder.playsound_local(get_turf(holder), pick('sounds/hallucinations/far_noise.ogg', 'sounds/hallucinations/veryfar_noise.ogg', 'sounds/hallucinations/look_up1.ogg'), 35)
+		hal_playsound(get_turf(holder), pick('sounds/hallucinations/far_noise.ogg', 'sounds/hallucinations/veryfar_noise.ogg', 'sounds/hallucinations/look_up1.ogg'), 35)
 	spawn(20)
 		if(figure && holder && holder.client)
 			figure.pixel_x += rand(-24, 24)
@@ -500,7 +546,7 @@
 		borrowed_name = source["name"]
 		ghost = image(icon = source["icon"], loc = spot, layer = MOB_LAYER + 0.1)
 		to_chat(holder, SPAN_WARNING("[borrowed_name] is standing there, watching you. They should not be here."))
-		holder.playsound_local(get_turf(holder), pick('sounds/hallucinations/i_see_you1.ogg', 'sounds/hallucinations/i_see_you2.ogg', 'sounds/hallucinations/behind_you1.ogg'), 45)
+		hal_playsound(get_turf(holder), pick('sounds/hallucinations/i_see_you1.ogg', 'sounds/hallucinations/i_see_you2.ogg', 'sounds/hallucinations/behind_you1.ogg'), 45)
 	else
 		ghost = image(icon = 'icons/mob/human.dmi', icon_state = "body_m_s", loc = spot, layer = MOB_LAYER + 0.1)
 		ghost.color = "#0b0b0d"
@@ -541,7 +587,7 @@
 			break
 		ghost_turf = dest
 		ghost.loc = ghost_turf
-		if((i == 3 || i == 6) && prob(75))
+		if((i == 3 || i == 6) && prob(75) && !holder_is_deaf())
 			speak_line()
 			sleep(12)
 		if(get_dist(ghost_turf, get_turf(holder)) <= 1)

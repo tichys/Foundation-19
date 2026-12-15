@@ -32,6 +32,40 @@ SUBSYSTEM_DEF(engagement)
 	return player_data[ckey]
 
 /datum/controller/subsystem/engagement/proc/load_data()
+	player_data = list()
+	if(SSdbcore.Connect() && load_data_sql() && length(player_data))
+		log_game("Engagement: loaded [player_data.len] player records (SQL)")
+		return
+	load_data_json()
+	log_game("Engagement: loaded [player_data.len] player records (JSON)")
+
+/datum/controller/subsystem/engagement/proc/load_data_sql()
+	var/datum/db_query/Q = SSdbcore.NewQuery("SELECT ckey, first_login, last_login, current_streak, longest_streak, total_playtime, total_xp, prestige_level, unlocked_titles, current_title, round_awards FROM erro_engagement")
+	if(!Q.Execute())
+		qdel(Q)
+		return FALSE
+	while(Q.NextRow())
+		var/ck = Q.item[1]
+		var/datum/engagement_data/E = new /datum/engagement_data(ck)
+		E.first_login = text2num(Q.item[2]) || 0
+		E.last_login = text2num(Q.item[3]) || 0
+		E.current_streak = text2num(Q.item[4]) || 0
+		E.longest_streak = text2num(Q.item[5]) || 0
+		E.total_playtime = text2num(Q.item[6]) || 0
+		E.total_xp = text2num(Q.item[7]) || 0
+		E.prestige_level = text2num(Q.item[8]) || 0
+		var/list/titles = Q.item[9] ? json_decode(Q.item[9]) : null
+		if(islist(titles))
+			E.unlocked_titles = titles
+		E.current_title = Q.item[10] || null
+		var/list/awards = Q.item[11] ? json_decode(Q.item[11]) : null
+		if(islist(awards))
+			E.round_awards = awards
+		player_data[ck] = E
+	qdel(Q)
+	return TRUE
+
+/datum/controller/subsystem/engagement/proc/load_data_json()
 	if(!fexists(ENGAGEMENT_FILE))
 		return
 	var/json_data = file2text(ENGAGEMENT_FILE)
@@ -39,20 +73,53 @@ SUBSYSTEM_DEF(engagement)
 		return
 	var/list/data = json_decode(json_data)
 	for(var/ckey in data || list())
-		var/list/raw = data[ckey]
 		var/datum/engagement_data/E = new /datum/engagement_data(ckey)
-		E.load_from(raw)
+		E.load_from(data[ckey])
 		player_data[ckey] = E
-	log_game("Engagement: loaded [player_data.len] player records")
+
+/datum/controller/subsystem/engagement/proc/save_player(datum/engagement_data/E)
+	if(!E || !E.ckey)
+		return
+	if(SSdbcore.Connect() && save_player_sql(E))
+		return
+	save_data_json()
+
+/datum/controller/subsystem/engagement/proc/save_player_sql(datum/engagement_data/E)
+	var/datum/db_query/Q = SSdbcore.NewQuery("INSERT INTO erro_engagement (ckey, first_login, last_login, current_streak, longest_streak, total_playtime, total_xp, prestige_level, unlocked_titles, current_title, round_awards) VALUES (:ck, :fl, :ll, :cs, :ls, :tp, :xp, :pl, :ut, :ct, :ra) ON DUPLICATE KEY UPDATE first_login=VALUES(first_login), last_login=VALUES(last_login), current_streak=VALUES(current_streak), longest_streak=VALUES(longest_streak), total_playtime=VALUES(total_playtime), total_xp=VALUES(total_xp), prestige_level=VALUES(prestige_level), unlocked_titles=VALUES(unlocked_titles), current_title=VALUES(current_title), round_awards=VALUES(round_awards)", list(
+		"ck" = E.ckey,
+		"fl" = E.first_login,
+		"ll" = E.last_login,
+		"cs" = E.current_streak,
+		"ls" = E.longest_streak,
+		"tp" = E.total_playtime,
+		"xp" = E.total_xp,
+		"pl" = E.prestige_level,
+		"ut" = json_encode(E.unlocked_titles),
+		"ct" = E.current_title,
+		"ra" = json_encode(E.round_awards)
+	))
+	var/ok = Q.Execute()
+	qdel(Q)
+	return ok
 
 /datum/controller/subsystem/engagement/proc/save_data()
+	if(SSdbcore.Connect() && save_data_sql())
+		return
+	save_data_json()
+
+/datum/controller/subsystem/engagement/proc/save_data_sql()
+	for(var/ckey in player_data)
+		if(!save_player_sql(player_data[ckey]))
+			return FALSE
+	return TRUE
+
+/datum/controller/subsystem/engagement/proc/save_data_json()
 	var/list/out = list()
 	for(var/ckey in player_data)
-		var/datum/engagement_data/E = player_data[ckey]
-		out[ckey] = E.save_to()
-	var/result = rustg_file_write(json_encode(out), ENGAGEMENT_FILE)
-	if(result && result != "ok" && result != "true") // rust_g returns "" on success in the shipped dll build
-		log_game("Engagement: save error [result]")
+		out[ckey] = player_data[ckey].save_to()
+	var/f = file(ENGAGEMENT_FILE)
+	fdel(f)
+	f << json_encode(out)
 
 // ---------------------------------------------------------------------------
 
@@ -147,7 +214,7 @@ SUBSYSTEM_DEF(engagement)
 		E.unlocked_titles += rank
 		to_chat(H, SPAN_NOTICE("<b>Career:</b> Rank title unlocked -- [rank]."))
 	E.last_login = now
-	save_data()
+	save_player(E)
 
 /datum/controller/subsystem/engagement/proc/update_streak(mob/H, datum/engagement_data/E, now)
 	var/today = round(now / (24 HOURS))

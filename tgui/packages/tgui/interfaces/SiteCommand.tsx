@@ -22,6 +22,17 @@ type SiteCommandData = {
     contamination: number;
     casualties: number;
   }[];
+  station_goal: {
+    id: string;
+    name: string;
+    description: string;
+    department: string;
+    progress: number;
+    target: number;
+    percent: number;
+    completed: boolean;
+    hint: string;
+  } | null;
 };
 
 export const SiteCommand = (props, context) => {
@@ -39,6 +50,7 @@ export const SiteCommand = (props, context) => {
     research_pool = 0,
     research_projects = 0,
     aftermaths = [],
+    station_goal = null,
   } = data;
 
   return (
@@ -91,6 +103,32 @@ export const SiteCommand = (props, context) => {
             <LabeledList.Item label="Site Research Pool">{research_pool}</LabeledList.Item>
             <LabeledList.Item label="Active Projects">{research_projects}</LabeledList.Item>
           </LabeledList>
+        </Section>
+
+        <Section title="Site Objective">
+          {!station_goal ? (
+            <Box color="average">No objective assigned.</Box>
+          ) : (
+            <LabeledList>
+              <LabeledList.Item label="Objective">{station_goal.name}</LabeledList.Item>
+              <LabeledList.Item label="Department">{station_goal.department}</LabeledList.Item>
+              <LabeledList.Item label="Status">
+                <Box color={station_goal.completed ? 'good' : 'average'}>
+                  {station_goal.completed ? 'COMPLETE' : 'IN PROGRESS'}
+                </Box>
+              </LabeledList.Item>
+              <LabeledList.Item label="Progress">
+                <ProgressBar
+                  ranges={{ good: [100, 100], average: [0, 99] }}
+                  value={station_goal.progress}
+                  minValue={0}
+                  maxValue={Math.max(station_goal.target, 1)}>
+                  {station_goal.progress} / {station_goal.target} ({station_goal.percent}%)
+                </ProgressBar>
+              </LabeledList.Item>
+              <LabeledList.Item label="Objective">{station_goal.hint}</LabeledList.Item>
+            </LabeledList>
+          )}
         </Section>
 
         <Section title="Breach Aftermath">

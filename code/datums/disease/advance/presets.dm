@@ -93,6 +93,7 @@
 /datum/disease/advance/gastroenteritis/New()
 	name = "Gastroenteritis"
 	symptoms += new /datum/symptom/vomit
+	symptoms += new /datum/symptom/diarrhea
 	symptoms += new /datum/symptom/dizzy
 	symptoms += new /datum/symptom/fever
 	..()
@@ -150,4 +151,120 @@
 	symptoms += new /datum/symptom/chills
 	symptoms += new /datum/symptom/dizzy
 	symptoms += new /datum/symptom/headache
+	..()
+
+/datum/disease/advance/measles
+	copy_type = /datum/disease/advance
+
+/datum/disease/advance/measles/New()
+	name = "Measles"
+	symptoms += new /datum/symptom/fever
+	symptoms += new /datum/symptom/cough
+	symptoms += new /datum/symptom/sneeze
+	symptoms += new /datum/symptom/itching
+	..()
+
+/datum/disease/advance/mumps
+	copy_type = /datum/disease/advance
+
+/datum/disease/advance/mumps/New()
+	name = "Mumps"
+	symptoms += new /datum/symptom/fever
+	symptoms += new /datum/symptom/deafness
+	symptoms += new /datum/symptom/headache
+	..()
+
+/datum/disease/advance/rabies
+	copy_type = /datum/disease/advance
+
+/datum/disease/advance/rabies/New()
+	name = "Rabies"
+	symptoms += new /datum/symptom/fever
+	symptoms += new /datum/symptom/confusion
+	symptoms += new /datum/symptom/hallucigen
+	symptoms += new /datum/symptom/narcolepsy
+	..()
+
+/datum/disease/advance/dengue
+	copy_type = /datum/disease/advance
+
+/datum/disease/advance/dengue/New()
+	name = "Dengue Fever"
+	symptoms += new /datum/symptom/fever
+	symptoms += new /datum/symptom/pain
+	symptoms += new /datum/symptom/hemorrhage
+	symptoms += new /datum/symptom/chills
+	..()
+
+/datum/disease/advance/ebola
+	copy_type = /datum/disease/advance
+
+/datum/disease/advance/ebola/New()
+	name = "Viral Hemorrhagic Fever"
+	symptoms += new /datum/symptom/fever
+	symptoms += new /datum/symptom/hemorrhage
+	symptoms += new /datum/symptom/vomit
+	symptoms += new /datum/symptom/flesh_eating
+	..()
+
+/datum/disease/advance/hepatitis
+	copy_type = /datum/disease/advance
+
+/datum/disease/advance/hepatitis/New()
+	name = "Hepatitis"
+	symptoms += new /datum/symptom/fever
+	symptoms += new /datum/symptom/vomit
+	symptoms += new /datum/symptom/weight_loss
+	symptoms += new /datum/symptom/pain
+	..()
+
+/datum/disease/advance/chickenpox
+	copy_type = /datum/disease/advance
+
+/datum/disease/advance/chickenpox/New()
+	name = "Chickenpox"
+	symptoms += new /datum/symptom/fever
+	symptoms += new /datum/symptom/itching
+	..()
+
+/datum/disease/advance/norovirus
+	copy_type = /datum/disease/advance
+
+/datum/disease/advance/norovirus/New()
+	name = "Norovirus"
+	symptoms += new /datum/symptom/vomit
+	symptoms += new /datum/symptom/diarrhea
+	symptoms += new /datum/symptom/dizzy
+	symptoms += new /datum/symptom/fever
+	..()
+
+/datum/disease/advance/viral_meningitis
+	copy_type = /datum/disease/advance
+
+/datum/disease/advance/viral_meningitis/New()
+	name = "Viral Meningitis"
+	symptoms += new /datum/symptom/fever
+	symptoms += new /datum/symptom/headache
+	symptoms += new /datum/symptom/confusion
+	..()
+
+/datum/disease/advance/smallpox
+	copy_type = /datum/disease/advance
+
+/datum/disease/advance/smallpox/New()
+	name = "Smallpox"
+	symptoms += new /datum/symptom/fever
+	symptoms += new /datum/symptom/vomit
+	symptoms += new /datum/symptom/pain
+	symptoms += new /datum/symptom/itching
+	..()
+
+/datum/disease/advance/rsv
+	copy_type = /datum/disease/advance
+
+/datum/disease/advance/rsv/New()
+	name = "Respiratory Syncytial Virus"
+	symptoms += new /datum/symptom/fever
+	symptoms += new /datum/symptom/cough
+	symptoms += new /datum/symptom/choking
 	..()

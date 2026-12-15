@@ -122,3 +122,58 @@ var/datum/admin_secrets/admin_secrets = new()
 	category = /datum/admin_secret_category/fun_secrets
 	permissions = R_FUN
 	warn_before_use = 1
+
+/datum/admin_secrets_menu
+	var/datum/admin_secret_category/active_category
+
+/datum/admin_secrets_menu/New(mob/user, datum/admin_secret_category/category)
+	active_category = category
+	tgui_interact(user)
+
+/datum/admin_secrets_menu/tgui_state(mob/user)
+	return GLOB.admin_tgui_state
+
+/datum/admin_secrets_menu/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "AdminSecrets", "Secrets", 560, 520)
+		ui.open()
+
+/datum/admin_secrets_menu/tgui_data(mob/user)
+	var/list/data = list()
+	var/list/categories = list()
+	for(var/datum/admin_secret_category/category in admin_secrets.categories)
+		if(!category.can_view(user))
+			continue
+		categories += list(list("name" = category.name, "ref" = "\ref[category]"))
+	data["categories"] = categories
+	if(istype(active_category) && active_category.can_view(user))
+		data["active_name"] = active_category.name
+		data["active_desc"] = active_category.desc
+		var/list/items = list()
+		for(var/datum/admin_secret_item/item in active_category.items)
+			if(!item.can_view(user))
+				continue
+			items += list(list("name" = item.name(), "ref" = "\ref[item]"))
+		data["items"] = items
+	else
+		data["active_name"] = null
+		data["active_desc"] = null
+		data["items"] = list()
+	return data
+
+/datum/admin_secrets_menu/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
+	switch(action)
+		if("category")
+			var/datum/admin_secret_category/category = locate(params["ref"]) in admin_secrets.categories
+			if(category && category.can_view(usr))
+				active_category = category
+			return TRUE
+		if("execute")
+			var/datum/admin_secret_item/item = locate(params["ref"]) in admin_secrets.items
+			if(item)
+				item.execute(usr)
+			return TRUE
+	return FALSE

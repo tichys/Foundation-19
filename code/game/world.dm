@@ -128,13 +128,26 @@ GLOBAL_VAR(href_logfile)
 
 GLOBAL_LIST_EMPTY(world_topic_throttle)
 GLOBAL_VAR_INIT(world_topic_last, world.timeofday)
+GLOBAL_LIST_EMPTY(world_topic_status_cache)
 #define SET_THROTTLE(TIME, REASON) throttle[1] = base_throttle + (TIME); throttle[2] = (REASON);
 #define THROTTLE_MAX_BURST (15 SECONDS)
 
+/proc/world_topic_is_public_poll(T)
+	return T == "ping" || T == "players" || T == "manifest" || T == "revision" || copytext(T,1,7) == "status"
+
+/proc/redact_topic_log(T)
+	var/list/parts = splittext(T, "&")
+	for(var/i in 1 to parts.len)
+		var/part = parts[i]
+		var/eq = findtext(part, "=")
+		if(eq)
+			var/param = lowertext(copytext(part, 1, eq))
+			if(param == "key" || param == "bankey" || param == "comms_key" || param == "password" || param == "pass")
+				parts[i] = "[copytext(part, 1, eq)]=<redacted>"
+	return jointext(parts, "&")
+
 /world/Topic(T, addr, master, key)
 	TGS_TOPIC
-
-	to_file(diary, "TOPIC: \"[T]\", from:[addr], master:[master], key:[key][log_end]")
 
 	if (GLOB.world_topic_last > world.timeofday)
 		GLOB.world_topic_throttle = list() //probably passed midnight
@@ -148,6 +161,9 @@ GLOBAL_VAR_INIT(world_topic_last, world.timeofday)
 
 	var/base_throttle = max(throttle[1], world.timeofday)
 	SET_THROTTLE(3 SECONDS, null)
+
+	if (!world_topic_is_public_poll(T))
+		to_file(diary, "TOPIC: \"[redact_topic_log(T)]\", from:[addr], master:[master], key:[key][log_end]")
 
 	/* Cross-Comms stuff */
 	if(findtext(T, "Comms_Console") && GLOB.cross_comms_allowed)
@@ -195,6 +211,11 @@ GLOBAL_VAR_INIT(world_topic_last, world.timeofday)
 
 	else if (copytext(T,1,7) == "status")
 		var/input[] = params2list(T)
+		var/legacy = input["status"] != "2"
+		var/cache_key = legacy ? "legacy" : "new"
+		var/list/cached = GLOB.world_topic_status_cache[cache_key]
+		if (cached && cached[2] > world.time)
+			return cached[1]
 		var/list/s = list()
 		s["version"] = config.game_version
 		s["mode"] = PUBLIC_GAME_MODE
@@ -213,7 +234,6 @@ GLOBAL_VAR_INIT(world_topic_last, world.timeofday)
 		var/active = 0
 		var/list/players = list()
 		var/list/admins = list()
-		var/legacy = input["status"] != "2"
 		for(var/client/C in GLOB.clients)
 			if(C.holder)
 				if(C.is_stealthed())
@@ -232,7 +252,9 @@ GLOBAL_VAR_INIT(world_topic_last, world.timeofday)
 			s["adminlist"] = list2params(admins)
 			s["active_players"] = active
 
-		return list2params(s)
+		var/response = list2params(s)
+		GLOB.world_topic_status_cache[cache_key] = list(response, world.time + 1 SECOND)
+		return response
 
 	else if(T == "manifest")
 		var/list/positions = list()
@@ -507,7 +529,10 @@ GLOBAL_VAR_INIT(world_topic_last, world.timeofday)
 /world/Del()
 	var/debug_server = world.GetConfig("env", "AUXTOOLS_DEBUG_DLL")
 	if (debug_server)
-		call_ext(debug_server, "auxtools_shutdown")()
+		try
+			call_ext(debug_server, "auxtools_shutdown")()
+		catch(var/exception/e)
+			to_world_log("auxtools shutdown error: [e]")
 	callHook("shutdown")
 	return ..()
 

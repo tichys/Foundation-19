@@ -19,6 +19,7 @@
 #define NETWORK_457 "SCP-457 CCTV Network"
 #define NETWORK_1507 "SCP-1507 CCTV Network"  
 #define NETWORK_RESWING "Research CCTV Network"
+#define NETWORK_BODYCAM "Bodycam Network"
 /datum/map/site53/get_network_access(network)
 	switch(network)
 		if(NETWORK_ENGINE)
@@ -63,6 +64,8 @@
 			return ACCESS_SCIENCE_LVL3
 		if(NETWORK_RESWING)
 			return ACCESS_SCIENCE_LVL1
+		if(NETWORK_BODYCAM)
+			return ACCESS_SECURITY_LVL1
 	return get_shared_network_access(network) || ..()
 
 /datum/map/site53
@@ -88,7 +91,8 @@
 		NETWORK_912,
 		NETWORK_096,
 		NETWORK_457,
-		NETWORK_1507
+		NETWORK_1507,
+		NETWORK_BODYCAM
 	)
 
 //
@@ -155,6 +159,9 @@
 
 /obj/machinery/camera/network/reswing
 	network = list(NETWORK_RESWING)
+
+/obj/machinery/camera/network/bodycam
+	network = list(NETWORK_BODYCAM)
 
 // Substation SMES
 /obj/machinery/power/smes/buildable/preset/ds90/substation/configure_and_install_coils()

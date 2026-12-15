@@ -10,10 +10,6 @@ if(!click_handlers) { \
 /mob
 	var/list/click_handlers
 
-/mob/Destroy()
-	QDEL_NULL_LIST(click_handlers)
-	. = ..()
-
 var/const/CLICK_HANDLER_NONE                 = 0x000000
 var/const/CLICK_HANDLER_REMOVE_ON_MOB_LOGOUT = 0x000001
 var/const/CLICK_HANDLER_REMOVE_IF_NOT_TOP    = 0x000002

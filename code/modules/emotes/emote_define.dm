@@ -101,6 +101,15 @@
 		else
 			M.visible_message(message = "<b>\the [user]</b> [use_3p]", self_message = use_1p, blind_message = emote_message_impaired, range = use_range, checkghosts = /datum/client_preference/ghost_sight)
 
+	if(use_3p && ismovable(user))
+		var/atom/movable/movable_user = user
+		var/list/floating_to = list()
+		for(var/mob/floating_mob in range(use_range, user))
+			if(floating_mob.client)
+				floating_to += floating_mob.client
+		if(length(floating_to))
+			movable_user.animate_chat(strip_html_properly(use_3p), null, FALSE, floating_to, FALSE, null, 5 SECONDS, (message_type == AUDIBLE_MESSAGE))
+
 	do_extra(user, target)
 	do_sound(user)
 

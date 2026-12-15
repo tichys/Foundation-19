@@ -62,9 +62,13 @@
 /datum/chemical_reaction/mix_virus/on_reaction(datum/reagents/holder, created_volume)
 	var/datum/reagent/blood/B = locate(/datum/reagent/blood) in holder.reagent_list
 	if(B?.data)
-		var/datum/disease/advance/D = locate(/datum/disease/advance) in B.data["viruses"]
-		if(D)
-			D.Evolve(level_min, level_max)
+		var/datum/disease/advance/AD = locate(/datum/disease/advance) in B.data["viruses"]
+		if(AD)
+			AD.Evolve(level_min, level_max)
+		else
+			var/datum/disease/D = locate(/datum/disease) in B.data["viruses"]
+			if(D)
+				D.CultureEvolve(level_min, level_max)
 
 /datum/chemical_reaction/mix_virus/mix_virus_1
 	required_reagents = list(/datum/reagent/unstable_mutagen/mutagen_virus_food = 1)
@@ -113,9 +117,13 @@
 /datum/chemical_reaction/mix_virus/rem_virus/on_reaction(datum/reagents/holder, created_volume)
 	var/datum/reagent/blood/B = locate(/datum/reagent/blood) in holder.reagent_list
 	if(B?.data)
-		var/datum/disease/advance/D = locate(/datum/disease/advance) in B.data["viruses"]
-		if(D)
-			D.Devolve()
+		var/datum/disease/advance/AD = locate(/datum/disease/advance) in B.data["viruses"]
+		if(AD)
+			AD.Devolve()
+		else
+			var/datum/disease/D = locate(/datum/disease) in B.data["viruses"]
+			if(D)
+				D.CultureDevolve()
 
 /datum/chemical_reaction/mix_virus/neuter_virus
 	required_reagents = list(/datum/reagent/toxin/formaldehyde = 1)
@@ -124,6 +132,10 @@
 /datum/chemical_reaction/mix_virus/neuter_virus/on_reaction(datum/reagents/holder, created_volume)
 	var/datum/reagent/blood/B = locate(/datum/reagent/blood) in holder.reagent_list
 	if(B?.data)
-		var/datum/disease/advance/D = locate(/datum/disease/advance) in B.data["viruses"]
-		if(D)
-			D.Neuter()
+		var/datum/disease/advance/AD = locate(/datum/disease/advance) in B.data["viruses"]
+		if(AD)
+			AD.Neuter()
+		else
+			var/datum/disease/D = locate(/datum/disease) in B.data["viruses"]
+			if(D)
+				D.CultureAttenuate()

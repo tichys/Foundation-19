@@ -18,6 +18,10 @@
 	var/b_eyes = 0
 
 	var/s_tone = 0  //Skin tone
+
+	var/hunger_activity = 0
+	var/turf/last_hunger_turf
+	var/last_defecation = 0
 	var/s_base = "" //Skin base
 
 	//Skin colour

@@ -16,7 +16,7 @@
 		reasons += "Round time: [minutes_left] min remaining"
 	if(!has_minimum_players())
 		reasons += "Players: [GLOB.round_player_list.len]/[min_playercount] online"
-	if(possessed)
+	if(possessed && is_held())
 		reasons += "Already taken"
 	if(ismob(parent))
 		var/mob/M = parent
@@ -29,9 +29,8 @@
 			reasons += "You are banned from Safe SCPs"
 	else if(asker && jobban_isbanned(asker, "Non-Safe SCP"))
 		reasons += "You are banned from Non-Safe SCPs"
-	if(metaFlags & SCP_WHITELISTED)
-		if(!asker || !SSscp_whitelist.manager.has_whitelist(asker.ckey, designation))
-			reasons += "Requires admin whitelist"
+	if(asker && SSscp_blacklist.manager.is_blacklisted(asker.ckey, designation))
+		reasons += "Banned from this SCP"
 	return reasons
 
 /datum/scp_select_menu

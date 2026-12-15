@@ -485,5 +485,7 @@
 
 	target.species = all_species[SPECIES_SCP049_1]
 	target.species.handle_post_spawn(target)
+	if(!target.ai_controller)
+		target.ai_controller = new /datum/ai_controller/humanoid_hunter/scp049_1(target)
 
 	playsound(get_turf(target), 'sounds/hallucinations/wail.ogg', 25, 1)

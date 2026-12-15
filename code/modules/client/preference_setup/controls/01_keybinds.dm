@@ -15,19 +15,37 @@
 	var/list/notadded = list()
 	for (var/name in GLOB.keybindings_by_name)
 		var/datum/keybinding/kb = GLOB.keybindings_by_name[name]
-		if(length(user_binds[kb.name]))
-			continue // key is unbound and or bound to something
+		var/bound = FALSE
+		var/bound_to_none = FALSE
+		for(var/used_key in user_binds[kb.name])
+			if(used_key != "None")
+				bound = TRUE
+				break
+			bound_to_none = TRUE
+		if(bound)
+			continue
+		if(bound_to_none && kb.category != "ROBOT")
+			continue
+		if(bound_to_none && key_bindings["None"])
+			key_bindings["None"] -= kb.name
+			if(!length(key_bindings["None"]))
+				key_bindings -= "None"
 		var/addedbind = FALSE
-		if(hotkeys)
-			for(var/hotkeytobind in kb.hotkey_keys)
-				if(!length(key_bindings[hotkeytobind]) || hotkeytobind == "Unbound") //Only bind to the key if nothing else is bound expect for Unbound
-					LAZYADD(key_bindings[hotkeytobind], kb.name)
-					addedbind = TRUE
-		else
-			for(var/classickeytobind in kb.classic_keys)
-				if(!length(key_bindings[classickeytobind]) || classickeytobind == "Unbound") //Only bind to the key if nothing else is bound expect for Unbound
-					LAZYADD(key_bindings[classickeytobind], kb.name)
-					addedbind = TRUE
+		var/list/default_keys = hotkeys ? kb.hotkey_keys : kb.classic_keys
+		for(var/default_key in default_keys)
+			if(default_key == "Unbound")
+				continue
+			var/can_bind = !length(key_bindings[default_key])
+			if(!can_bind)
+				can_bind = TRUE
+				for(var/existing_name in key_bindings[default_key])
+					var/datum/keybinding/existing = GLOB.keybindings_by_name[existing_name]
+					if(existing && existing.category == kb.category)
+						can_bind = FALSE
+						break
+			if(can_bind)
+				LAZYADD(key_bindings[default_key], kb.name)
+				addedbind = TRUE
 		if(!addedbind)
 			notadded += kb
 

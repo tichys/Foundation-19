@@ -344,6 +344,8 @@
 	scp_class = SCP_EUCLID
 	persistence_id = "SCP-1048-Copy"
 	ai_enabled = TRUE
+	ai_controller_type = /datum/ai_controller/basic_hostile
+	say_list_type = /datum/say_list/scp1048_copy
 	containment_status = SCP_STATUS_BREACHED
 
 	var/special_ability_cooldown = 0
@@ -360,6 +362,7 @@
 	if(ismob(A))
 		var/mob/living/L = A
 		if(L.stat != DEAD)
+			apply_damage_type(L, 20, DAMAGE_ABSTRACT_ANOMALOUS)
 			hook_scp_combat(L, "1048", 20, 0)
 
 /mob/living/scp/scp1048_copy/scp1048_a
@@ -375,8 +378,9 @@
 	. = ..()
 	if(stat == DEAD)
 		return
-	if(world.time >= special_ability_cooldown && ai_target)
-		if(get_dist(src, ai_target) <= scream_range && prob(15))
+	var/mob/living/target = ai_controller ? ai_controller.get_blackboard_value(AI_BB_TARGET) : ai_target
+	if(world.time >= special_ability_cooldown && target)
+		if(get_dist(src, target) <= scream_range && prob(15))
 			perform_scream()
 
 /mob/living/scp/scp1048_copy/scp1048_a/proc/perform_scream()
@@ -422,7 +426,8 @@
 	. = ..()
 	if(stat == DEAD)
 		return
-	if(world.time >= ability_cooldown && ai_target)
+	var/mob/living/target = ai_controller ? ai_controller.get_blackboard_value(AI_BB_TARGET) : ai_target
+	if(world.time >= ability_cooldown && target)
 		if(prob(8))
 			perform_special_ability()
 
@@ -450,3 +455,7 @@
 /mob/living/scp/scp1048_copy/get_status_tab_items()
 	. = ..()
 	. += "Type: [name]"
+
+/datum/say_list/scp1048_copy
+	emote_hear = list("rustles wetly", "emits a wet, tearing sound", "whimpers", "scrapes across the floor", "lets out a thin, reedy cry")
+	emote_see = list("twitches", "shudders violently", "drags itself upright", "stares with its button eyes")

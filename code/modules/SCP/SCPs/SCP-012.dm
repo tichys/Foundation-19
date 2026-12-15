@@ -49,6 +49,7 @@
 
 /obj/item/paper/scp012/Destroy()
 	STOP_PROCESSING(SSobj, src)
+	QDEL_NULL(SCP)
 	if(containing_safe)
 		containing_safe.stored_item = null
 		containing_safe = null

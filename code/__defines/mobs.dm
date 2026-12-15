@@ -449,7 +449,7 @@
 
 #define FAKE_INVIS_ALPHA_THRESHOLD 127 // If something's alpha var is at or below this number, certain things will pretend it is invisible.
 
-#define ADJUSTED_GLIDE_SIZE(DELAY) (CEILING((WORLD_ICON_SIZE / max((DELAY), world.tick_lag) * world.tick_lag) - world.tick_lag, 1) + (config.glide_size_delay))
+#define ADJUSTED_GLIDE_SIZE(DELAY) max(1, (WORLD_ICON_SIZE * min((DELAY), world.tick_lag) / (DELAY)) + (config.glide_size_delay - 1))
 
 /// Returns whether or not the given mob can succumb
 /// In some kind of critical condition. Is able to succumb.

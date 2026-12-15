@@ -602,7 +602,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	if(!PSCP)
 		return FALSE
 	// Admin override: admins (R_ADMIN+) skip timers, player counts and
-	// whitelists when possessing an SCP. Hard state (occupied/deceased,
+	// blacklists when possessing an SCP. Hard state (occupied/deceased,
 	// playbans) still applies so they can't double-possess or ban-evade.
 	if(check_rights(R_ADMIN, 0, client))
 		if(!(PSCP.metaFlags & SCP_PLAYABLE))
@@ -611,7 +611,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 			var/mob/M = PossibleSCP
 			if(M.client || M.stat == DEAD)
 				return FALSE
-		if(PSCP.possessed)
+		if(PSCP.possessed && PSCP.is_held())
 			return FALSE
 		if(PSCP.classification == SCP_SAFE)
 			if(jobban_isbanned(src, "Safe SCP"))
@@ -631,10 +631,9 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		var/mob/M = PossibleSCP
 		if(M.client || M.stat == DEAD)
 			return FALSE
-	if(PSCP.possessed)
+	if(PSCP.possessed && PSCP.is_held())
 		return FALSE
-	// Round-affecting SCPs additionally require an admin-granted whitelist.
-	if((PSCP.metaFlags & SCP_WHITELISTED) && !SSscp_whitelist.manager.has_whitelist(src.ckey, PSCP.designation))
+	if(SSscp_blacklist.manager.is_blacklisted(src.ckey, PSCP.designation))
 		return FALSE
 	if((PSCP.classification == SCP_SAFE))
 		if(jobban_isbanned(src, "Safe SCP"))
@@ -642,8 +641,5 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	else
 		if(jobban_isbanned(src,"Non-Safe SCP"))
 			return FALSE
-	// Round-affecting SCPs additionally require an admin-granted whitelist.
-	if((PSCP.metaFlags & SCP_WHITELISTED) && !SSscp_whitelist.manager.has_whitelist(ckey, PSCP.designation))
-		return FALSE
 
 	return TRUE

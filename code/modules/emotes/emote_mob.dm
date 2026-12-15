@@ -142,6 +142,12 @@
 	message = process_chat_markup(message)
 	if (message)
 		log_emote("[name]/[key] : [message]")
+		var/list/floating_to = list()
+		for(var/mob/floating_mob in range(world.view, src))
+			if(floating_mob.client)
+				floating_to += floating_mob.client
+		if(length(floating_to) && input)
+			src.animate_chat(strip_html_properly(input), null, FALSE, floating_to, FALSE, null, 5 SECONDS, (m_type == AUDIBLE_MESSAGE))
 	//do not show NPC animal emotes to ghosts, it turns into hellscape
 	var/check_ghosts = client ? /datum/client_preference/ghost_sight : null
 	if(m_type == VISIBLE_MESSAGE)

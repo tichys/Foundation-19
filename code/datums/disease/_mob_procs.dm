@@ -36,10 +36,14 @@
 /mob/living/proc/ContactContractDisease(datum/disease/D)
 	if(!CanContractDisease(D))
 		return FALSE
+	if(D.viral_load < D.infectious_threshold)
+		return FALSE
 	D.TryInfect(src)
 
 /mob/living/carbon/human/ContactContractDisease(datum/disease/D, target_zone)
 	if(!CanContractDisease(D))
+		return FALSE
+	if(D.viral_load < D.infectious_threshold)
 		return FALSE
 
 	var/obj/item/clothing/Cl = null
@@ -98,11 +102,23 @@
 				passed = prob((Cl.permeability_coefficient*100) - 1)
 
 	if(passed)
+		var/ref = "\ref[src]"
+		if(D.contact_cooldowns && D.contact_cooldowns[ref] > world.time)
+			return FALSE
+		if(!D.contact_cooldowns)
+			D.contact_cooldowns = list()
+		D.contact_cooldowns[ref] = world.time + (5 SECONDS)
 		D.TryInfect(src)
 
 /mob/living/proc/AirborneContractDisease(datum/disease/D, force_spread)
-	if(((D.spread_flags & DISEASE_SPREAD_AIRBORNE) || force_spread) && CanSpreadAirborneDisease() && prob((50*D.permeability_mod) - 1))
-		ForceContractDisease(D)
+	if(!((D.spread_flags & DISEASE_SPREAD_AIRBORNE) || force_spread))
+		return
+	var/dose = D.get_shed_dose()
+	if(dose <= 0 && force_spread)
+		dose = D.infectious_dose
+	if(dose <= 0)
+		return
+	D.TryContract(src, dose, D.GetAirbornePPE(src))
 
 //Proc to use when you 100% want to try to infect someone (ignoreing protective clothing and such), as long as they aren't immune
 /mob/living/proc/ForceContractDisease(datum/disease/D, make_copy = TRUE, del_on_fail = FALSE)

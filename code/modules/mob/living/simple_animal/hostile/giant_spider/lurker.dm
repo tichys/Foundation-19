@@ -22,7 +22,8 @@
 	poison_type = /datum/reagent/cryptobiolin
 	poison_per_bite = 1
 
-	ai_holder_type = /datum/ai_holder/simple_animal/melee/hit_and_run
+	ai_holder_type = null
+	ai_controller_type = /datum/ai_controller/basic_hostile/lurker
 
 	/// Lower = Harder to see.
 	var/cloaked_alpha = 45

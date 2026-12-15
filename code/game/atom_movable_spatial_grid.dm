@@ -44,6 +44,8 @@
 	SIGNAL_HANDLER
 	if(!SSspatial_grid || !SSspatial_grid.initialized)
 		return
+	if(!spatial_grid_key)
+		return
 	var/turf/old_turf = get_turf(old_loc)
 	var/turf/new_turf = get_turf(src)
 	if(old_turf && new_turf && old_turf.z == new_turf.z \

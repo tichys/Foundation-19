@@ -96,6 +96,7 @@
 	update_lighting_size()
 
 	client.init_verbs()
+	client.sync_o5_verbs()
 
 	refresh_client_images()
 	reload_fullscreen() // Reload any fullscreen overlays this mob has.

@@ -11,8 +11,8 @@
 	var/list/symptoms = list() // The symptoms of the disease.
 	var/id = ""
 	var/processing = FALSE
-	var/mutable = TRUE //set to FALSE to prevent most in-game methods of altering the disease via virology
 	var/oldres //To prevent setting new cures unless resistance changes.
+	var/drift = 0
 
 	// The order goes from easy to cure to hard to cure. Keep in mind that sentient diseases pick two cures from tier 6 and up, ensure they won't react away in bodies.
 	var/static/list/advance_cures = list(
@@ -62,6 +62,8 @@
 	if(!.)
 		return FALSE
 
+	TryAntigenicDrift()
+
 	if(!length(symptoms))
 		return FALSE
 
@@ -78,7 +80,10 @@
 
 // Tell symptoms stage changed
 /datum/disease/advance/UpdateStage(new_stage)
+	var/old_stage = stage
 	..()
+	if(stage == old_stage)
+		return
 	for(var/datum/symptom/S in symptoms)
 		S.on_stage_change(src)
 
@@ -102,6 +107,7 @@
 	A.id = id
 	A.mutable = mutable
 	A.oldres = oldres
+	A.drift = drift
 	//this is a new disease starting over at stage 1, so processing is not copied
 	return A
 
@@ -179,6 +185,7 @@
 /datum/disease/advance/proc/AssignProperties()
 
 	if(properties?.len)
+		visibility_flags = 0
 		if(properties["stealth"] >= 9)
 			visibility_flags |= HIDDEN_PANDEMIC
 		if(properties["stealth"] >= 6)
@@ -187,8 +194,6 @@
 			visibility_flags |= HIDDEN_SCANNER
 		if(properties["stealth"] >= 2)
 			visibility_flags |= HIDDEN_HUD
-		else
-			visibility_flags = 0
 
 		if(properties["transmittable"]>=11)
 			SetSpread(DISEASE_SPREAD_AIRBORNE)
@@ -204,6 +209,16 @@
 		stage_prob = max(properties["stage_rate"], 2)
 		SetSeverity(properties["severity"])
 		GenerateCure(properties)
+
+		replication_rate = max_viral_load / max(60, (get_incubation_period() + get_prodromal_period())) * clamp(1 + properties["stage_rate"] / 20, 0.5, 3)
+		clearance_rate = max_viral_load / max(120, get_illness_duration()) * clamp(1 - properties["resistance"] / 40, 0.5, 2)
+		shedding_rate = clamp(8 + properties["transmittable"] * 1.5, 2, 60)
+		if(properties["transmittable"] >= 11)
+			airborne_range = 3
+		else if(properties["transmittable"] >= 7)
+			airborne_range = 2
+		else
+			airborne_range = 1
 	else
 		CRASH("Our properties were empty or null!")
 
@@ -299,6 +314,16 @@
 	var/datum/disease/advance/A = SSdisease.archive_diseases[GetDiseaseID()]
 	A.name = name
 
+/datum/disease/advance/proc/TryAntigenicDrift()
+	if(!mutable || phase != DISEASE_PHASE_ILLNESS)
+		return
+	if(get_load_fraction() < 0.5)
+		return
+	if(!prob(1))
+		return
+	drift++
+	id = null
+
 // Return a unique ID of the disease.
 /datum/disease/advance/GetDiseaseID()
 	if(!id)
@@ -310,8 +335,16 @@
 				L += S.id
 		L = sortList(L) // Sort the list so it doesn't matter which order the symptoms are in.
 		var/result = jointext(L, ":")
+		if(drift)
+			result += ":drift[drift]"
 		id = result
 	return id
+
+/datum/disease/advance/get_display_name()
+	var/nm = SSdisease.get_disease_name(GetDiseaseID())
+	if(nm && nm != "Unknown")
+		return nm
+	return name
 
 
 // Add a symptom, if it is over the limit we take a random symptom away and add the new one.

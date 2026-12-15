@@ -50,7 +50,7 @@ I IS TYPIN'!'
 	set hidden = 1
 
 	create_typing_indicator()
-	var/message = input("","say (text)") as text|null
+	var/message = tgui_input_text(src, "Enter a message to say out loud.", "Say")
 	remove_typing_indicator()
 	if(message)
 		say_verb(message)
@@ -60,9 +60,9 @@ I IS TYPIN'!'
 	set hidden = 1
 
 	create_typing_indicator()
-	var/message = input(src, "", "whisper (text)") as text|null
+	var/message = tgui_input_text(src, "Enter a message to whisper.", "Whisper")
 	remove_typing_indicator()
-	if(message)
+	if(message && ishuman(src))
 		whisper(message)
 
 /mob/verb/me_wrapper()
@@ -70,7 +70,7 @@ I IS TYPIN'!'
 	set hidden = 1
 
 	create_typing_indicator()
-	var/message = input("","me (text)") as text|null
+	var/message = tgui_input_text(src, "Enter an emote.", "Me")
 	remove_typing_indicator()
 	if(message)
 		me_verb(message)

@@ -1,12 +1,12 @@
-/obj/item/device/camera/tvcamera
-	name = "press camera drone"
-	desc = "A Ward-Takahashi EyeBuddy livestreaming press camera drone. Weapon of choice for war correspondents and reality show cameramen. It does not appear to have any internal memory storage."
-	icon_state = "camcorder"
-	item_state = "camcorder"
-	w_class = ITEM_SIZE_LARGE
-	slot_flags = SLOT_BELT
-	var/channel = "General News Feed"
-	var/obj/machinery/camera/network/thunder/camera
+/obj/item/device/camera/tvcamera //temporary shitcode so people can use and try it, after someone makes an actual bodycam sprite I will rename it from tvcamera to bodycam in code too
+	name = "Body Camera"
+	desc = "A standard body-worn camera. It does not appear to have any internal memory storage."
+	icon_state = "camera"
+	item_state = "electropack"
+	w_class = ITEM_SIZE_SMALL
+	slot_flags = SLOT_POCKET 
+	var/channel = "ENTER CHANNEL NAME"
+	var/obj/machinery/camera/network/bodycam/camera
 	var/obj/item/device/radio/radio
 
 /obj/item/device/camera/tvcamera/New()

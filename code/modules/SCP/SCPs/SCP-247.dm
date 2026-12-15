@@ -16,7 +16,8 @@
 
 	harm_intent_damage = 5
 
-	ai_holder_type = /datum/ai_holder/simple_animal/melee/evasive/scp247
+	ai_holder_type = null
+	ai_controller_type = /datum/ai_controller/basic_sentry/evasive
 	say_list_type = /datum/say_list/cat
 
 	natural_weapon = /obj/item/natural_weapon/bite/strong
@@ -47,20 +48,6 @@
 				to_chat(AI, SPAN_WARNING("<b>AI ALERT:</b> Unauthorized biological entity detected in [current ? current.name : "corridor"]. SCP-247 is outside its enclosure."))
 		else if(current == spawn_area && SCP.research.containment_status == SCP_BREACHED)
 			SCP.research.set_containment_status(SCP_CONTAINED)
-
-// AI
-
-/datum/ai_holder/simple_animal/melee/evasive/scp247
-	returns_home = TRUE
-	mauling = TRUE
-	handle_corpse = TRUE
-	home_low_priority = TRUE
-	intelligence_level = AI_SMART
-	use_astar = TRUE
-
-/datum/ai_holder/simple_animal/melee/evasive/scp247/New()
-	. = ..()
-	home_turf = get_turf(holder)
 
 // Overrides
 

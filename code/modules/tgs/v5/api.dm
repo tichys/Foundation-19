@@ -31,8 +31,8 @@
 
 	var/detached = FALSE
 
-/datum/tgs_api/v5/New()
-	. = ..()
+/datum/tgs_api/v5/New(datum/tgs_event_handler/event_handler, datum/tgs_version/version)
+	. = ..(event_handler, version)
 	interop_version = version
 	TGS_DEBUG_LOG("V5 API created: [json_encode(args)]")
 
@@ -287,6 +287,19 @@
 	TGS_DEBUG_LOG("Completed wait on event ID: [event_id]")
 	pending_events -= event_id
 
+	return TRUE
+
+/datum/tgs_api/v5/TriggerDeployment(event_name, list/parameters, wait_for_completion)
+	RequireInitialBridgeResponse()
+	WaitForReattach(TRUE)
+
+	if(interop_version.minor < 11)
+		TGS_WARNING_LOG("Interop version too low for triggering deployments!")
+		return FALSE
+
+	var response = Bridge(DMAPI5_BRIDGE_COMMAND_DEPLOY)
+	if(!response)
+		return FALSE
 	return TRUE
 
 /datum/tgs_api/v5/proc/DecodeChannels(chat_update_json)

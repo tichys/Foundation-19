@@ -18,7 +18,8 @@
 
 	movement_sound = 'sounds/scp/066/Roll.ogg'
 
-	ai_holder_type = /datum/ai_holder/simple_animal/retaliate/scp066
+	ai_holder_type = null
+	ai_controller_type = /datum/ai_controller/basic_retaliate
 	say_list_type = /datum/say_list/scp066
 
 	//Config
@@ -34,6 +35,10 @@
 	var/emote_harmful_track = 0
 	var/spawn_area
 
+
+/mob/living/simple_animal/friendly/retaliate/scp066/Destroy()
+	QDEL_NULL(SCP)
+	return ..()
 
 /mob/living/simple_animal/friendly/retaliate/scp066/Initialize()
 	. = ..()
@@ -68,21 +73,6 @@
 
 	emote_hear = list("makes a strange sound.", "makes an odd noise.", "plays a strange tune.")
 	emote_hear_sounds = list('sounds/scp/066/Notes1.ogg' = 16, 'sounds/scp/066/Notes2.ogg' = 16, 'sounds/scp/066/Notes3.ogg' = 16, 'sounds/scp/066/Notes4.ogg' = 16, 'sounds/scp/066/Notes5.ogg' = 16, 'sounds/scp/066/Notes6.ogg' = 16)
-
-/datum/ai_holder/simple_animal/retaliate/scp066
-	//Should be identical to parent simpleanimal
-	var/emote_harmful_cooldown = 2 MINUTES
-	var/emote_harmful_track = 0
-
-	speak_chance = 2
-	can_flee = TRUE
-	violent_breakthrough = FALSE
-
-/datum/ai_holder/simple_animal/retaliate/scp066/can_attack(atom/movable/the_target, vision_required)
-	if((world.time - emote_harmful_track) > emote_harmful_cooldown)
-		return ..(the_target, vision_required)
-	else
-		return ATTACK_ON_COOLDOWN
 
 //Mechanics
 

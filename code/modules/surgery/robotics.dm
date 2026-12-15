@@ -417,7 +417,7 @@
 	for(var/i in attached_organs)
 		var/obj/item/organ/I = target.internal_organs_by_name[i]
 		options[i] = image(icon = I.icon, icon_state = I.icon_state)
-	var/organ_to_remove = show_radial_menu(user, target, options, radius = 32)
+	var/organ_to_remove = show_radial_menu(user, target, options, radius = 32, require_near = TRUE)
 	if(organ_to_remove)
 		return organ_to_remove
 
@@ -455,16 +455,25 @@
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
 	for(var/obj/item/organ/I in affected.implants)
 		if ((I.status & ORGAN_CUT_AWAY) && BP_IS_ROBOTIC(I) && !BP_IS_CRYSTAL(I) && (I.parent_organ == target_zone))
-			removable_organs |= I.organ_tag
-	var/organ_to_replace = input(user, "Which organ do you want to reattach?") as null|anything in removable_organs
+			removable_organs |= I
+	if(!length(removable_organs))
+		return FALSE
+	var/obj/item/organ/organ_to_replace = removable_organs[1]
+	if(length(removable_organs) > 1)
+		var/list/options = list()
+		for(var/obj/item/organ/I in removable_organs)
+			options[I] = image(icon = I.icon, icon_state = I.icon_state)
+		organ_to_replace = show_radial_menu(user, target, options, radius = 32, require_near = TRUE)
 	if(!organ_to_replace)
 		return FALSE
-	var/obj/item/organ/internal/augment/A = organ_to_replace
-	if(istype(A))
+	// the list used to hold organ tags, so this augment check never matched anything
+	if(istype(organ_to_replace, /obj/item/organ/internal/augment))
+		var/obj/item/organ/internal/augment/A = organ_to_replace
 		if(!(A.augment_flags & AUGMENTATION_MECHANIC))
-			to_chat(user, SPAN_WARNING("\the [A] cannot function within a robotic limb"))
+			to_chat(user, SPAN_WARNING("\The [A] cannot function within a robotic limb."))
 			return FALSE
-	return organ_to_replace
+	// end_step() finds the organ again by its tag.
+	return organ_to_replace.organ_tag
 
 /decl/surgery_step/robotics/attach_organ_robotic/begin_step(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
 	user.visible_message("[user] begins reattaching [target]'s [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool].", \

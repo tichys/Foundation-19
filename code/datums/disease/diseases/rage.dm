@@ -46,7 +46,7 @@
 					var/mob/living/target = pick(potential_targets)
 					if(!affected_mob.Adjacent(target))
 						var/dir = get_dir(affected_mob, target)
-						if(!affected_mob.DoMove(dir, affected_mob) == MOVEMENT_HANDLED)
+						if(!(affected_mob.DoMove(dir, affected_mob) & MOVEMENT_HANDLED))
 							return
 						affected_mob.SetMoveCooldown(affected_mob.movement_delay())
 					if(!affected_mob.Adjacent(target))

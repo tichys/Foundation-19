@@ -29,7 +29,7 @@
 
 /obj/item/ammo_casing/chemdart/expend()
 	. = ..()
-	qdel(src)
+	QDEL_IN(src, 0)
 
 /obj/item/ammo_magazine/chemdart
 	name = "dart cartridge"

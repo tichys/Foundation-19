@@ -23,8 +23,6 @@
 #define SCP_MEMETIC			(1<<2)
 ///Is this SCP disabled and should be prevented from spawning?
 #define SCP_DISABLED (1<<3)
-///Does possessing this SCP require an admin-granted whitelist?
-#define SCP_WHITELISTED (1<<4)
 
 //Memetic bitflags
 

@@ -3,7 +3,7 @@
 	filedesc = "Quarantine Control"
 	program_icon_state = "generic"
 	program_key_state = "generic_key"
-	extended_desc = "List BSL-4 infections from the disease subsystem, administer cures, and declare or lift area quarantines."
+	extended_desc = "List active infections from the disease subsystem, administer cures, and declare or lift area quarantines."
 	size = 4
 	requires_ntnet = 0
 	available_on_ntnet = 0
@@ -14,7 +14,7 @@
 /datum/computer_file/program/quarantine_control/tgui_data(mob/user)
 	var/list/data = get_header_data()
 	var/list/infections = list()
-	for(var/datum/disease/advance/bsl4/D in SSdisease.active_diseases)
+	for(var/datum/disease/D in SSdisease.active_diseases)
 		if(QDELETED(D))
 			continue
 		var/mob/carrier = D.affected_mob
@@ -22,6 +22,8 @@
 			"ref" = "\ref[D]",
 			"name" = carrier ? carrier.name : "Unknown",
 			"ckey" = carrier ? carrier.ckey : null,
+			"pathogen_class" = D.pathogen_class,
+			"phase" = D.get_phase_name(),
 			"stage" = D.stage,
 			"max_stages" = D.max_stages,
 		))
@@ -54,7 +56,7 @@
 		return TRUE
 	switch(action)
 		if("cure")
-			var/datum/disease/advance/bsl4/D = locate(params["ref"])
+			var/datum/disease/D = locate(params["ref"])
 			if(istype(D) && D.affected_mob)
 				D.Cure()
 				. = TRUE
@@ -69,7 +71,7 @@
 				contagion_tracker.lift_quarantine(A)
 				. = TRUE
 		if("purge_all")
-			for(var/datum/disease/advance/bsl4/D in SSdisease.active_diseases)
+			for(var/datum/disease/D in SSdisease.active_diseases)
 				if(!QDELETED(D) && D.affected_mob)
 					D.Cure()
 			. = TRUE

@@ -30,6 +30,9 @@
 	if(!(atom_flags & ATOM_FLAG_INITIALIZED))
 		crash_with("Was deleted before initalization")
 
+	if(orbiting)
+		stop_orbit()
+
 	if(loc)
 		loc.handle_atom_del(src)
 

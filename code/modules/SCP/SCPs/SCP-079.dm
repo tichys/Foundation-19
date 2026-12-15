@@ -57,7 +57,7 @@
 		"Old AI",
 		SCP_EUCLID,
 		"079",
-		SCP_PLAYABLE|SCP_WHITELISTED
+		SCP_PLAYABLE
 	)
 	SCP.min_playercount = 15
 	SCP.min_time = 10 MINUTES

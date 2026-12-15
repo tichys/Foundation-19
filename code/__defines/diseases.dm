@@ -42,3 +42,18 @@
 #define ANTIVIRAL_STRONG		15
 // Guaranteed to stop diseases from progressing
 #define ANTIVIRAL_OVERPOWERING	100
+#define DISEASE_PHASE_INCUBATION	1
+#define DISEASE_PHASE_PRODROMAL		2
+#define DISEASE_PHASE_ILLNESS		3
+#define DISEASE_PHASE_CONVALESCENCE	4
+#define DISEASE_PHASE_RECOVERED		5
+#define DISEASE_TIMESCALE			1.0
+#define DISEASE_DEFAULT_MAX_LOAD			100
+#define DISEASE_DEFAULT_INFECTIOUS_THRESHOLD	20
+#define PATHOGEN_VIRAL		"viral"
+#define PATHOGEN_PRION		"prion"
+#define PATHOGEN_BACTERIAL	"bacterial"
+#define PATHOGEN_FUNGAL		"fungal"
+#define PATHOGEN_PROTOZOAN	"protozoan"
+#define PATHOGEN_HELMINTH	"helminth"
+#define PATHOGEN_ANOMALOUS	"anomalous"

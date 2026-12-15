@@ -194,8 +194,7 @@
 	for(var/obj/item/piece in list(gloves,boots,helmet,chest))
 		qdel(piece)
 	for(var/obj/item/rig_module/module in installed_modules)
-		module.holder = null
-		qdel(module)
+		qdel(module) // its Destroy() runs deactivate() first, which still reads holder, and then nulls holder itself.
 	installed_modules = null
 	selected_module = null
 	visor = null

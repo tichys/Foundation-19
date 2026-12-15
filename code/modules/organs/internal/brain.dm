@@ -25,6 +25,10 @@
 	/// Basically, how many Process() calls we have until hardcrit if we run out of oxygen. Maximum value is equal to its starting value.
 	var/oxygen_reserve = 6
 	var/insanity = 0 // higher = bad
+	/// rot a dead brain has gathered; an MMI refuses the brain once this reaches max_damage~
+	var/rot = 0
+	/// How long a dead brain takes to rot past MMI use when nothing preserves it.
+	var/rot_time = 15 MINUTES
 
 /obj/item/organ/internal/brain/Initialize()
 	. = ..()
@@ -41,7 +45,25 @@
 	QDEL_NULL(brainmob)
 	return ..()
 
-/obj/item/organ/internal/brain/Process()
+/obj/item/organ/internal/brain/Process(wait)
+	if(status & ORGAN_DEAD)
+		if(loc != owner)
+			owner = null
+		if(rot >= max_damage)
+			return PROCESS_KILL
+		// An MMI, a freezer or a morgue tray keeps the brain fresh.
+		if(is_preserved() || istype(owner ? owner.loc : loc, /obj/structure/morgue))
+			return
+		// stasis on the corpse skips rot ticks the same way it skips Life(); i.e; a stasis bag at 20x lets one tick in 20 through~
+		if(owner?.InStasis())
+			return
+		rot = min(max_damage, rot + max_damage * (wait || SSobj.wait) / rot_time)
+		return
+
+	// A living owner's Life() already runs this, so drop the extra SSobj run left over from death
+	if(wait && owner && loc == owner)
+		return PROCESS_KILL
+
 	if(owner)
 		if(damage > max_damage / 2 && healed_threshold)
 			handle_severe_brain_damage()
@@ -110,12 +132,34 @@
 
 	return ..()
 
-/obj/item/organ/internal/brain/examine(mob/user)
-	. = ..()
-	if(brainmob && brainmob.client)//if thar be a brain inside... the brain.
-		to_chat(user, SPAN_NOTICE(SPAN_BOLD("You can feel the small spark of life still left in this one.")))
+/obj/item/organ/internal/brain/show_decay_status(mob/user)
+	// A brain in a head or an MMI has no decay worth reporting.
+	if(owner || is_preserved())
+		return
+	// the same rules mmi/attackby() checks; nothing to bond means no MMI will take it~
+	if(!brainmob || !can_use_mmi)
+		to_chat(user, SPAN_WARNING("There's nothing left in \the [src] for an MMI to bond with."))
+		return
+	if(!(status & ORGAN_DEAD))
+		if(germ_level >= INFECTION_LEVEL_TWO)
+			to_chat(user, SPAN_NOTICE("\The [src] is starting to spoil, but an MMI would still take it."))
+		else
+			to_chat(user, SPAN_NOTICE("\The [src] is still fresh enough for an MMI."))
+		return
+	if(rot >= max_damage)
+		to_chat(user, SPAN_WARNING("\The [src] has rotted too far for any MMI to take it."))
+	else if(rot >= max_damage / 2)
+		to_chat(user, SPAN_NOTICE("The decay is spreading through \the [src]; it won't stay fit for an MMI much longer."))
 	else
-		to_chat(user, SPAN_DEADSAY("This one seems particularly lifeless. Perhaps it will regain some of its luster later.."))
+		to_chat(user, SPAN_NOTICE("The decay has set into \the [src], but it is still fresh enough for an MMI."))
+
+/obj/item/organ/internal/brain/die()
+	// rot only starts counting on the first death; a second die() call must not reset it~
+	if(!(status & ORGAN_DEAD))
+		rot = 0
+	..()
+	// Keep processing so the dead brain rots toward the MMI cutoff.
+	START_PROCESSING(SSobj, src)
 
 /obj/item/organ/internal/brain/removed(mob/living/user)
 	if(!istype(owner))

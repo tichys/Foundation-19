@@ -363,6 +363,9 @@ SUBSYSTEM_DEF(spatial_grid)
 	if(length(new_list))
 		update.RegisterSignal(update, COMSIG_MOVED, TYPE_PROC_REF(/atom/movable, spatial_grid_moved), override = TRUE)
 		update.RegisterSignal(update, COMSIG_PARENT_QDELETING, TYPE_PROC_REF(/atom/movable, spatial_grid_qdel_cleanup), override = TRUE)
+	else
+		update.UnregisterSignal(update, COMSIG_MOVED)
+		update.UnregisterSignal(update, COMSIG_PARENT_QDELETING)
 
 ///find the spatial map cell that target belongs to, then add the target to it, as its type prefers.
 ///make sure to provide the turf new_target is "in"
@@ -459,7 +462,9 @@ SUBSYSTEM_DEF(spatial_grid)
 		return
 
 	if(!target_turf || !old_target.spatial_grid_key)
+		#ifdef TESTING
 		stack_trace("SSspatial_grid exit_cell() was given null arguments or a old_target that doesn't use the spatial grid!")
+		#endif
 		return FALSE
 
 	var/x_index = GET_SPATIAL_INDEX(target_turf.x)
@@ -493,7 +498,9 @@ SUBSYSTEM_DEF(spatial_grid)
 ///acts like exit_cell() but only removes the target from the specified type of grid cell contents list
 /datum/controller/subsystem/spatial_grid/proc/remove_single_type(atom/movable/old_target, turf/target_turf, exclusive_type)
 	if(!target_turf || !exclusive_type || !old_target.spatial_grid_key)
+		#ifdef TESTING
 		stack_trace("SSspatial_grid remove_single_type() was given null arguments or an old_target that doesn't use the spatial grid!")
+		#endif
 		return FALSE
 
 	if(!(exclusive_type in spatial_grid_categories[old_target.spatial_grid_key]))

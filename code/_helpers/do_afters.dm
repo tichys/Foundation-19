@@ -26,6 +26,10 @@
 	if (!user)
 		return FALSE
 
+	if(ishuman(user))
+		var/mob/living/carbon/human/human_user = user
+		human_user.add_hunger_activity(0.5)
+
 	if(!interaction_key && target)
 		interaction_key = target //Use the direct ref to the target
 	if(interaction_key) //Do we have a interaction_key now?

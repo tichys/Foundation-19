@@ -642,10 +642,10 @@ About the new airlock wires panel:
 	set_airlock_overlays(state)
 
 /obj/machinery/door/airlock/proc/set_airlock_overlays(state)
-	var/icon/color_overlay
-	var/icon/filling_overlay
-	var/icon/stripe_overlay
-	var/icon/stripe_filling_overlay
+	var/image/color_overlay
+	var/image/filling_overlay
+	var/image/stripe_overlay
+	var/image/stripe_filling_overlay
 	var/icon/lights_overlay
 	var/icon/panel_overlay
 	var/icon/weld_overlay
@@ -655,47 +655,51 @@ About the new airlock wires panel:
 
 	set_light(0)
 
-	if(door_color && !(door_color == "none"))
-		var/ikey = "[airlock_type]-[door_color]-color"
-		color_overlay = airlock_icon_cache["[ikey]"]
+	var/override_color = istext(color) ? color : null
+	var/eff_door_color = override_color ? override_color : door_color
+	var/eff_window_color = override_color ? override_color : window_color
+
+	if(eff_door_color && !(eff_door_color == "none"))
+		var/ikey = "[airlock_type]-[icon_state]-[eff_door_color]-color"
+		color_overlay = airlock_icon_cache[ikey]
 		if(!color_overlay)
-			color_overlay = new(color_file)
-			color_overlay.Blend(door_color, ICON_MULTIPLY)
-			airlock_icon_cache["[ikey]"] = color_overlay
+			color_overlay = image(icon = color_file, icon_state = icon_state)
+			color_overlay.color = eff_door_color
+			airlock_icon_cache[ikey] = color_overlay
 	if(glass)
-		if (window_color && window_color != "none")
-			var/ikey = "[airlock_type]-[window_color]-windowcolor"
-			filling_overlay = airlock_icon_cache["[ikey]"]
+		if (eff_window_color && eff_window_color != "none")
+			var/ikey = "[airlock_type]-[icon_state]-[eff_window_color]-windowcolor"
+			filling_overlay = airlock_icon_cache[ikey]
 			if (!filling_overlay)
-				filling_overlay = new(glass_file)
-				filling_overlay.Blend(window_color, ICON_MULTIPLY)
-				airlock_icon_cache["[ikey]"] = filling_overlay
+				filling_overlay = image(icon = glass_file, icon_state = icon_state)
+				filling_overlay.color = eff_window_color
+				airlock_icon_cache[ikey] = filling_overlay
 		else
-			filling_overlay = glass_file
+			filling_overlay = image(icon = glass_file, icon_state = icon_state)
 	else
-		if(door_color && !(door_color == "none"))
-			var/ikey = "[airlock_type]-[door_color]-fillcolor"
-			filling_overlay = airlock_icon_cache["[ikey]"]
+		if(eff_door_color && !(eff_door_color == "none"))
+			var/ikey = "[airlock_type]-[icon_state]-[eff_door_color]-fillcolor"
+			filling_overlay = airlock_icon_cache[ikey]
 			if(!filling_overlay)
-				filling_overlay = new(color_fill_file)
-				filling_overlay.Blend(door_color, ICON_MULTIPLY)
-				airlock_icon_cache["[ikey]"] = filling_overlay
+				filling_overlay = image(icon = color_fill_file, icon_state = icon_state)
+				filling_overlay.color = eff_door_color
+				airlock_icon_cache[ikey] = filling_overlay
 		else
-			filling_overlay = fill_file
+			filling_overlay = image(icon = fill_file, icon_state = icon_state)
 	if(stripe_color && !(stripe_color == "none"))
-		var/ikey = "[airlock_type]-[stripe_color]-stripe"
-		stripe_overlay = airlock_icon_cache["[ikey]"]
+		var/ikey = "[airlock_type]-[icon_state]-[stripe_color]-stripe"
+		stripe_overlay = airlock_icon_cache[ikey]
 		if(!stripe_overlay)
-			stripe_overlay = new(stripe_file)
-			stripe_overlay.Blend(stripe_color, ICON_MULTIPLY)
-			airlock_icon_cache["[ikey]"] = stripe_overlay
+			stripe_overlay = image(icon = stripe_file, icon_state = icon_state)
+			stripe_overlay.color = stripe_color
+			airlock_icon_cache[ikey] = stripe_overlay
 		if(!glass)
-			var/ikey2 = "[airlock_type]-[stripe_color]-fillstripe"
-			stripe_filling_overlay = airlock_icon_cache["[ikey2]"]
+			var/ikey2 = "[airlock_type]-[icon_state]-[stripe_color]-fillstripe"
+			stripe_filling_overlay = airlock_icon_cache[ikey2]
 			if(!stripe_filling_overlay)
-				stripe_filling_overlay = new(stripe_fill_file)
-				stripe_filling_overlay.Blend(stripe_color, ICON_MULTIPLY)
-				airlock_icon_cache["[ikey2]"] = stripe_filling_overlay
+				stripe_filling_overlay = image(icon = stripe_fill_file, icon_state = icon_state)
+				stripe_filling_overlay.color = stripe_color
+				airlock_icon_cache[ikey2] = stripe_filling_overlay
 
 	if(arePowerSystemsOn())
 		switch(state)
@@ -1434,6 +1438,21 @@ About the new airlock wires panel:
 			window_color = window_material.icon_colour
 	. = ..()
 	AddElement(/datum/element/contextual_screentip_bare_hands, "Open/Close")
+	if(istext(color))
+		door_color = color
+		if(glass)
+			window_color = color
+		color = null
+	update_icon() // rebuild overlays so map-set door/stripe/window colors show on load
+
+/obj/machinery/door/airlock/LateInitialize()
+	..()
+	if(istext(color))
+		door_color = color
+		if(glass)
+			window_color = color
+		color = null
+	update_icon()
 
 /obj/machinery/door/airlock/Destroy()
 	if(brace)

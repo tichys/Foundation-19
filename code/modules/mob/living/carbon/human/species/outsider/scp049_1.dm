@@ -112,6 +112,8 @@
 
 /datum/species/scp049_1/handle_npc(mob/living/carbon/human/H)
 	H.resting = FALSE
+	if(H.ai_controller)
+		return
 
 	if (prob(5))
 		H.custom_emote("wails!")

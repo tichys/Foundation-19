@@ -19,7 +19,8 @@
 
 	natural_weapon = /obj/item/natural_weapon/bite/spider/nurse
 
-	ai_holder_type = /datum/ai_holder/simple_animal/melee/nurse_spider
+	ai_holder_type = null
+	ai_controller_type = /datum/ai_controller/basic_hostile/nurse
 
 	var/fed = 0 // Counter for how many egg laying 'charges' the spider has.
 	var/laying_eggs = FALSE	// Only allow one set of eggs to be laid at once.
@@ -39,10 +40,6 @@
 	if (prob(20))
 		fed = 1
 
-/datum/ai_holder/simple_animal/melee/nurse_spider
-	mauling = TRUE		// The nurse puts mobs into webs by attacking, so it needs to attack in crit
-	handle_corpse = TRUE	// Lets the nurse wrap dead things
-
 /mob/living/simple_animal/hostile/giant_spider/nurse/inject_poison(mob/living/L, target_zone)
 	..() // Inject the stoxin here.
 	if(ishuman(L) && prob(egg_inject_chance))
@@ -59,6 +56,7 @@
 
 // Webs target in a web if able to.
 /mob/living/simple_animal/hostile/giant_spider/nurse/attack_target(atom/A)
+	set waitfor = FALSE
 	if(isturf(A))
 		if(fed)
 			if(!laying_eggs)
@@ -138,7 +136,12 @@
 
 /mob/living/simple_animal/hostile/giant_spider/nurse/handle_special()
 	set waitfor = FALSE
-	if(get_AI_stance() == STANCE_IDLE && !is_AI_busy() && isturf(loc))
+	var/idle = FALSE
+	if(ai_controller)
+		idle = !ai_controller.paused && !ai_controller.get_blackboard_value(AI_BB_TARGET) && !ai_controller.get_blackboard_value(AI_BB_OBJECT_TARGET)
+	else if(get_AI_stance() == STANCE_IDLE)
+		idle = !is_AI_busy()
+	if(idle && isturf(loc))
 		if(fed)
 			lay_eggs(loc)
 		else
@@ -216,54 +219,60 @@
 	. = ..()
 	set_light(-1, 0.5, 1, 1, l_color = "#ffffff")
 
-// The AI for nurse spiders. Wraps things in webs by 'attacking' them.
-/datum/ai_holder/simple_animal/melee/nurse_spider
-	wander = TRUE
-	base_wander_delay = 8
-	cooperative = FALSE // So we don't ask our spider friends to attack things we're webbing. This might also make them stay at the base if their friends find tasty explorers.
-	returns_home = TRUE
+// Object-targeting for the nurse controller. Mobs (including downed ones) are handled by the
+// normal hostile sequence; this picks up un-anchored structures, spiderlings, and corpses to web/cocoon/feed.
+/mob/living/simple_animal/hostile/giant_spider/nurse/proc/can_web_object(atom/A)
+	if(istype(A.loc, /obj/effect/spider/cocoon))
+		return FALSE
+	if(istype(A, /mob/living))
+		var/mob/living/L = A
+		if(L.faction == faction)
+			return FALSE
+		return L.stat == DEAD
+	if(istype(A, /obj/effect/spider/spiderling))
+		return left_to_feed > 0
+	if(istype(A, /obj/structure))
+		var/obj/O = A
+		return !O.anchored
+	return FALSE
 
-// Get us unachored objects as an option as well.
-/datum/ai_holder/simple_animal/melee/nurse_spider/list_targets()
-	. = ..()
+/datum/bt_node/action/nurse_acquire_object
+	var/key = AI_BB_OBJECT_TARGET
+	var/scan_range = 7
 
-	var/static/alternative_targets = typecacheof(list(/obj/structure, /obj/effect/spider/spiderling))
+/datum/bt_node/action/nurse_acquire_object/tick(datum/ai_controller/controller)
+	var/mob/living/pawn = controller.get_pawn()
+	if(!istype(pawn, /mob/living/simple_animal/hostile/giant_spider/nurse))
+		return BT_FAILURE
+	var/mob/living/simple_animal/hostile/giant_spider/nurse/nurse = pawn
+	var/atom/existing = controller.get_blackboard_value(key)
+	if(existing && !QDELETED(existing) && get_dist(pawn, existing) <= scan_range && nurse.can_web_object(existing))
+		return BT_SUCCESS
+	var/atom/best
+	var/best_dist = scan_range + 1
+	for(var/atom/A in view(scan_range, pawn))
+		if(A == pawn || !nurse.can_web_object(A))
+			continue
+		var/distance = get_dist(pawn, A)
+		if(distance < best_dist)
+			best_dist = distance
+			best = A
+	if(best)
+		controller.set_blackboard_key(key, best)
+		return BT_SUCCESS
+	controller.clear_blackboard_key(key)
+	return BT_FAILURE
 
-	var/mob/living/simple_animal/hostile/giant_spider/nurse/N = holder
-	if (!N.left_to_feed)
-		alternative_targets -= /obj/effect/spider/spiderling
+/datum/bt_node/action/nurse_interact
+	var/key = AI_BB_OBJECT_TARGET
 
-	for(var/AT in typecache_filter_list(range(vision_range, holder), alternative_targets))
-		var/obj/O = AT
-		if(can_see_by_step(holder, O, vision_range) && !O.anchored)
-			. += O
-
-// Select an obj if no mobs are around.
-/datum/ai_holder/simple_animal/melee/nurse_spider/pick_target(list/targets)
-	var/mobs_only = locate(/mob/living) in targets // If a mob is in the list of targets, then ignore objects.
-	if(mobs_only)
-		for(var/A in targets)
-			if(!isliving(A))
-				targets -= A
-
-	var/mob/living/simple_animal/hostile/giant_spider/nurse/N = holder
-	if (!N.left_to_feed)
-		for (var/A in targets)
-			if (istype(A, /obj/effect/spider/spiderling))
-				targets -= A
-
-	return ..(targets)
-
-/datum/ai_holder/simple_animal/melee/nurse_spider/can_attack(atom/movable/the_target, vision_required = TRUE)
-	. = ..()
-	if (!.) // Parent returned FALSE.
-		if (istype(the_target, /obj))
-			var/obj/O = the_target
-			if (!O.anchored)
-				return TRUE
-
-		if (istype(the_target, /obj/effect/spider/spiderling))
-			var/mob/living/simple_animal/hostile/giant_spider/nurse/N = holder
-			if (!N.left_to_feed)
-				lose_target()
-				return FALSE
+/datum/bt_node/action/nurse_interact/tick(datum/ai_controller/controller)
+	var/atom/target = controller.get_blackboard_value(key)
+	if(!target || QDELETED(target))
+		return BT_FAILURE
+	var/mob/living/pawn = controller.get_pawn()
+	if(!istype(pawn, /mob/living/simple_animal/hostile/giant_spider/nurse) || get_dist(pawn, target) > 1)
+		return BT_FAILURE
+	var/mob/living/simple_animal/hostile/giant_spider/nurse/nurse = pawn
+	nurse.attack_target(target)
+	return BT_SUCCESS

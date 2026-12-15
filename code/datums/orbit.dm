@@ -112,8 +112,3 @@
 			if (O.orbiter)
 				O.orbiter.stop_orbit()
 	return ..()
-
-/atom/movable/Destroy(force = FALSE)
-	if (orbiting)
-		stop_orbit()
-	return ..()

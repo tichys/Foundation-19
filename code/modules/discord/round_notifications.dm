@@ -78,6 +78,8 @@ SUBSYSTEM_DEF(round_discord_notifications)
 /datum/controller/subsystem/round_discord_notifications/proc/audit_channels()
 	channel_resolved = FALSE
 	cached_channel = null
+	if(!world.TgsAvailable())
+		return
 	var/datum/tgs_chat_channel/channel = get_channel()
 	if(channel)
 		log_game("round_discord: boot audit OK -- using channel [channel.friendly_name] ([channel.id]).")
@@ -132,6 +134,8 @@ SUBSYSTEM_DEF(round_discord_notifications)
 // the message is DROPPED (never broadcast site-wide -- a round ping must
 // not spam general/admin channels) and the reason is logged.
 /datum/controller/subsystem/round_discord_notifications/proc/deliver(message)
+	if(!world.TgsAvailable())
+		return FALSE
 	var/datum/tgs_chat_channel/channel = get_channel()
 	if(!channel)
 		log_game("round_discord: message dropped. [last_resolution_error]")

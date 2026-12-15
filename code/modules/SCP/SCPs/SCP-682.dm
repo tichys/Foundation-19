@@ -7,6 +7,8 @@
 	icon_state = "scp-682"
 	real_name = "SCP-682"
 	persistence_id = "SCP-682"
+	ai_controller_type = /datum/ai_controller/scp682
+	say_list_type = /datum/say_list/scp682
 
 	var/datum/scp682_evolution_system/evolution_system
 	var/datum/scp682_threat_system/threat_system
@@ -170,6 +172,7 @@
 				add_movespeed_modifier(/datum/movespeed_modifier/scp682_rage)
 			to_chat(src, SPAN_DANGER("You are in a state of complete rampage!"))
 			playsound(src, 'sounds/effects/explosion1.ogg', 100, FALSE)
+			animate_shockwave(src)
 
 /mob/living/scp/scp682/proc/ProcessResearch()
 	if(world.time >= last_research_update + 120 SECONDS)
@@ -407,3 +410,106 @@
 		return
 	hook_scp_combat(victim, "682", 100, 0)
 	ReduceContainmentIntegrity(5)
+
+/mob/living/scp/scp682/proc/ai_escalated()
+	return breach_phase != "contained"
+
+/mob/living/scp/scp682/proc/ai_aggressive()
+	return breach_phase == "full_breach" || breach_phase == "rampage"
+
+/datum/say_list/scp682
+	emote_hear = list("lets out a bone-rattling roar", "snarls", "hisses with pure hate", "bellows", "growls deep in its chest")
+	emote_see = list("swings its massive head", "lashes its tail", "claws at the ground", "bares rows of teeth", "coils and tenses")
+
+/datum/bt_node/action/scp682_acquire/tick(datum/ai_controller/controller)
+	var/mob/living/scp/scp682/beast = controller.get_pawn()
+	if(!istype(beast))
+		return BT_FAILURE
+	var/mob/living/target
+	if(beast.threat_system)
+		beast.threat_system.process_threats()
+		target = beast.threat_system.get_primary_target()
+	if(!target)
+		var/scan = beast.ai_aggressive() ? 12 : (beast.ai_escalated() ? 9 : (beast.area_attack_range + 3))
+		var/best_dist = scan + 1
+		for(var/mob/living/carbon/human/H in view(scan, beast))
+			if(H == beast || H.stat == DEAD)
+				continue
+			var/d = get_dist(beast, H)
+			if(d < best_dist)
+				best_dist = d
+				target = H
+	controller.set_blackboard_key(AI_BB_TARGET, target)
+	return target ? BT_SUCCESS : BT_FAILURE
+
+/datum/bt_node/action/scp682_melee/tick(datum/ai_controller/controller)
+	var/mob/living/scp/scp682/beast = controller.get_pawn()
+	var/mob/living/target = controller.get_blackboard_value(AI_BB_TARGET)
+	if(!istype(beast) || !target || QDELETED(target) || !ishuman(target))
+		return BT_FAILURE
+	if(get_dist(beast, target) > 1)
+		return BT_FAILURE
+	var/datum/scp682_combat_system/combat = beast.combat_system
+	if(!combat || world.time < combat.attack_cooldown)
+		return BT_FAILURE
+	var/mob/living/carbon/human/victim = target
+	combat.perform_melee_attack(victim)
+	return BT_SUCCESS
+
+/datum/bt_node/action/scp682_area/tick(datum/ai_controller/controller)
+	var/mob/living/scp/scp682/beast = controller.get_pawn()
+	var/mob/living/target = controller.get_blackboard_value(AI_BB_TARGET)
+	if(!istype(beast) || !target || QDELETED(target))
+		return BT_FAILURE
+	var/limit = beast.area_attack_range + max(0, beast.evolution_stage - 1)
+	if(beast.ai_escalated())
+		limit += beast.ai_aggressive() ? 4 : 2
+	if(get_dist(beast, target) > limit)
+		return BT_FAILURE
+	var/datum/scp682_combat_system/combat = beast.combat_system
+	if(!combat || world.time < combat.area_attack_cooldown)
+		return BT_FAILURE
+	combat.perform_area_attack()
+	return BT_SUCCESS
+
+/datum/bt_node/action/scp682_charge/tick(datum/ai_controller/controller)
+	var/mob/living/scp/scp682/beast = controller.get_pawn()
+	var/mob/living/target = controller.get_blackboard_value(AI_BB_TARGET)
+	if(!istype(beast) || !target || QDELETED(target) || !ishuman(target))
+		return BT_FAILURE
+	var/limit = beast.ai_aggressive() ? 10 : (beast.ai_escalated() ? 7 : 5)
+	if(get_dist(beast, target) > limit)
+		return BT_FAILURE
+	var/datum/scp682_combat_system/combat = beast.combat_system
+	if(!combat || world.time < combat.charge_cooldown)
+		return BT_FAILURE
+	var/mob/living/carbon/human/victim = target
+	combat.perform_charge_attack(victim)
+	return BT_SUCCESS
+
+/datum/bt_node/action/scp682_chase/tick(datum/ai_controller/controller)
+	var/mob/living/scp/scp682/beast = controller.get_pawn()
+	var/mob/living/target = controller.get_blackboard_value(AI_BB_TARGET)
+	if(!istype(beast) || !target || QDELETED(target))
+		return BT_FAILURE
+	if(!beast.ai_escalated() && get_dist(beast, target) > beast.area_attack_range + 3)
+		return BT_FAILURE
+	step_towards(beast, target)
+	return BT_RUNNING
+
+/datum/ai_controller/scp682/setup_behavior()
+	var/datum/bt_node/selector/root = new
+	var/datum/bt_node/sequence/hunt = new
+	hunt.add_child(new /datum/bt_node/action/scp682_acquire)
+	var/datum/bt_node/selector/act = new
+	act.add_child(new /datum/bt_node/action/scp682_melee)
+	act.add_child(new /datum/bt_node/action/scp682_area)
+	act.add_child(new /datum/bt_node/action/scp682_charge)
+	act.add_child(new /datum/bt_node/action/scp682_chase)
+	hunt.add_child(act)
+	root.add_child(hunt)
+	var/datum/bt_node/selector/idle = new
+	idle.add_child(new /datum/bt_node/action/speak)
+	idle.add_child(new /datum/bt_node/action/idle_look)
+	root.add_child(idle)
+	behavior = root

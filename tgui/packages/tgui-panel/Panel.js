@@ -19,11 +19,12 @@ import { SettingsPanel, useSettings } from './settings';
 // The chat style itself is scoped in styles/main.scss via the wrapper
 // class rendered by the panel body below. The stat panel / window skin
 // follows via setClientTheme (called from the settings middleware).
-export const applyChatStyle = (chatStyle) => {
+export const applyChatStyle = (chatStyle, theme) => {
   const style = chatStyle === 'old' ? 'old' : 'new';
-  // Body background + font for the panel document (daedalus look: dark
-  // terminal surface, Consolas everywhere)
-  const bg = style === 'new' ? '#0a0a0c' : '#202020';
+  const light = theme === 'light';
+  // Body background + font for the panel document. Light theme uses the
+  // pale SCP surface; dark styles keep their terminal palette.
+  const bg = light ? '#f2f1ee' : style === 'new' ? '#0a0a0c' : '#202020';
   document.body.style.backgroundColor = bg;
   document.documentElement.style.backgroundColor = bg;
   if (style === 'new') {
@@ -47,7 +48,7 @@ export const Panel = (props, context) => {
   const settings = useSettings(context);
   const game = useGame(context);
   const chatStyle = settings.chatStyle === 'old' ? 'old' : 'new';
-  applyChatStyle(chatStyle);
+  applyChatStyle(chatStyle, settings.theme);
   if (process.env.NODE_ENV !== 'production') {
     const { useDebug, KitchenSink } = require('tgui/debug');
     const debug = useDebug(context);
@@ -125,7 +126,7 @@ export const Panel = (props, context) => {
             </Section>
           </Stack.Item>
         </Stack>
-        {chatStyle === 'new' && (
+        {chatStyle === 'new' && settings.theme !== 'light' && (
           <>
             <div className="ChatTerminal__scanlines" />
             <div className="ChatTerminal__vignette" />
@@ -138,7 +139,7 @@ export const Panel = (props, context) => {
 const HoboPanel = (props, context) => {
   const settings = useSettings(context);
   const chatStyle = settings.chatStyle === 'old' ? 'old' : 'new';
-  applyChatStyle(chatStyle);
+  applyChatStyle(chatStyle, settings.theme);
   return (
     <Pane theme={settings.theme} className={'chat-style-' + chatStyle}>
       <Pane.Content scrollable>

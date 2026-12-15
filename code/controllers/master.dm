@@ -226,6 +226,9 @@ GLOBAL_REAL(Master, /datum/controller/master) = new
 		world.sleep_offline = FALSE
 
 	world.fps = config.fps
+	if(config.fps > 0)
+		world.tick_lag = 10 / config.fps
+	log_world("MC: frame rate [config.fps] fps, world.tick_lag [world.tick_lag], world.fps [world.fps].")
 	var/initialized_tod = REALTIMEOFDAY
 
 	initializations_finished_with_no_players_logged_in = initialized_tod < REALTIMEOFDAY - 10

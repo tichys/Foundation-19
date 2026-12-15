@@ -46,8 +46,8 @@
 	if(istype(O,/obj/item/organ/internal/brain) && !brainmob) //Time to stick a brain in it --NEO
 
 		var/obj/item/organ/internal/brain/B = O
-		if(B.damage >= B.max_damage)
-			to_chat(user, SPAN_WARNING("That brain is well and truly dead."))
+		if((B.status & ORGAN_DEAD) && B.rot >= B.max_damage)
+			to_chat(user, SPAN_WARNING("\The [B] has rotted too far to survive the transfer into \the [src]."))
 			return
 		else if(!B.brainmob || !B.can_use_mmi)
 			to_chat(user, SPAN_NOTICE("This brain is completely useless to you."))

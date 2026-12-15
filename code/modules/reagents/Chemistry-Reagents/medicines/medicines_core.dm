@@ -297,6 +297,27 @@
 
 
 
+// Cortolin only repairs the heart, at twice peridaxon's rate. It is cheaper to make, but it leaves every other organ alone.
+/datum/reagent/medicine/cortolin
+	name = "Cortolin"
+	description = "Cortolin is an advanced organ-regenerative medication used in treating cardiac damage."
+	taste_description = "rotten bandaids"
+	color = "#008000"
+	overdose = REAGENTS_OVERDOSE / 3
+	value = 6
+
+/datum/reagent/medicine/cortolin/affect_blood(mob/living/carbon/M, alien, removed)
+	if(!ishuman(M))
+		return
+	var/mob/living/carbon/human/H = M
+	var/obj/item/organ/internal/heart/heart = H.internal_organs_by_name[BP_HEART]
+	// heal_damage() skips dead organs, so a dead heart still needs surgery or peridaxon omega.
+	if(heart && !BP_IS_ROBOTIC(heart))
+		heart.heal_damage(2 * removed)
+	H.adjust_confusion(1 SECOND)
+
+
+
 /datum/reagent/medicine/alkysine
 	name = "Alkysine"
 	description = "Alkysine is a drug used to lessen the damage to neurological tissue after a injury. Can aid in healing brain tissue."

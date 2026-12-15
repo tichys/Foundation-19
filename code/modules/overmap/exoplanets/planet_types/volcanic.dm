@@ -15,7 +15,7 @@
 	habitability_distribution = HABITABILITY_BAD
 	has_trees = FALSE
 	flora_diversity = 3
-	fauna_types = list(/mob/living/simple_animal/thinbug, /mob/living/simple_animal/hostile/retaliate/beast/shantak/lava, /mob/living/simple_animal/hostile/retaliate/beast/charbaby)
+	fauna_types = list(/mob/living/simple_animal/thinbug, /mob/living/simple_animal/hostile/retaliate/beast/shantak/lava, /mob/living/simple_animal/hostile/retaliate/beast/charbaby, /mob/living/simple_animal/basic/xeno_brute)
 	megafauna_types = list(/mob/living/simple_animal/hostile/drake)
 
 /obj/effect/overmap/visitable/sector/exoplanet/volcanic/get_atmosphere_color()

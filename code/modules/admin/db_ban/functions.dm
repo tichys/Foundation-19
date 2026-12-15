@@ -326,203 +326,338 @@
 		to_chat(usr, SPAN_WARNING("Failed to establish database connection"))
 		return
 
-	var/output = "<!doctype html><html lang=\"en\"><head><meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\"><meta charset=\"utf-8\"><title>Ban panel</title><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><link rel=\"stylesheet\" href=\"https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css\"><link href=\"css/bootstrap-ie8.css\" rel=\"stylesheet\"><script src=\"https://cdn.jsdelivr.net/g/html5shiv@3.7.3\"></script><style>label{font-size: 16px;}h3{font-size: 20px;}</style></head>"
+	new /datum/admin_ban_panel(usr, playerckey, adminckey, playerip, playercid, dbbantype, match)
+	return
 
-	output += "<div class=\"container\"><h3>Add custom ban <small class=\"text-muted\"> use only when you can't ban through any other method</small></h3>"
-	output += "<form method='GET' action='?src=\ref[src]'>"
-	output += "<input type='hidden' name='src' value='\ref[src]'>"
-	output += "<table width='100%'><tr>"
-	output += "<td width='50%'><div class=\"form-group\"><label for=\"dbbanaddtype\">Ban type</label>"
-	output += "<select name='dbbanaddtype' class=\"form-control form-control-sm\" id=\"dbbanaddtype\">"
-	output += "<option value=''>--</option>"
-	output += "<option value='[BANTYPE_PERMA]'>PERMABAN</option>"
-	output += "<option value='[BANTYPE_TEMP]'>TEMPBAN</option>"
-	output += "<option value='[BANTYPE_JOB_PERMA]'>JOB PERMABAN</option>"
-	output += "<option value='[BANTYPE_JOB_TEMP]'>JOB TEMPBAN</option>"
-	output += "</select></div></td>"
-	output += "<td width='50%'><div class=\"form-group\"><label for=\"dbbanaddckey\">Ckey</label><input type='text' name='dbbanaddckey'class=\"form-control form-control-sm\" id=\"dbbanaddckey\"></div></td></tr>"
-	output += "<tr><td width='50%'><div class=\"form-group\"><label for=\"dbbanaddip\">IP</label><input type='text' name='dbbanaddip'class=\"form-control form-control-sm\" id=\"dbbanaddip\"></div></td>"
-	output += "<td width='50%'><div class=\"form-group\"><label for=\"dbbanaddcid\">CID</label><input type='text' name='dbbanaddcid'class=\"form-control form-control-sm\" id=\"dbbanaddcid\"></div></td></tr>"
-	output += "<tr><td width='50%'><div class=\"form-group\"><label for=\"dbbaddduration\">Duration</label><input type='text'name='dbbaddduration' class=\"form-control form-control-sm\" id=\"dbbaddduration\"></div></td>"
-	output += "<td width='50%'><div class=\"form-group\"><label for=\"dbbanaddjob\">Ban job</label><select name='dbbanaddjob'class=\"form-control form-control-sm\" id=\"dbbanaddjob\">"
-	output += "<option value=''>--</option>"
 
+/client/proc/cmd_admin_import_legacy_bans()
+	set category = "Special Verbs"
+	set name = "Import Legacy Bans to DB"
+	set desc = "One-time: copy bans from data/banlist.bdb and data/job_full.ban into erro_ban."
+
+	if(!check_rights(R_SERVER))
+		return
+	if(!SSdbcore.Connect())
+		to_chat(src, SPAN_CLASS("error", "No database connection; cannot import legacy bans."))
+		return
+	var/confirm = alert(usr, "Import legacy bans from data/banlist.bdb and data/job_full.ban into erro_ban? This is a one-time migration; do not run it twice.", "Import Legacy Bans", "Import", "Cancel")
+	if(confirm != "Import")
+		return
+
+	var/list/existing = list()
+	var/datum/db_query/Q = SSdbcore.NewQuery("SELECT ckey, bantype, ip, computerid, job FROM erro_ban")
+	if(!Q.Execute())
+		to_chat(src, SPAN_CLASS("error", "Could not read erro_ban (missing table or DB error): [SSdbcore.ErrorMsg()]"))
+		qdel(Q)
+		return
+	while(Q.NextRow())
+		var/exjob = Q.item[5] ? "[Q.item[5]]" : ""
+		existing["[Q.item[1]]|[Q.item[2]]|[Q.item[3]]|[Q.item[4]]|[exjob]"] = TRUE
+	qdel(Q)
+
+	var/imported_full = 0
+	var/skipped_full = 0
+	var/expired_full = 0
+	var/imported_job = 0
+	var/skipped_job = 0
+
+	try
+		var/savefile/B = new("data/banlist.bdb")
+		B.cd = "/base"
+		var/list/folders = B.dir.Copy()
+		for(var/folder in folders)
+			B.cd = "/base/[folder]"
+			var/bkey_raw = B["key"]
+			if(!bkey_raw)
+				skipped_full++
+				continue
+			var/bid_raw = B["id"]
+			var/bip_raw = B["ip"]
+			var/breason_raw = B["reason"]
+			var/bby_raw = B["bannedby"]
+			var/bip = bip_raw ? "[bip_raw]" : ""
+			var/breason = breason_raw ? "[breason_raw]" : ""
+			var/bby = bby_raw ? "[bby_raw]" : ""
+			var/bcid = bid_raw ? "[bid_raw]" : ""
+			var/ck = ckey("[bkey_raw]")
+			var/btemp = B["temp"]
+			var/bminutes = B["minutes"]
+			var/bantype_str = "PERMABAN"
+			var/duration = -1
+			if(btemp)
+				if(!isnum(bminutes))
+					expired_full++
+					continue
+				var/remaining = round(bminutes - (world.realtime / 10) / 60)
+				if(remaining <= 0)
+					expired_full++
+					continue
+				bantype_str = "TEMPBAN"
+				duration = remaining
+			var/dedup = "[ck]|[bantype_str]|[bip]|[bcid]|"
+			if(existing[dedup])
+				skipped_full++
+				continue
+			existing[dedup] = TRUE
+			var/exp_string = (duration > 0) ? "Now() + INTERVAL [duration] MINUTE" : "Now()"
+			var/ackey = ckey(bby)
+			if(!ackey)
+				ackey = "legacy_import"
+			var/sql = "INSERT INTO erro_ban (`bantime`,`serverip`,`bantype`,`reason`,`job`,`duration`,`rounds`,`expiration_time`,`ckey`,`computerid`,`ip`,`a_ckey`,`a_computerid`,`a_ip`,`who`,`adminwho`,`edits`,`unbanned`) VALUES (Now(), '', '[bantype_str]', '[sql_sanitize_text(breason)]', null, [duration], 0, [exp_string], '[ck]', '[sql_sanitize_text(bcid)]', '[sql_sanitize_text(bip)]', '[ackey]', '', '', '', 'legacy import', '', null)"
+			var/datum/db_query/IQ = SSdbcore.NewQuery(sql)
+			if(IQ.Execute())
+				imported_full++
+			qdel(IQ)
+	catch(var/exception/e)
+		to_chat(src, SPAN_CLASS("error", "Failed reading data/banlist.bdb: [e]"))
+
+	try
+		var/savefile/J = new("data/job_full.ban")
+		var/list/joblist = list()
+		from_save(J["keys[0]"], joblist)
+		if(islist(joblist))
+			for(var/entry in joblist)
+				var/estr = "[entry]"
+				var/dash = findtext(estr, " - ")
+				if(!dash)
+					skipped_job++
+					continue
+				var/jck = ckey(copytext(estr, 1, dash))
+				var/rest = copytext(estr, dash + 3)
+				var/hash = findtext(rest, " ## ")
+				var/jobtitle = hash ? copytext(rest, 1, hash) : rest
+				var/jreason = hash ? copytext(rest, hash + 4) : ""
+				if(!jck || !jobtitle)
+					skipped_job++
+					continue
+				var/job_sql = istext(jobtitle) ? "'[sql_sanitize_text(jobtitle)]'" : "null"
+				var/dedup = "[jck]|JOB_PERMABAN|||[jobtitle]"
+				if(existing[dedup])
+					skipped_job++
+					continue
+				existing[dedup] = TRUE
+				var/sql = "INSERT INTO erro_ban (`bantime`,`serverip`,`bantype`,`reason`,`job`,`duration`,`rounds`,`expiration_time`,`ckey`,`computerid`,`ip`,`a_ckey`,`a_computerid`,`a_ip`,`who`,`adminwho`,`edits`,`unbanned`) VALUES (Now(), '', 'JOB_PERMABAN', '[sql_sanitize_text(jreason)]', [job_sql], -1, 0, Now(), '[jck]', '', '', 'legacy_import', '', '', '', 'legacy import', '', null)"
+				var/datum/db_query/JQ = SSdbcore.NewQuery(sql)
+				if(JQ.Execute())
+					imported_job++
+				qdel(JQ)
+	catch(var/exception/e2)
+		to_chat(src, SPAN_CLASS("error", "Failed reading data/job_full.ban: [e2]"))
+
+	to_chat(src, SPAN_NOTICE("Legacy ban import complete: [imported_full] full bans ([skipped_full] skipped, [expired_full] expired), [imported_job] job bans ([skipped_job] skipped)."))
+	log_and_message_staff("imported legacy bans into erro_ban: [imported_full] full ([skipped_full] skipped, [expired_full] expired), [imported_job] job ([skipped_job] skipped).")
+
+/datum/admin_ban_panel
+	var/playerckey = null
+	var/adminckey = null
+	var/playerip = null
+	var/playercid = null
+	var/dbbantype = null
+	var/match = 0
+
+/datum/admin_ban_panel/New(mob/user, pckey = null, ackey = null, pip = null, pcid = null, btype = null, m = null)
+	playerckey = pckey
+	adminckey = ackey
+	playerip = pip
+	playercid = pcid
+	dbbantype = btype
+	match = m || 0
+	tgui_interact(user)
+
+/datum/admin_ban_panel/tgui_state(mob/user)
+	return GLOB.admin_tgui_state
+
+/datum/admin_ban_panel/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "AdminBanPanel", "Ban Panel", 900, 700)
+		ui.open()
+
+/datum/admin_ban_panel/tgui_data(mob/user)
+	var/list/data = list()
+	data["filter_ckey"] = playerckey
+	data["filter_admin"] = adminckey
+	data["filter_ip"] = playerip
+	data["filter_cid"] = playercid
+	data["filter_bantype"] = dbbantype
+	data["filter_match"] = match
+	data["bantypes"] = list(
+		list("value" = BANTYPE_PERMA, "name" = "PERMABAN"),
+		list("value" = BANTYPE_TEMP, "name" = "TEMPBAN"),
+		list("value" = BANTYPE_JOB_PERMA, "name" = "JOB PERMABAN"),
+		list("value" = BANTYPE_JOB_TEMP, "name" = "JOB TEMPBAN")
+	)
+	var/list/jobs = list()
 	for(var/j in SSjobs.distinct_job_titles)
-		output += "<option value='[j]'>[j]</option>"
-	var/list/bantypes = list("Safe SCP","Non-Safe SCP","traitor","changeling","operative","revolutionary","cultist","wizard") //For legacy bans.
-	var/list/all_antag_types = GLOB.all_antag_types_
-	for(var/antag_type in all_antag_types) // Grab other bans.
-		var/datum/antagonist/antag = all_antag_types[antag_type]
-		bantypes |= antag.id
-	for(var/j in bantypes)
-		output += "<option value='[j]'>[j]</option>"
-	output += "</select></div></td></tr></table>"
+		jobs += j
+	var/list/extra = list("Safe SCP","Non-Safe SCP","traitor","changeling","operative","revolutionary","cultist","wizard")
+	for(var/antag_type in GLOB.all_antag_types_)
+		var/datum/antagonist/antag = GLOB.all_antag_types_[antag_type]
+		if(antag && antag.id)
+			jobs += antag.id
+	jobs += extra
+	data["jobs"] = jobs
 
-	output += "<div class=\"form-group\"><label for=\"dbbanreason\">Reason</label><textarea name='dbbanreason' cols='50' class=\"form-control\" id=\"dbbanreason\" rows=\"3\"></textarea><br>"
-	output += "<div class=\"row\"><div class=\"col-lg-3\"><input type='submit' class=\"btn btn-danger\" value='Add ban'></div></div></div></form>"
-	output += "<form method='GET' action='?src=\ref[src]'>"
-	output += "<table width='90%'><tr><td colspan='2' align='left'><h3>Search<small class=\"text-muted\"> this search shows only last 100 bans</small>"
-	output += "<input type='hidden' name='src' value='\ref[src]'>"
-	output += "</h3></td></tr>"
-	output += "<tr><td width='50%'><div class=\"form-group\"><label for=\"dbsearchbantype\">Ban type</label>"
-	output += "<select name='dbsearchbantype' class=\"form-control form-control-sm\" id=\"dbsearchbantype\"><option value=''>--</option>"
-	output += "<option value='[BANTYPE_PERMA]'>PERMABAN</option>"
-	output += "<option value='[BANTYPE_TEMP]'>TEMPBAN</option>"
-	output += "<option value='[BANTYPE_JOB_PERMA]'>JOB PERMABAN</option>"
-	output += "<option value='[BANTYPE_JOB_TEMP]'>JOB TEMPBAN</option>"
-	output += "</select></div></td>"
-	output += "<td width='50%'><div class=\"form-group\"><label for=\"dbsearchckey\">Ckey</label><input type='text' name='dbsearchckey'class=\"form-control form-control-sm\" id=\"dbsearchckey\"></div></td></tr>"
-	output += "<tr><td width='50%'><div class=\"form-group\"><label for=\"dbsearchip\">IP</label><input type='text' name='dbsearchip'class=\"form-control form-control-sm\" id=\"dbsearchip\"></div></td>"
-	output += "<td width='50%'><div class=\"form-group\"><label for=\"dbsearchcid\">CID</label><input type='text' name='dbsearchcid'class=\"form-control form-control-sm\" id=\"dbsearchcid\"></div></td></tr>"
-	output += "<tr><td width='50%'><div class=\"form-group\"><label for=\"dbsearchadmin\">Admin ckey</label><input type='text'name='dbsearchadmin' class=\"form-control form-control-sm\" id=\"dbsearchadmin\"></div></td>"
-	output += "<td class=\"col-lg-6\"><div class=\"custom-control custom-switch\" style=\"padding-top: 0.7rem;\">"
-	output += "<input type=\"checkbox\" id=\"dbmatch\" value='0' name='dbmatch'>"
-	output += "<labelclass=\"custom-control-label\" for=\"dbmatch\">Match (min. 3 characters for key or ip. 7 for cid)</label></div></td></tr></table>"
-	output += "<div class=\"form-group\"><input type='submit' class=\"btn btn-primary\" value='Search'></div></table></form>"
-	output += "<p><small>Please note that all jobban bans or unbans are in-effect the following round</small></p></div>"
+	var/adminsearch = ""
+	var/playersearch = ""
+	var/ipsearch = ""
+	var/cidsearch = ""
+	var/bantypesearch = ""
+	if(!match)
+		if(adminckey)
+			adminsearch = "AND a_ckey = '[adminckey]' "
+		if(playerckey)
+			playersearch = "AND ckey = '[playerckey]' "
+		if(playerip)
+			ipsearch = "AND ip = '[playerip]' "
+		if(playercid)
+			cidsearch = "AND computerid = '[playercid]' "
+	else
+		if(adminckey && length(adminckey) >= 3)
+			adminsearch = "AND a_ckey LIKE '[adminckey]%' "
+		if(playerckey && length(playerckey) >= 3)
+			playersearch = "AND ckey LIKE '[playerckey]%' "
+		if(playerip && length(playerip) >= 3)
+			ipsearch = "AND ip LIKE '[playerip]%' "
+		if(playercid && length(playercid) >= 7)
+			cidsearch = "AND computerid LIKE '[playercid]%' "
+	if(dbbantype)
+		switch(dbbantype)
+			if(BANTYPE_PERMA)
+				bantypesearch = "AND bantype = 'PERMABAN' "
+			if(BANTYPE_TEMP)
+				bantypesearch = "AND bantype = 'TEMPBAN' "
+			if(BANTYPE_JOB_PERMA)
+				bantypesearch = "AND bantype = 'JOB_PERMABAN' "
+			if(BANTYPE_JOB_TEMP)
+				bantypesearch = "AND bantype = 'JOB_TEMPBAN' "
 
-	if(adminckey || playerckey || playerip || playercid || dbbantype)
+	var/list/bans = list()
+	var/datum/db_query/Q = SSdbcore.NewQuery("SELECT id, bantime, bantype, reason, job, duration, expiration_time, ckey, a_ckey, unbanned, unbanned_ckey, unbanned_datetime, edits, ip, computerid FROM erro_ban WHERE 1 [playersearch] [adminsearch] [ipsearch] [cidsearch] [bantypesearch] ORDER BY bantime DESC LIMIT 100")
+	Q.Execute()
+	var/now = time2text(world.realtime, "YYYY-MM-DD hh:mm:ss")
+	while(Q.NextRow())
+		var/banid = Q.item[1]
+		var/bantime = Q.item[2]
+		var/bantype = Q.item[3]
+		var/reason = Q.item[4]
+		var/job = Q.item[5]
+		var/duration = Q.item[6]
+		var/expiration = Q.item[7]
+		var/bckey = Q.item[8]
+		var/ackey = Q.item[9]
+		var/unbanned = Q.item[10]
+		var/unbanckey = Q.item[11]
+		var/unbantime = Q.item[12]
+		var/edits = Q.item[13]
+		var/ip = Q.item[14]
+		var/cid = Q.item[15]
+		var/auto = (bantype in list("TEMPBAN", "JOB_TEMPBAN")) && now > expiration
+		var/timelimit = ""
+		if(bantype in list("TEMPBAN", "JOB_TEMPBAN"))
+			timelimit = minutes_to_readable(duration)
+		bans += list(list(
+			"id" = banid,
+			"bantype" = bantype,
+			"ckey" = bckey,
+			"bantime" = bantime,
+			"ackey" = ackey,
+			"job" = job,
+			"timelimit" = timelimit,
+			"expiration" = expiration,
+			"reason" = reason,
+			"ip" = ip,
+			"cid" = cid,
+			"unbanned" = unbanned ? TRUE : FALSE,
+			"unbanckey" = unbanckey,
+			"unbantime" = unbantime,
+			"edits" = edits,
+			"auto" = auto,
+			"can_unban" = (!unbanned && !auto)
+		))
+	qdel(Q)
+	data["bans"] = bans
+	return data
 
-		adminckey = ckey(adminckey)
-		playerckey = ckey(playerckey)
-		playerip = sql_sanitize_text(playerip)
-		playercid = sql_sanitize_text(playercid)
-
-		if(adminckey || playerckey || playerip || playercid || dbbantype)
-
-			var/blcolor = "#ffeeee" //banned light
-			var/bdcolor = "#ffdddd" //banned dark
-			var/ulcolor = "#eeffee" //unbanned light
-			var/udcolor = "#ddffdd" //unbanned dark
-			var/alcolor = "#eeeeff" // auto-unbanned light
-			var/adcolor = "#ddddff" // auto-unbanned dark
-
-			output += "<table width='90%' bgcolor='#e3e3e3' cellpadding='5' cellspacing='0' align='center'>"
-			output += "<tr>"
-			output += "<th width='25%'><b>TYPE</b></th>"
-			output += "<th width='20%'><b>CKEY</b></th>"
-			output += "<th width='20%'><b>TIME APPLIED</b></th>"
-			output += "<th width='20%'><b>ADMIN</b></th>"
-			output += "<th width='15%'><b>OPTIONS</b></th>"
-			output += "</tr>"
-
-			var/adminsearch = ""
-			var/playersearch = ""
-			var/ipsearch = ""
-			var/cidsearch = ""
-			var/bantypesearch = ""
-
-			if(!match)
-				if(adminckey)
-					adminsearch = "AND a_ckey = '[adminckey]' "
-				if(playerckey)
-					playersearch = "AND ckey = '[playerckey]' "
-				if(playerip)
-					ipsearch  = "AND ip = '[playerip]' "
-				if(playercid)
-					cidsearch  = "AND computerid = '[playercid]' "
+/datum/admin_ban_panel/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
+	if(!check_rights(R_BAN))
+		return TRUE
+	var/datum/admins/holder = usr.client ? usr.client.holder : null
+	if(!holder)
+		return TRUE
+	switch(action)
+		if("search")
+			playerckey = ckey(params["ckey"])
+			adminckey = ckey(params["admin"])
+			playerip = sql_sanitize_text(params["ip"])
+			playercid = sql_sanitize_text(params["cid"])
+			dbbantype = text2num(params["bantype"])
+			match = params["match"] ? 1 : 0
+			SStgui.update_uis(src)
+			return TRUE
+		if("add")
+			var/bantype = text2num(params["bantype"])
+			if(!(bantype in list(BANTYPE_PERMA, BANTYPE_TEMP, BANTYPE_JOB_PERMA, BANTYPE_JOB_TEMP)))
+				return TRUE
+			var/banckey = ckey(params["ckey"])
+			var/banip = params["ip"]
+			var/bancid = params["cid"]
+			var/banduration = text2num(params["duration"])
+			var/banjob = params["job"]
+			var/banreason = params["reason"]
+			switch(bantype)
+				if(BANTYPE_PERMA)
+					if(!banckey || !banreason)
+						to_chat(usr, "Not enough parameters (Requires ckey and reason)")
+						return TRUE
+					banduration = null
+					banjob = null
+				if(BANTYPE_TEMP)
+					if(!banckey || !banreason || !banduration)
+						to_chat(usr, "Not enough parameters (Requires ckey, reason and duration)")
+						return TRUE
+					banjob = null
+				if(BANTYPE_JOB_PERMA)
+					if(!banckey || !banreason || !banjob)
+						to_chat(usr, "Not enough parameters (Requires ckey, reason and job)")
+						return TRUE
+					banduration = null
+				if(BANTYPE_JOB_TEMP)
+					if(!banckey || !banreason || !banjob || !banduration)
+						to_chat(usr, "Not enough parameters (Requires ckey, reason, job and duration)")
+						return TRUE
+			var/mob/playermob
+			for(var/mob/M in GLOB.player_list)
+				if(M.ckey == banckey)
+					playermob = M
+					break
+			banreason = "(MANUAL BAN) " + banreason
+			if(!playermob)
+				if(banip)
+					banreason += " (CUSTOM IP)"
+				if(bancid)
+					banreason += " (CUSTOM CID)"
 			else
-				if(adminckey && length(adminckey) >= 3)
-					adminsearch = "AND a_ckey LIKE '[adminckey]%' "
-				if(playerckey && length(playerckey) >= 3)
-					playersearch = "AND ckey LIKE '[playerckey]%' "
-				if(playerip && length(playerip) >= 3)
-					ipsearch  = "AND ip LIKE '[playerip]%' "
-				if(playercid && length(playercid) >= 7)
-					cidsearch  = "AND computerid LIKE '[playercid]%' "
-
-			if(dbbantype)
-				bantypesearch = "AND bantype = "
-
-				switch(dbbantype)
-					if(BANTYPE_TEMP)
-						bantypesearch += "'TEMPBAN' "
-					if(BANTYPE_JOB_PERMA)
-						bantypesearch += "'JOB_PERMABAN' "
-					if(BANTYPE_JOB_TEMP)
-						bantypesearch += "'JOB_TEMPBAN' "
-					else
-						bantypesearch += "'PERMABAN' "
-
-			var/datum/db_query/select_query = SSdbcore.NewQuery("SELECT id, bantime, bantype, reason, job, duration, expiration_time, ckey, a_ckey, unbanned, unbanned_ckey, unbanned_datetime, edits, ip, computerid FROM erro_ban WHERE 1 [playersearch] [adminsearch] [ipsearch] [cidsearch] [bantypesearch] ORDER BY bantime DESC LIMIT 100")
-			select_query.Execute()
-
-			var/now = time2text(world.realtime, "YYYY-MM-DD hh:mm:ss") // MUST BE the same format as SQL gives us the dates in, and MUST be least to most specific (i.e. year, month, day not day, month, year)
-
-			while(select_query.NextRow())
-				var/banid = select_query.item[1]
-				var/bantime = select_query.item[2]
-				var/bantype  = select_query.item[3]
-				var/reason = select_query.item[4]
-				var/job = select_query.item[5]
-				var/duration = select_query.item[6]
-				var/expiration = select_query.item[7]
-				var/ckey = select_query.item[8]
-				var/ackey = select_query.item[9]
-				var/unbanned = select_query.item[10]
-				var/unbanckey = select_query.item[11]
-				var/unbantime = select_query.item[12]
-				var/edits = select_query.item[13]
-				var/ip = select_query.item[14]
-				var/cid = select_query.item[15]
-
-				// true if this ban has expired
-				var/auto = (bantype in list("TEMPBAN", "JOB_TEMPBAN")) && now > expiration // oh how I love ISO 8601 (ish) date strings
-
-				var/lcolor = blcolor
-				var/dcolor = bdcolor
-				if(unbanned)
-					lcolor = ulcolor
-					dcolor = udcolor
-				else if(auto)
-					lcolor = alcolor
-					dcolor = adcolor
-
-				var/typedesc =""
-				switch(bantype)
-					if("PERMABAN")
-						typedesc = FONT_COLORED("red","<b>PERMABAN</b>")
-					if("TEMPBAN")
-						typedesc = "<b>TEMPBAN</b><br><font size='2'>([minutes_to_readable(duration)]) [(unbanned || auto) ? "" : "(<a href=\"byond://?src=\ref[src];dbbanedit=duration;dbbanid=[banid]\">Edit</a>)"]<br>Expires [expiration]</font>"
-					if("JOB_PERMABAN")
-						typedesc = "<b>JOBBAN</b><br><font size='2'>([job])</font>"
-					if("JOB_TEMPBAN")
-						typedesc = "<b>TEMP JOBBAN</b><br><font size='2'>([job])<br>([minutes_to_readable(duration)]<br>Expires [expiration]</font>"
-
-				output += "<tr bgcolor='[dcolor]'>"
-				output += "<td align='center'>[typedesc]</td>"
-				output += "<td align='center'><b>[ckey]</b></td>"
-				output += "<td align='center'>[bantime]</td>"
-				output += "<td align='center'><b>[ackey]</b></td>"
-				output += "<td align='center'>[(unbanned || auto) ? "" : "<b><a href=\"byond://?src=\ref[src];dbbanedit=unban;dbbanid=[banid]\">Unban</a></b>"]</td>"
-				output += "</tr>"
-				output += "<tr bgcolor='[dcolor]'>"
-				output += "<td align='center' colspan='2' bgcolor=''><b>IP:</b> [ip]</td>"
-				output += "<td align='center' colspan='3' bgcolor=''><b>CID:</b> [cid]</td>"
-				output += "</tr>"
-				output += "<tr bgcolor='[lcolor]'>"
-				output += "<td align='center' colspan='5'><b>Reason: [(unbanned || auto) ? "" : "(<a href=\"byond://?src=\ref[src];dbbanedit=reason;dbbanid=[banid]\">Edit</a>)"]</b> <cite>\"[reason]\"</cite></td>"
-				output += "</tr>"
-				if(edits)
-					output += "<tr bgcolor='[dcolor]'>"
-					output += "<td align='center' colspan='5'><b>EDITS</b></td>"
-					output += "</tr>"
-					output += "<tr bgcolor='[lcolor]'>"
-					output += "<td align='center' colspan='5'><font size='2'>[edits]</font></td>"
-					output += "</tr>"
-				if(unbanned)
-					output += "<tr bgcolor='[dcolor]'>"
-					output += "<td align='center' colspan='5' bgcolor=''><b>UNBANNED by admin [unbanckey] on [unbantime]</b></td>"
-					output += "</tr>"
-				else if(auto)
-					output += "<tr bgcolor='[dcolor]'>"
-					output += "<td align='center' colspan='5' bgcolor=''><b>EXPIRED at [expiration]</b></td>"
-					output += "</tr>"
-				output += "<tr>"
-				output += "<td colspan='5' bgcolor='white'>&nbsp</td>"
-				output += "</tr>"
-
-			output += "</table></div>"
-			qdel(select_query)
-
-	show_browser(usr, output,"window=lookupbans;size=900x700")
+				message_staff("Ban process: A mob matching [playermob.ckey] was found at location [playermob.x], [playermob.y], [playermob.z]. Custom ip and computer id fields replaced with the ip and computer id from the located mob")
+			notes_add(banckey, banreason, usr)
+			holder.DB_ban_record(bantype, playermob, banduration, banreason, banjob, null, banckey, banip, bancid)
+			SStgui.update_uis(src)
+			return TRUE
+		if("edit")
+			var/banid = text2num(params["id"])
+			var/param = params["param"]
+			if(!banid || !param)
+				return TRUE
+			holder.DB_ban_edit(banid, param)
+			SStgui.update_uis(src)
+			return TRUE
+		if("unban")
+			var/banid = text2num(params["id"])
+			if(!banid)
+				return TRUE
+			holder.DB_ban_edit(banid, "unban")
+			SStgui.update_uis(src)
+			return TRUE
+	return FALSE

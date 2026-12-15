@@ -46,6 +46,12 @@
 	GLOB.silicon_mob_list += src
 	. = ..()
 
+	if(!laws)
+		laws = GLOB.using_map.default_law_type
+	if(ispath(laws))
+		laws = new laws()
+	laws_sanity_check()
+
 	if(silicon_radio)
 		silicon_radio = new silicon_radio(src)
 	if(silicon_camera)

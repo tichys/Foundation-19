@@ -235,6 +235,10 @@
 		tgui_alert(client, "[job.title] is not available. Please try another.", null, list("Ok"))
 		return FALSE
 
+	if(job.title == "AIC" && !length(empty_playable_ai_cores))
+		tgui_alert(client, "There is no empty AI core available. Please try another role.", null, list("Ok"))
+		return FALSE
+
 	SSjobs.assign_role(src, job.title, 1)
 
 	var/mob/living/character = create_character(spawn_turf)	//creates the human and transfers vars and mind
@@ -255,7 +259,8 @@
 		character.forceMove(C.loc)
 		var/mob/living/silicon/ai/A = character
 		A.on_mob_init()
-		A.client.init_verbs()
+		if(A.client)
+			A.client.init_verbs()
 
 		AnnounceCyborg(character, job.title, "has been downloaded to the empty core in \the [character.loc.loc]")
 		SSticker.mode.handle_latejoin(character)

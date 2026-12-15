@@ -53,6 +53,7 @@ export const Pandemic = (props, context) => {
                   <Box mb={0.5}>{disease.description}</Box>
                   <Box mb={0.5}>Spread: {disease.spread}</Box>
                   <Box mb={0.5}>Cure: {disease.cure}</Box>
+                  <Box mb={0.5}>Titer: {disease.titer}/{disease.max_titer}</Box>
 
                   {disease.is_adv ? (
                     <Box mt={1}>

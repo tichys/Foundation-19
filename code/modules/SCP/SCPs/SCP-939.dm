@@ -28,7 +28,8 @@
 	health = 600
 
 	natural_weapon = /obj/item/natural_weapon/bite/strong
-	ai_holder_type = /datum/ai_holder/simple_animal/melee/scp939
+	ai_holder_type = null
+	ai_controller_type = /datum/ai_controller/scp939
 	say_list_type = /datum/say_list/scp939
 
 	can_bleed = TRUE
@@ -182,12 +183,15 @@
 			DescribeNoise(L)
 
 	// AI: detected mobs become valid targets even without sight.
-	if(ai_holder && !client)
-		for(var/mob/living/L in found)
-			if(!ai_holder.target)
-				ai_holder.target = L
-				if(ai_holder.stance == STANCE_IDLE)
-					ai_holder.stance = STANCE_ALERT
+	if(ai_controller && !client)
+		var/mob/living/current = ai_controller.get_blackboard_value(AI_BB_TARGET)
+		if(current && (QDELETED(current) || current.stat == DEAD || !(current in perceived)))
+			ai_controller.clear_blackboard_key(AI_BB_TARGET)
+			current = null
+		if(!current)
+			for(var/mob/living/L in found)
+				ai_controller.set_blackboard_key(AI_BB_TARGET, L)
+				break
 
 /mob/living/simple_animal/hostile/scp939/proc/DescribeNoise(mob/living/L)
 	var/dist = get_dist(src, L)
@@ -544,10 +548,9 @@
 		// members get the target set directly.
 		if(pack_member.client)
 			to_chat(pack_member, SPAN_WARNING("You hear [pack_member == src ? "your own" : "another 939's"] hunt nearby -- [target.real_name] is prey."))
-		else if(pack_member.ai_holder)
-			pack_member.ai_holder.target = target
-			if(pack_member.ai_holder.stance == STANCE_IDLE)
-				pack_member.ai_holder.stance = STANCE_ALERT
+		else if(pack_member.ai_controller)
+			pack_member.add_perceived(target, "pack")
+			pack_member.ai_controller.set_blackboard_key(AI_BB_TARGET, target)
 
 // ---------------------------------------------------------------------------
 // Cloud & containment (retained)
@@ -623,41 +626,6 @@
 	if(ishuman(L))
 		learn_voice(L)
 
-// AI holder: 939 hunts what it hears. The echolocation loop feeds the
-// holder targets (ProcessEcholocation sets ai_holder.target); the holder's
-// own vision is a short "hearing" radius and it never chases unseen prey.
-/datum/ai_holder/simple_animal/melee/scp939
-	cooperative = TRUE
-	speak_chance = 0
-	mauling = TRUE
-	destructive = TRUE
-	returns_home = FALSE
-	can_flee = FALSE
-	respect_confusion = FALSE
-	vision_range = 4 // 939 is blind; only point-blank noise registers here
-
-/datum/ai_holder/simple_animal/melee/scp939/can_attack(atom/movable/the_target, vision_required = TRUE)
-	if(the_target.SCP)
-		return ATTACK_FAILED
-	// Blind: don't chase targets the echolocation loop hasn't flagged.
-	if(istype(holder, /mob/living/simple_animal/hostile/scp939))
-		var/mob/living/simple_animal/hostile/scp939/S = holder
-		if(!(the_target in S.perceived))
-			return ATTACK_FAILED
-	return ..()
-
-/datum/ai_holder/simple_animal/melee/scp939/list_targets()
-	. = ..()
-	var/list/new_targets = list()
-	for(var/mob/living/L in .)
-		if(L.stat == DEAD)
-			continue
-		if(ishuman(L))
-			var/mob/living/carbon/human/H = L
-			if(!H.mind)
-				continue
-		new_targets += L
-	return new_targets
 
 /datum/say_list/scp939
 	emote_hear = list("hisses","growls","clicks")
@@ -835,3 +803,33 @@
 #undef SCP939_FEED_NUTRITION
 #undef SCP939_NEGLECT_RESTLESS
 #undef SCP939_NEGLECT_DESPERATE
+
+/datum/bt_node/action/scp939_validate/tick(datum/ai_controller/controller)
+	var/mob/living/pawn = controller.get_pawn()
+	if(!istype(pawn, /mob/living/simple_animal/hostile/scp939))
+		return BT_FAILURE
+	var/mob/living/simple_animal/hostile/scp939/hunter = pawn
+	var/mob/living/target = controller.get_blackboard_value(AI_BB_TARGET)
+	if(!target || QDELETED(target) || target.stat == DEAD || !(target in hunter.perceived))
+		controller.clear_blackboard_key(AI_BB_TARGET)
+		return BT_FAILURE
+	return BT_SUCCESS
+
+/datum/ai_controller/scp939/process()
+	var/mob/living/simple_animal/hostile/scp939/hunter = pawn
+	if(istype(hunter) && hunter.sleeping_until > world.time)
+		return
+	return ..()
+
+/datum/ai_controller/scp939/setup_behavior()
+	var/datum/bt_node/selector/root = new
+	var/datum/bt_node/sequence/hunt = new
+	hunt.add_child(new /datum/bt_node/action/scp939_validate)
+	hunt.add_child(new /datum/bt_node/action/move_to_key)
+	hunt.add_child(new /datum/bt_node/action/attack_key)
+	root.add_child(hunt)
+	var/datum/bt_node/selector/idle = new
+	idle.add_child(new /datum/bt_node/action/speak)
+	idle.add_child(new /datum/bt_node/action/wander)
+	root.add_child(idle)
+	behavior = root

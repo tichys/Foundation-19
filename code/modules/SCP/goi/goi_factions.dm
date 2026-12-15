@@ -32,7 +32,7 @@ GLOBAL_DATUM_INIT(goi_manager, /datum/goi_manager, new)
 	var/list/hostile = get_hostile_groups()
 	return length(hostile) ? pick(hostile) : null
 
-/client/verb/goi_adjust_relations()
+/client/proc/goi_adjust_relations()
 	set name = "GOI: Adjust Relations"
 	set category = "Admin"
 	set desc = "Adjust Foundation relations with a Group of Interest."
@@ -52,7 +52,7 @@ GLOBAL_DATUM_INIT(goi_manager, /datum/goi_manager, new)
 	var/new_value = GLOB.goi_manager.adjust_relation(group, round(amount))
 	to_chat(usr, SPAN_NOTICE("[group] relations are now [new_value]."))
 
-/client/verb/goi_force_interference()
+/client/proc/goi_force_interference()
 	set name = "GOI: Force Interference"
 	set category = "Admin"
 	set desc = "Trigger a GOI sabotage event against site containment."

@@ -139,6 +139,8 @@
 			delay *= sqrt(2)
 		next_move = world.time + delay
 		mob.glide_size = ADJUSTED_GLIDE_SIZE(delay)
+		if(istype(mob.move_intent, /decl/move_intent/run) && mob.loc)
+			sprint_particle(mob)
 
 /datum/movement_handler/mob/delay/MayMove(mover, is_external)
 	if(IS_NOT_SELF(mover) && is_external)

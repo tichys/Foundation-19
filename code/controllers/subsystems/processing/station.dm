@@ -38,7 +38,7 @@ PROCESSING_SUBSYSTEM_DEF(station)
 	if(SSticker)
 		SSticker.OnRoundstart(CALLBACK(src, PROC_REF(announce_traits_report)))
 
-///Print the "centcom report" lines for traits that opted into show_in_report.
+///Print the "site report" lines for traits that opted into show_in_report.
 /datum/controller/subsystem/processing/station/proc/announce_traits_report()
 	var/list/lines = list()
 	for(var/datum/station_trait/T in station_traits)
@@ -47,7 +47,7 @@ PROCESSING_SUBSYSTEM_DEF(station)
 		lines += T.get_report()
 	if(!length(lines))
 		return
-	to_world("<br><span class='notice'><b>Station Report</b></span>")
+	to_world("<br><span class='notice'><b>Site Report</b></span>")
 	for(var/line in lines)
 		to_world(SPAN_NOTICE(line))
 	to_world("<br>")

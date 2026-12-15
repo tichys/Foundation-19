@@ -84,8 +84,9 @@
 
 /datum/scp/Destroy()
 	. = ..()
-	GLOB.SCP_list -= src
-	UnregisterSignal(parent, COMSIG_ATOM_EXAMINED)
+	if(parent)
+		GLOB.SCP_list -= parent
+		UnregisterSignal(parent, COMSIG_ATOM_EXAMINED)
 	if(research)
 		QDEL_NULL(research)
 	if(containment_zone)
@@ -174,6 +175,17 @@
 
 /atom/proc/canBeSCP(datum/scp/SCP_)
 	return SCP_.isCompatible(src)
+
+/atom/proc/scp_possession_occupied()
+	if(ismob(src))
+		var/mob/M = src
+		return (M.client || M.key) ? TRUE : FALSE
+	return TRUE
+
+/datum/scp/proc/is_held()
+	if(!possessed || !parent)
+		return FALSE
+	return parent.scp_possession_occupied()
 
 // Chat for SCP
 /client/verb/scp_say(message as text)

@@ -63,6 +63,10 @@
 	if(!persistence_id && scp_designation)
 		persistence_id = scp_designation
 
+/mob/living/scp/Destroy()
+	QDEL_NULL(SCP)
+	return ..()
+
 /mob/living/scp/proc/setup_scp(designation, classification, display_name)
 	if(!isnull(designation))
 		scp_designation = "[designation]"

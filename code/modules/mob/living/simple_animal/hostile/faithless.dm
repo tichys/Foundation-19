@@ -21,7 +21,8 @@
 	attacktext = list("gripped")
 	attack_sound = 'sounds/hallucinations/growl1.ogg'
 
-	ai_holder_type = /datum/ai_holder/simple_animal/melee
+	ai_holder_type = null
+	ai_controller_type = /datum/ai_controller/basic_hostile
 
 	taser_kill = FALSE
 

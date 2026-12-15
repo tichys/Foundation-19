@@ -77,6 +77,9 @@
 	else
 		O.key = key
 
+	if(!O.client && key)
+		O.key = key
+
 	if(move)
 		var/obj/loc_landmark
 		for(var/obj/effect/landmark/start/sloc in landmarks_list)
@@ -134,6 +137,9 @@
 				O.mmi = new mmi_type(O)
 				O.mmi.transfer_identity(src)
 	else
+		O.key = key
+
+	if(!O.client && key)
 		O.key = key
 
 	O.dropInto(loc)

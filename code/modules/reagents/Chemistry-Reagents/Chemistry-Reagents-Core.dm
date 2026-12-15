@@ -76,7 +76,7 @@
 				continue
 
 			if(strain.spread_flags & DISEASE_SPREAD_CONTACT_FLUIDS)
-				M.ContactContractDisease(strain)
+				M.ForceContractDisease(strain)
 
 /datum/reagent/blood/affect_touch(mob/living/carbon/M, alien, removed)
 	if(data && data["viruses"])

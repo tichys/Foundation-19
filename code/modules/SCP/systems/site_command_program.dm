@@ -66,6 +66,8 @@
 			))
 		data["aftermaths"] = aft
 
+	data["station_goal"] = SSstation_goals ? SSstation_goals.get_ui_data() : null
+
 	return data
 
 /datum/computer_file/program/site_command/tgui_act(action, params, datum/tgui/ui, datum/tgui_state/state)

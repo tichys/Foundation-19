@@ -13,6 +13,7 @@ SUBSYSTEM_DEF(atoms)
 	var/static/tmp/old_init_stage
 	var/static/tmp/list/late_loaders = list()
 	var/static/tmp/list/created_atoms = list()
+	var/static/tmp/untracked_atoms = FALSE
 	var/static/tmp/list/BadInitializeCalls = list()
 
 /datum/controller/subsystem/atoms/stat_entry(msg)
@@ -48,12 +49,13 @@ SUBSYSTEM_DEF(atoms)
 			InitAtom(created, arguments)
 			CHECK_TICK
 	created_atoms.Cut()
-	if(!initialized)
+	if(!initialized && (untracked_atoms || !count))
 		for(var/atom/A in world)
 			if(!(A.atom_flags & ATOM_FLAG_INITIALIZED))
 				InitAtom(A, mapload_arg)
 				++count
 				CHECK_TICK
+	untracked_atoms = FALSE
 	report_progress("Initialized [count] atom\s")
 	atom_init_stage = INITIALIZATION_INNEW_REGULAR
 	if(!late_loaders.len)

@@ -10,6 +10,9 @@
 	src.host = host.nano_host()
 	src.topic_manager = topic_manager
 
+/datum/nano_module/tgui_host(mob/user)
+	return host ? host.tgui_host() : user
+
 /datum/nano_module/Destroy()
 	host = null
 	QDEL_NULL(topic_manager)

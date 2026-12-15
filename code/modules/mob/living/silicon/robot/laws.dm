@@ -52,4 +52,6 @@
 /mob/living/silicon/robot/proc/robot_checklaws()
 	set category = "Silicon Commands"
 	set name = "State Laws"
-	open_subsystem(/datum/nano_module/law_manager)
+	if(!open_subsystem(/datum/nano_module/law_manager))
+		var/datum/nano_module/law_manager/LM = new(src)
+		LM.tgui_interact(src)

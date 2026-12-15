@@ -5,6 +5,8 @@ import { NtosWindow } from '../layouts';
 type PathogenEntry = {
   ref: string;
   name: string;
+  pathogen_class: string;
+  phase: string;
   stage: number;
   max_stages: number;
   carrier: string;
@@ -24,15 +26,17 @@ export const PathogenResearch = (props, context) => {
   return (
     <NtosWindow resizable theme={PC_device_theme} width={560} height={520}>
       <NtosWindow.Content scrollable>
-        <Section title={`Active BSL-4 Pathogens (${total})`}>
+        <Section title={`Active Pathogens (${total})`}>
           {diseases.length === 0 ? (
             <LabeledList>
-              <LabeledList.Item label="None">No active BSL-4 infections.</LabeledList.Item>
+              <LabeledList.Item label="None">No active infections.</LabeledList.Item>
             </LabeledList>
           ) : (
             diseases.map((d) => (
               <Section key={d.ref} title={d.name}>
                 <LabeledList>
+                  <LabeledList.Item label="Type">{d.pathogen_class}</LabeledList.Item>
+                  <LabeledList.Item label="Phase">{d.phase}</LabeledList.Item>
                   <LabeledList.Item label="Carrier">{d.carrier}</LabeledList.Item>
                   <LabeledList.Item label="Stage">
                     {d.stage}/{d.max_stages}

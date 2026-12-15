@@ -7,11 +7,15 @@
 	icon_state = "bodybag_folded"
 	origin_tech = list(TECH_BIO = 4)
 	var/stasis_power
+	/// deciseconds the deployed bag had left before its next wear step; null on a bag that was never used
+	var/degradation_time
 
 /obj/item/bodybag/cryobag/attack_self(mob/user)
 	var/obj/structure/closet/body_bag/cryobag/R = new /obj/structure/closet/body_bag/cryobag(user.loc)
 	if(stasis_power)
 		R.stasis_power = stasis_power
+	if(degradation_time)
+		R.degradation_time = degradation_time
 	R.update_icon()
 	R.add_fingerprint(user)
 	qdel(src)
@@ -27,7 +31,8 @@
 	var/datum/gas_mixture/airtank
 
 	var/stasis_power = 20
-	var/degradation_time = 150 //ticks until stasis power degrades, ~5 minutes
+	/// deciseconds left until stasis_power drops to 75%; counts down only while a human is inside
+	var/degradation_time = 150 SECONDS
 
 /obj/structure/closet/body_bag/cryobag/Initialize()
 	. = ..()
@@ -73,20 +78,27 @@
 	var/obj/item/bodybag/cryobag/folded = ..()
 	if(istype(folded))
 		folded.stasis_power = stasis_power
+		folded.degradation_time = degradation_time // keep the wear on the cryobag, even when we fold it.
 		folded.color = color_saturation(get_saturation())
 
-/obj/structure/closet/body_bag/cryobag/Process()
-	if(stasis_power < 2)
-		return PROCESS_KILL
+/obj/structure/closet/body_bag/cryobag/Process(wait)
 	var/mob/living/carbon/human/H = locate() in src
 	if(!H)
 		return PROCESS_KILL
-	degradation_time--
-	if(degradation_time < 0)
+	degradation_time -= wait // wait is in deciseconds, so the wear rate doesn't depend on how often SSobj fires
+	if(degradation_time <= 0)
 		degradation_time = initial(degradation_time)
-		stasis_power = round(0.75 * stasis_power)
+		stasis_power = round(0.75 * stasis_power) // one-arg round() floors; 2x drops to 1x and trips the check below
 		animate(src, color = color_saturation(get_saturation()), time = 10)
 		update_icon()
+
+	// the field is too weak to hold anyone; throw the occupant out and leave a spent bag behind~
+	if(stasis_power < 2)
+		dump_contents()
+		visible_message(SPAN_WARNING("\The [src] hisses as its stasis field fails, spilling out its contents before shrivelling into a spent husk."))
+		new /obj/item/usedcryobag(loc)
+		qdel(src)
+		return PROCESS_KILL
 
 	if(H.stasis_sources[STASIS_CRYOBAG] != stasis_power)
 		H.SetStasis(stasis_power, STASIS_CRYOBAG)
@@ -106,13 +118,14 @@
 
 /obj/item/usedcryobag
 	name = "used stasis bag"
-	desc = "Pretty useless now.."
+	desc = "A spent stasis bag. Its cooling lining has given out and it can't be unfolded again."
+	w_class = ITEM_SIZE_SMALL
 	icon_state = "bodybag_used"
 	icon = 'icons/obj/closets/cryobag.dmi'
 
 /obj/structure/closet/body_bag/cryobag/blank
 	stasis_power = 60
-	degradation_time = 1800 //ticks until stasis power degrades, ~5 minutes
+	degradation_time = 1800 SECONDS // same 30 minutes per step it had when it counted SSobj ticks
 
 /obj/structure/closet/body_bag/cryobag/blank/open()
 	. = ..()

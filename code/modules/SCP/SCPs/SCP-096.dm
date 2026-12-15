@@ -70,6 +70,8 @@
 	var/kills_count = 0
 	///Lifetime rage activation counter
 	var/rage_activations = 0
+	///A containment bag is over the face; suppresses triggers until removed.
+	var/bagged = FALSE
 
 /mob/living/scp096/verb/toggle_darkness()
 	set name = "Toggle Darkness"
@@ -120,6 +122,8 @@
 	if(!istype(Ptarget) || Ptarget.stat == DEAD)
 		return
 	if(Ptarget in targets)
+		return
+	if(bagged)
 		return
 	if(world.time < docile_grace_until)
 		return
@@ -437,6 +441,53 @@
 			to_chat(user, SPAN_DANGER("You catch [scp_to_trigger]"))
 		else
 			to_chat(user, SPAN_NOTICE("It is too far away."))
+
+/obj/item/scp096_bag
+	name = "SCP-096 containment bag"
+	desc = "A heavy reinforced bag built to be pulled over SCP-096's face. While bagged, its face cannot be viewed and it cannot be triggered."
+	w_class = ITEM_SIZE_LARGE
+	slot_flags = SLOT_BELT
+
+/obj/item/scp096_bag/attack(mob/living/scp096/S, mob/living/user)
+	if(!istype(S))
+		return ..()
+	if(S.bagged)
+		if(ishuman(user))
+			S.bagged = FALSE
+			S.docile_grace_until = world.time
+			user.visible_message(SPAN_NOTICE("[user] pulls the containment bag off [S], exposing its face."), SPAN_NOTICE("You pull the containment bag off [S]."))
+		return TRUE
+	if(!ishuman(user))
+		return ..()
+	if(S.current_state == STATE_096_CHASING || S.current_state == STATE_096_SLAUGHTER)
+		to_chat(user, SPAN_WARNING("SCP-096 is thrashing far too violently to bag right now."))
+		return TRUE
+	S.bagged = TRUE
+	S.return_to_docile(TRUE)
+	S.docile_grace_until = world.time + 30 MINUTES
+	user.visible_message(SPAN_NOTICE("[user] yanks the containment bag down over [S]'s face!"), SPAN_NOTICE("You bag [S]. Its rage quiets."))
+	playsound(S, 'sounds/effects/rustle1.ogg', 40, TRUE)
+	var/obj/item/card/id/id_card = user.GetIdCard()
+	if(id_card && (ACCESS_SECURITY in id_card.access))
+		recontain_096(S, user)
+	else
+		to_chat(user, SPAN_NOTICE("SCP-096 is suppressed. Security can now secure it for containment."))
+	return TRUE
+
+/obj/item/scp096_bag/proc/recontain_096(mob/living/scp096/S, mob/user)
+	if(!S.SCP || !S.SCP.research)
+		return
+	S.SCP.research.set_containment_status(SCP_CONTAINED)
+	var/area/A = get_area(S)
+	var/datum/containment_zone/CZ = A ? A.get_containment_zone() : null
+	if(CZ && CZ.zone_area)
+		var/list/turfs = list()
+		for(var/turf/T in CZ.zone_area)
+			turfs += T
+		if(length(turfs))
+			S.forceMove(pick(turfs))
+	hook_scp_recontained("096", S)
+	visible_message(SPAN_NOTICE("SCP-096 has been secured and returned to containment."))
 
 #undef STATE_096_IDLE
 #undef STATE_096_SCREAMING

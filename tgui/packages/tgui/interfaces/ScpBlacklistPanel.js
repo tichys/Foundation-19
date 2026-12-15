@@ -1,5 +1,5 @@
 import { useBackend, useLocalState } from '../backend';
-import { Box, Button, Dropdown, Input, LabeledList, NoticeBox, Section, Stack } from '../components';
+import { Box, Button, Dropdown, Input, LabeledList, Section, Stack } from '../components';
 import { Window } from '../layouts';
 
 const C = {
@@ -16,7 +16,7 @@ const term = (extra) => ({
   ...extra,
 });
 
-export const ScpWhitelistPanel = (props, context) => {
+export const ScpBlacklistPanel = (props, context) => {
   const { act, data } = useBackend(context);
   const {
     designations = [],
@@ -25,7 +25,7 @@ export const ScpWhitelistPanel = (props, context) => {
     pending_ckey,
     pending_designation,
   } = data;
-  const [typedCkey, setTypedCkey] = useLocalState(context, 'wl_typed_ckey', '');
+  const [typedCkey, setTypedCkey] = useLocalState(context, 'bl_typed_ckey', '');
   const ready = pending_ckey && pending_designation;
 
   return (
@@ -33,11 +33,11 @@ export const ScpWhitelistPanel = (props, context) => {
       <Window.Content scrollable>
         <Box style={{ background: C.bg, minHeight: '100%', padding: '10px', fontFamily: C.mono, color: '#c8c8c8' }}>
           <Box style={{ borderBottom: `2px solid ${C.borderRed}`, paddingBottom: '6px', marginBottom: '10px' }}>
-            <Box style={{ color: C.amber, letterSpacing: '0.15em', fontWeight: 'bold' }}>SCP POSSESSION WHITELISTS</Box>
-            <Box style={{ color: C.dim, fontSize: '9px' }}>ROUND-AFFECTING ANOMALIES ONLY — CHANGES APPLY INSTANTLY</Box>
+            <Box style={{ color: C.amber, letterSpacing: '0.15em', fontWeight: 'bold' }}>SCP POSSESSION BLACKLISTS</Box>
+            <Box style={{ color: C.dim, fontSize: '9px' }}>ANY ANOMALY WITHOUT AN ENTRY IS PLAYABLE - CHANGES APPLY INSTANTLY</Box>
           </Box>
 
-          <Section title="Grant Whitelist" style={term({ border: `1px solid ${C.border}` })}>
+          <Section title="Add Ban" style={term({ border: `1px solid ${C.border}` })}>
             <Stack vertical>
               <Stack.Item>
                 <LabeledList>
@@ -85,33 +85,33 @@ export const ScpWhitelistPanel = (props, context) => {
               </Stack.Item>
               <Stack.Item>
                 <Button
-                  icon="user-plus"
-                  content={ready ? `GRANT SCP-${pending_designation} → ${pending_ckey}` : 'PICK PLAYER AND SCP'}
-                  color={ready ? 'good' : undefined}
+                  icon="user-slash"
+                  content={ready ? `BAN ${pending_ckey} FROM SCP-${pending_designation}` : 'PICK PLAYER AND SCP'}
+                  color={ready ? 'bad' : undefined}
                   disabled={!ready}
                   fluid
-                  onClick={() => act('grant')}
+                  onClick={() => act('ban')}
                   style={term({ fontSize: '12px' })} />
               </Stack.Item>
             </Stack>
           </Section>
 
-          <Section title={`Active Whitelists (${entries.length})`} style={term({ border: `1px solid ${C.border}`, marginTop: '8px' })}>
+          <Section title={`Active Bans (${entries.length})`} style={term({ border: `1px solid ${C.border}`, marginTop: '8px' })}>
             {entries.length === 0 ? (
               <Box style={term({ color: C.dim, textAlign: 'center' })}>
-                No whitelists granted yet.
+                No bans on file.
               </Box>
             ) : (
               <LabeledList>
                 {entries.map((e, i) => (
                   <LabeledList.Item key={i} label={'SCP-' + e.designation}>
                     <Box style={{ color: '#e8e8e8', display: 'inline-block', minWidth: '160px' }}>{e.ckey}</Box>
-                    <Box style={{ color: C.dim, fontSize: '9px', display: 'inline-block', mr: '8px' }}>by {e.granted_by}</Box>
+                    <Box style={{ color: C.dim, fontSize: '9px', display: 'inline-block', mr: '8px' }}>by {e.set_by}</Box>
                     <Button
-                      icon="user-minus"
-                      content="Revoke"
-                      color="bad"
-                      onClick={() => act('revoke', { ckey: e.ckey, designation: e.designation })} />
+                      icon="user-check"
+                      content="Unban"
+                      color="good"
+                      onClick={() => act('unban', { ckey: e.ckey, designation: e.designation })} />
                   </LabeledList.Item>
                 ))}
               </LabeledList>

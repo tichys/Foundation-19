@@ -30,6 +30,8 @@
 	natural_weapon = /obj/item/natural_weapon/claws/strong
 
 	say_list_type = /datum/say_list/bear
+	ai_holder_type = null
+	ai_controller_type = /datum/ai_controller/basic_hostile
 
 /datum/say_list/bear
 	speak = list("RAWR!","Rawr!","GRR!","Growl!")

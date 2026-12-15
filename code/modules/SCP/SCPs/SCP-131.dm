@@ -24,7 +24,8 @@
 	response_disarm = "gently nudges aside"
 	response_harm   = "kicks"
 
-	ai_holder_type = /datum/ai_holder/simple_animal/passive/scp131
+	ai_holder_type = null
+	ai_controller_type = /datum/ai_controller/basic_follower/skittish
 	say_list_type = /datum/say_list/scp131
 
 	see_invisible = SEE_INVISIBLE_NOLIGHTING
@@ -66,6 +67,7 @@
 	return ..()
 
 /mob/living/simple_animal/friendly/scp131/Destroy()
+	QDEL_NULL(SCP)
 	. = ..()
 	remove_friend()
 
@@ -90,26 +92,6 @@
 /datum/say_list/scp131
 	emote_hear = list("babbles")
 
-/datum/ai_holder/simple_animal/passive/scp131
-	dying_threshold = 0.8
-	wander = TRUE
-
-/datum/ai_holder/simple_animal/passive/scp131/should_flee()
-	if(leader && (leader in view(world.view, src))) //avoid running away if our friend is in danger
-		return FALSE
-	return ..()
-
-/datum/ai_holder/simple_animal/passive/scp131/special_flee_check()
-	for(var/atom/scpInView in GLOB.SCP_list)
-		if(get_dist(holder, scpInView) > 7)
-			continue
-		if(!holder.can_see(scpInView))
-			continue
-		if(scpInView.SCP.classification == SCP_SAFE)
-			continue
-		return TRUE
-	return FALSE
-
 // Mechanics
 
 /mob/living/simple_animal/friendly/scp131/proc/update_friend(mob/living/carbon/human/new_friend)
@@ -119,26 +101,18 @@
 		return
 	friend = new_friend
 	LAZYADD(friends, friend)
-	ai_holder.set_follow(friend)
+	if(ai_controller)
+		ai_controller.set_blackboard_key(AI_BB_LEADER, friend)
 
 /mob/living/simple_animal/friendly/scp131/proc/remove_friend()
 	friend = null
-	ai_holder?.lose_follow()
+	if(ai_controller)
+		ai_controller.clear_blackboard_key(AI_BB_LEADER)
 
-///Allows 131 to panic when its friend is injured or when a hostile scp is in sight.
 /mob/living/simple_animal/friendly/scp131/proc/panic()
-	if(friend && can_see(friend))
-		while(get_dist(src, friend) > 1)
-			step_towards(src, friend)
-		if((world.time - panic_message_time) > panic_message_cooldown)
-			visible_emote("babbles rapidly in a panicked tone")
-			panic_message_time = world.time
-		ai_holder.handle_wander_movement() //Makes us jump around our friend
-	else
-		if((world.time - panic_message_time) > panic_message_cooldown)
-			visible_emote("babbles rapidly in a panicked tone")
-			panic_message_time = world.time
-		ai_holder.set_stance(STANCE_FLEE)
+	if((world.time - panic_message_time) > panic_message_cooldown)
+		visible_emote("babbles rapidly in a panicked tone")
+		panic_message_time = world.time
 
 // Overrides
 
@@ -163,24 +137,6 @@
 			panic()
 			if(!delfriend_timer && (friend.stat == DEAD))
 				delfriend_timer = addtimer(CALLBACK(src, PROC_REF(remove_friend)), 1 MINUTE)
-			return
-
-	for(var/atom/scpInView in GLOB.SCP_list)
-		if(get_dist(src, scpInView) > 7)
-			continue
-		if(!can_see(scpInView))
-			continue
-		if(scpInView.SCP.classification == SCP_SAFE)
-			continue
-
-		if((isscp173(scpInView)) && friend && can_see(friend))
-			face_atom(scpInView)
-			if(prob(15))
-				to_chat(friend, SPAN_WARNING("\The [src] babbles urgently, staring at \the [scpInView]!"))
-			return
-		else
-			ai_holder.give_target(scpInView)
-			panic()
 			return
 
 /mob/living/simple_animal/friendly/scp131/attack_hand(mob/living/carbon/human/M)

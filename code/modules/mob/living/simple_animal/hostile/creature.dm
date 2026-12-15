@@ -12,6 +12,8 @@
 	faction = "creature"
 	movement_cooldown = 4
 	supernatural = 1
+	ai_holder_type = null
+	ai_controller_type = /datum/ai_controller/basic_hostile
 
 /mob/living/simple_animal/hostile/creature/cult
 	faction = "cult"

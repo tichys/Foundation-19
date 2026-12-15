@@ -307,6 +307,7 @@
 			. += "<span class='scan_warning'>[D.agent] detected.</span>"
 			. += "<span class='scan_warning'>[D.desc]</span>"
 			. += "<span class='scan_warning'>Stage: [D.stage]/[D.max_stages].</span>"
+			. += "<span class='scan_notice'>Type: [D.pathogen_class]; phase: [D.get_phase_name()]; severity: [D.severity]; titer: [round(D.viral_load)]/[D.max_viral_load]; immune response: [round(D.immune_response * 100)]%.[LAZYLEN(D.cures) ? "" : " Treatment: [D.get_treatment_text()]."][D.drug_resistance > 0 ? " Drug resistance: [round(D.drug_resistance * 100)]%." : ""]</span>"
 			var/list/potential_cures = list()
 			for(var/cure in D.cures)
 				var/datum/reagent/R = cure

@@ -1,28 +1,44 @@
 /proc/iconstate2appearance(icon, iconstate)
+	var/static/list/cache = list()
+	var/list/subcache = cache[icon]
+	if(isnull(subcache))
+		subcache = list()
+		cache[icon] = subcache
+	var/cached = subcache[iconstate]
+	if(cached)
+		return cached
 	var/static/image/stringbro = new()
 	stringbro.icon = icon
 	stringbro.icon_state = iconstate
-	return stringbro.appearance
+	cached = stringbro.appearance
+	subcache[iconstate] = cached
+	return cached
 
 /proc/icon2appearance(icon)
+	var/static/list/cache = list()
+	var/cached = cache[icon]
+	if(cached)
+		return cached
 	var/static/image/iconbro = new()
 	iconbro.icon = icon
-	return iconbro.appearance
+	cached = iconbro.appearance
+	cache[icon] = cached
+	return cached
 
 /atom/proc/build_appearance_list(list/build_overlays)
 	if (!islist(build_overlays))
 		build_overlays = list(build_overlays)
+	. = list()
 	for (var/overlay in build_overlays)
-		if(!overlay)
-			build_overlays -= overlay
+		if (!overlay)
 			continue
 		if (istext(overlay))
-			var/index = build_overlays.Find(overlay)
-			build_overlays[index] = iconstate2appearance(icon, overlay)
-		else if(isicon(overlay))
-			var/index = build_overlays.Find(overlay)
-			build_overlays[index] = icon2appearance(overlay)
-	return build_overlays
+			. += iconstate2appearance(icon, overlay)
+		else if (isicon(overlay))
+			. += icon2appearance(overlay)
+		else
+			. += overlay
+	return .
 
 /atom/proc/cut_overlays(priority = FALSE)
 	overlays = null
@@ -33,12 +49,12 @@
 	overlays -= build_appearance_list(overlays_list)
 
 /atom/proc/add_overlay(list/overlays_list, priority = FALSE)
-	if(!overlays)
+	if(!overlays_list)
 		return
 	overlays += build_appearance_list(overlays_list)
 
 /atom/proc/set_overlays(list/overlays_list, priority = FALSE)	// Sets overlays to a list, equivalent to cut_overlays() + add_overlays().
-	if (!overlays)
+	if (!overlays_list)
 		return
 	overlays = null
 	overlays += build_appearance_list(overlays_list)

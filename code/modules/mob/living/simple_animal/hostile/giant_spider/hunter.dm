@@ -18,7 +18,8 @@
 
 	movement_cooldown = 2 // Hunters are FAST.
 
-	ai_holder_type = /datum/ai_holder/simple_animal/melee
+	ai_holder_type = null
+	ai_controller_type = /datum/ai_controller/basic_hostile/hunter
 
 	// Leaping is a special attack, so these values determine when leap can happen.
 	// Leaping won't occur if its on cooldown.

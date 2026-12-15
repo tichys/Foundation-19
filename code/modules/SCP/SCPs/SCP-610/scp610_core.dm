@@ -1694,3 +1694,77 @@ SUBSYSTEM_DEF(scp610)
 		return
 	if(!G.my_core.ability_infest_burst())
 		to_chat(owner, SPAN_WARNING("Not enough Hive Will! Need 150."))
+
+// ============================================================================
+// SCP-610 STERILIZATION ARRAY
+
+/obj/machinery/scp_recontainment/sterilizer
+	name = "SCP-610 Sterilization Array"
+	desc = "A high-heat sterilization field that burns SCP-610 creep and flesh in a radius and starves the core of biomass."
+	icon_state = "atmos_equipment"
+	target_designation = "610"
+	activate_duration = 30 SECONDS
+	var/purge_radius = 7
+
+/obj/machinery/scp_recontainment/sterilizer/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "ScpSterilizer", "SCP-610 STERILIZATION ARRAY")
+		ui.open()
+
+/obj/machinery/scp_recontainment/sterilizer/tgui_data(mob/user)
+	var/list/data = list()
+	data["active"] = active
+	data["time_left"] = active ? max(0, round((active_until - world.time) / 10)) : 0
+	var/corrected = 0
+	for(var/obj/structure/scp610_core/core in range(purge_radius, src))
+		corrected++
+	data["cores_in_range"] = corrected
+	return data
+
+/obj/machinery/scp_recontainment/sterilizer/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
+	if(action == "activate")
+		start_activation(usr)
+		return TRUE
+
+/obj/machinery/scp_recontainment/sterilizer/on_activation(mob/user)
+	visible_message(SPAN_WARNING("\The [src] roars to life, a wave of sterilizing heat washing outward!"))
+	priority_announcement.Announce("SCP-610 sterilization array engaged. Purge field active.", "Containment Protocol")
+	purge_area()
+
+/obj/machinery/scp_recontainment/sterilizer/proc/purge_area()
+	for(var/obj/structure/scp610_creep/creep in range(purge_radius, src))
+		qdel(creep)
+	for(var/obj/structure/scp610_flesh_structure/structure in range(purge_radius, src))
+		qdel(structure)
+	for(var/mob/living/simple_animal/hostile/flesh in range(purge_radius, src))
+		if(istype(flesh, /mob/living/simple_animal/hostile/scp610_fleshman) || istype(flesh, /mob/living/simple_animal/hostile/scp610_flesh_walker) || istype(flesh, /mob/living/simple_animal/hostile/scp610_half_infested))
+			qdel(flesh)
+	for(var/obj/structure/scp610_core/core in range(purge_radius, src))
+		core.change_core_biomass(-100)
+		core.core_state = SCP610_CORE_DORMANT
+		core.update_icon()
+
+/obj/machinery/scp_recontainment/sterilizer/on_completion()
+	var/recontained = FALSE
+	for(var/obj/structure/scp610_core/core in range(purge_radius, src))
+		core.core_state = SCP610_CORE_DORMANT
+		core.core_biomass = 0
+		core.update_icon()
+		var/obj/item/reagent_containers/glass/bottle/scp610/bottle = core.source_bottle
+		if(bottle && !QDELETED(bottle))
+			bottle.containment_breached = FALSE
+			if(bottle.spread_system)
+				bottle.spread_system.spread_active = FALSE
+		recontained = TRUE
+	if(!recontained)
+		visible_message(SPAN_NOTICE("\The [src] completes its cycle. No active SCP-610 mass remained in range."))
+		return
+	var/datum/scp_research/research = GLOB.scp_research_tracker ? GLOB.scp_research_tracker.get_research("610") : null
+	if(research)
+		research.set_containment_status(SCP_CONTAINED)
+	hook_scp_recontained("610", src)
+	visible_message(SPAN_NOTICE("\The [src] completes its cycle. SCP-610 has been sterilized and returned to containment."))
+

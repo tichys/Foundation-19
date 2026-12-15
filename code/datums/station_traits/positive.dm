@@ -1,19 +1,19 @@
 /datum/station_trait/exploration_grant
-	name = "Exploration Grant"
+	name = "Special Logistics Grant"
 	trait_type = STATION_TRAIT_POSITIVE
 	weight = 3
 	show_in_report = TRUE
-	report_message = "Your ship has been selected for a special grant. Additional points will be sent to your supply office."
+	report_message = "O5 Command has approved a discretionary logistics grant this shift. Additional credits have been routed to the site's requisitions office."
 
 /datum/station_trait/exploration_grant/on_round_start()
 	SSsupply.points *= 5 // Normally you have 50.
 
 /datum/station_trait/quick_shuttle
-	name = "Quick Shuttle"
+	name = "Priority Supply Route"
 	trait_type = STATION_TRAIT_POSITIVE
 	weight = 3
 	show_in_report = TRUE
-	report_message = "Due to proximity to our nearest supply outpost, your supply drone will have faster travel time."
+	report_message = "The nearest Foundation logistics depot is running ahead of schedule; supply deliveries will arrive faster this shift."
 	blacklist = list(/datum/station_trait/slow_shuttle)
 	can_revert = TRUE
 
@@ -24,8 +24,8 @@
 	SSsupply.movetime = 1200 // Default supply shuttle travel time.
 
 /datum/station_trait/premium_crewbox
-	name = "Premium Survival Boxes"
+	name = "Reinforced Emergency Kits"
 	trait_type = STATION_TRAIT_POSITIVE
 	weight = 3
 	show_in_report = TRUE
-	report_message = "Crew survival boxes are outfitted with additional equipment."
+	report_message = "Personnel emergency survival kits have been stocked with additional equipment this shift."

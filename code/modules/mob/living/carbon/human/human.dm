@@ -69,6 +69,7 @@
 	LAZYCLEARLIST(blink_causers)
 	for(var/organ in organs)
 		qdel(organ)
+	QDEL_NULL(sanity)
 	return ..()
 
 /mob/living/carbon/human/get_ingested_reagents()
@@ -700,6 +701,34 @@
 		if(bloody_vomit)
 			vessel.trans_to_obj(splat, blood_count)
 		splat.update_icon()
+
+/mob/living/carbon/human/proc/defecate(power = 1)
+	if(isSynthetic() || stat == DEAD)
+		return FALSE
+	if(world.time < last_defecation + (20 SECONDS))
+		return FALSE
+	last_defecation = world.time
+	Stun(2)
+	adjust_hydration(-(2 * power))
+	adjust_nutrition(-1 * power)
+	if(w_uniform)
+		w_uniform.blood_DNA = list("SOIL" = "O")
+		w_uniform.blood_color = "#5a3d1e"
+		update_inv_w_uniform()
+	var/turf/T = get_turf(src)
+	visible_message(
+		SPAN_DANGER("\The [src] doubles over as diarrhea runs down their legs!"),
+		SPAN_WARNING("You lose control of your bowels!"),
+		SPAN_WARNING("You hear a wet, unpleasant sound.")
+		)
+	playsound(loc, 'sounds/effects/splat.ogg', 30, 1)
+	if(istype(T, /turf/simulated))
+		new /obj/effect/decal/cleanable/feces(T)
+		if(prob(35))
+			var/turf/extra = get_step(T, pick(GLOB.alldirs))
+			if(istype(extra, /turf/simulated))
+				new /obj/effect/decal/cleanable/feces(extra)
+	return TRUE
 
 /mob/living/carbon/human/proc/vomit(timevomit = 1, level = 3, delay = 0, deliberate = FALSE)
 

@@ -88,6 +88,8 @@
 	data["interactions"] = interaction_list
 	data["discovered_count"] = discovered_count
 	data["total_count"] = interaction_list.len
+	if(SSresearcher_progression && user?.ckey)
+		data["progression"] = SSresearcher_progression.get_ui_data(user.ckey)
 	if(selected_scp)
 		var/datum/scp_research/research = GLOB.scp_research_tracker.get_research(selected_scp)
 		if(research)
@@ -307,5 +309,17 @@
 			return TRUE
 		if("PRG_clear_selection")
 			selected_scp = null
+			return TRUE
+		if("PRG_select_specialization")
+			if(!SSresearcher_progression || !user?.ckey)
+				return TRUE
+			var/spec_id = params["specialization"]
+			if(!spec_id)
+				return TRUE
+			if(SSresearcher_progression.set_specialization(user.ckey, spec_id))
+				var/datum/researcher_specialization/spec = SSresearcher_progression.get_specialization(spec_id)
+				to_chat(user, SPAN_NOTICE("You adopted the specialization: [spec.name]."))
+			else
+				to_chat(user, SPAN_WARNING("That specialization is unavailable."))
 			return TRUE
 	return FALSE

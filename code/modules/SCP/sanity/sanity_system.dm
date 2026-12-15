@@ -1,5 +1,7 @@
 
 
+#define SANITY_SCAN_INTERVAL 3
+
 // Core sanity datum, attached to humans on init.
 // (State/trauma/insanity defines are in sanity_defines.dm.)
 /datum/sanity
@@ -58,6 +60,10 @@
 	var/total_sanity_lost = 0
 	var/total_sanity_gained = 0
 	var/sanity_breakdowns = 0
+
+	// Cached view(7) for the environmental scan; rebuilt every SANITY_SCAN_INTERVAL ticks.
+	var/scan_ticks = 0
+	var/list/visible_cache
 
 /datum/sanity/New(mob/living/carbon/human/H)
 	. = ..()
@@ -163,6 +169,7 @@
 	remove_skill_debuff()
 	QDEL_NULL(episode)
 	paranoia_target = null
+	visible_cache = null
 	owner = null
 	return ..()
 
@@ -217,7 +224,11 @@
 		if(episode)
 			end_episode()
 		return
-	var/list/visible = view(7, owner)
+	scan_ticks++
+	if(scan_ticks >= SANITY_SCAN_INTERVAL || !visible_cache)
+		scan_ticks = 0
+		visible_cache = view(7, owner)
+	var/list/visible = visible_cache
 	update_isolation(visible)
 	update_seen_creatures(visible)
 	update_environmental_factors(visible)
@@ -491,7 +502,6 @@
 			current_sanity_state = SANITY_CATASTROPHIC
 	if(current_sanity_state == SANITY_CATASTROPHIC && previous_sanity_state != SANITY_CATASTROPHIC)
 		sanity_breakdowns++
-		owner.emote("scream")
 	// Research web: surviving full insanity and recovering is an insight trigger.
 	if(previous_sanity_state in list(SANITY_INSANE, SANITY_CATASTROPHIC))
 		if(!(current_sanity_state in list(SANITY_INSANE, SANITY_CATASTROPHIC)) && GLOB.scp_research_director)
@@ -504,7 +514,7 @@
 	if(INSANITY_DISSOCIATION in active_insanity_effects)
 		if(prob(0.5))
 			owner.adjust_dizzy(10 SECONDS)
-	if(current_sanity_state == SANITY_PANIC || current_sanity_state == SANITY_INSANE)
+	if(current_sanity_state == SANITY_PANIC || current_sanity_state == SANITY_INSANE || current_sanity_state == SANITY_CATASTROPHIC)
 		owner.hallucination_duration = max(owner.hallucination_duration, 5)
 
 	update_skill_suppression()
@@ -658,35 +668,47 @@
 /datum/sanity_episode/panic_attack/on_start()
 	if(!owner)
 		return
-	to_chat(owner, SPAN_USERDANGER("Your heart hammers against your ribs. The room tilts around you."))
-	owner.adjust_stamina(-15)
+	owner.adjust_hallucination(10 SECONDS, 15)
+	to_chat(owner, SPAN_USERDANGER("Your pulse thunders in your ears. The edges of the room seem to darken and shift."))
 
 /datum/sanity_episode/panic_attack/on_symptom(episode_phase)
 	if(!owner)
 		return
+	owner.adjust_hallucination(5 SECONDS, 10)
 	switch(episode_phase)
 		if("build")
-			owner.adjust_stamina(-10)
 			owner.adjust_eye_blur(3 SECONDS)
-			owner.adjust_stutter(3 SECONDS)
+			if(prob(40))
+				owner.do_unique_hallucination(list(pick(
+					/datum/hallucination/whisper,
+					/datum/hallucination/sound/spooky,
+				)))
 		if("climax")
-			owner.adjust_stamina(-20)
 			owner.adjust_eye_blur(5 SECONDS)
-			owner.adjust_stutter(5 SECONDS)
+			owner.do_unique_hallucination(list(pick(
+				/datum/hallucination/whisper,
+				/datum/hallucination/talking,
+				/datum/hallucination/sound/danger,
+				/datum/hallucination/sound/spooky,
+				/datum/hallucination/peripheral_figure,
+			)))
 			to_chat(owner, SPAN_USERDANGER(pick(
 				"You can't breathe -- everything is closing in!",
-				"Your hands are shaking too badly to hold steady!",
-				"You feel like you're about to lose it completely!",
 				"Your pulse thunders in your ears.",
+				"Whispers crawl at the edge of your hearing.",
+				"Something moves in the corner of your eye.",
 			)))
 		if("fade")
-			owner.adjust_stamina(-5)
 			owner.adjust_eye_blur(2 SECONDS)
-			owner.adjust_stutter(2 SECONDS)
+			if(prob(30))
+				owner.do_unique_hallucination(list(pick(
+					/datum/hallucination/whisper,
+					/datum/hallucination/sound/spooky,
+				)))
 
 /datum/sanity_episode/panic_attack/on_end()
 	if(owner)
-		to_chat(owner, SPAN_NOTICE("The panic begins to ebb, leaving you shaky and hollow."))
+		to_chat(owner, SPAN_NOTICE("The whispers fade and your heart begins to slow, leaving you shaken but steady."))
 
 /datum/sanity_episode/psychotic_break
 	duration = 40 SECONDS
@@ -738,25 +760,40 @@
 /datum/sanity_episode/catatonic/on_start()
 	if(!owner)
 		return
-	owner.visible_message(SPAN_DANGER("[owner] crumples to the floor, overwhelmed by [pick("hysteria", "uncontrollable sobbing", "sheer terror", "blinding panic")]!"))
-	owner.Weaken(6)
+	sanity.hallucination_level = clamp(sanity.hallucination_level + 20, 0, 100)
+	owner.adjust_hallucination(25 SECONDS, 55)
+	to_chat(owner, SPAN_USERDANGER("The world fractures at the edges of your vision. Sounds bend, and every shadow seems to move on its own."))
 
 /datum/sanity_episode/catatonic/on_symptom(episode_phase)
 	if(!owner)
 		return
+	owner.adjust_hallucination(10 SECONDS, 20)
 	switch(episode_phase)
 		if("build")
-			owner.adjust_stutter(4 SECONDS)
+			if(prob(45))
+				owner.do_unique_hallucination(list(pick(
+					/datum/hallucination/whisper,
+					/datum/hallucination/sound/spooky,
+					/datum/hallucination/peripheral_figure,
+				)))
 		if("climax")
-			owner.Weaken(4)
-			owner.adjust_stutter(6 SECONDS)
-			owner.adjust_eye_blur(4 SECONDS)
+			owner.do_unique_hallucination(list(pick(
+				/datum/hallucination/peripheral_figure,
+				/datum/hallucination/whisper,
+				/datum/hallucination/apparition,
+				/datum/hallucination/talking,
+				/datum/hallucination/sound/danger,
+			)))
 		if("fade")
-			owner.adjust_eye_blur(2 SECONDS)
+			if(prob(30))
+				owner.do_unique_hallucination(list(pick(
+					/datum/hallucination/whisper,
+					/datum/hallucination/sound/spooky,
+				)))
 
 /datum/sanity_episode/catatonic/on_end()
 	if(owner)
-		to_chat(owner, SPAN_NOTICE("Sensation slowly returns. You push yourself upright, hollow and spent."))
+		to_chat(owner, SPAN_NOTICE("The shapes and voices slowly resolve back into the ordinary world. You are left trembling, but lucid."))
 
 /datum/sanity/proc/get_data()
 	return list(
@@ -776,10 +813,6 @@
 
 /mob/living/carbon/human/New()
 	sanity = new /datum/sanity(src)
-	return ..()
-
-/mob/living/carbon/human/Destroy()
-	QDEL_NULL(sanity)
 	return ..()
 
 

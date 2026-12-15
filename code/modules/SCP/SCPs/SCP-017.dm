@@ -25,7 +25,8 @@
 	movement_cooldown = 2
 
 	say_list_type = /datum/say_list/scp017
-	ai_holder_type = /datum/ai_holder/simple_animal/melee/scp017
+	ai_holder_type = null
+	ai_controller_type = /datum/ai_controller/basic_hostile/dark
 
 	can_bleed = FALSE
 
@@ -70,30 +71,6 @@
 				"SCP-017 Containment Breach",
 				'sounds/effects/siren.ogg'
 			)
-
-//Datum proc overrides and defines
-/datum/ai_holder/simple_animal/melee/scp017
-	cooperative = FALSE
-	speak_chance = 1
-	mauling = TRUE
-	destructive = TRUE
-	returns_home = FALSE
-	can_flee = FALSE
-	respect_confusion = FALSE
-
-	///lumcount required for something to be considered a shadow. Should be identical to mob value.
-	var/shadow_threshold = 0.35
-
-/datum/ai_holder/simple_animal/melee/scp017/can_attack(atom/movable/the_target, vision_required = TRUE)
-	if(!..() || the_target.SCP)
-		return ATTACK_FAILED
-	var/turf/Tturf = get_turf(the_target)
-	var/area/Tarea = get_area(the_target)
-	if(!Tturf || !Tarea)
-		return ATTACK_FAILED
-	if(!is_dark(Tturf, shadow_threshold) || (Tarea.dynamic_lighting == 0))
-		return ATTACK_FAILED
-	return ..()
 
 /datum/say_list/scp017
 	emote_hear = list("wooshes","whispers")

@@ -27,7 +27,8 @@
 		melee = ARMOR_MELEE_KNIVES
 		)
 
-	ai_holder_type = /datum/ai_holder/simple_animal/melee/s2427_3
+	ai_holder_type = null
+	ai_controller_type = /datum/ai_controller/basic_hostile
 	melee_attack_delay = 0
 
 	var/satiety = 300
@@ -83,20 +84,17 @@
 	edge = 1
 	force = 36
 
-/datum/ai_holder/simple_animal/melee/s2427_3
-	mauling = TRUE
-	handle_corpse = TRUE // Eats corpses
-
-/datum/ai_holder/simple_animal/melee/s2427_3/can_attack(atom/movable/the_target, vision_required = TRUE)
-	if(!..())
+/mob/living/proc/is_valid_ai_target(mob/living/target)
+	if(!istype(target))
 		return FALSE
-	var/mob/living/simple_animal/hostile/scp2427_3/O = holder
-	if(the_target in O.purity_list)
-		return FALSE
-	if(ishuman(the_target) && (O.satiety > O.min_satiety) && !(the_target in O.impurity_list))
-		var/mob/living/carbon/human/H = the_target
-		if(H.stat != DEAD)
+	if(istype(src, /mob/living/simple_animal/hostile/scp2427_3))
+		var/mob/living/simple_animal/hostile/scp2427_3/O = src
+		if(target in O.purity_list)
 			return FALSE
+		if(ishuman(target) && (O.satiety > O.min_satiety) && !(target in O.impurity_list))
+			var/mob/living/carbon/human/H = target
+			if(H.stat != DEAD)
+				return FALSE
 	return TRUE
 
 //Mechanics

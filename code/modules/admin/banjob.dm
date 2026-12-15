@@ -110,327 +110,171 @@ var/jobban_keylist[0]		//to store the keys & ranks
 	if(holder)
 		holder.job_ban(M)
 
+
 /datum/admins/proc/job_ban(mob/M)
 	if(!ismob(M))
 		to_chat(usr, "This can only be used on instances of type /mob")
 		return
-
-	if(!M.ckey)	//sanity
+	if(!M.ckey)
 		to_chat(usr, "This mob has no ckey")
 		return
+	new /datum/admin_job_bans(usr, M)
 
-	var/dat = ""
-	var/header = "<head><title>Job-Ban Panel: [M.name]</title></head>"
-	var/body
-	var/jobs = ""
+/datum/admin_job_bans
+	var/mob/target
 
-/* WARNING!
-					The jobban stuff looks mangled and disgusting
-							But it looks beautiful in-game
-									-Nodrak
-WARNING!*/
-	var/counter = 0
-	//Regular jobs
-	//Command (Blue)
-	jobs += "<table cellpadding='1' cellspacing='0' width='100%'>"
-	jobs += "<tr align='center' bgcolor='ccccff'><th colspan='[length(SSjobs.distinct_titles_by_department(COM))]'><a href='byond://?src=\ref[src];jobban1=commanddept;jobban2=\ref[M]'>Command Positions</a></th></tr><tr align='center'>"
-	for(var/jobPos in SSjobs.distinct_titles_by_department(COM))
-		if(!jobPos)	continue
-		var/datum/job/job = SSjobs.get_by_title(jobPos)
-		if(!job) continue
+/datum/admin_job_bans/New(mob/user, mob/M)
+	target = M
+	tgui_interact(user)
 
-		if(jobban_isbanned(M, job.title))
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[job.title];jobban2=\ref[M]'><font color=red>[replacetext(job.title, " ", "&nbsp")]</font></a></td>"
-			counter++
+/datum/admin_job_bans/tgui_state(mob/user)
+	return GLOB.admin_tgui_state
+
+/datum/admin_job_bans/tgui_status(mob/user, datum/tgui_state/state)
+	if(!target || QDELETED(target))
+		return STATUS_CLOSE
+	return ..()
+
+/datum/admin_job_bans/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "AdminJobBans", "Jobbans - [target.name]", 720, 700)
+		ui.open()
+
+/datum/admin_job_bans/tgui_data(mob/user)
+	var/list/data = list()
+	data["target_name"] = target.name
+	data["target_ckey"] = target.ckey
+	var/list/groups = list()
+	var/list/depts = list(
+		list("name" = "Command", "id" = COM),
+		list("name" = "Command Support", "id" = SPT),
+		list("name" = "Security", "id" = SEC),
+		list("name" = "Engineering", "id" = ENG),
+		list("name" = "Medical", "id" = MED),
+		list("name" = "Science", "id" = SCI),
+		list("name" = "Exploration", "id" = EXP),
+		list("name" = "Service", "id" = SRV),
+		list("name" = "Supply", "id" = SUP),
+		list("name" = "Civilian", "id" = CIV),
+		list("name" = "Non-Human", "id" = MSC)
+	)
+	for(var/d in depts)
+		var/list/roles = list()
+		for(var/jobPos in SSjobs.distinct_titles_by_department(d["id"]))
+			if(!jobPos)
+				continue
+			roles += list(list("label" = jobPos, "key" = jobPos, "banned" = !!jobban_isbanned(target, jobPos)))
+		if(d["id"] == MSC)
+			roles += list(list("label" = "pAI", "key" = "pAI", "banned" = !!jobban_isbanned(target, "pAI")))
+		if(length(roles))
+			groups += list(list("name" = d["name"], "roles" = roles))
+	var/list/antags = list()
+	for(var/antag_type in GLOB.all_antag_types_)
+		var/datum/antagonist/antag = GLOB.all_antag_types_[antag_type]
+		if(antag && antag.id)
+			antags += list(list("label" = antag.role_text, "key" = antag.id, "banned" = !!jobban_isbanned(target, antag.id)))
+	if(length(antags))
+		groups += list(list("name" = "Antagonists", "roles" = antags))
+	var/list/misc = list()
+	for(var/entry in list("Dionaea","Graffiti","Safe SCP","Non-Safe SCP"))
+		misc += list(list("label" = entry, "key" = entry, "banned" = !!jobban_isbanned(target, entry)))
+	if(length(misc))
+		groups += list(list("name" = "Other Roles", "roles" = misc))
+	var/list/chans = list()
+	for(var/channel_type in decls_repository.get_decls_of_subtype(/decl/communication_channel))
+		var/decl/communication_channel/channel = decls_repository.get_decl(channel_type)
+		if(channel)
+			chans += list(list("label" = channel.name, "key" = channel.name, "banned" = !!jobban_isbanned(target, channel.name)))
+	if(length(chans))
+		groups += list(list("name" = "Channel Bans", "roles" = chans))
+	data["groups"] = groups
+	return data
+
+/datum/admin_job_bans/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
+	if(!check_rights(R_BAN))
+		return TRUE
+	if(!target || QDELETED(target))
+		return TRUE
+	var/datum/admins/holder = usr.client ? usr.client.holder : null
+	if(!holder)
+		return TRUE
+	var/role = params["role"]
+	if(!role)
+		return TRUE
+	if(action != "toggle")
+		return FALSE
+	if(jobban_isbanned(target, role))
+		if(config.ban_legacy_system)
+			ban_unban_log_save("[key_name(usr)] unjobbanned [key_name(target)] from [role]")
+			log_admin("[key_name(usr)] unbanned [key_name(target)] from [role]")
+			jobban_unban(target, role)
+			SSstatistics.add_field("ban_job_unban",1)
+			SSstatistics.add_field_details("ban_job_unban","- [role]")
+			message_staff("[key_name_admin(usr)] unbanned [key_name_admin(target)] from [role]", 1)
 		else
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[job.title];jobban2=\ref[M]'>[replacetext(job.title, " ", "&nbsp")]</a></td>"
-			counter++
-
-		if(counter >= 6) //So things dont get squiiiiished!
-			jobs += "</tr><tr>"
-			counter = 0
-	jobs += "</tr></table>"
-
-	//Command Support (Sky Blue)
-	jobs += "<table cellpadding='1' cellspacing='0' width='100%'>"
-	jobs += "<tr bgcolor='87ceeb'><th colspan='[length(SSjobs.distinct_titles_by_department(SPT))]'><a href='byond://?src=\ref[src];jobban1=supportdept;jobban2=\ref[M]'>Command Support Positions</a></th></tr><tr align='center'>"
-	for(var/jobPos in SSjobs.distinct_titles_by_department(SPT))
-		if(!jobPos)	continue
-		var/datum/job/job = SSjobs.get_by_title(jobPos)
-		if(!job) continue
-
-		if(jobban_isbanned(M, job.title))
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[job.title];jobban2=\ref[M]'><font color=red>[replacetext(job.title, " ", "&nbsp")]</font></a></td>"
-			counter++
-		else
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[job.title];jobban2=\ref[M]'>[replacetext(job.title, " ", "&nbsp")]</a></td>"
-			counter++
-
-		if(counter >= 6) //So things dont get squiiiiished!
-			jobs += "</tr><tr>"
-			counter = 0
-	jobs += "</tr></table>"
-
-	//Security (Red)
-	counter = 0
-	jobs += "<table cellpadding='1' cellspacing='0' width='100%'>"
-	jobs += "<tr bgcolor='ffddf0'><th colspan='[length(SSjobs.distinct_titles_by_department(SEC))]'><a href='byond://?src=\ref[src];jobban1=securitydept;jobban2=\ref[M]'>Security Positions</a></th></tr><tr align='center'>"
-	for(var/jobPos in SSjobs.distinct_titles_by_department(SEC))
-		if(!jobPos)	continue
-		var/datum/job/job = SSjobs.get_by_title(jobPos)
-		if(!job) continue
-
-		if(jobban_isbanned(M, job.title))
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[job.title];jobban2=\ref[M]'><font color=red>[replacetext(job.title, " ", "&nbsp")]</font></a></td>"
-			counter++
-		else
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[job.title];jobban2=\ref[M]'>[replacetext(job.title, " ", "&nbsp")]</a></td>"
-			counter++
-
-		if(counter >= 5) //So things dont get squiiiiished!
-			jobs += "</tr><tr align='center'>"
-			counter = 0
-	jobs += "</tr></table>"
-
-	//Engineering (Yellow)
-	counter = 0
-	jobs += "<table cellpadding='1' cellspacing='0' width='100%'>"
-	jobs += "<tr bgcolor='fff5cc'><th colspan='[length(SSjobs.distinct_titles_by_department(ENG))]'><a href='byond://?src=\ref[src];jobban1=engineeringdept;jobban2=\ref[M]'>Engineering Positions</a></th></tr><tr align='center'>"
-	for(var/jobPos in SSjobs.distinct_titles_by_department(ENG))
-		if(!jobPos)	continue
-		var/datum/job/job = SSjobs.get_by_title(jobPos)
-		if(!job) continue
-
-		if(jobban_isbanned(M, job.title))
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[job.title];jobban2=\ref[M]'><font color=red>[replacetext(job.title, " ", "&nbsp")]</font></a></td>"
-			counter++
-		else
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[job.title];jobban2=\ref[M]'>[replacetext(job.title, " ", "&nbsp")]</a></td>"
-			counter++
-
-		if(counter >= 5) //So things dont get squiiiiished!
-			jobs += "</tr><tr align='center'>"
-			counter = 0
-	jobs += "</tr></table>"
-
-	//Medical (White)
-	counter = 0
-	jobs += "<table cellpadding='1' cellspacing='0' width='100%'>"
-	jobs += "<tr bgcolor='ffeef0'><th colspan='[length(SSjobs.distinct_titles_by_department(MED))]'><a href='byond://?src=\ref[src];jobban1=medicaldept;jobban2=\ref[M]'>Medical Positions</a></th></tr><tr align='center'>"
-	for(var/jobPos in SSjobs.distinct_titles_by_department(MED))
-		if(!jobPos)	continue
-		var/datum/job/job = SSjobs.get_by_title(jobPos)
-		if(!job) continue
-
-		if(jobban_isbanned(M, job.title))
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[job.title];jobban2=\ref[M]'><font color=red>[replacetext(job.title, " ", "&nbsp")]</font></a></td>"
-			counter++
-		else
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[job.title];jobban2=\ref[M]'>[replacetext(job.title, " ", "&nbsp")]</a></td>"
-			counter++
-
-		if(counter >= 5) //So things dont get squiiiiished!
-			jobs += "</tr><tr align='center'>"
-			counter = 0
-	jobs += "</tr></table>"
-
-	//Science (Purple)
-	counter = 0
-	jobs += "<table cellpadding='1' cellspacing='0' width='100%'>"
-	jobs += "<tr bgcolor='e79fff'><th colspan='[length(SSjobs.distinct_titles_by_department(SCI))]'><a href='byond://?src=\ref[src];jobban1=sciencedept;jobban2=\ref[M]'>Science Positions</a></th></tr><tr align='center'>"
-	for(var/jobPos in SSjobs.distinct_titles_by_department(SCI))
-		if(!jobPos)	continue
-		var/datum/job/job = SSjobs.get_by_title(jobPos)
-		if(!job) continue
-
-		if(jobban_isbanned(M, job.title))
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[job.title];jobban2=\ref[M]'><font color=red>[replacetext(job.title, " ", "&nbsp")]</font></a></td>"
-			counter++
-		else
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[job.title];jobban2=\ref[M]'>[replacetext(job.title, " ", "&nbsp")]</a></td>"
-			counter++
-
-		if(counter >= 5) //So things dont get squiiiiished!
-			jobs += "</tr><tr align='center'>"
-			counter = 0
-	jobs += "</tr></table>"
-
-	//Exploration (Pale Purple)
-	jobs += "<table cellpadding='1' cellspacing='0' width='100%'>"
-	jobs += "<tr bgcolor='b784a7'><th colspan='[length(SSjobs.distinct_titles_by_department(EXP))]'><a href='byond://?src=\ref[src];jobban1=explorationdept;jobban2=\ref[M]'>Exploration Positions</a></th></tr><tr align='center'>"
-	for(var/jobPos in SSjobs.distinct_titles_by_department(EXP))
-		if(!jobPos)	continue
-		var/datum/job/job = SSjobs.get_by_title(jobPos)
-		if(!job) continue
-
-		if(jobban_isbanned(M, job.title))
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[job.title];jobban2=\ref[M]'><font color=red>[replacetext(job.title, " ", "&nbsp")]</font></a></td>"
-			counter++
-		else
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[job.title];jobban2=\ref[M]'>[replacetext(job.title, " ", "&nbsp")]</a></td>"
-			counter++
-
-		if(counter >= 6) //So things dont get squiiiiished!
-			jobs += "</tr><tr>"
-			counter = 0
-	jobs += "</tr></table>"
-
-	//Service (Tea Green)
-	jobs += "<table cellpadding='1' cellspacing='0' width='100%'>"
-	jobs += "<tr bgcolor='d0f0c0'><th colspan='[length(SSjobs.distinct_titles_by_department(SRV))]'><a href='byond://?src=\ref[src];jobban1=servicedept;jobban2=\ref[M]'>Service Positions</a></th></tr><tr align='center'>"
-	for(var/jobPos in SSjobs.distinct_titles_by_department(SRV))
-		if(!jobPos)	continue
-		var/datum/job/job = SSjobs.get_by_title(jobPos)
-		if(!job) continue
-
-		if(jobban_isbanned(M, job.title))
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[job.title];jobban2=\ref[M]'><font color=red>[replacetext(job.title, " ", "&nbsp")]</font></a></td>"
-			counter++
-		else
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[job.title];jobban2=\ref[M]'>[replacetext(job.title, " ", "&nbsp")]</a></td>"
-			counter++
-
-		if(counter >= 6) //So things dont get squiiiiished!
-			jobs += "</tr><tr>"
-			counter = 0
-	jobs += "</tr></table>"
-
-
-	//Supply (Khaki)
-	jobs += "<table cellpadding='1' cellspacing='0' width='100%'>"
-	jobs += "<tr bgcolor='f0e68c'><th colspan='[length(SSjobs.distinct_titles_by_department(SUP))]'><a href='byond://?src=\ref[src];jobban1=supplydept;jobban2=\ref[M]'>Supply Positions</a></th></tr><tr align='center'>"
-	for(var/jobPos in SSjobs.distinct_titles_by_department(SUP))
-		if(!jobPos)	continue
-		var/datum/job/job = SSjobs.get_by_title(jobPos)
-		if(!job) continue
-
-		if(jobban_isbanned(M, job.title))
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[job.title];jobban2=\ref[M]'><font color=red>[replacetext(job.title, " ", "&nbsp")]</font></a></td>"
-			counter++
-		else
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[job.title];jobban2=\ref[M]'>[replacetext(job.title, " ", "&nbsp")]</a></td>"
-			counter++
-
-		if(counter >= 6) //So things dont get squiiiiished!
-			jobs += "</tr><tr>"
-			counter = 0
-	jobs += "</tr></table>"
-
-	//Civilian (Grey)
-	counter = 0
-	jobs += "<table cellpadding='1' cellspacing='0' width='100%'>"
-	jobs += "<tr bgcolor='dddddd'><th colspan='[length(SSjobs.distinct_titles_by_department(CIV))]'><a href='byond://?src=\ref[src];jobban1=civiliandept;jobban2=\ref[M]'>Civilian Positions</a></th></tr><tr align='center'>"
-	for(var/jobPos in SSjobs.distinct_titles_by_department(CIV))
-		if(!jobPos)	continue
-		var/datum/job/job = SSjobs.get_by_title(jobPos)
-		if(!job) continue
-
-		if(jobban_isbanned(M, job.title))
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[job.title];jobban2=\ref[M]'><font color=red>[replacetext(job.title, " ", "&nbsp")]</font></a></td>"
-			counter++
-		else
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[job.title];jobban2=\ref[M]'>[replacetext(job.title, " ", "&nbsp")]</a></td>"
-			counter++
-
-		if(counter >= 5) //So things dont get squiiiiished!
-			jobs += "</tr><tr align='center'>"
-			counter = 0
-
-	if(jobban_isbanned(M, "Internal Affairs Agent"))
-		jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=Internal Affairs Agent;jobban2=\ref[M]'><font color=red>Internal Affairs Agent</font></a></td>"
+			var/datum/db_query/Q = SSdbcore.NewQuery("SELECT bantype FROM erro_ban WHERE ckey = '[target.ckey]' AND job = '[sql_sanitize_text(role)]' AND (unbanned IS NULL OR unbanned = false) LIMIT 1")
+			Q.Execute()
+			var/btype = null
+			if(Q.NextRow())
+				switch(Q.item[1])
+					if("JOB_PERMABAN")
+						btype = BANTYPE_JOB_PERMA
+					if("JOB_TEMPBAN")
+						btype = BANTYPE_JOB_TEMP
+			qdel(Q)
+			if(btype)
+				holder.DB_ban_unban(target.ckey, btype, role)
+				jobban_unban(target, role)
+				ban_unban_log_save("[key_name(usr)] unjobbanned [key_name(target)] from [role]")
+				log_admin("[key_name(usr)] unbanned [key_name(target)] from [role]")
+				message_staff("[key_name_admin(usr)] unbanned [key_name_admin(target)] from [role]", 1)
+				to_chat(target, SPAN_DANGER("You have been un-jobbanned by [usr.client.ckey] from [role]."))
+		SStgui.update_uis(src)
+		return TRUE
+	var/temp = alert(usr, "Temporary ban?", "Job Ban", "Yes", "No", "Cancel")
+	if(!temp || temp == "Cancel")
+		return TRUE
+	var/reason
+	var/mins
+	if(temp == "Yes")
+		if(config.ban_legacy_system)
+			to_chat(usr, SPAN_WARNING("Your server uses the legacy ban system, which does not support temporary job bans."))
+			return TRUE
+		mins = input(usr, "How long (in minutes)?", "Ban time", 1440) as num|null
+		if(!mins)
+			return TRUE
+		reason = sanitize(input(usr, "Reason?", "Please State Reason", "") as text|null)
+		if(!reason)
+			return TRUE
+		holder.DB_ban_record(BANTYPE_JOB_TEMP, target, mins, reason, role)
+		jobban_fullban(target, role, "[reason]; By [usr.ckey] on [time2text(world.realtime)]")
+		ban_unban_log_save("[key_name(usr)] temp-jobbanned [key_name(target)] from [role] for [minutes_to_readable(mins)]. reason: [reason]")
+		log_admin("[key_name(usr)] temp-jobbanned [key_name(target)] from [role] for [minutes_to_readable(mins)]")
+		SSstatistics.add_field("ban_job_tmp",1)
+		SSstatistics.add_field_details("ban_job_tmp","- [role]")
+		notes_add(LAST_CKEY(target), "Banned from [role] - [reason]", usr)
+		message_staff("[key_name_admin(usr)] banned [key_name_admin(target)] from [role] for [minutes_to_readable(mins)]", 1)
+		to_chat(target, SPAN_DANGER("You have been jobbanned by [usr.client.ckey] from: [role]."))
+		to_chat(target, SPAN_WARNING("The reason is: [reason]"))
+		to_chat(target, SPAN_WARNING("This jobban will be lifted in [minutes_to_readable(mins)]."))
 	else
-		jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=Internal Affairs Agent;jobban2=\ref[M]'>Internal Affairs Agent</a></td>"
+		reason = sanitize(input(usr, "Reason?", "Please State Reason", "") as text|null)
+		if(!reason)
+			return TRUE
+		holder.DB_ban_record(BANTYPE_JOB_PERMA, target, -1, reason, role)
+		jobban_fullban(target, role, "[reason]; By [usr.ckey] on [time2text(world.realtime)]")
+		ban_unban_log_save("[key_name(usr)] perma-jobbanned [key_name(target)] from [role]. reason: [reason]")
+		log_admin("[key_name(usr)] perma-banned [key_name(target)] from [role]")
+		SSstatistics.add_field("ban_job",1)
+		SSstatistics.add_field_details("ban_job","- [role]")
+		notes_add(LAST_CKEY(target), "Banned from [role] - [reason]", usr)
+		message_staff("[key_name_admin(usr)] banned [key_name_admin(target)] from [role]", 1)
+		to_chat(target, SPAN_DANGER("You have been jobbanned by [usr.client.ckey] from: [role]."))
+		to_chat(target, SPAN_WARNING("The reason is: [reason]"))
+		to_chat(target, SPAN_WARNING("Jobban can be lifted only upon request."))
+	SStgui.update_uis(src)
+	return TRUE
 
-	jobs += "</tr></table>"
-
-	//Non-Human (Green)
-	counter = 0
-	jobs += "<table cellpadding='1' cellspacing='0' width='100%'>"
-	jobs += "<tr bgcolor='ccffcc'><th colspan='[length(SSjobs.distinct_titles_by_department(MSC))+2]'><a href='byond://?src=\ref[src];jobban1=nonhumandept;jobban2=\ref[M]'>Non-human Positions</a></th></tr><tr align='center'>"
-	for(var/jobPos in SSjobs.distinct_titles_by_department(MSC))
-		if(!jobPos)	continue
-		var/datum/job/job = SSjobs.get_by_title(jobPos)
-		if(!job) continue
-
-		if(jobban_isbanned(M, job.title))
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[job.title];jobban2=\ref[M]'><font color=red>[replacetext(job.title, " ", "&nbsp")]</font></a></td>"
-			counter++
-		else
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[job.title];jobban2=\ref[M]'>[replacetext(job.title, " ", "&nbsp")]</a></td>"
-			counter++
-
-		if(counter >= 5) //So things dont get squiiiiished!
-			jobs += "</tr><tr align='center'>"
-			counter = 0
-
-	//pAI isn't technically a job, but it goes in here.
-
-	if(jobban_isbanned(M, "pAI"))
-		jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=pAI;jobban2=\ref[M]'><font color=red>pAI</font></a></td>"
-	else
-		jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=pAI;jobban2=\ref[M]'>pAI</a></td>"
-	if(jobban_isbanned(M, "AntagHUD"))
-		jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=AntagHUD;jobban2=\ref[M]'><font color=red>AntagHUD</font></a></td>"
-	else
-		jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=AntagHUD;jobban2=\ref[M]'>AntagHUD</a></td>"
-	jobs += "</tr></table>"
-
-	//Antagonist (Orange)
-	jobs += "<table cellpadding='1' cellspacing='0' width='100%'>"
-	jobs += "<tr bgcolor='ffeeaa'><th colspan='10'><a href='byond://?src=\ref[src];jobban1=Syndicate;jobban2=\ref[M]'>Antagonist Positions</a></th></tr><tr align='center'>"
-
-	// Antagonists.
-	#define ANTAG_COLUMNS 5
-	var/list/all_antag_types = GLOB.all_antag_types_
-	var/i = 1
-	for(var/antag_type in all_antag_types)
-		var/datum/antagonist/antag = all_antag_types[antag_type]
-		if(!antag || !antag.id)
-			continue
-		if(jobban_isbanned(M, "[antag.id]"))
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[antag.id];jobban2=\ref[M]'><font color=red>[replacetext("[antag.role_text]", " ", "&nbsp")]</font></a></td>"
-		else
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[antag.id];jobban2=\ref[M]'>[replacetext("[antag.role_text]", " ", "&nbsp")]</a></td>"
-		if(i % ANTAG_COLUMNS == 0 && i < length(all_antag_types))
-			jobs += "</tr><tr align='center'>"
-		i++
-	jobs += "</tr></table>"
-	#undef ANTAG_COLUMNS
-
-	var/list/misc_roles = list("Dionaea", "Graffiti", "Safe SCP", "Non-Safe SCP")
-	counter = 0
-	//Other roles  (BLUE, because I have no idea what other color to make this)
-	jobs += "<table cellpadding='1' cellspacing='0' width='100%'>"
-	jobs += "<tr bgcolor='ccccff'><th colspan='[LAZYLEN(misc_roles)]'>Other Roles</th></tr><tr align='center'>"
-	for(var/entry in misc_roles)
-		if(jobban_isbanned(M, entry))
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[entry];jobban2=\ref[M]'><font color=red>[entry]</font></a></td>"
-		else
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[entry];jobban2=\ref[M]'>[entry]</a></td>"
-
-		if(counter >= 5) //So things dont get squiiiiished!
-			jobs += "</tr><tr align='center'>"
-			counter = 0
-
-	jobs += "</tr></table>"
-
-	// Channels
-	jobs += "<table cellpadding='1' cellspacing='0' width='100%'>"
-	var/list/channels = decls_repository.get_decls_of_subtype(/decl/communication_channel)
-	jobs += "<tr bgcolor='ccccff'><th colspan='[LAZYLEN(channels)]'>Channel Bans</th></tr><tr align='center'>"
-	for(var/channel_type in channels)
-		var/decl/communication_channel/channel = channels[channel_type]
-		if(jobban_isbanned(M, channel.name))
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[channel.name];jobban2=\ref[M]'><font color=red>[channel.name]</font></a></td>"
-		else
-			jobs += "<td width='20%'><a href='byond://?src=\ref[src];jobban1=[channel.name];jobban2=\ref[M]'>[channel.name]</a></td>"
-	jobs += "</tr></table>"
-
-	// Finalize and display.
-	// Structure matters: <head> must precede <body>, and no wrapper tag
-	// around both (a <tt> around <head> made browsers fall back to plain
-	// text rendering -- the panel displayed as raw HTML).
-	body = "<body><tt>[jobs]</tt></body>"
-	dat = "<!DOCTYPE html><html>[header][body]</html>"
-	show_browser(usr, dat, "window=jobban2;size=800x490")
-	return

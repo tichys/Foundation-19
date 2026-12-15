@@ -210,6 +210,8 @@ SUBSYSTEM_DEF(scp_cross_interactions)
 			if(C?.mob?.ckey == researcher_ckey)
 				to_chat(C, SPAN_BOLD("RESEARCH DISCOVERY: Cross-anomaly interaction '[I.name]' identified between SCP-[I.scp_id_1] and SCP-[I.scp_id_2]!"))
 				break
+	if(SSresearcher_progression && researcher_ckey)
+		SSresearcher_progression.credit_discovery(researcher_ckey, interaction_id, I.name, I.scp_id_1, I.scp_id_2)
 	log_and_message_staff("RESEARCH: [researcher_ckey ? "[researcher_ckey] discovered" : "The system auto-discovered"] cross-SCP interaction '[I.name]' (SCP-[I.scp_id_1] x SCP-[I.scp_id_2]).")
 
 // ---------------------------------------------------------------------------

@@ -13,7 +13,10 @@
 	if (say_list_type)
 		say_list = new say_list_type(src)
 
-	if (ai_holder_type)
+	if(ai_controller_type)
+		ai_controller = new ai_controller_type(src)
+		ai_controller.autopilot = ai_controller_autopilot
+	else if (ai_holder_type)
 		ai_holder = new ai_holder_type(src)
 		if (istype(src, /mob/living/carbon/human))
 			var/mob/living/carbon/human/H = src
@@ -900,6 +903,19 @@ default behaviour is:
 	return 1
 
 /mob/living/Destroy()
+	if(ai_holder)
+		ai_holder.UnregisterSignal(src, COMSIG_SET_STAT)
+		QDEL_NULL(ai_holder)
+	QDEL_NULL(ai_controller)
+
+	if(aiming)
+		qdel(aiming)
+		aiming = null
+	if(aimed)
+		aimed.Cut()
+	QDEL_NULL(psi)
+	QDEL_NULL(say_list)
+
 	if(auras)
 		for(var/a in auras)
 			remove_aura(a)

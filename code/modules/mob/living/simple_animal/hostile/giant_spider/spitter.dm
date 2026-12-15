@@ -18,20 +18,24 @@
 
 	var/venom_charge = 16
 
-	ai_holder_type = /datum/ai_holder/simple_animal/spider/spitter
+	ai_holder_type = null
+	ai_controller_type = /datum/ai_controller/basic_ranged_hostile/spitter
 
-/datum/ai_holder/simple_animal/spider/spitter/post_ranged_attack(atom/A)
-	. = ..()
-	var/mob/living/simple_animal/hostile/giant_spider/spitter/S = holder
-	S.venom_charge--
+/mob/living/simple_animal/hostile/giant_spider/spitter/shoot_target(atom/A)
+	if(venom_charge <= 0 || !A || QDELETED(A))
+		return FALSE
+	venom_charge--
+	return ..()
 
 /mob/living/simple_animal/hostile/giant_spider/spitter/Life()
 	. = ..()
 	if(!.)
 		return FALSE
 	if(venom_charge <= 0)
+		projectiletype = null
 		ranged = FALSE
 		if(prob(25))
 			venom_charge++
 			if(venom_charge >= 8)
+				projectiletype = /obj/item/projectile/venom
 				ranged = TRUE

@@ -6,6 +6,7 @@
 	max_stages = 5
 	infectivity = 85
 	mutable = FALSE
+	pathogen_class = PATHOGEN_ANOMALOUS
 
 /datum/disease/advance/bsl4/New()
 	name = "BSL-4 Contagion"
@@ -205,11 +206,13 @@ var/global/datum/contagion_tracker/contagion_tracker = new
 	visible_message(SPAN_WARNING("[src] activates! Decontamination in progress!"))
 	for(var/mob/living/carbon/human/H in range(detection_range, src))
 		var/datum/disease/D = scp_has_bsl4(H)
-		if(D && prob(decon_strength * 20))
+		if(D && D.decontamination_resistance() < 100 && prob(decon_strength * 20))
 			D.Cure()
 			to_chat(H, SPAN_NOTICE("The decontamination shower purges the contagion from your system!"))
 		apply_damage_type(H, 1, DAMAGE_ABSTRACT_TOXIC)
 		H.bodytemperature = max(0, H.bodytemperature - 15)
+	for(var/turf/T in range(detection_range, src))
+		clear_pathogen_contamination(T)
 	addtimer(CALLBACK(src, TYPE_PROC_REF(/obj/machinery/decon_shower, deactivate_decon)), 50, TIMER_UNIQUE | TIMER_OVERRIDE)
 
 /obj/machinery/decon_shower/proc/deactivate_decon()

@@ -280,6 +280,7 @@
 			for(var/datum/disease/D in scan["diseases"])
 				subdat += "<td>\t[D.agent] - [D.desc]</td>"
 				subdat += "<td>\tStage: [D.stage]/[D.max_stages]</td>"
+				subdat += "<td>\tType: [D.pathogen_class]; phase: [D.get_phase_name()]; severity: [D.severity]; titer: [round(D.viral_load)]/[D.max_viral_load]; immune response: [round(D.immune_response * 100)]%[LAZYLEN(D.cures) ? "" : "; treatment: [D.get_treatment_text()]"][D.drug_resistance > 0 ? "; resistance: [round(D.drug_resistance * 100)]%" : ""]</td>"
 				var/list/potential_cures = list()
 				for(var/cure in D.cures)
 					var/datum/reagent/R = cure

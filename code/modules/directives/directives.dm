@@ -106,5 +106,10 @@ SUBSYSTEM_DEF(directives)
 	lines += current.description
 	for(var/objective in current.objectives)
 		lines += "- [objective]"
+	if(SSstation_goals)
+		SSstation_goals.ensure_goal()
+		var/objective_line = SSstation_goals.get_objective_line()
+		if(objective_line)
+			lines += "Site Objective - [objective_line]"
 	lines += "Secure. Contain. Protect."
 	priority_announce(jointext(lines, "\n"), "Site Command Directive - [current.name]", ANNOUNCER_DEFAULT, do_not_modify = TRUE)

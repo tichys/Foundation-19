@@ -102,7 +102,7 @@ var/global/goi_dispatch_active = FALSE
 		return
 	GLOB.goi_squad.create_default(usr)
 
-/client/verb/goi_force_incursion()
+/client/proc/goi_force_incursion()
 	set name = "GOI: Force Incursion"
 	set category = "Admin"
 	set desc = "Dispatch a hostile GOI incursion squad to the site."

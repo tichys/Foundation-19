@@ -660,11 +660,16 @@
 					total_phoronloss += vsc.plc.CONTAMINATION_LOSS
 			adjustToxLoss(total_phoronloss)
 
-		// nutrition decrease
+		var/travel = 0
+		if(isturf(last_hunger_turf) && isturf(loc))
+			travel = min(get_dist(last_hunger_turf, loc), 6)
+		last_hunger_turf = loc
+		hunger_activity = min(hunger_activity * ACTIVITY_HUNGER_DECAY + travel, ACTIVITY_HUNGER_MAX)
+		var/exertion_drain = hunger_activity * ACTIVITY_HUNGER_MULT
 		if(nutrition > 0)
-			adjust_nutrition(-species.hunger_factor)
+			adjust_nutrition(-(species.hunger_factor + exertion_drain))
 		if(hydration > 0)
-			adjust_hydration(-species.thirst_factor)
+			adjust_hydration(-(species.thirst_factor + exertion_drain * 0.5))
 
 	return 1
 
@@ -1284,3 +1289,10 @@
 	..()
 	if((CE_THIRDEYE in chem_effects) || (MUTATION_XRAY in mutations))
 		set_sight(sight|SEE_TURFS|SEE_MOBS|SEE_OBJS)
+
+/mob/living/carbon/human/proc/add_hunger_activity(amount)
+	hunger_activity = min(hunger_activity + amount, ACTIVITY_HUNGER_MAX)
+
+/mob/living/carbon/human/do_attack_animation(atom/A)
+	. = ..()
+	add_hunger_activity(1)

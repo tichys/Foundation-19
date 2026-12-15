@@ -2,13 +2,22 @@ SUBSYSTEM_DEF(scp_chain_breach)
 	name = "SCP Chain Breach"
 	wait = 30 SECONDS
 	var/list/chain_breaches = list()
+	var/list/applied_effects = list()
 	var/check_counter = 0
 	var/round_active_since = 0
 	var/startup_grace = 2 MINUTES
+	var/next_announce = 0
+	var/announce_cooldown = 90 SECONDS
 
 /datum/controller/subsystem/scp_chain_breach/Initialize()
 	initialize_chain_breaches()
 	return ..()
+
+/datum/controller/subsystem/scp_chain_breach/proc/announce_once(title, message)
+	if(world.time < next_announce)
+		return
+	next_announce = world.time + announce_cooldown
+	priority_announcement.Announce(message, title)
 
 /datum/controller/subsystem/scp_chain_breach/fire(resumed = 0)
 	if(!SSticker || !SSticker.HasRoundStarted())
@@ -49,6 +58,8 @@ SUBSYSTEM_DEF(scp_chain_breach)
 	var/count = 0
 	if(SSscp_persistence && SSscp_persistence.manager && SSscp_persistence.manager.scp_instances)
 		for(var/scp_id in SSscp_persistence.manager.scp_instances)
+			if(findtext("[scp_id]", "-"))
+				continue
 			var/datum/scp_instance/SI = SSscp_persistence.manager.scp_instances[scp_id]
 			if(SI && SI.containment_status == SCP_STATUS_BREACHED)
 				count++
@@ -113,6 +124,10 @@ SUBSYSTEM_DEF(scp_chain_breach)
 	effects_applied = TRUE
 
 /datum/scp_chain_breach/proc/apply_effect(effect)
+	var/datum/controller/subsystem/scp_chain_breach/SS = SSscp_chain_breach
+	if(!SS || (effect in SS.applied_effects))
+		return
+	SS.applied_effects += effect
 	switch(effect)
 		if("cascade_containment_failure")
 			if(SSscp_persistence && SSscp_persistence.manager && SSscp_persistence.manager.scp_instances)
@@ -120,10 +135,10 @@ SUBSYSTEM_DEF(scp_chain_breach)
 					var/datum/scp_instance/SI = SSscp_persistence.manager.scp_instances[scp_id]
 					if(SI && SI.containment_health > 0)
 						SI.containment_health = max(0, SI.containment_health - 15)
-			priority_announcement.Announce("CASCADE CONTAINMENT FAILURE DETECTED. ALL SCP CONTAINMENT SYSTEMS COMPROMISED.", "CRITICAL ALERT")
+			SS.announce_once("CRITICAL ALERT", "CASCADE CONTAINMENT FAILURE DETECTED. ALL SCP CONTAINMENT SYSTEMS COMPROMISED.")
 		if("facility_lockdown")
 			scp_set_security_level(SEC_LEVEL_RED)
-			priority_announcement.Announce("FACILITY-WIDE LOCKDOWN ENGAGED. ALL PERSONNEL REMAIN AT CURRENT POSTS.", "LOCKDOWN ALERT")
+			SS.announce_once("LOCKDOWN ALERT", "FACILITY-WIDE LOCKDOWN ENGAGED. ALL PERSONNEL REMAIN AT CURRENT POSTS.")
 		if("power_cascade_effect")
 			var/count = 0
 			for(var/obj/machinery/power/apc/APC in SSmachines.machinery)
@@ -135,7 +150,7 @@ SUBSYSTEM_DEF(scp_chain_breach)
 				count++
 				if(count >= 10)
 					break
-			priority_announcement.Announce("POWER CASCADE DETECTED. APC SYSTEMS FAILING ACROSS [count] UNITS.", "POWER ALERT")
+			SS.announce_once("POWER ALERT", "POWER CASCADE DETECTED. APC SYSTEMS FAILING ACROSS [count] UNITS.")
 		if("security_level_escalation")
 			scp_set_security_level(SEC_LEVEL_RED)
 		if("scp_agitation_boost")
@@ -144,10 +159,10 @@ SUBSYSTEM_DEF(scp_chain_breach)
 					var/datum/scp_instance/SI = SSscp_persistence.manager.scp_instances[scp_id]
 					if(SI && SI.containment_status == SCP_STATUS_BREACHED)
 						SI.containment_health = max(0, SI.containment_health - 5)
-			priority_announcement.Announce("ANOMALOUS ENERGY SURGE DETECTED. BREACHED SCP ENTITIES SHOWING INCREASED AGITATION.", "ANOMALY ALERT")
+			SS.announce_once("ANOMALY ALERT", "ANOMALOUS ENERGY SURGE DETECTED. BREACHED SCP ENTITIES SHOWING INCREASED AGITATION.")
 		if("emergency_broadcast")
-			priority_announcement.Announce("CHAIN BREACH CASCADE WARNING. MULTIPLE CONTAINMENT FAILURES CONFIRMED. ALL PERSONNEL ACTIVATE EMERGENCY PROTOCOLS.", "CASCADE WARNING")
 			scp_set_security_level(SEC_LEVEL_RED)
+			SS.announce_once("CASCADE WARNING", "CHAIN BREACH CASCADE WARNING. MULTIPLE CONTAINMENT FAILURES CONFIRMED. ALL PERSONNEL ACTIVATE EMERGENCY PROTOCOLS.")
 
 /proc/initialize_chain_breaches()
 	var/datum/controller/subsystem/scp_chain_breach/SS = SSscp_chain_breach

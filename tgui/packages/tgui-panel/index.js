@@ -21,6 +21,7 @@ import { gameMiddleware, gameReducer } from './game';
 import { setupPanelFocusHacks } from './panelFocus';
 import { pingMiddleware, pingReducer } from './ping';
 import { settingsMiddleware, settingsReducer } from './settings';
+import { updateSettings } from './settings/actions';
 import { telemetryMiddleware } from './telemetry';
 
 perf.mark('inception', window.performance?.timing?.navigationStart);
@@ -72,7 +73,17 @@ const setupApp = () => {
   store.subscribe(renderApp);
 
   // Dispatch incoming messages as store actions
-  Byond.subscribe((type, payload) => store.dispatch({ type, payload }));
+  Byond.subscribe((type, payload) => {
+    // The server's tgui_light_mode pref is the single source of truth for
+    // light mode (TGUI windows and this chat panel both read it). Mirror it
+    // into the panel settings so the panel chrome + client skin follow.
+    if (type === 'update' && payload?.config?.light_mode !== undefined) {
+      store.dispatch(updateSettings({
+        lightMode: payload.config.light_mode,
+      }));
+    }
+    store.dispatch({ type, payload });
+  });
 
   // Unhide the panel
   Byond.winset('legacy_output_selector', {
