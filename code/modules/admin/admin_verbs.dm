@@ -114,7 +114,10 @@ var/list/admin_verbs_admin = list(
 	/client/proc/view_db_notes,
 	/client/proc/add_watchlist,
 	/client/proc/view_watchlist,
-	/client/proc/set_weather_verb
+	/client/proc/set_weather_verb,
+	/client/proc/weather_status_verb,
+	/client/proc/visual_artifact_scan,
+	/client/proc/toggle_vision_cone
 )
 var/list/admin_verbs_ban = list(
 	/client/proc/unban_panel,

@@ -328,7 +328,7 @@
 
 // no url for this one, TODO: find where the fuck this is from
 /decl/audio/track/perdition
-	source = 'sounds/music/perdition.ogg'
+	source = 'sounds/music/Perdition.ogg'
 	title = "Site 64 Perdition"
 	author = "Comrade"
 	license = /decl/license/grandfathered
@@ -454,7 +454,7 @@
 	url = "https://www.youtube.com/watch?v=u4fsXAeun4w"
 
 /decl/audio/track/the_bookburners_v2
-	source = 'sounds/music/the_bookburners_v2.ogg'
+	source = 'sounds/music/The_Bookburners_V2.ogg'
 	title = "(SCP Original) Astowo - The Bookburners V2 (Theme of the GOC MTT)"
 	author = "Astowo"
 	license = /decl/license/cc_by_sa_3_0

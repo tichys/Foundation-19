@@ -77,7 +77,7 @@
 	if(!active)
 		deactivate()
 		return
-	playsound(src, 'sounds/machines/alarm.ogg', 80, FALSE, sound_range)
+	playsound(src, 'sounds/machines/Alarm.ogg', 80, FALSE, sound_range)
 
 /obj/machinery/breach_siren/attack_hand(mob/user)
 	. = ..()

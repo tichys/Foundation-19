@@ -91,7 +91,7 @@
 				switch(new_status)
 					if(SCP_BREACHED)
 						to_chat(user, SPAN_DANGER("<b>ALERT:</b> SCP-[desg] has breached containment!"))
-						playsound(loc, 'sounds/machines/alarm.ogg', 30, 1)
+						playsound(loc, 'sounds/machines/Alarm.ogg', 30, 1)
 					if(SCP_CONTAINED)
 						to_chat(user, SPAN_NOTICE("<b>UPDATE:</b> SCP-[desg] has been recontained."))
 						playsound(loc, 'sounds/machines/ping.ogg', 30, 1)

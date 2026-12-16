@@ -80,7 +80,7 @@
 			if(PSI_RANK_GRANDMASTER)
 				pew = new /obj/item/projectile/beam/midlaser(get_turf(user))
 				pew.name = "megawatt mental laser"
-				pew_sound = 'sounds/weapons/Laser3.ogg'
+				pew_sound = 'sounds/weapons/laser3.ogg'
 			if(PSI_RANK_MASTER)
 				pew = new /obj/item/projectile/beam/smalllaser(get_turf(user))
 				pew.name = "mental laser"

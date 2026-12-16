@@ -1,7 +1,7 @@
 /mob/living/simple_animal/friendly/scp131
 	name = "eyepod"
 	desc = "A teardrop-shaped creature roughly one foot in height, with a wheel-like protrusion beneath. It stares at things with its curious unblinking eye."
-	icon = 'icons/SCP/scp-131.dmi'
+	icon = 'icons/SCP/SCP-131.dmi'
 
 	icon_state = "SCP-131A"
 	maxHealth = 150

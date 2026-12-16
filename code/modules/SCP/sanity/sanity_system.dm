@@ -312,6 +312,16 @@
 			breach_pressure *= max(0, 1 - GLOB.scp_research_director.tech_tree.get_sanity_resist())
 		if(breach_pressure > 0)
 			adjust_sanity(-min(breach_pressure, 1.0), "breach_exposure")
+	if(SSweather)
+		var/datum/weather/ambient = SSweather.get_weather_for_z(owner.z)
+		if(ambient)
+			var/dread = ambient.ambient_dread()
+			if(dread > 0)
+				if(GLOB.scp_research_director && GLOB.scp_research_director.tech_tree)
+					dread *= max(0, 1 - GLOB.scp_research_director.tech_tree.get_sanity_resist())
+				if(dread > 0)
+					hallucination_level = clamp(hallucination_level + dread, 0, 100)
+					adjust_sanity(-dread, "weather")
 
 /datum/sanity/proc/update_seen_creatures(list/visible)
 	if(!owner)
@@ -596,9 +606,9 @@
 		if(SANITY_PANIC)
 			return /datum/sanity_episode/panic_attack
 		if(SANITY_INSANE)
-			return /datum/sanity_episode/psychotic_break
+			return pick(/datum/sanity_episode/psychotic_break, /datum/sanity_episode/dissociative, /datum/sanity_episode/flashback)
 		if(SANITY_CATASTROPHIC)
-			return /datum/sanity_episode/catatonic
+			return pick(/datum/sanity_episode/catatonic, /datum/sanity_episode/dissociative, /datum/sanity_episode/flashback, /datum/sanity_episode/psychotic_break)
 	return null
 
 /datum/sanity/proc/start_episode(episode_type)
@@ -794,6 +804,114 @@
 /datum/sanity_episode/catatonic/on_end()
 	if(owner)
 		to_chat(owner, SPAN_NOTICE("The shapes and voices slowly resolve back into the ordinary world. You are left trembling, but lucid."))
+
+/datum/sanity_episode/dissociative
+	duration = 45 SECONDS
+	symptom_interval = 5 SECONDS
+
+/datum/sanity_episode/dissociative/on_start()
+	if(!owner)
+		return
+	sanity.hallucination_level = clamp(sanity.hallucination_level + 20, 0, 100)
+	owner.adjust_hallucination(20 SECONDS, 30)
+	owner.adjust_dizzy(10 SECONDS)
+	owner.adjust_eye_blur(4 SECONDS)
+	to_chat(owner, SPAN_USERDANGER("You feel yourself slipping away. Your hands don't look like yours anymore. Nothing feels real."))
+
+/datum/sanity_episode/dissociative/on_symptom(episode_phase)
+	if(!owner)
+		return
+	owner.adjust_hallucination(8 SECONDS, 15)
+	switch(episode_phase)
+		if("build")
+			if(prob(20))
+				var/step_dir = pick(NORTH, SOUTH, EAST, WEST)
+				owner.Move(get_step(owner, step_dir), step_dir)
+			if(prob(15))
+				to_chat(owner, SPAN_WARNING(pick(
+					"Where are you? What is this place?",
+					"Your hands... are those your hands?",
+					"You can't feel your legs. Are they still there?")))
+		if("climax")
+			owner.adjust_dizzy(3 SECONDS)
+			if(prob(35))
+				var/step_dir = pick(NORTH, SOUTH, EAST, WEST)
+				owner.Move(get_step(owner, step_dir), step_dir)
+			if(prob(20))
+				owner.do_unique_hallucination(list(pick(
+					/datum/hallucination/peripheral_figure,
+					/datum/hallucination/whisper)))
+			if(prob(15))
+				to_chat(owner, SPAN_WARNING(pick(
+					"Someone else is in your body. Moving it.",
+					"Nothing is real. None of this is real.",
+					"You are watching yourself from very far away.")))
+		if("fade")
+			owner.adjust_eye_blur(2 SECONDS)
+			if(prob(15))
+				to_chat(owner, SPAN_WARNING("The world feels thin and far away."))
+
+/datum/sanity_episode/dissociative/on_end()
+	if(owner)
+		to_chat(owner, SPAN_NOTICE("Reality snaps back into focus. You are back, and you are yourself again."))
+
+/datum/sanity_episode/flashback
+	duration = 30 SECONDS
+	symptom_interval = 4 SECONDS
+
+/datum/sanity_episode/flashback/on_start()
+	if(!owner)
+		return
+	sanity.hallucination_level = clamp(sanity.hallucination_level + 25, 0, 100)
+	sanity.insanity_level = clamp(sanity.insanity_level + 10, 0, 100)
+	owner.adjust_hallucination(25 SECONDS, 45)
+	shake_camera(owner, 8, 4)
+	if(prob(60))
+		owner.emote("scream")
+	to_chat(owner, SPAN_USERDANGER("The memories come flooding back! You are there again!"))
+	to_chat(owner, SPAN_DANGER(pick(
+		"You relive the moment of your SCP exposure...",
+		"The containment breach plays out before your eyes again...",
+		"You couldn't save them. You couldn't save any of them...",
+		"You are back in the dark. Something is breathing in the dark with you.")))
+
+/datum/sanity_episode/flashback/on_symptom(episode_phase)
+	if(!owner)
+		return
+	owner.adjust_hallucination(8 SECONDS, 15)
+	switch(episode_phase)
+		if("build")
+			if(prob(25))
+				shake_camera(owner, 3, 2)
+			if(prob(20))
+				to_chat(owner, SPAN_DANGER(pick(
+					"You smell it again. Copper and rot.",
+					"Your hands are shaking. Just like before.",
+					"The sound of footsteps. Heavy. Getting closer.")))
+		if("climax")
+			shake_camera(owner, 4, 3)
+			if(prob(25))
+				owner.emote("scream")
+			if(prob(30))
+				owner.do_unique_hallucination(list(pick(
+					/datum/hallucination/apparition,
+					/datum/hallucination/peripheral_figure,
+					/datum/hallucination/whisper)))
+			if(prob(25))
+				to_chat(owner, SPAN_DANGER(pick(
+					"You hear the alarm. The containment alarm. It is happening again.",
+					"Blood on the floor. On your hands. On the walls.",
+					"You see them die, over and over.")))
+		if("fade")
+			owner.adjust_eye_blur(2 SECONDS)
+			if(prob(20))
+				to_chat(owner, SPAN_DANGER("The vision starts to blur and pull apart at the edges."))
+
+/datum/sanity_episode/flashback/on_end()
+	if(owner)
+		to_chat(owner, SPAN_NOTICE("The visions fade, but the memories remain."))
+	if(sanity)
+		sanity.add_trauma(TRAUMA_PSYCHOLOGICAL, 5)
 
 /datum/sanity/proc/get_data()
 	return list(

@@ -500,10 +500,10 @@
 		safety = new_safety
 		if(safety)
 			MakeAnnouncement("beeps, \"Safety protocols enabled!\"", "notice")
-			playsound(get_turf(src), 'sounds/machines/defib_safetyon.ogg', 50, 0)
+			playsound(get_turf(src), 'sounds/machines/defib_SafetyOn.ogg', 50, 0)
 		else
 			MakeAnnouncement("beeps, \"Safety protocols disabled!\"", "warning")
-			playsound(get_turf(src), 'sounds/machines/defib_safetyoff.ogg', 50, 0)
+			playsound(get_turf(src), 'sounds/machines/defib_safetyOff.ogg', 50, 0)
 		update_icon()
 	..()
 

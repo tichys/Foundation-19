@@ -755,76 +755,51 @@ Turf and target are seperate in case you want to teleport some distance from a t
 	var/copiedobjs = list()
 
 
-	moving:
-		for (var/turf/T in refined_src)
-			var/datum/coords/C_src = refined_src[T]
-			for (var/turf/B in refined_trg)
-				var/datum/coords/C_trg = refined_trg[B]
-				if(C_src.x_pos == C_trg.x_pos && C_src.y_pos == C_trg.y_pos)
-
-					var/old_dir1 = T.dir
-					var/old_icon_state1 = T.icon_state
-					var/old_icon1 = T.icon
-					var/old_overlays = T.overlays.Copy()
-					var/old_underlays = T.underlays.Copy()
-
-					if(platingRequired)
-						if(istype(B, get_base_turf_by_area(B)))
-							continue moving
-
-					var/turf/X = B
-					X.ChangeTurf(T.type)
-					X.setDir(old_dir1)
-					X.icon_state = old_icon_state1
-					X.icon = old_icon1 //Shuttle floors are in shuttle.dmi while the defaults are floors.dmi
-					X.set_overlays(old_overlays)
-					X.underlays = old_underlays
-
-					var/list/objs = new/list()
-					var/list/newobjs = new/list()
-					var/list/mobs = new/list()
-					var/list/newmobs = new/list()
-
-					for(var/obj/O in T)
-
-						if((!istype(O,/obj) || !O.simulated) && !istype(O,/obj/effect/landmark))
-							continue
-
-						objs += O
-
-
-					for(var/obj/O in objs)
-						newobjs += DuplicateObject(O , 1)
-
-
-					for(var/obj/O in newobjs)
-						O.forceMove(X)
-
-					for(var/mob/M in T)
-
-						if(!istype(M,/mob) || !M.simulated) continue // If we need to check for more mobs, I'll add a variable
-						mobs += M
-
-					for(var/mob/M in mobs)
-						newmobs += DuplicateObject(M , 1)
-
-					for(var/mob/M in newmobs)
-						M.forceMove(X)
-
-					copiedobjs += newobjs
-					copiedobjs += newmobs
-
-//					var/area/AR = X.loc
-
-//					if(AR.dynamic_lighting)
-//						X.opacity = !X.opacity
-//						X.sd_SetOpacity(!X.opacity)			//TODO: rewrite this code so it's not messed by lighting ~Carn
-
-					toupdate += X
-
-					refined_src -= T
-					refined_trg -= B
-					continue moving
+	for (var/turf/T in refined_src)
+		var/datum/coords/C_src = refined_src[T]
+		for (var/turf/B in refined_trg)
+			var/datum/coords/C_trg = refined_trg[B]
+			if(C_src.x_pos != C_trg.x_pos || C_src.y_pos != C_trg.y_pos)
+				continue
+			if(platingRequired && istype(B, get_base_turf_by_area(B)))
+				break
+			var/old_dir1 = T.dir
+			var/old_icon_state1 = T.icon_state
+			var/old_icon1 = T.icon
+			var/old_overlays = T.overlays.Copy()
+			var/old_underlays = T.underlays.Copy()
+			var/turf/X = B
+			X.ChangeTurf(T.type)
+			X.setDir(old_dir1)
+			X.icon_state = old_icon_state1
+			X.icon = old_icon1
+			X.set_overlays(old_overlays)
+			X.underlays = old_underlays
+			var/list/objs = new/list()
+			var/list/newobjs = new/list()
+			var/list/mobs = new/list()
+			var/list/newmobs = new/list()
+			for(var/obj/O in T)
+				if((!istype(O,/obj) || !O.simulated) && !istype(O,/obj/effect/landmark))
+					continue
+				objs += O
+			for(var/obj/O in objs)
+				newobjs += DuplicateObject(O , 1)
+			for(var/obj/O in newobjs)
+				O.forceMove(X)
+			for(var/mob/M in T)
+				if(!istype(M,/mob) || !M.simulated) continue
+				mobs += M
+			for(var/mob/M in mobs)
+				newmobs += DuplicateObject(M , 1)
+			for(var/mob/M in newmobs)
+				M.forceMove(X)
+			copiedobjs += newobjs
+			copiedobjs += newmobs
+			toupdate += X
+			refined_src -= T
+			refined_trg -= B
+			break
 
 
 

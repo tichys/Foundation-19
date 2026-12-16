@@ -69,7 +69,7 @@
 			qdel(src)
 			return
 
-	parasite_life_effect()
+	INVOKE_ASYNC(src, PROC_REF(parasite_life_effect))
 
 /obj/item/organ/internal/parasite/proc/stage_effect()
 	return

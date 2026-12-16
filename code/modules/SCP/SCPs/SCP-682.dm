@@ -86,7 +86,7 @@
 	else
 		containment_status = SCP_STATUS_CONTAINED
 	if(prob(3) && containment_status != SCP_STATUS_CONTAINED)
-		playsound(src, 'sounds/effects/explosion1.ogg', 40, TRUE)
+		playsound(src, 'sounds/effects/Explosion1.ogg', 40, TRUE)
 
 /mob/living/scp/scp682/proc/ProcessRegeneration()
 	if(world.time < regeneration_cooldown)
@@ -166,12 +166,12 @@
 			if(!has_movespeed_modifier(/datum/movespeed_modifier/scp682_full_breach))
 				add_movespeed_modifier(/datum/movespeed_modifier/scp682_full_breach)
 			to_chat(src, SPAN_DANGER("You have fully breached containment!"))
-			playsound(src, 'sounds/effects/explosion1.ogg', 80, FALSE)
+			playsound(src, 'sounds/effects/Explosion1.ogg', 80, FALSE)
 		if("rampage")
 			if(!has_movespeed_modifier(/datum/movespeed_modifier/scp682_rage))
 				add_movespeed_modifier(/datum/movespeed_modifier/scp682_rage)
 			to_chat(src, SPAN_DANGER("You are in a state of complete rampage!"))
-			playsound(src, 'sounds/effects/explosion1.ogg', 100, FALSE)
+			playsound(src, 'sounds/effects/Explosion1.ogg', 100, FALSE)
 			animate_shockwave(src)
 
 /mob/living/scp/scp682/proc/ProcessResearch()

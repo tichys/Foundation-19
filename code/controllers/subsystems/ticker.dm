@@ -68,6 +68,8 @@ SUBSYSTEM_DEF(ticker)
 		return
 	if(round_progressing && last_fire)
 		pregame_timeleft -= world.time - last_fire
+	if(!SSintensity_director.difficulty_vote_started && pregame_timeleft <= config.vote_period + 60 SECONDS)
+		SSintensity_director.begin_difficulty_vote()
 	if(pregame_timeleft <= 0)
 		Master.SetRunLevel(RUNLEVEL_SETUP)
 		return

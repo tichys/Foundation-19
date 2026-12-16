@@ -758,13 +758,11 @@ About the new airlock wires panel:
 
 	switch(animation)
 		if("opening")
-			set_airlock_overlays(AIRLOCK_OPENING)
-			flick("opening", src)//[stat ? "_stat":]
-			update_icon(AIRLOCK_OPEN)
+			on_update_icon(AIRLOCK_OPENING)
+			flick("opening", src)
 		if("closing")
-			set_airlock_overlays(AIRLOCK_CLOSING)
+			on_update_icon(AIRLOCK_CLOSING)
 			flick("closing", src)
-			update_icon(AIRLOCK_CLOSED)
 		if("deny")
 			set_airlock_overlays(AIRLOCK_DENY)
 			if(density && arePowerSystemsOn())

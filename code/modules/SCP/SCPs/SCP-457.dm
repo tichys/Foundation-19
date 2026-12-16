@@ -899,7 +899,7 @@
 	if(CanIgnite(target))
 		target.adjust_fire_stacks(3)
 		target.IgniteMob()
-	playsound(src, 'sounds/effects/explosion1.ogg', 60, 1)
+	playsound(src, 'sounds/effects/Explosion1.ogg', 60, 1)
 	CreateFireAtTurf(get_turf(target))
 	return TRUE
 
@@ -991,7 +991,7 @@
 	S.flame_dash_cooldown = world.time + 25 SECONDS
 	S.ConsumeHeat(15)
 	S.visible_message(SPAN_DANGER("[S] erupts forward in a blazing dash!"))
-	playsound(S, 'sounds/effects/explosion1.ogg', 60, 1)
+	playsound(S, 'sounds/effects/Explosion1.ogg', 60, 1)
 	for(var/i in 1 to 4)
 		var/turf/next = get_step(S, S.dir)
 		// Fire can't pass through solid walls or dense obstacles.
@@ -1042,7 +1042,7 @@
 	S.heat_vent_cooldown = world.time + 30 SECONDS
 	S.ConsumeHeat(20)
 	S.visible_message(SPAN_DANGER("[S] releases a wave of scorching heat!"))
-	playsound(S, 'sounds/effects/explosion1.ogg', 80, 1)
+	playsound(S, 'sounds/effects/Explosion1.ogg', 80, 1)
 	for(var/mob/living/L in range(3, S))
 		if(L == S || L.stat == DEAD)
 			continue

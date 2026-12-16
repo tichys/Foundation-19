@@ -7,7 +7,7 @@ SUBSYSTEM_DEF(engagement)
 	name = "Player Engagement"
 	wait = 600
 	flags = SS_BACKGROUND
-	var/list/player_data = list()          // ckey -> list datum
+	var/list/datum/engagement_data/player_data = list()          // ckey -> list datum
 	var/next_save = 0
 
 /datum/controller/subsystem/engagement/Initialize()

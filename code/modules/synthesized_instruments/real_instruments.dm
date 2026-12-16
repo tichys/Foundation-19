@@ -98,7 +98,7 @@
 			var/list/as_list = instruments
 			var/list/categories = list()
 			for (var/key in as_list)
-				var/datum/instrument/instrument = instruments[key]
+				var/datum/instrument/instrument = as_list[key]
 				categories |= instrument.category
 
 			var/category = input(user, "Choose a category") as null|anything in categories
@@ -106,7 +106,7 @@
 				return
 			var/list/instruments_available = list()
 			for (var/key in as_list)
-				var/datum/instrument/instrument = instruments[key]
+				var/datum/instrument/instrument = as_list[key]
 				if (instrument.category == category)
 					instruments_available += key
 
@@ -114,7 +114,7 @@
 			if(!CanInteractWith(user, owner, GLOB.physical_state))
 				return
 			if (new_instrument)
-				src.player.song.instrument_data = instruments[new_instrument]
+				src.player.song.instrument_data = as_list[new_instrument]
 		if ("autorepeat") src.player.song.autorepeat = value
 		if ("decay") src.player.song.linear_decay = value
 		if ("echo") src.player.apply_echo = value
@@ -203,12 +203,13 @@
 
 /obj/structure/synthesized_instrument/Initialize()
 	. = ..()
+	var/list/instruments_list = src.instruments
 	for (var/type in typesof(path))
 		var/datum/instrument/new_instrument = new type
 		if (!new_instrument.id) continue
 		new_instrument.create_full_sample_deviation_map()
-		src.instruments[new_instrument.name] = new_instrument
-	src.real_instrument = new /datum/real_instrument(src, new sound_player(src, instruments[pick(instruments)]), instruments)
+		instruments_list[new_instrument.name] = new_instrument
+	src.real_instrument = new /datum/real_instrument(src, new sound_player(src, instruments_list[pick(instruments_list)]), instruments)
 
 /obj/structure/synthesized_instrument/Destroy()
 	QDEL_NULL(src.real_instrument)
@@ -261,12 +262,13 @@
 
 /obj/item/device/synthesized_instrument/Initialize()
 	. = ..()
+	var/list/instruments_list = src.instruments
 	for (var/type in typesof(path))
 		var/datum/instrument/new_instrument = new type
 		if (!new_instrument.id) continue
 		new_instrument.create_full_sample_deviation_map()
-		src.instruments[new_instrument.name] = new_instrument
-	src.real_instrument = new /datum/real_instrument(src, new sound_player(src, instruments[pick(instruments)]), instruments)
+		instruments_list[new_instrument.name] = new_instrument
+	src.real_instrument = new /datum/real_instrument(src, new sound_player(src, instruments_list[pick(instruments_list)]), instruments)
 
 /obj/item/device/synthesized_instrument/Destroy()
 	QDEL_NULL(src.real_instrument)

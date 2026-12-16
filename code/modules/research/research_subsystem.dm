@@ -9,6 +9,7 @@ SUBSYSTEM_DEF(research)
 	return ..()
 
 /datum/controller/subsystem/research/proc/get_design_catalog()
+	RETURN_TYPE(/list)
 	if(!catalog_ready)
 		design_catalog = list()
 		for(var/D in typesof(/datum/design) - /datum/design)

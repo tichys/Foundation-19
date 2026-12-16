@@ -14,6 +14,7 @@
 	var/custom_possession_announce = FALSE
 
 	var/atom/parent
+	var/manages_containment = FALSE
 
 	//Components
 

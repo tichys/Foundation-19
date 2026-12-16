@@ -113,6 +113,9 @@
 	add_verb(src, list(
 		/mob/living/carbon/human/scp343/verb/object_phase,
 		/mob/living/carbon/human/scp343/verb/change_shell,
+		/mob/living/carbon/human/scp343/verb/conjure,
+		/mob/living/carbon/human/scp343/verb/cleanse,
+		/mob/living/carbon/human/scp343/verb/divine_step,
 	))
 
 	SCP.min_time = 15 MINUTES
@@ -167,6 +170,11 @@
 		if(H.sanity)
 			H.sanity.adjust_sanity(1, "scp343_presence")
 			H.sanity.hallucination_level = max(0, H.sanity.hallucination_level - 2)
+		if(H.health < H.maxHealth)
+			H.adjustBruteLoss(-2)
+			H.adjustFireLoss(-2)
+			H.adjustToxLoss(-1)
+			H.adjustOxyLoss(-1)
 	if(length(hearers) && length(pleasant_phrases))
 		say(pick(pleasant_phrases))
 
@@ -229,3 +237,68 @@
 
 /mob/living/carbon/human/scp343/movement_delay()
 	return move_delay
+
+/mob/living/carbon/human/scp343/verb/conjure()
+	set name = "Conjure"
+	set category = "SCP"
+	set desc = "Bring food or drink into existence from nothing."
+	var/choice = tgui_input_list(src, "What would you like to bring into existence?", "Conjure", list("Cheese Wheel", "Meat Steak", "Wine Bottle"))
+	if(!choice)
+		return
+	var/path
+	switch(choice)
+		if("Cheese Wheel")
+			path = /obj/item/reagent_containers/food/snacks/sliceable/cheesewheel
+		if("Meat Steak")
+			path = /obj/item/reagent_containers/food/snacks/meatsteak
+		if("Wine Bottle")
+			path = /obj/item/reagent_containers/food/drinks/bottle/wine
+	if(!path)
+		return
+	var/turf/T = get_turf(src)
+	if(!T)
+		return
+	var/obj/item/I = new path(T)
+	visible_message(SPAN_NOTICE("\The [src] gestures, and \a [I] simply appears out of nothing."))
+	hook_scp_interaction("343", src, "conjured [I.name]")
+
+/mob/living/carbon/human/scp343/verb/cleanse()
+	set name = "Cleanse"
+	set category = "SCP"
+	set desc = "Wash away affliction from someone nearby."
+	var/mob/living/carbon/human/target
+	for(var/mob/living/carbon/human/H in oview(src, 2))
+		if(H != src && H.stat != DEAD && !H.SCP)
+			target = H
+			break
+	if(!target)
+		to_chat(src, SPAN_WARNING("There is no one nearby to cleanse."))
+		return
+	if(length(target.diseases))
+		for(var/datum/disease/D in target.diseases.Copy())
+			D.Cure()
+	target.adjustToxLoss(-50)
+	target.adjustBruteLoss(-25)
+	target.adjustFireLoss(-25)
+	if(target.sanity)
+		target.sanity.adjust_sanity(25, "scp343_cleanse")
+		target.sanity.hallucination_level = 0
+	target.visible_message(SPAN_NOTICE("\The [src] lays a hand on [target], and a calm light washes their afflictions away."), SPAN_NOTICE("A warm, weightless calm washes over you. Your afflictions are gone."))
+	hook_scp_interaction("343", src, "cleansed [target.real_name]")
+
+/mob/living/carbon/human/scp343/verb/divine_step()
+	set name = "Divine step"
+	set category = "SCP"
+	set desc = "Step through reality to somewhere nearby."
+	var/list/candidates = list()
+	for(var/turf/T in range(7, src))
+		if(T.density || !istype(T, /turf/simulated/floor))
+			continue
+		candidates += T
+	if(!length(candidates))
+		to_chat(src, SPAN_WARNING("There is nowhere to step to."))
+		return
+	var/turf/dest = pick(candidates)
+	visible_message(SPAN_NOTICE("\The [src] simply... steps out of reality."))
+	forceMove(dest)
+	visible_message(SPAN_NOTICE("\The [src] steps back into reality nearby."))

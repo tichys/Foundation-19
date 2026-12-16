@@ -266,9 +266,8 @@
 	ideal_character_age = 30
 	alt_titles = list(
 		"Global Occult Coalition Ambassador",
-		"UIU Relations Agent" = /decl/hierarchy/outfit/job/civ/uiu,
-		"Marshall, Carter, and Dark Corporate Liaison" = /decl/hierarchy/outfit/job/civ/MCDRep,
-		"Goldbaker-Reinz Corporate Liaison" = /decl/hierarchy/outfit/job/civ/grcl
+		"Global Occult Coalition Liaison",
+		"Global Occult Coalition Envoy"
 	)
 	outfit_type = /decl/hierarchy/outfit/job/civ/gocrep
 	class = CLASS_A
@@ -284,21 +283,48 @@
 	minimal_access = list()
 
 	max_skill = list(
-		SKILL_WEAPONS       = SKILL_TRAINED,
-		SKILL_COMPUTER		= SKILL_BASIC,
-		SKILL_FINANCE       = SKILL_BASIC,
-	)
-
-	max_skill = list(
-		SKILL_WEAPONS       = SKILL_EXPERIENCED,
+		SKILL_WEAPONS		= SKILL_EXPERIENCED,
 		SKILL_COMPUTER		= SKILL_MASTER,
-		SKILL_FINANCE       = SKILL_MASTER,
+		SKILL_FINANCE		= SKILL_MASTER,
 	)
 	skill_points = 20
 
 	roleplay_difficulty = "Hard"
 	mechanical_difficulty = "Easy"
 	duties = "Communicate with your respective Group of Interest and maintain diplomatic relations with the Foundation while also pursuing your group's interests."
+
+/datum/job/goirep/get_roundstart_spawnpoint()
+	. = ..()
+	if(!.)
+		. = locate("start*Global Occult Coalition Representative")
+	return .
+
+/datum/job/goirep/uiu
+	title = "Unusual Incidents Unit Liaison"
+	alt_titles = list(
+		"UIU Relations Agent",
+		"UIU Special Agent",
+		"Unusual Incidents Unit Envoy"
+	)
+	outfit_type = /decl/hierarchy/outfit/job/civ/uiu
+
+/datum/job/goirep/mcd
+	title = "Marshall, Carter, and Dark Liaison"
+	alt_titles = list(
+		"Marshall, Carter, and Dark Corporate Liaison",
+		"MC&D Sales Representative",
+		"Marshall, Carter, and Dark Envoy"
+	)
+	outfit_type = /decl/hierarchy/outfit/job/civ/MCDRep
+
+/datum/job/goirep/gr
+	title = "Goldbaker-Reinz Liaison"
+	alt_titles = list(
+		"Goldbaker-Reinz Corporate Liaison",
+		"Goldbaker-Reinz Representative",
+		"Goldbaker-Reinz Financial Envoy"
+	)
+	outfit_type = /decl/hierarchy/outfit/job/civ/grcl
 
 /datum/job/commeng
 	title = "Communications Technician"

@@ -274,11 +274,12 @@
 	if(isnull(d))
 		return "*null*"
 	if(islist(d))
+		var/list/d_list = d
 		var/list/L = list()
-		for(var/e in d)
+		for(var/e in d_list)
 			// Only text keys are safe to resolve. Numeric keys are already represented by their value,
 			// while datum/atom keys cannot be used to index a BYOND list.
-			var/v = istext(e) ? d[e] : null
+			var/v = istext(e) ? d_list[e] : null
 			L += "[log_info_line(e)][v ? " - [log_info_line(v)]" : ""]"
 		return "\[[jointext(L, ", ")]\]" // We format the string ourselves, rather than use json_encode(), because it becomes difficult to read recursively escaped "
 	if(!istype(d))

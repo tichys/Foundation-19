@@ -5,8 +5,9 @@
 /datum/debugger
 
 /datum/debugger/New()
-	if(world.GetConfig("env", "BYOND_TRACY"))
-		init_byond_tracy()
+#ifdef USE_BYOND_TRACY
+	init_byond_tracy()
+#endif
 	enable_debugger()
 
 /datum/debugger/proc/enable_debugger()

@@ -100,7 +100,7 @@
 	// Noise made when a simple door made of this material opens or closes.
 	var/dooropen_noise = 'sounds/effects/stonedoor_openclose.ogg'
 	// Noise made when you hit structure made of this material.
-	var/hitsound = 'sounds/weapons/genhit.ogg'
+	var/hitsound = 'sounds/weapons/Genhit.ogg'
 	// Path to resulting stacktype. Todo remove need for this.
 	var/stack_type = /obj/item/stack/material/generic
 	// Wallrot crumble message.

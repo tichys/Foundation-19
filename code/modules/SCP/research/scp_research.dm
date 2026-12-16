@@ -250,6 +250,8 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 	var/old_status = containment_status
 	if(old_status == new_status)
 		return
+	if(new_status == SCP_BREACHED && parent && parent.classification == SCP_SAFE)
+		return
 	containment_status = new_status
 	containment_history += list(list(
 		"status" = new_status,

@@ -24,6 +24,10 @@
 	var/last_calm_attempt = 0
 	/// World time until the candy sugar rush expires (wider aura, faster jiggle).
 	var/sugar_rush_until = 0
+	var/healing_sessions = 0
+	var/mood_improvements = 0
+	var/candy_consumed = 0
+	var/next_babble = 0
 
 /mob/living/scp999/Initialize()
 	. = ..()
@@ -43,6 +47,7 @@
 	if(. && !stat)
 		apply_morale_aura()
 		try_calm_nearby_scp()
+		auto_babble()
 
 /mob/living/scp999/proc/apply_morale_aura()
 	if(world.time < last_morale_buff + morale_buff_cooldown)
@@ -62,6 +67,13 @@
 		if(H.sanity)
 			H.sanity.apply_medication("scp999_comfort", 15)
 			H.sanity.hallucination_level = max(0, H.sanity.hallucination_level - 10)
+		mood_improvements++
+		if(H.health < H.maxHealth)
+			H.adjustBruteLoss(-3)
+			H.adjustFireLoss(-3)
+			H.adjustToxLoss(-3)
+			H.make_reagent(2, /datum/reagent/medicine/antidepressant/anomalous_happiness)
+			healing_sessions++
 
 /mob/living/scp999/proc/try_calm_nearby_scp()
 	if(world.time < last_calm_attempt + calm_cooldown)
@@ -86,6 +98,19 @@
 					to_chat(M, SPAN_NOTICE("The Pestilence... it feels less pressing near this creature."))
 				if(M.SCP.designation == "082")
 					to_chat(M, SPAN_NOTICE("You feel... less hungry. For now."))
+				if(M.SCP.designation == "096")
+					to_chat(M, SPAN_NOTICE("The rage softens at the edges. The little creature's warmth is... soothing."))
+				if(M.SCP.designation == "106")
+					to_chat(M, SPAN_NOTICE("A flicker of something old and gentle stirs. The hunger recedes, briefly."))
+
+/mob/living/scp999/proc/auto_babble()
+	if(client || stat == DEAD)
+		return
+	if(world.time < next_babble)
+		return
+	next_babble = world.time + rand(12, 20) SECONDS
+	say(pick("glee", "hehe", "yay", "hug", "wub"))
+	playsound(src, 'sounds/effects/refill.ogg', 30, TRUE)
 
 //Mechanics
 
@@ -123,6 +148,7 @@
 	animate(pixel_y = 0, time = 4, easing = SINE_EASING)
 
 	if(sugary)
+		candy_consumed++
 		sugar_rush_until = world.time + 1 MINUTE
 		adjustToxLoss(-15)
 		adjustOxyLoss(-10)
@@ -208,3 +234,9 @@
 				H.Weaken(6)
 	else
 		return ..()
+
+/mob/living/scp999/get_status_tab_items()
+	. = ..()
+	. += "Healed: [healing_sessions]"
+	. += "Comforted: [mood_improvements]"
+	. += "Candy eaten: [candy_consumed]"

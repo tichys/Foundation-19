@@ -6,6 +6,9 @@ var/list/scp_breach_cooldown = list()
 	if(!designation)
 		return FALSE
 
+	if(scp_atom && scp_atom.SCP && scp_atom.SCP.classification == SCP_SAFE)
+		return FALSE
+
 	if(scp_breach_cooldown[designation] && world.time < scp_breach_cooldown[designation])
 		return FALSE
 
@@ -106,6 +109,14 @@ var/list/scp_breach_cooldown = list()
 		scp_mob.scp_clear_agitation()
 		if(scp_mob.ai_holder)
 			scp_mob.ai_holder.go_home()
+	if(istype(scp_atom, /mob/living/scp))
+		var/mob/living/scp/base_scp = scp_atom
+		base_scp.breached = FALSE
+		base_scp.containment_status = "contained"
+		if(base_scp.containment_integrity < 50)
+			base_scp.containment_integrity = 50
+	if(SScontainment_integrity)
+		SScontainment_integrity.reset_generic_pressure(designation)
 	return TRUE
 
 /proc/hook_scp_interaction(a, b, c, list/data = null)

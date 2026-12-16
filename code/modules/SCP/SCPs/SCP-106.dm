@@ -50,6 +50,9 @@
 	var/corrode_cooldown = 0
 	/// How long it takes 106 to melt a held object.
 	var/corrode_time = 2 SECONDS
+	var/next_corrosion_trail = 0
+	var/sense_cooldown = 0
+	var/pocket_heal_rate = 5
 
 
 /mob/living/carbon/human/scp106/Initialize(mapload, new_species = "SCP-106")
@@ -75,6 +78,7 @@
 		/mob/living/carbon/human/scp106/proc/wall_unphase,
 		/mob/living/carbon/human/scp106/proc/audible_breathe,
 		/mob/living/carbon/human/scp106/proc/audible_laugh,
+		/mob/living/carbon/human/scp106/verb/sense_prey,
 	))
 
 	add_language(LANGUAGE_EAL, FALSE)
@@ -773,3 +777,61 @@ GLOBAL_LIST_EMPTY(femur_breakers)
 	for(var/source in sources)
 		for(var/turf/T in seen_turfs_in_range(get_turf(source), 16))
 			visible[T] = T
+
+/mob/living/carbon/human/scp106/Life()
+	. = ..()
+	if(stat == DEAD)
+		return
+	if(istype(get_area(src), pocket_dimension_area_type))
+		adjustBruteLoss(-pocket_heal_rate)
+		adjustFireLoss(-pocket_heal_rate)
+		adjustToxLoss(-pocket_heal_rate)
+		adjustOxyLoss(-pocket_heal_rate)
+		return
+	if(world.time >= next_corrosion_trail)
+		next_corrosion_trail = world.time + 3 SECONDS
+		leave_corrosion_residue()
+	var/turf/my_turf = get_turf(src)
+	if(my_turf && my_turf.get_lumcount() > 0.6)
+		adjustBruteLoss(0.5)
+
+/mob/living/carbon/human/scp106/proc/leave_corrosion_residue()
+	var/turf/T = get_turf(src)
+	if(!T || istype(get_area(T), pocket_dimension_area_type))
+		return
+	if(locate(/obj/effect/scp106_residue) in T)
+		return
+	new /obj/effect/scp106_residue(T)
+
+/mob/living/carbon/human/scp106/verb/sense_prey()
+	set name = "Sense prey"
+	set category = "SCP-106"
+	set desc = "Reach out and sense living creatures through walls and darkness."
+	if(world.time < sense_cooldown)
+		to_chat(src, SPAN_WARNING("You must wait before reaching out again."))
+		return
+	sense_cooldown = world.time + 15 SECONDS
+	var/list/found = list()
+	for(var/mob/living/carbon/human/H in range(15, src))
+		if(H == src || H.stat == DEAD || H.SCP)
+			continue
+		found += "[H.real_name] ([get_dist(src, H)] tiles)"
+	if(length(found))
+		to_chat(src, SPAN_NOTICE("You sense [length(found)] living thing(s) nearby: [jointext(found, ", ")]."))
+	else
+		to_chat(src, SPAN_NOTICE("You sense no living prey nearby."))
+
+/obj/effect/scp106_residue
+	name = "corrosive sludge"
+	desc = "A crawling pool of disintegrating black matter."
+	icon = 'icons/effects/effects.dmi'
+	icon_state = "smoke"
+	layer = TURF_LAYER + 0.1
+	anchored = TRUE
+
+/obj/effect/scp106_residue/New()
+	..()
+	addtimer(CALLBACK(src, PROC_REF(expire)), 15 SECONDS)
+
+/obj/effect/scp106_residue/proc/expire()
+	qdel(src)

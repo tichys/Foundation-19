@@ -1,6 +1,6 @@
 /datum/vote/difficulty
 	name = "difficulty"
-	override_question = "Choose the difficulty for this shift. Higher difficulties increase anomalous event frequency and severity."
+	override_question = "Choose the difficulty for this shift. Higher difficulties cause more frequent and more dangerous anomalous events, and make containment harder to hold."
 	default_choices = list(
 		"Containment",
 		"Standard",
@@ -25,4 +25,4 @@
 	SSintensity_director.policy = new policy_type()
 	SSintensity_director.enabled = TRUE
 	minor_announcement.Announce("Site Command has set the anomalous threat level to [winning_option] for this shift.", "Site Command")
-	log_and_message_staff("DIFFICULTY VOTE: intensity policy set to [winning_option].")
+	log_and_message_staff("DIFFICULTY VOTE: intensity policy set to [winning_option] (breach x[SSintensity_director.policy.breach_chance_multiplier], drain x[SSintensity_director.policy.containment_drain_multiplier]).")

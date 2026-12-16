@@ -51,7 +51,7 @@
 	if(prob(2))
 		egg_cooldown = egg_time
 		visible_message(SPAN_DANGER("[src] convulses violently, producing a screech!"))
-		playsound(src, 'sounds/effects/explosion1.ogg', 100, TRUE, 10)
+		playsound(src, 'sounds/effects/Explosion1.ogg', 100, TRUE, 10)
 		var/turf/T = get_turf(src)
 		if(T)
 			var/obj/item/scp3199_egg/egg = new /obj/item/scp3199_egg(T)
@@ -129,7 +129,7 @@
 		else
 			hurt_hatchling.adjust_scp_health(10)
 		visible_message(SPAN_DANGER("[src] lets out a protective screech, defending its young!"))
-		playsound(src, 'sounds/effects/explosion1.ogg', 80, TRUE, 5)
+		playsound(src, 'sounds/effects/Explosion1.ogg', 80, TRUE, 5)
 		return TRUE
 	return FALSE
 
@@ -138,7 +138,7 @@
 		return
 	egg_cooldown = egg_time
 	visible_message(SPAN_DANGER("[src] convulses violently, producing a screech!"))
-	playsound(src, 'sounds/effects/explosion1.ogg', 100, TRUE, 10)
+	playsound(src, 'sounds/effects/Explosion1.ogg', 100, TRUE, 10)
 	var/obj/item/scp3199_egg/egg = new /obj/item/scp3199_egg(T)
 	egg.parent_entity = src
 	eggs_produced++
@@ -227,7 +227,7 @@
 	if(parent_entity)
 		hook_scp_interaction("3199", hatchling, "egg_hatching")
 		scp_award_research("3199", 50, "reproduction")
-	playsound(egg_turf, 'sounds/effects/explosion1.ogg', 75, TRUE, 5)
+	playsound(egg_turf, 'sounds/effects/Explosion1.ogg', 75, TRUE, 5)
 	visible_message(SPAN_DANGER("The SCP-3199 egg ruptures violently, producing a hatchling!"))
 	qdel(src)
 

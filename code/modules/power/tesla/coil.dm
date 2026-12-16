@@ -50,7 +50,7 @@
 		var/power_produced = powernet ? power / power_loss : power
 		add_avail(power_produced * input_power_multiplier)
 		flick("coilhit", src)
-		playsound(src.loc, 'sounds/magic/LightningShock.ogg', 100, 1, extrarange = 5)
+		playsound(src.loc, 'sounds/magic/lightningshock.ogg', 100, 1, extrarange = 5)
 		addtimer(CALLBACK(src, PROC_REF(reset_shocked)), 10)
 	else
 		..()

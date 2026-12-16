@@ -72,6 +72,16 @@
 	var/rage_activations = 0
 	///A containment bag is over the face; suppresses triggers until removed.
 	var/bagged = FALSE
+	///Victims hunted down while enraged
+	var/victims_hunted = 0
+	///Times 096 has broken into pursuit
+	var/containment_escapes = 0
+	///Currently covering its face
+	var/cowering = FALSE
+	///Cower cooldown tracker
+	var/cower_cooldown_track = 0
+	///Sob cooldown tracker
+	var/sob_cooldown_track = 0
 
 /mob/living/scp096/verb/toggle_darkness()
 	set name = "Toggle Darkness"
@@ -84,6 +94,76 @@
 	set name = "Stop scream"
 	set category = "IC"
 	return_to_docile(TRUE)
+
+/mob/living/scp096/verb/cower()
+	set name = "Cower"
+	set category = "IC"
+	if(current_state != STATE_096_IDLE)
+		to_chat(src, SPAN_WARNING("You cannot cover your face while enraged."))
+		return
+	if(world.time < cower_cooldown_track)
+		to_chat(src, SPAN_WARNING("You need a moment before cowering again."))
+		return
+	cower_cooldown_track = world.time + 30 SECONDS
+	cowering = TRUE
+	visible_message(SPAN_NOTICE("[src] folds in on itself, hiding its face and weeping."))
+	to_chat(src, SPAN_NOTICE("You cover your face and weep."))
+	playsound(src, 'sounds/scp/096/096-idle.ogg', 80, ignore_walls = TRUE)
+	addtimer(CALLBACK(src, PROC_REF(end_cower)), 10 SECONDS)
+
+/mob/living/scp096/proc/end_cower()
+	cowering = FALSE
+
+/mob/living/scp096/verb/sob()
+	set name = "Sob"
+	set category = "IC"
+	if(world.time < sob_cooldown_track)
+		return
+	sob_cooldown_track = world.time + 15 SECONDS
+	audible_message(pick("[src] sobs.", "[src] wails softly.", "[src] lets out a broken whimper."))
+	playsound(src, 'sounds/scp/096/096-idle.ogg', 60, ignore_walls = TRUE)
+
+/mob/living/scp096/verb/sense_viewers()
+	set name = "Sense viewers"
+	set category = "IC"
+	var/count = 0
+	for(var/mob/living/carbon/human/H in viewers(world.view, src))
+		if(H == src)
+			continue
+		if(can_viewer_see_face(H))
+			count++
+	var/hunt_text = length(targets) ? "You are hunting [length(targets)] target(s)." : "You are not hunting."
+	to_chat(src, SPAN_NOTICE("You sense [count] set(s) of eyes upon you. [hunt_text]"))
+
+/mob/living/scp096/verb/status_report()
+	set name = "Recall status"
+	set category = "IC"
+	to_chat(src, SPAN_NOTICE("State: [state_name()] | Targets: [length(targets)] | Kills: [kills_count] | Victim hunts: [victims_hunted] | Rage activations: [rage_activations] | Containment escapes: [containment_escapes]"))
+
+/mob/living/scp096/proc/state_name()
+	switch(current_state)
+		if(STATE_096_IDLE)
+			return "Docile"
+		if(STATE_096_SCREAMING)
+			return "Screaming"
+		if(STATE_096_STAGGERED)
+			return "Staggered"
+		if(STATE_096_SLAUGHTER)
+			return "Slaughter"
+		if(STATE_096_CHASING)
+			return "Enraged"
+	return "Unknown"
+
+/mob/living/scp096/proc/can_viewer_see_face(mob/living/carbon/human/viewer)
+	if(!ishuman(viewer))
+		return FALSE
+	if(bagged || cowering)
+		return FALSE
+	if(viewer in GLOB.scramble_hud_users)
+		return FALSE
+	if(!viewer.can_see(src, TRUE))
+		return FALSE
+	return (get_dir(viewer, src) & viewer.dir)
 
 /mob/living/scp096/Initialize()
 	. = ..()
@@ -123,7 +203,7 @@
 		return
 	if(Ptarget in targets)
 		return
-	if(bagged)
+	if(bagged || cowering)
 		return
 	if(world.time < docile_grace_until)
 		return
@@ -140,6 +220,7 @@
 			target = Ptarget
 			targets += Ptarget
 			rage_activations++
+			hook_scp_breach("096", src)
 
 			playsound(src, 'sounds/scp/096/096-rage.ogg', 100, ignore_walls = TRUE)
 			// Distant hearers get the dread without the context.
@@ -155,6 +236,7 @@
 			targets += Ptarget
 
 /mob/living/scp096/proc/finish_screaming()
+	containment_escapes++
 	current_state = STATE_096_CHASING
 	icon_state = "scp-chasing"
 	update_icon()
@@ -305,7 +387,7 @@
 	for(var/mob/living/carbon/human/viewer in viewers(world.view, src))
 		if(viewer in oldViewers)
 			continue
-		if(!viewer.can_see(src, TRUE))
+		if(!can_viewer_see_face(viewer))
 			continue
 		var/message = "[SPAN_NOTICE("You notice [src], and instinctively look away ")]"
 		if(prob(probability_to_view))
@@ -319,7 +401,7 @@
 
 	//Now we remove any oldViewers that are no longer looking at 096
 	for(var/mob/living/carbon/human/oldViewer in oldViewers)
-		if(!oldViewer.can_see(src, TRUE))
+		if(!can_viewer_see_face(oldViewer))
 			oldViewers -= oldViewer
 
 	adjustBruteLoss(-10)
@@ -381,6 +463,7 @@
 		log_admin("[target] ([target.ckey]) has been torn apart by an active SCP-[SCP.designation].")
 		message_staff("ALERT: [target.real_name] [ADMIN_JMP(target)] has been torn apart by an active SCP-[SCP.designation].")
 		kills_count++
+		victims_hunted++
 		targets -= target
 		target = null
 		current_path = null
@@ -392,6 +475,8 @@
 		UnarmedAttack(target)
 
 /mob/living/scp096/bullet_act(obj/item/projectile/Proj)
+	if(cowering)
+		return
 	if(!Proj || Proj.damage <= 0)
 		return
 	if(Proj.damage < 100)
@@ -405,6 +490,8 @@
 			current_state = STATE_096_STAGGERED
 
 /mob/living/scp096/adjustBruteLoss(damage)
+	if(cowering && damage > 0)
+		return
 	health = clamp((health - damage), 200, maxHealth)
 
 /mob/living/scp096/ex_act(severity)
@@ -422,10 +509,12 @@
 
 /mob/living/scp096/get_status_tab_items()
 	. = ..()
-	. += "State: [current_state == STATE_096_IDLE ? "Docile" : current_state == STATE_096_SCREAMING ? "Screaming" : current_state == STATE_096_STAGGERED ? "Staggered" : "Enraged"]"
+	. += "State: [state_name()]"
 	. += "Targets Remaining: [length(targets)]"
 	. += "Total Kills: [kills_count]"
+	. += "Victims Hunted: [victims_hunted]"
 	. += "Rage Activations: [rage_activations]"
+	. += "Containment Escapes: [containment_escapes]"
 
 /obj/item/photo/scp096/scp096_photo
 	name =  "???? photo"

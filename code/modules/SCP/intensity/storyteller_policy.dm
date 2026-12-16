@@ -3,6 +3,8 @@
 	var/description = "Balanced event pacing for a typical site shift."
 	var/event_cooldown_multiplier = 1
 	var/intensity_bias = 0
+	var/breach_chance_multiplier = 1
+	var/containment_drain_multiplier = 1
 
 /datum/storyteller_policy/proc/modify_intensity(score)
 	return clamp(score + intensity_bias, 0, 100)
@@ -26,6 +28,8 @@
 	description = "Extended quiet periods; anomalies and breaches are rare."
 	event_cooldown_multiplier = 1.6
 	intensity_bias = -6
+	breach_chance_multiplier = 0.5
+	containment_drain_multiplier = 0.7
 
 /datum/storyteller_policy/calm/get_event_options(tier)
 	switch(tier)
@@ -46,6 +50,8 @@
 	description = "Fast, high-variance pacing with frequent anomalies and breaches."
 	event_cooldown_multiplier = 0.65
 	intensity_bias = 5
+	breach_chance_multiplier = 1.6
+	containment_drain_multiplier = 1.4
 
 /datum/storyteller_policy/chaotic/get_event_options(tier)
 	switch(tier)
@@ -66,6 +72,8 @@
 	description = "Containment-focused pressure; breaches and security escalations dominate."
 	event_cooldown_multiplier = 0.85
 	intensity_bias = 6
+	breach_chance_multiplier = 2.2
+	containment_drain_multiplier = 1.8
 
 /datum/storyteller_policy/siege/get_event_options(tier)
 	switch(tier)
@@ -86,6 +94,8 @@
 	description = "Anomaly- and behavior-heavy pacing; containment breaches are rarer."
 	event_cooldown_multiplier = 1.1
 	intensity_bias = -3
+	breach_chance_multiplier = 0.8
+	containment_drain_multiplier = 0.9
 
 /datum/storyteller_policy/research/get_event_options(tier)
 	switch(tier)

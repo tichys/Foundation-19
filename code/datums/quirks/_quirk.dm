@@ -88,7 +88,7 @@
 /datum/quirk/proc/on_quirk_holder_first_login(mob/living/source)
 	SIGNAL_HANDLER
 	UnregisterSignal(source, COMSIG_MOB_LOGIN)
-	post_add()
+	INVOKE_ASYNC(src, PROC_REF(post_add))
 
 /datum/quirk/proc/add()
 	return

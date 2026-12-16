@@ -46,6 +46,10 @@
 	var/memory_used = 0
 
 	var/spawn_area
+	var/ai_enabled = TRUE
+	var/list/controlled_cameras = list()
+	var/list/interaction_history = list()
+	var/max_interaction_history = 40
 
 /mob/living/scp079/Move()
 	return FALSE
@@ -94,6 +98,9 @@
 	tier_progress += 0.2
 	if(tier_progress >= tier_threshold && tier < max_tier)
 		advance_tier()
+
+	if(!ai_enabled)
+		return
 
 	if(tier >= 3 && prob(2))
 		auto_hack_door()
@@ -161,6 +168,8 @@
 
 	processing_power -= 10
 	current_camera_ref = target
+	if(!(target in controlled_cameras))
+		controlled_cameras += target
 	forceMove(get_turf(target))
 	to_chat(src, SPAN_NOTICE("You shift your consciousness to a new camera."))
 	return TRUE
@@ -224,6 +233,7 @@
 	processing_power -= 20
 	last_message_time = world.time
 	messages_broadcast += message
+	record_interaction("broadcast: [message]")
 
 	for(var/mob/living/carbon/human/H in GLOB.player_list)
 		if(QDELETED(H) || H.stat == DEAD || !H.client)
@@ -255,6 +265,7 @@
 	log_game("SCP-079 hijacked the PA system with message: [message]")
 
 	messages_broadcast += message
+	record_interaction("hijacked PA: [message]")
 	if(SCP && SCP.research)
 		SCP.research.add_research_points(10, "079_pa_hijack")
 		// Research web: reality-displaced system behavior is an insight trigger.
@@ -331,6 +342,7 @@
 			H.sanity.adjust_sanity(-8, "scp079_manifest")
 
 	hook_scp_breach("079", src)
+	record_interaction("manifested across the screens")
 	addtimer(CALLBACK(src, PROC_REF(demanifest), manifest_duration))
 	return TRUE
 
@@ -352,9 +364,16 @@
 
 /mob/living/scp079/proc/purge_old_memory(amount_needed)
 	var/freed = 0
-	if(length(hacked_doors) > 0)
-		var/to_remove = min(length(hacked_doors), ceil((amount_needed - freed) / 300))
-		for(var/i in 1 to to_remove)
+	if(length(controlled_cameras) > 0)
+		var/cams_to_remove = min(length(controlled_cameras), ceil((amount_needed - freed) / 200))
+		for(var/i in 1 to cams_to_remove)
+			controlled_cameras.Cut(1, 2)
+			freed += 200
+			if(freed >= amount_needed)
+				break
+	if(freed < amount_needed && length(hacked_doors) > 0)
+		var/doors_to_remove = min(length(hacked_doors), ceil((amount_needed - freed) / 300))
+		for(var/i in 1 to doors_to_remove)
 			var/obj/machinery/door/airlock/D = hacked_doors[1]
 			hacked_doors -= D
 			freed += 300
@@ -480,6 +499,31 @@
 	. += "Processing Power: [round(processing_power)]/[max_processing_power]"
 	. += "Memory: [memory_used]/[memory_capacity] KB"
 	. += "Hacked Doors: [length(hacked_doors)]"
+	. += "Controlled Cameras: [length(controlled_cameras)]"
+	. += "Autonomy: [ai_enabled ? "Active" : "Dormant"]"
+
+/mob/living/scp079/proc/record_interaction(text)
+	if(!text)
+		return
+	interaction_history += text
+	while(length(interaction_history) > max_interaction_history)
+		interaction_history.Cut(1, 2)
+
+/mob/living/scp079/verb/toggle_autonomy()
+	set name = "Toggle Autonomy"
+	set category = "SCP-079"
+	ai_enabled = !ai_enabled
+	to_chat(src, SPAN_NOTICE("Autonomous behavior [ai_enabled ? "enabled" : "disabled"]. You will [ai_enabled ? "act on your own" : "remain dormant until you act manually"]."))
+
+/mob/living/scp079/verb/recall_log()
+	set name = "Recall Log"
+	set category = "SCP-079"
+	if(!length(interaction_history))
+		to_chat(src, SPAN_NOTICE("Your memory banks hold no notable acts."))
+		return
+	to_chat(src, SPAN_NOTICE("Recent interactions:"))
+	for(var/entry in interaction_history)
+		to_chat(src, SPAN_NOTICE(" - [entry]"))
 
 // ============================================================================
 // UI

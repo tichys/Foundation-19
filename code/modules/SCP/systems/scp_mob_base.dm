@@ -152,12 +152,16 @@
 /mob/living/scp/proc/breach_containment()
 	if(breached)
 		return
+	if((SCP && SCP.classification == SCP_SAFE) || scp_class == SCP_SAFE)
+		return
 	breached = TRUE
 	containment_status = SCP_STATUS_BREACHED
 	breach_count++
 	last_breach_time = world.time
 	if(scp_designation)
 		hook_scp_breach(scp_designation, src)
+	if(SCP && SCP.research && SCP.research.containment_status != SCP_BREACHED)
+		SCP.research.set_containment_status(SCP_BREACHED)
 	scp_set_agitated(2 MINUTES)
 
 /mob/living/scp/proc/return_to_containment()

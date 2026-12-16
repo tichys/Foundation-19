@@ -903,3 +903,10 @@
 	req_tech = list(TECH_ENGINEERING = 2, TECH_MATERIAL = 1)
 	build_path = /obj/item/stock_parts/circuitboard/reaction_chamber
 	sort_string = "JCAF4"
+
+/datum/design/circuit/containment_maintenance_console
+	name = "containment maintenance console"
+	id = "containment_maintenance"
+	req_tech = list(TECH_DATA = 2, TECH_ENGINEERING = 2)
+	build_path = /obj/item/stock_parts/circuitboard/containment_maintenance_console
+	sort_string = "JCAF5"

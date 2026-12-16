@@ -9,6 +9,12 @@
 #define MAINT_COMPLETE 3
 #define MAINT_OVERDUE 4
 
+GLOBAL_LIST_INIT(scp_self_managed_designations, list(
+	"012", "013", "017", "035", "049", "076", "078", "079", "082",
+	"113", "131", "151", "173", "216", "247", "263", "280", "343", "347", "420-J",
+	"457", "5000", "513", "527", "610", "912", "939", "1102", "2020", "2343",
+))
+
 SUBSYSTEM_DEF(containment_integrity)
 	name = "SCP Containment Integrity"
 	wait = 30 SECONDS
@@ -21,6 +27,7 @@ SUBSYSTEM_DEF(containment_integrity)
 	var/total_maintenance_done = 0
 	var/overdue_tasks = 0
 	var/base_decay_rate = 0.3
+	var/base_regen_rate = 0.3
 
 /datum/controller/subsystem/containment_integrity/proc/get_scp_mob(designation)
 	if(!designation)
@@ -45,38 +52,73 @@ SUBSYSTEM_DEF(containment_integrity)
 	return S ? S.containment_integrity : CONTAINMENT_INTEGRITY_OPTIMAL
 
 /datum/controller/subsystem/containment_integrity/fire(resumed = 0)
+	var/drain = base_decay_rate * scp_alert_containment_drain_mult()
 	var/total_integrity = 0
 	var/scp_count = 0
 	for(var/atom/A in GLOB.SCP_list)
-		if(!istype(A, /mob/living/scp))
+		if(QDELETED(A) || !A.SCP || !A.SCP.designation)
 			continue
-		var/mob/living/scp/S = A
-		if(QDELETED(S) || !S.SCP || !S.SCP.designation)
+		if(A.SCP.classification == SCP_SAFE)
 			continue
-		if(S.stat == DEAD)
-			continue
-		var/designation = S.SCP.designation
+		var/designation = A.SCP.designation
 		var/list/ST = ensure_state(designation)
-		if(S.breached)
-			total_integrity += S.containment_integrity
-			scp_count++
-			continue
-		if(S.containment_integrity <= CONTAINMENT_INTEGRITY_CRITICAL)
-			if(!ST["critical"])
-				ST["critical"] = TRUE
-				priority_announcement.Announce("CONTAINMENT INTEGRITY CRITICAL: SCP-[designation] containment integrity at [round(S.containment_integrity)]%. Immediate maintenance required.", "CONTAINMENT ALERT")
-			if(prob(10))
-				generate_maintenance_task(designation, "low_integrity")
-		else
-			ST["critical"] = FALSE
-			if(S.containment_integrity <= CONTAINMENT_INTEGRITY_LOW)
+		if(istype(A, /mob/living/scp))
+			var/mob/living/scp/S = A
+			if(S.stat == DEAD)
+				continue
+			if(S.breached)
+				total_integrity += S.containment_integrity
+				scp_count++
+				continue
+			S.restore_containment_integrity(base_regen_rate)
+			if(drain > 0)
+				S.reduce_containment_integrity(drain)
+			if(S.containment_integrity <= 0)
+				S.breach_containment()
+			else if(S.containment_integrity <= CONTAINMENT_INTEGRITY_CRITICAL)
+				if(!ST["critical"])
+					ST["critical"] = TRUE
+					priority_announcement.Announce("CONTAINMENT INTEGRITY CRITICAL: SCP-[designation] containment integrity at [round(S.containment_integrity)]%. Immediate maintenance required.", "CONTAINMENT ALERT")
 				if(prob(10))
 					generate_maintenance_task(designation, "low_integrity")
-			else if(S.containment_integrity < CONTAINMENT_INTEGRITY_OPTIMAL)
-				if((world.time - ST["last_maintained"]) > 15 MINUTES && prob(5))
-					generate_maintenance_task(designation, "scheduled")
-		total_integrity += S.containment_integrity
-		scp_count++
+				S.attempt_containment_breach()
+			else
+				ST["critical"] = FALSE
+				if(S.containment_integrity <= CONTAINMENT_INTEGRITY_LOW)
+					if(prob(10))
+						generate_maintenance_task(designation, "low_integrity")
+				else if(S.containment_integrity < CONTAINMENT_INTEGRITY_OPTIMAL)
+					if((world.time - ST["last_maintained"]) > 15 MINUTES && prob(5))
+						generate_maintenance_task(designation, "scheduled")
+			total_integrity += S.containment_integrity
+			scp_count++
+		else if(isliving(A) && (A.SCP.classification == SCP_KETER || A.SCP.classification == SCP_EUCLID))
+			if(A.SCP.manages_containment || (A.SCP.designation in GLOB.scp_self_managed_designations))
+				continue
+			if(isnull(ST["generic_integrity"]))
+				ST["generic_integrity"] = CONTAINMENT_INTEGRITY_OPTIMAL
+			if(ST["generic_breached"])
+				total_integrity += ST["generic_integrity"]
+				scp_count++
+				continue
+			ST["generic_integrity"] = min(CONTAINMENT_INTEGRITY_OPTIMAL, ST["generic_integrity"] + base_regen_rate)
+			if(drain > 0)
+				ST["generic_integrity"] = max(0, ST["generic_integrity"] - drain)
+			var/generic_integrity = ST["generic_integrity"]
+			if(generic_integrity <= CONTAINMENT_INTEGRITY_CRITICAL)
+				if(!ST["critical"])
+					ST["critical"] = TRUE
+					priority_announcement.Announce("CONTAINMENT INTEGRITY CRITICAL: SCP-[designation] containment integrity at [round(generic_integrity)]%. Immediate maintenance required.", "CONTAINMENT ALERT")
+				if(generic_integrity <= 0 || prob(5 * scp_alert_breach_chance_mult()))
+					ST["generic_breached"] = TRUE
+					hook_scp_breach(designation, A)
+					if(isliving(A))
+						var/mob/living/human_scp = A
+						human_scp.scp_set_agitated(2 MINUTES)
+			else
+				ST["critical"] = FALSE
+			total_integrity += generic_integrity
+			scp_count++
 	if(scp_count > 0)
 		overall_integrity = round(total_integrity / scp_count)
 	check_overdue_tasks()
@@ -97,7 +139,7 @@ SUBSYSTEM_DEF(containment_integrity)
 
 /datum/controller/subsystem/containment_integrity/proc/assign_maintenance_task(task_id, mob/living/carbon/human/engineer)
 	for(var/list/T in maintenance_tasks)
-		if(T["task_id"] == task_id && T["status"] == MAINT_SCHEDULED)
+		if(T["task_id"] == task_id && (T["status"] == MAINT_SCHEDULED || T["status"] == MAINT_OVERDUE))
 			T["assigned_engineer"] = engineer.real_name
 			T["status"] = MAINT_IN_PROGRESS
 			var/task_detail = T["reason"] == "low_integrity" ? "Containment integrity critical, immediate repair required." : "Scheduled containment maintenance."
@@ -119,17 +161,32 @@ SUBSYSTEM_DEF(containment_integrity)
 	return FALSE
 
 /datum/controller/subsystem/containment_integrity/proc/repair_scp(designation, amount)
+	var/list/ST = ensure_state(designation)
 	var/mob/living/scp/S = get_scp_mob(designation)
 	if(!S)
-		return FALSE
+		if(isnull(ST["generic_integrity"]))
+			return FALSE
+		ST["generic_integrity"] = clamp(ST["generic_integrity"] + amount, 0, CONTAINMENT_INTEGRITY_OPTIMAL)
+		ST["last_maintained"] = world.time
+		ST["critical"] = (ST["generic_integrity"] <= CONTAINMENT_INTEGRITY_CRITICAL)
+		total_breach_repairs++
+		log_integrity_event("Emergency repair: SCP-[designation] +[amount]% integrity", "Engineering")
+		return TRUE
 	S.containment_integrity = clamp(S.containment_integrity + amount, 0, CONTAINMENT_INTEGRITY_OPTIMAL)
-	var/list/ST = ensure_state(designation)
 	ST["last_maintained"] = world.time
 	ST["reinforced"] = amount >= 30
 	ST["critical"] = (S.containment_integrity <= CONTAINMENT_INTEGRITY_CRITICAL)
 	total_breach_repairs++
 	log_integrity_event("Emergency repair: SCP-[designation] +[amount]% integrity", "Engineering")
 	return TRUE
+
+/datum/controller/subsystem/containment_integrity/proc/reset_generic_pressure(designation)
+	var/list/ST = scp_state[designation]
+	if(!ST)
+		return
+	ST["generic_integrity"] = CONTAINMENT_INTEGRITY_OPTIMAL
+	ST["generic_breached"] = FALSE
+	ST["critical"] = FALSE
 
 /datum/controller/subsystem/containment_integrity/proc/damage_scp(designation, amount)
 	var/mob/living/scp/S = get_scp_mob(designation)
@@ -176,3 +233,64 @@ SUBSYSTEM_DEF(containment_integrity)
 	integrity_log += list(list("event" = event_text, "source" = source, "time" = world.time))
 	if(length(integrity_log) > 100)
 		integrity_log.Cut(1, 2)
+
+/obj/machinery/containment_maintenance_console
+	name = "containment maintenance console"
+	desc = "Dispatches and signs off SCP containment-integrity maintenance tasks."
+	icon = 'icons/obj/computer.dmi'
+	icon_state = "aiupload"
+	density = TRUE
+	anchored = TRUE
+
+/obj/machinery/containment_maintenance_console/attack_hand(mob/user)
+	use_console(user)
+	return TRUE
+
+/obj/machinery/containment_maintenance_console/interface_interact(mob/user)
+	use_console(user)
+	return TRUE
+
+/obj/machinery/containment_maintenance_console/proc/use_console(mob/living/carbon/human/user)
+	if(!istype(user))
+		return
+	var/list/open_tasks = list()
+	var/list/labels = list()
+	for(var/list/task in SScontainment_integrity.maintenance_tasks)
+		if(task["status"] == MAINT_COMPLETE)
+			continue
+		open_tasks[task["task_id"]] = task
+		var/label = "SCP-[task["target"]] - [task["reason"]]"
+		if(labels[label])
+			label = "[label] ([task["task_id"]])"
+		labels[label] = task["task_id"]
+	if(!length(open_tasks))
+		to_chat(user, SPAN_NOTICE("No containment maintenance tasks are outstanding."))
+		return
+	var/choice = tgui_input_list(user, "Select a maintenance task:", "Containment Maintenance", labels)
+	if(!choice)
+		return
+	var/task_id = labels[choice]
+	var/list/task = open_tasks[task_id]
+	if(!task)
+		return
+	if(task["status"] == MAINT_SCHEDULED || task["status"] == MAINT_OVERDUE)
+		if(SScontainment_integrity.assign_maintenance_task(task_id, user))
+			to_chat(user, SPAN_NOTICE("Task assigned to you. Use the console again once you are ready to carry out the repair."))
+		return
+	if(task["status"] == MAINT_IN_PROGRESS)
+		if(task["assigned_engineer"] != user.real_name)
+			to_chat(user, SPAN_WARNING("That task is assigned to [task["assigned_engineer"]], not you."))
+			return
+		to_chat(user, SPAN_NOTICE("You begin servicing SCP-[task["target"]] containment..."))
+		if(do_after(user, 10 SECONDS, src))
+			if(SScontainment_integrity.complete_maintenance_task(task_id, 25))
+				to_chat(user, SPAN_NOTICE("Maintenance complete: SCP-[task["target"]] containment integrity restored."))
+
+/obj/item/stock_parts/circuitboard/containment_maintenance_console
+	name = T_BOARD("containment maintenance console")
+	build_path = /obj/machinery/containment_maintenance_console
+	board_type = "machine"
+	origin_tech = list(TECH_DATA = 2, TECH_ENGINEERING = 2)
+	req_components = list(
+		/obj/item/stock_parts/manipulator = 1
+	)

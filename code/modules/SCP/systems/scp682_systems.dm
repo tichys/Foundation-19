@@ -59,7 +59,7 @@
 	evolution_cooldown = world.time + evolution_cooldown_time
 	apply_evolution_effects()
 	to_chat(owner, SPAN_NOTICE("You have evolved to stage [evolution_stage]!"))
-	playsound(owner, 'sounds/effects/explosion1.ogg', 80, FALSE)
+	playsound(owner, 'sounds/effects/Explosion1.ogg', 80, FALSE)
 	owner.on_evolution(evolution_stage)
 
 /datum/scp682_evolution_system/proc/apply_evolution_effects()
@@ -203,7 +203,7 @@
 	var/damage = SCP682_BASE_ATTACK_DAMAGE
 	apply_damage_type(target, damage, DAMAGE_ABSTRACT_ANOMALOUS)
 	owner.visible_message(SPAN_DANGER("[owner] attacks [target] with devastating force!"))
-	playsound(owner, 'sounds/weapons/genhit.ogg', 50, TRUE)
+	playsound(owner, 'sounds/weapons/Genhit.ogg', 50, TRUE)
 	if(owner.threat_system)
 		owner.threat_system.remember_threat(target, "brute", damage)
 	if(target.health <= 0)
@@ -221,7 +221,7 @@
 		if(owner.threat_system)
 			owner.threat_system.remember_threat(H, "brute", damage)
 	owner.visible_message(SPAN_DANGER("[owner] performs a devastating area attack!"))
-	playsound(owner, 'sounds/effects/explosion1.ogg', 50, TRUE)
+	playsound(owner, 'sounds/effects/Explosion1.ogg', 50, TRUE)
 
 /datum/scp682_combat_system/proc/perform_charge_attack(mob/living/carbon/human/target)
 	if(world.time < charge_cooldown)
@@ -231,7 +231,7 @@
 	var/damage = SCP682_BASE_ATTACK_DAMAGE * 1.5
 	apply_damage_type(target, damage, DAMAGE_ABSTRACT_ANOMALOUS)
 	owner.visible_message(SPAN_DANGER("[owner] charges at [target] with incredible speed!"))
-	playsound(owner, 'sounds/effects/explosion2.ogg', 60, TRUE)
+	playsound(owner, 'sounds/effects/Explosion2.ogg', 60, TRUE)
 	if(owner.threat_system)
 		owner.threat_system.remember_threat(target, "brute", damage)
 

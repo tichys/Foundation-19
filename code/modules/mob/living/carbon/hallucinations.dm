@@ -489,6 +489,7 @@
 	duration = 7 SECONDS
 	allow_duplicates = 0
 	var/image/figure
+	var/variant = "shadow"
 
 /datum/hallucination/peripheral_figure/can_affect(mob/living/carbon/C)
 	if(!..())
@@ -501,30 +502,96 @@
 /datum/hallucination/peripheral_figure/start()
 	if(!holder || !holder.client)
 		return
+	var/turf/owner_turf = get_turf(holder)
+	if(!owner_turf)
+		return
 	var/list/candidates = list()
-	for(var/turf/T in view(7, holder))
-		if(get_dist(holder, T) >= 6)
-			candidates += T
+	var/list/preferred = list()
+	for(var/turf/T in view(7, owner_turf))
+		if(T.density)
+			continue
+		var/dist = get_dist(owner_turf, T)
+		if(dist < 3 || dist > 7)
+			continue
+		candidates += T
+		if(peripheral_to_side(T, owner_turf))
+			preferred += T
 	if(!length(candidates))
 		return
-	var/turf/spot = pick(candidates)
+	var/turf/spot
+	if(length(preferred) && prob(60))
+		spot = pick(preferred)
+	else
+		spot = pick(candidates)
+	variant = get_variant()
 	figure = image(icon = 'icons/mob/human.dmi', loc = spot, icon_state = "body_m_s", layer = MOB_LAYER + 0.1)
 	figure.color = "#0b0b0d"
-	figure.alpha = 220
-	figure.pixel_x = rand(-8, 8)
-	figure.pixel_y = rand(-4, 4)
+	apply_variant()
 	holder.client.images += figure
 	if(prob(50))
-		hal_playsound(get_turf(holder), pick('sounds/hallucinations/far_noise.ogg', 'sounds/hallucinations/veryfar_noise.ogg', 'sounds/hallucinations/look_up1.ogg'), 35)
-	spawn(20)
-		if(figure && holder && holder.client)
-			figure.pixel_x += rand(-24, 24)
-			figure.pixel_y += rand(-16, 16)
+		hal_playsound(owner_turf, pick('sounds/hallucinations/far_noise.ogg', 'sounds/hallucinations/veryfar_noise.ogg', 'sounds/hallucinations/look_up1.ogg'), 35)
+	addtimer(CALLBACK(src, PROC_REF(drift)), 2 SECONDS)
+	addtimer(CALLBACK(src, PROC_REF(proximity_check)), 1 SECONDS)
 
-/datum/hallucination/peripheral_figure/end()
+/datum/hallucination/peripheral_figure/proc/peripheral_to_side(turf/T, turf/owner_turf)
+	var/rel_x = T.x - owner_turf.x
+	var/rel_y = T.y - owner_turf.y
+	switch(holder.dir)
+		if(NORTH, SOUTH)
+			return abs(rel_x) > 1
+		if(EAST, WEST)
+			return abs(rel_y) > 1
+	return FALSE
+
+/datum/hallucination/peripheral_figure/proc/get_variant()
+	if(holder && holder.hallucination_power >= 70)
+		return "watcher"
+	if(holder && holder.hallucination_power >= 45)
+		return "crawler"
+	return "shadow"
+
+/datum/hallucination/peripheral_figure/proc/apply_variant()
+	if(!figure)
+		return
+	var/matrix/M = matrix()
+	figure.alpha = 220
+	figure.pixel_y = rand(-4, 4)
+	switch(variant)
+		if("watcher")
+			figure.alpha = 235
+			figure.pixel_y = rand(6, 12)
+			M.Scale(1, 1.35)
+		if("crawler")
+			figure.alpha = 200
+			figure.pixel_y = rand(-10, -4)
+			M.Scale(1.2, 0.6)
+	figure.transform = M
+	figure.pixel_x = rand(-8, 8)
+
+/datum/hallucination/peripheral_figure/proc/drift()
+	if(!figure || !holder || !holder.client)
+		return
+	figure.pixel_x += rand(-24, 24)
+	figure.pixel_y += rand(-16, 16)
+
+/datum/hallucination/peripheral_figure/proc/proximity_check()
+	if(!figure || !holder)
+		return
+	var/turf/figure_turf = figure.loc
+	if(figure_turf && get_dist(figure_turf, holder) <= 2)
+		vanish()
+		return
+	if(figure)
+		addtimer(CALLBACK(src, PROC_REF(proximity_check)), 1 SECONDS)
+
+/datum/hallucination/peripheral_figure/proc/vanish()
 	if(figure && holder && holder.client)
 		holder.client.images -= figure
 	qdel(figure)
+	figure = null
+
+/datum/hallucination/peripheral_figure/end()
+	vanish()
 
 /datum/hallucination/apparition
 	min_power = 35

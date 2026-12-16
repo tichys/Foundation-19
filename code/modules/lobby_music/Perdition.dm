@@ -2,4 +2,4 @@
 	artist = "Comrade"
 	title = "Site 64 Perdition"
 	album = "SCP13 OST"
-	song = 'sounds/music/perdition.ogg'
+	song = 'sounds/music/Perdition.ogg'
