@@ -2,8 +2,9 @@ var/datum/controller/subsystem/scp_security/SSscp_security
 
 /datum/controller/subsystem/scp_security
 	name = "SCP Security"
-	flags = SS_NO_FIRE
+	wait = 30 SECONDS
 	var/list/tracked_breaches = list()
+	var/breaches_this_round = 0
 	var/breach_escalation_cooldown = 2 MINUTES
 	var/auto_mtf_call_timer
 	var/auto_mtf_delay = 5 MINUTES
@@ -16,6 +17,8 @@ var/datum/controller/subsystem/scp_security/SSscp_security
 	. = ..()
 
 /datum/controller/subsystem/scp_security/fire(resumed = FALSE)
+	if(!SSticker || !SSticker.HasRoundStarted())
+		breaches_this_round = 0
 	check_breach_status()
 
 /datum/controller/subsystem/scp_security/proc/on_breach(datum/source, datum/scp_research/research, datum/scp/scp_datum)
@@ -23,6 +26,9 @@ var/datum/controller/subsystem/scp_security/SSscp_security
 	if(!scp_datum)
 		return
 	tracked_breaches["[scp_datum.designation]"] = world.time
+	breaches_this_round++
+	if(breaches_this_round >= 3 && GLOB.scp_research_director)
+		GLOB.scp_research_director.observe_event("failure_analysis", null, null)
 	INVOKE_ASYNC(src, PROC_REF(escalate_security), scp_datum)
 
 /datum/controller/subsystem/scp_security/proc/escalate_security(datum/scp/scp_datum)

@@ -139,6 +139,8 @@ var/list/gamemode_cache = list()
 	var/minimum_stamina_recovery = 1
 	var/maximum_stamina_recovery = 3
 	var/glide_size_delay = 1
+	var/qdel_hard_delete_threshold = 0.5
+	var/qdel_hard_delete_overrun_limit = 0
 
 	//Mob specific modifiers. NOTE: These will affect different mob types in different ways
 	var/maximum_mushrooms = 15 //After this amount alive, mushrooms will not boom boom
@@ -897,6 +899,10 @@ var/list/gamemode_cache = list()
 					config.maximum_stamina_recovery = value
 				if("glide_size_delay")
 					config.glide_size_delay = value
+				if("qdel_hard_delete_threshold")
+					config.qdel_hard_delete_threshold = text2num(value)
+				if("qdel_hard_delete_overrun_limit")
+					config.qdel_hard_delete_overrun_limit = text2num(value)
 
 				if("maximum_mushrooms")
 					config.maximum_mushrooms = value

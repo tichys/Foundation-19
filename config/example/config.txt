@@ -462,3 +462,8 @@ RADIATION_LOWER_LIMIT 0.15
 USE_TIMELOCKS
 
 #profiler_is_enabled
+
+## Garbage-collector slow hard-delete logging. Threshold in seconds (fractional ok); raise to reduce log noise, 0 disables the warning.
+#qdel_hard_delete_threshold 0.5
+## Number of over-threshold hard deletes of a single type before its deletion is suspended for lag (0 = never suspend).
+#qdel_hard_delete_overrun_limit 0

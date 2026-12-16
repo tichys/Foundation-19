@@ -417,6 +417,48 @@
 	build_path = /obj/item/stock_parts/circuitboard/pacman/super/potato/reactor
 	sort_string = "JBAAE"
 
+/datum/design/circuit/thermoelectric_generator
+	name = "thermoelectric generator"
+	id = "teg"
+	req_tech = list(TECH_POWER = 4, TECH_ENGINEERING = 4)
+	build_path = /obj/item/stock_parts/circuitboard/thermoelectric_generator
+	sort_string = "JBAAF"
+
+/datum/design/circuit/rtg
+	name = "radioisotope thermoelectric generator"
+	id = "rtg"
+	req_tech = list(TECH_POWER = 4, TECH_ENGINEERING = 3, TECH_MATERIAL = 3)
+	build_path = /obj/item/stock_parts/circuitboard/rtg
+	sort_string = "JBAAG"
+
+/datum/design/circuit/rtg_advanced
+	name = "advanced radioisotope thermoelectric generator"
+	id = "rtg_advanced"
+	req_tech = list(TECH_POWER = 5, TECH_ENGINEERING = 4, TECH_MATERIAL = 4)
+	build_path = /obj/item/stock_parts/circuitboard/rtg/advanced
+	sort_string = "JBAAH"
+
+/datum/design/circuit/supermatter
+	name = "supermatter crystal"
+	id = "supermatter"
+	req_tech = list(TECH_POWER = 5, TECH_ENGINEERING = 5, TECH_MATERIAL = 4, TECH_PHORON = 4)
+	build_path = /obj/item/stock_parts/circuitboard/supermatter
+	sort_string = "JBAAI"
+
+/datum/design/circuit/tesla_coil
+	name = "tesla coil"
+	id = "tesla_coil"
+	req_tech = list(TECH_POWER = 5, TECH_ENGINEERING = 5)
+	build_path = /obj/item/stock_parts/circuitboard/tesla_coil
+	sort_string = "JBAAJ"
+
+/datum/design/circuit/turbine_control
+	name = "turbine control console"
+	id = "turbine_control"
+	req_tech = list(TECH_POWER = 4, TECH_ENGINEERING = 4, TECH_DATA = 3)
+	build_path = /obj/item/stock_parts/circuitboard/turbine_control
+	sort_string = "JBAAK"
+
 /datum/design/circuit/batteryrack
 	name = "cell rack PSU"
 	id = "batteryrack"
