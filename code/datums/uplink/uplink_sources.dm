@@ -64,21 +64,15 @@ GLOBAL_LIST_INIT(default_uplink_source_priority, list(
 	name = "Implant"
 	desc = "Teleports an uplink implant into your head. Costs 20% of the initial TC amount."
 
-/decl/uplink_source/implant/setup_uplink_source(mob/living/carbon/human/H, amount)
-	if(!istype(H))
+/decl/uplink_source/implant/setup_uplink_source(mob/living/carbon/human/recipient, amount)
+	if(!istype(recipient))
 		return SETUP_FAILED
 
-	var/obj/item/organ/external/head = H.organs_by_name[BP_HEAD]
-	if(!head)
+	if(!recipient.organs_by_name[BP_HEAD])
 		return SETUP_FAILED
 
-	var/obj/item/implant/uplink/U = new(H, round(amount * 0.8))
-	U.imp_in = H
-	U.implanted = TRUE
-	U.part = head
-	head.implants += U
-
-	U.implanted(H) // This proc handles the installation feedback
+	var/obj/item/implant/uplink/uplink_implant = new(recipient, round(amount * 0.8))
+	uplink_implant.implant_in_mob(recipient, recipient, BP_HEAD) // implanted() gives the setup feedback~
 
 /decl/uplink_source/unit
 	name = "Uplink Unit"

@@ -118,24 +118,19 @@
 		. += "Chemical Storage: [mind.changeling.chem_charges]"
 		. += "Genetic Damage Time: [mind.changeling.genetic_damage]"
 
-/mob/living/carbon/human/proc/implant_loyalty(mob/living/carbon/human/M, override = FALSE) // Won't override by default.
-	if(!config.use_loyalty_implants && !override) return // Nuh-uh.
+/mob/living/carbon/human/proc/implant_loyalty(mob/living/carbon/human/victim, override = FALSE) // Won't override by default.
+	if(!config.use_loyalty_implants && !override)
+		return // Nuh-uh.
 
-	var/obj/item/implant/loyalty/L = new/obj/item/implant/loyalty(M)
-	L.imp_in = M
-	L.implanted = 1
-	var/obj/item/organ/external/affected = M.organs_by_name[BP_HEAD]
-	affected.implants += L
-	L.part = affected
-	L.implanted(src)
+	var/obj/item/implant/loyalty/loyalty_implant = new /obj/item/implant/loyalty(victim)
+	loyalty_implant.implant_in_mob(victim, src, BP_HEAD)
 
-/mob/living/carbon/human/proc/is_loyalty_implanted(mob/living/carbon/human/M)
-	for(var/L in M.contents)
-		if(istype(L, /obj/item/implant/loyalty))
-			for(var/obj/item/organ/external/O in M.organs)
-				if(L in O.implants)
-					return 1
-	return 0
+/mob/living/carbon/human/proc/is_loyalty_implanted(mob/living/carbon/human/victim)
+	for(var/obj/item/implant/loyalty/loyalty_implant in victim.contents)
+		// the implant has to sit in a limb the victim still has~
+		if(loyalty_implant.part && victim.get_organ(loyalty_implant.part.organ_tag) == loyalty_implant.part)
+			return TRUE
+	return FALSE
 
 /mob/living/carbon/human/restrained()
 	if (handcuffed)

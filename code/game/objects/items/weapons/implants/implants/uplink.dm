@@ -2,7 +2,7 @@
 	name = "uplink implant"
 	desc = "Summon things."
 	origin_tech = list(TECH_MATERIAL = 1, TECH_BIO = 2, TECH_ESOTERIC = 3)
-	hidden = 1
+	hidden = TRUE
 	var/activation_emote
 
 /obj/item/implant/uplink/New(loc, amount)
@@ -10,11 +10,12 @@
 	hidden_uplink = new(src, telecrystals = amount)
 	..()
 
-/obj/item/implant/uplink/implanted(mob/source)
+/obj/item/implant/uplink/implanted(mob/living/source)
 	var/emote_options = list("blink", "blink_r", "eyebrow", "chuckle", "twitch_v", "frown", "nod", "blush", "giggle", "grin", "groan", "shrug", "smile", "pale", "sniff", "whimper", "wink")
 	activation_emote = source.client ? (input(source, "Choose activation emote:", "Uplink Implant Setup") in emote_options) : emote_options[1]
-	source.StoreMemory("Uplink implant can be activated by using the [src.activation_emote] emote, <B>say *[src.activation_emote]</B> to attempt to activate.", /decl/memory_options/system)
-	to_chat(source, "The implanted uplink implant can be activated by using the [src.activation_emote] emote, <B>say *[src.activation_emote]</B> to attempt to activate.")
+	var/activation_string = "can be activated by using the [activation_emote] emote, <B>say *[activation_emote]</B> to attempt to activate."
+	source.StoreMemory("\A [src] [activation_string]", /decl/memory_options/system)
+	to_chat(source, "\The [src] [activation_string]")
 	hidden_uplink.uplink_owner = source.mind
 	return TRUE
 
@@ -27,7 +28,7 @@
 	if(prob(power))
 		meltdown()
 	else if(prob(power * 40))
-		disable(rand(power*100,power*1000))
+		disable(rand(power * 10 SECONDS, power * 100 SECONDS))
 
 /obj/item/implanter/uplink
 	name = "implanter (U)"

@@ -1,12 +1,14 @@
 /obj/item/device/scanner/health
 	name = "health analyzer"
 	desc = "A hand-held body scanner able to distinguish vital signs of the subject."
+	icon = 'icons/obj/health_scanner.dmi'
 	icon_state = "health"
 	item_state = "analyzer"
 	item_flags = ITEM_FLAG_NO_BLUDGEON
 	matter = list(MATERIAL_ALUMINIUM = 200)
 	origin_tech = list(TECH_MAGNET = 1, TECH_BIO = 1)
 	printout_color = "#deebff"
+	scan_flick_state = "health_active"
 	var/mode = 1
 
 /obj/item/device/scanner/health/is_valid_scan_target(atom/O)

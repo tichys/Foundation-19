@@ -25,7 +25,7 @@
 	// EXPERT 0.53
 	// PROF   0.39
 	var/time = (1 SECONDS) / 1.9
-	var/single_use = TRUE // autoinjectors are not refillable (overriden for hypospray)
+	var/single_use = TRUE // this hypospray is single use, the other one isn't.
 
 /obj/item/reagent_containers/hypospray/attack(mob/living/M, mob/user)
 	if(!reagents.total_volume)
@@ -170,6 +170,8 @@
 	slot_flags = SLOT_BELT | SLOT_EARS
 	w_class = ITEM_SIZE_TINY
 	var/list/starts_with = list(/datum/reagent/medicine/inaprovaline = 12, /datum/reagent/toxin/formaldehyde = 3)
+	/// Icon state shown once the pen is spent. Null means "[icon_state]0".
+	var/spent_icon_state
 
 /obj/item/reagent_containers/hypospray/autoinjector/New()
 	..()
@@ -181,6 +183,12 @@
 /obj/item/reagent_containers/hypospray/autoinjector/attack(mob/M as mob, mob/user as mob)
 	..()
 	update_icon()
+
+/obj/item/reagent_containers/hypospray/autoinjector/on_update_icon()
+	if(reagents?.total_volume > 0)
+		icon_state = initial(icon_state)
+	else
+		icon_state = spent_icon_state || "[initial(icon_state)]0"
 
 /obj/item/reagent_containers/hypospray/autoinjector/examine(mob/user)
 	. = ..(user)
@@ -207,7 +215,8 @@
 
 /obj/item/reagent_containers/hypospray/autoinjector/detox
 	name = "autoinjector (antitox)"
-	icon_state = "penacid"
+	icon_state = "toxin1"
+	spent_icon_state = "toxin0"
 	starts_with = list(/datum/reagent/medicine/dylovene = 5)
 
 /obj/item/reagent_containers/hypospray/autoinjector/pain

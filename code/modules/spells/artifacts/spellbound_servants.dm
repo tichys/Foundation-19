@@ -11,7 +11,7 @@
 	H.change_appearance(APPEARANCE_GENDER|APPEARANCE_SKIN|APPEARANCE_ALL_HAIR|APPEARANCE_EYES)
 
 	var/obj/item/implant/translator/natural/I = new()
-	I.implant_in_mob(H, BP_HEAD)
+	I.implant_in_mob(H, master, BP_HEAD)
 	if (master.languages.len)
 		var/datum/language/lang = master.languages[1]
 		H.add_language(lang.name)

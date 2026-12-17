@@ -4,7 +4,7 @@
 	desc = "A military grade micro bio-explosive. Highly dangerous."
 	icon_state = "implant_evil"
 	origin_tech = list(TECH_MATERIAL = 1, TECH_BIO = 2, TECH_ESOTERIC = 3)
-	hidden = 1
+	hidden = TRUE
 	var/elevel
 	var/phrase
 	var/code = 13
@@ -26,24 +26,24 @@
 	if(!malfunction)
 		. += {"
 		<HR><B>Explosion yield mode:</B><BR>
-		<A href='byond://?src=\ref[src];mode=1'>[elevel ? elevel : "NONE SET"]</A><BR>
+		<A href='byond://?src=\ref[src];mode=1'>[elevel || "NONE SET"]</A><BR>
 		<B>Activation phrase:</B><BR>
-		<A href='byond://?src=\ref[src];phrase=1'>[phrase ? phrase : "NONE SET"]</A><BR>
+		<A href='byond://?src=\ref[src];phrase=1'>[phrase || "NONE SET"]</A><BR>
 		<B>Frequency:</B><BR>
 		<A href='byond://?src=\ref[src];freq=-10'>-</A>
 		<A href='byond://?src=\ref[src];freq=-2'>-</A>
-		[format_frequency(src.frequency)]
+		[format_frequency(frequency)]
 		<A href='byond://?src=\ref[src];freq=2'>+</A>
 		<A href='byond://?src=\ref[src];freq=10'>+</A><BR>
 		<B>Code:</B><BR>
 		<A href='byond://?src=\ref[src];code=-5'>-</A>
 		<A href='byond://?src=\ref[src];code=-1'>-</A>
-		<A href='byond://?src=\ref[src];code=set'>[src.code]</A>
+		<A href='byond://?src=\ref[src];code=set'>[code]</A>
 		<A href='byond://?src=\ref[src];code=1'>+</A>
 		<A href='byond://?src=\ref[src];code=5'>+</A><BR>
 		<B>Tampering warning message:</B><BR>
 		This will be broadcasted on radio if implant is exposed during surgery.<BR>
-		<A href='byond://?src=\ref[src];msg=1'>[warning_message ? warning_message : "NONE SET"]</A>
+		<A href='byond://?src=\ref[src];msg=1'>[warning_message || "NONE SET"]</A>
 		"}
 
 /obj/item/implant/explosive/Initialize()
@@ -51,36 +51,47 @@
 	GLOB.listening_objects += src
 	set_frequency(frequency)
 
-/obj/item/implant/explosive/Topic(href, href_list)
-	..()
-	if (href_list["freq"])
-		var/new_frequency = frequency + text2num(href_list["freq"])
-		new_frequency = sanitize_frequency(new_frequency, RADIO_LOW_FREQ, RADIO_HIGH_FREQ)
-		set_frequency(new_frequency)
-		interact(usr)
-	if (href_list["code"])
-		var/adj = text2num(href_list["code"])
-		if(!adj)
-			code = input("Set radio activation code","Radio activation") as num
+/obj/item/implant/explosive/OnTopic(mob/user, href_list, datum/topic_state/state)
+	if(href_list["freq"])
+		var/change = text2num(href_list["freq"])
+		if(!(change in list(-10, -2, 2, 10))) // only the steps the page offers~
+			return TOPIC_NOACTION
+		set_frequency(sanitize_frequency(frequency + change, RADIO_LOW_FREQ, RADIO_HIGH_FREQ))
+		interact(user)
+		return TOPIC_HANDLED
+	if(href_list["code"])
+		if(href_list["code"] == "set")
+			var/new_code = input(user, "Set radio activation code", "Radio activation", code) as num|null
+			if(isnull(new_code) || !CanInteract(user, state)) // input() sleeps~
+				return TOPIC_HANDLED
+			code = new_code
 		else
-			code += adj
-		code = Clamp(code,1,100)
-		interact(usr)
-	if (href_list["mode"])
-		var/mod = input("Set explosion mode", "Explosion mode") as null|anything in list("Localized Limb", "Destroy Body", "Full Explosion")
-		if(mod)
+			var/change = text2num(href_list["code"])
+			if(!(change in list(-5, -1, 1, 5)))
+				return TOPIC_NOACTION
+			code += change
+		code = clamp(round(code), 1, 100)
+		interact(user)
+		return TOPIC_HANDLED
+	if(href_list["mode"])
+		var/mod = input(user, "Set explosion mode", "Explosion mode") as null|anything in list("Localized Limb", "Destroy Body", "Full Explosion")
+		if(mod && CanInteract(user, state))
 			elevel = mod
-		interact(usr)
-	if (href_list["msg"])
-		var/msg = input("Set tampering message, or leave blank for no broadcasting.", "Anti-tampering", warning_message) as text|null
-		if(msg)
+			interact(user)
+		return TOPIC_HANDLED
+	if(href_list["msg"])
+		var/msg = sanitize(input(user, "Set tampering message, or leave blank for no broadcasting.", "Anti-tampering", warning_message) as text|null)
+		if(msg && CanInteract(user, state))
 			warning_message = msg
-		interact(usr)
-	if (href_list["phrase"])
-		var/talk = input("Set activation phrase", "Audio activation", phrase) as text|null
-		if(talk)
+			interact(user)
+		return TOPIC_HANDLED
+	if(href_list["phrase"])
+		var/talk = input(user, "Set activation phrase", "Audio activation", phrase) as text|null
+		if(talk && CanInteract(user, state))
 			phrase = sanitize_phrase(talk)
-		interact(usr)
+			interact(user)
+		return TOPIC_HANDLED
+	return TOPIC_NOACTION
 
 /obj/item/implant/explosive/receive_signal(datum/signal/signal)
 	if(signal && signal.encryption == code)
@@ -113,40 +124,39 @@
 	if (malfunction)
 		return
 
-	var/turf/T = get_turf(src)
-	if(T)
-		T.hotspot_expose(3500,125)
+	var/turf/our_turf = get_turf(src)
+	if(our_turf)
+		our_turf.hotspot_expose(3500, CELL_VOLUME / 20) // a twentieth of a tile's air at 3500 kelvin~
 
-	playsound(loc, 'sounds/items/countdown.ogg', 75, 1, -3)
+	playsound(our_turf, 'sounds/items/countdown.ogg', 75, TRUE, -3)
 	if(ismob(imp_in))
 		imp_in.audible_message(SPAN_WARNING("Something beeps inside [imp_in][part ? "'s [part.name]" : ""]!"))
 		log_and_message_staff("Explosive implant triggered in [imp_in] ([imp_in.key]). [ADMIN_JMP(imp_in)] ")
 	else
 		audible_message(SPAN_WARNING("[src] beeps omniously!"))
-		log_and_message_staff("Explosive implant triggered in [T.loc]. [ADMIN_JMP(T)] ")
+		log_and_message_staff("Explosive implant triggered in [our_turf.loc]. [ADMIN_JMP(our_turf)] ")
 
 	if(!elevel)
 		elevel = "Full Explosion"
 	switch(elevel)
 		if ("Localized Limb")
-			if (part)
-				if (istype(part,/obj/item/organ/external/chest) ||	\
-					istype(part,/obj/item/organ/external/groin))
+			if(part)
+				if(part.organ_tag in list(BP_CHEST, BP_GROIN)) // these can't be blown off~
 					part.take_external_damage(60, used_weapon = "Explosion")
 				else
-					part.droplimb(0,DROPLIMB_BLUNT)
-			explosion(T, -1, -1, 2, 3)
+					part.droplimb(0, DROPLIMB_BLUNT)
+			explosion(our_turf, -1, -1, 2, 3)
 		if ("Destroy Body")
-			explosion(T, -1, 0, 1, 6)
+			explosion(our_turf, -1, 0, 1, 6)
 			if(ismob(imp_in))
 				imp_in.gib()
 		if ("Full Explosion")
-			explosion(T, 0, 1, 3, 6)
+			explosion(our_turf, 0, 1, 3, 6)
 			if(ismob(imp_in))
 				imp_in.gib()
 	qdel(src)
 
-/obj/item/implant/explosive/implanted(mob/target)
+/obj/item/implant/explosive/implanted(mob/living/target)
 	if(!elevel)
 		elevel = alert("What sort of explosion would you prefer?", "Implant Intent", "Localized Limb", "Destroy Body", "Full Explosion")
 	if(!phrase)
@@ -154,7 +164,7 @@
 	if(!phrase)
 		return
 
-	var/memo = "Explosive implant in [target] can be activated by saying something containing the phrase ''[phrase]'', <B>say [phrase]</B> to attempt to activate. It can also be triggered with a radio signal on frequency <b>[format_frequency(src.frequency)]</b> with code <b>[code]</b>."
+	var/memo = "Explosive implant in [target] can be activated by saying something containing the phrase ''[phrase]'', <B>say [phrase]</B> to attempt to activate. It can also be triggered with a radio signal on frequency <b>[format_frequency(frequency)]</b> with code <b>[code]</b>."
 	usr.StoreMemory(memo, /decl/memory_options/system)
 	to_chat(usr, memo)
 	return TRUE

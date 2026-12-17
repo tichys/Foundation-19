@@ -167,11 +167,12 @@
 
 /decl/surgery_step/cavity/implant_removal/end_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
 	var/obj/item/organ/external/chest/affected = target.get_organ(target_zone)
-	var/exposed = 0
+	// TRUE reaches implants inside the limb; FALSE only things stuck in its wounds~
+	var/exposed = FALSE
 	if(affected.how_open() >= (affected.encased ? SURGERY_ENCASED : SURGERY_RETRACTED))
-		exposed = 1
-	if(BP_IS_ROBOTIC(affected) && affected.hatch_state == HATCH_OPENED)
-		exposed = 1
+		exposed = TRUE
+	else if(BP_IS_ROBOTIC(affected) && affected.hatch_state == HATCH_OPENED)
+		exposed = TRUE
 
 	var/find_prob = 0
 	var/list/loot = list()
@@ -183,7 +184,7 @@
 				loot |= wound.embedded_objects
 			find_prob += 50
 
-	if(loot.len)
+	if(length(loot))
 
 		var/atom/movable/A = pick(loot)
 
@@ -197,8 +198,8 @@
 			find_prob += 50
 
 		if(prob(find_prob))
-			user.visible_message(SPAN_NOTICE("[user] takes something out of incision on [target]'s [affected.name] with \the [tool]."), \
-			SPAN_NOTICE("You take \the [A] out of incision on \the [target]'s [affected.name] with \the [tool].") )
+			user.visible_message(SPAN_NOTICE("[user] takes something out of the incision on [target]'s [affected.name] with \the [tool]."), \
+			SPAN_NOTICE("You take \the [A] out of the incision on \the [target]'s [affected.name] with \the [tool].") )
 			target.remove_implant(A, TRUE, affected)
 
 			BITSET(target.hud_updateflag, IMPLOYAL_HUD)
@@ -219,7 +220,6 @@
 		fail_prob += 100 - tool_quality(tool)
 		if (prob(fail_prob))
 			user.visible_message(SPAN_WARNING("Something beeps inside [target]'s [affected.name]!"))
-			playsound(imp.loc, 'sounds/items/countdown.ogg', 75, 1, -3)
-			spawn(25)
-				imp.activate()
+			playsound(imp.loc, 'sounds/items/countdown.ogg', 75, TRUE, -3)
+			addtimer(CALLBACK(imp, TYPE_PROC_REF(/obj/item/implant, activate)), 2.5 SECONDS)
 

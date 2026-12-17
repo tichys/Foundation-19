@@ -280,7 +280,7 @@
 	G.key = ghost.key
 
 	var/obj/item/implant/translator/natural/I = new()
-	I.implant_in_mob(G, BP_HEAD)
+	I.implant_in_mob(G, user, BP_HEAD)
 	if (user.languages.len)
 		var/datum/language/lang = user.languages[1]
 		G.add_language(lang.name)

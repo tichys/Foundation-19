@@ -13,8 +13,8 @@
 /obj/structure/morgue
 	name = "morgue"
 	desc = "Used to keep bodies in until someone fetches them."
-	icon = 'icons/obj/stationobjs.dmi'
-	icon_state = "morgue1"
+	icon = 'icons/obj/structures/morgue.dmi'
+	icon_state = "morgue_closed"
 	dir = EAST
 	density = TRUE
 	var/obj/structure/m_tray/connected = null
@@ -28,12 +28,12 @@
 
 /obj/structure/morgue/proc/update()
 	if (src.connected)
-		src.icon_state = "morgue0"
+		src.icon_state = "morgue_open"
 	else
 		if (src.contents.len)
-			src.icon_state = "morgue2"
+			src.icon_state = "morgue_filled"
 		else
-			src.icon_state = "morgue1"
+			src.icon_state = "morgue_closed"
 	return
 
 /obj/structure/morgue/ex_act(severity)
@@ -75,10 +75,10 @@
 		var/turf/T = get_step(src, src.dir)
 		if (list_find(T.contents, src.connected))
 			src.connected.connected = src
-			src.icon_state = "morgue0"
+			src.icon_state = "morgue_open"
 			for(var/atom/movable/A as mob|obj in src)
 				A.forceMove(src.connected.loc)
-			src.connected.icon_state = "morguet"
+			src.connected.icon_state = "morgue_tray"
 			src.connected.setDir(src.dir)
 		else
 			qdel(src.connected)
@@ -115,10 +115,10 @@
 	var/turf/T = get_step(src, EAST)
 	if (list_find(T.contents, src.connected))
 		src.connected.connected = src
-		src.icon_state = "morgue0"
+		src.icon_state = "morgue_open"
 		for(var/atom/movable/A as mob|obj in src)
 			A.forceMove(src.connected.loc)
-		src.connected.icon_state = "morguet"
+		src.connected.icon_state = "morgue_tray"
 	else
 		qdel(src.connected)
 		src.connected = null
@@ -131,8 +131,8 @@
 /obj/structure/m_tray
 	name = "morgue tray"
 	desc = "Apply corpse before closing."
-	icon = 'icons/obj/stationobjs.dmi'
-	icon_state = "morguet"
+	icon = 'icons/obj/structures/morgue.dmi'
+	icon_state = "morgue_tray"
 	density = TRUE
 	layer = BELOW_OBJ_LAYER
 	var/obj/structure/morgue/connected = null

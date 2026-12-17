@@ -36,7 +36,7 @@
 
 /obj/item/implanter/attackby(obj/item/I, mob/user)
 	if(!imp && istype(I, /obj/item/implant) && user.unEquip(I,src))
-		to_chat(usr, SPAN_NOTICE("You slide \the [I] into \the [src]."))
+		to_chat(user, SPAN_NOTICE("You slide \the [I] into \the [src]."))
 		imp = I
 		update_icon()
 	else
@@ -53,9 +53,9 @@
 
 		var/target_zone = user.zone_sel.selecting
 		if(src.imp.can_implant(M, user, target_zone))
-			var/imp_name = imp.name
+			var/imp_name = imp.name // kept now; implanting can rename the implant~
 
-			if(do_after(user, 7 SECONDS, M, do_flags = DO_DEFAULT | DO_SHOW_TARGET, bonus_percentage = 25) && src.imp?.implant_in_mob(M, target_zone))
+			if(do_after(user, 7 SECONDS, M, do_flags = DO_DEFAULT | DO_SHOW_TARGET, bonus_percentage = 25) && src.imp?.implant_in_mob(M, user, target_zone))
 				M.visible_message(SPAN_WARNING("[M] has been implanted by [user]."))
 				admin_attack_log(user, M, "Implanted using \the [src] ([imp_name])", "Implanted with \the [src] ([imp_name])", "used an implanter, \the [src] ([imp_name]), on")
 

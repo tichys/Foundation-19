@@ -22,10 +22,6 @@
 	. = ..()
 	update_functionality()
 
-/obj/item/implant/psi_control/meltdown()
-	. = ..()
-	update_functionality()
-
 /obj/item/implant/psi_control/disrupts_psionics()
 	return (!malfunction && (psi_mode == PSI_IMPLANT_SHOCK || psi_mode == PSI_IMPLANT_WARN)) ? src : FALSE
 
@@ -52,6 +48,7 @@
 				var/obj/machinery/psi_monitor/monitor = thing
 				monitor.report_failure(src)
 	. = ..()
+	update_functionality()
 
 /obj/item/implant/psi_control/withstand_psi_stress(stress, atom/source)
 

@@ -34,15 +34,16 @@
 
 /obj/item/implantcase/attackby(obj/item/I, mob/user)
 	if (istype(I, /obj/item/pen))
-		var/t = input(user, "What would you like the label to be?", src.name, null)
-		if (user.get_active_hand() != I)
-			return
-		if((!in_range(src, usr) && loc != user))
-			return
-		t = sanitizeSafe(t, MAX_NAME_LEN)
-		if(t)
-			SetName("glass case - '[t]'")
-			desc = "A case containing \a [t] implant."
+		var/label = input(user, "What would you like the label to be?", src.name, null)
+		// input() sleeps; check the pen and the case are still in reach~
+		if(user.get_active_hand() != I)
+			return TRUE
+		if(!in_range(src, user) && loc != user)
+			return TRUE
+		label = sanitizeSafe(label, MAX_NAME_LEN)
+		if(label)
+			SetName("glass case - '[label]'")
+			desc = "A case containing \a [label] implant."
 		else
 			SetName(initial(name))
 			desc = "A case containing an implant."
@@ -50,20 +51,20 @@
 		if(istype(imp,/obj/item/implant/chem))
 			imp.attackby(I, user)
 	else if (istype(I, /obj/item/implanter))
-		var/obj/item/implanter/M = I
-		if (M.imp && !imp && !M.imp.implanted)
-			M.imp.forceMove(src)
-			imp = M.imp
-			M.imp = null
-		else if (imp && !M.imp)
-			imp.forceMove(M)
-			M.imp = src.imp
+		var/obj/item/implanter/implanter = I
+		if(implanter.imp && !imp && !implanter.imp.implanted)
+			implanter.imp.forceMove(src)
+			imp = implanter.imp
+			implanter.imp = null
+		else if(imp && !implanter.imp)
+			imp.forceMove(implanter)
+			implanter.imp = imp
 			imp = null
 		update_desc()
 		update_icon()
-		M.update_icon()
+		implanter.update_icon()
 	else if (istype(I, /obj/item/implant) && user.unEquip(I, src))
-		to_chat(usr, SPAN_NOTICE("You slide \the [I] into \the [src]."))
+		to_chat(user, SPAN_NOTICE("You slide \the [I] into \the [src]."))
 		imp = I
 		update_desc()
 		update_icon()
