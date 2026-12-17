@@ -634,12 +634,6 @@
 	area_flags = AREA_FLAG_RAD_SHIELDED
 	sound_env = SMALL_ENCLOSED
 
-/area/site53/llcz/scp263
-	name = "\improper SCP-263"
-	icon_state = "research"
-	area_flags = AREA_FLAG_RAD_SHIELDED
-	sound_env = SMALL_ENCLOSED
-
 /area/site53/llcz/maintenance
 	name = "\improper LLCZ Substation"
 	icon_state = "pmaint"
@@ -898,7 +892,7 @@
 	icon_state = "explored"
 
 /area/site53/llcz/mine/unexplored
-	name = "Mine"
+	name = "Unexplored Mine"
 	icon_state = "unexplored"
 
 /area/site53/engineering/lowernukeladders
@@ -1160,7 +1154,7 @@
 	area_flags = AREA_FLAG_RAD_SHIELDED
 
 /area/site53/engineering/janitorial
-	name = "\improper Auxiliary Engineering Storage"
+	name = "\improper Engineering Janitorial Closet"
 	icon_state = "janitor"
 	area_flags = AREA_FLAG_RAD_SHIELDED
 

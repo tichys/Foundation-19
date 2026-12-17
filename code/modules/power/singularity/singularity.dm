@@ -89,14 +89,43 @@
 /obj/singularity/attack_ai() //To prevent ais from gibbing themselves when they click on one.
 	return
 
+/proc/singularity_containment_check(turf/center)
+	if(!istype(center))
+		return null
+	var/min_dist = INFINITY
+	var/list/check_dirs = list(NORTH, SOUTH, EAST, WEST, NORTHEAST, SOUTHEAST, SOUTHWEST, NORTHWEST)
+	for(var/check_dir in check_dirs)
+		var/turf/T = center
+		var/found = FALSE
+		for(var/i = 1 to 20)
+			T = get_step(T, check_dir)
+			if(!T)
+				break
+			if(locate(/obj/machinery/containment_field, T))
+				found = TRUE
+			else
+				for(var/obj/machinery/field_generator/generator in T)
+					if(generator.active && length(generator.fields))
+						found = TRUE
+						break
+			if(found)
+				min_dist = min(min_dist, i)
+				break
+		if(!found)
+			return null
+	if(min_dist == INFINITY)
+		return null
+	return min_dist
+
 /obj/singularity/proc/admin_investigate_setup()
 	last_warning = world.time
-	var/count = locate(/obj/machinery/containment_field) in orange(30, src)
+	var/containment_distance = singularity_containment_check(get_turf(src))
+	var/contained_by_fields = !isnull(containment_distance)
 
-	if (!count)
+	if (!contained_by_fields)
 		message_staff("A singulo has been created without containment fields active [ADMIN_COORDJMP(src)].")
 
-	investigate_log("was created. [count ? "" : FONT_COLORED("red","No containment fields were active.")]", I_SINGULO)
+	investigate_log("was created. [contained_by_fields ? "" : FONT_COLORED("red","No containment fields were active.")]", I_SINGULO)
 
 /obj/singularity/proc/dissipate()
 	if (!dissipate)

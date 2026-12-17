@@ -27,6 +27,7 @@
 	var/initial_inline_js
 	var/initial_inline_css
 	var/mouse_event_macro_set = FALSE
+	var/interface = null
 
 /**
  * public
@@ -36,11 +37,12 @@
  * required client /client
  * required id string A unique window identifier.
  */
-/datum/tgui_window/New(client/client, id, pooled = FALSE)
+/datum/tgui_window/New(client/client, id, pooled = FALSE, new_interface = null)
 	src.id = id
 	src.client = client
 	src.client.tgui_windows[id] = src
 	src.pooled = pooled
+	src.interface = new_interface
 	if(pooled)
 		src.pool_index = TGUI_WINDOW_INDEX(id)
 

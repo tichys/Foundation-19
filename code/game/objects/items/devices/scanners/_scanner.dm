@@ -16,6 +16,7 @@
 
 	var/use_delay
 	var/scan_sound
+	var/scan_range = 0
 	/// Icon state flicked while a scan runs; leave null for scanners without one.
 	var/scan_flick_state
 	var/printout_color
@@ -66,8 +67,21 @@
 		return
 	return TRUE
 
+/obj/item/device/scanner/examine(mob/user)
+	. = ..()
+	if(scan_range)
+		. += SPAN_NOTICE("It has a range upgrade fitted (range [scan_range]).")
+
+/obj/item/device/scanner/attackby(obj/item/W, mob/user)
+	if(istype(W, /obj/item/device/scanner_upgrade))
+		var/obj/item/device/scanner_upgrade/upgrade = W
+		if(upgrade.apply_to(src, user))
+			return 1
+		return
+	return ..()
+
 /obj/item/device/scanner/afterattack(atom/A, mob/user, proximity)
-	if(!proximity)
+	if(!proximity && (!scan_range || get_dist(user, A) > scan_range))
 		return
 	if(!can_use(user))
 		return

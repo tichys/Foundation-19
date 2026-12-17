@@ -96,7 +96,7 @@
 	process_status()
 	if(status < UI_UPDATE)
 		return FALSE
-	window = SStgui.request_pooled_window(user)
+	window = SStgui.request_pooled_window(user, interface)
 	if(!window)
 		return FALSE
 	opened_at = world.time
