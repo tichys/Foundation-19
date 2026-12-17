@@ -71,6 +71,9 @@
 
 	if(is_fulltile())
 		layer = FULL_WINDOW_LAYER
+		smoothing_groups = SMOOTH_GROUP_WINDOW_FULLTILE
+	else
+		smoothing_groups = NONE
 
 	health_min_damage = material.hardness * 1.25
 	if (reinf_material)
@@ -94,6 +97,7 @@
 		/obj/item/weldingtool = "Weld frame"))
 
 	update_connections(1)
+	QUEUE_SMOOTH_NEIGHBORS(src)
 	update_icon()
 	update_nearby_tiles(need_rebuild=1)
 
@@ -104,6 +108,7 @@
 /obj/structure/window/Destroy()
 	set_density(0)
 	update_nearby_tiles()
+	QUEUE_SMOOTH_NEIGHBORS(src)
 	var/turf/location = loc
 	. = ..()
 	for(var/obj/structure/window/W in orange(1, location))
@@ -548,6 +553,8 @@
 
 	update_nearby_tiles(need_rebuild=1) //Compel updates before
 	setDir(newdir)
+	smoothing_groups = is_fulltile() ? SMOOTH_GROUP_WINDOW_FULLTILE : NONE
+	QUEUE_SMOOTH_NEIGHBORS(src)
 	update_nearby_tiles(need_rebuild=1)
 
 /obj/structure/window/Move()
@@ -568,6 +575,7 @@
 		return
 	anchored = new_anchored
 	update_connections(1)
+	QUEUE_SMOOTH_NEIGHBORS(src)
 	update_nearby_icons()
 
 //This proc is used to update the icons of nearby windows. It should not be confused with update_nearby_tiles(), which is an atmos proc!

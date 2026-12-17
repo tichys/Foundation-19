@@ -94,8 +94,8 @@
 		if(T?.can_connect() && T.flipped == 0 && material && T.material && T.material.name == material.name)
 			T.flip(direction)
 	damage_health(rand(5, 10), BRUTE)
-	update_connections(1)
-	update_icon()
+	smoothing_flags &= ~SMOOTH_BITMASK
+	refresh_table_smoothing()
 
 	return TRUE
 
@@ -114,8 +114,8 @@
 		if(T?.flipped == 1 && T.dir == src.dir && material && T.material&& T.material.name == material.name)
 			T.unflip()
 
-	update_connections(1)
-	update_icon()
+	smoothing_flags = initial(smoothing_flags)
+	refresh_table_smoothing()
 
 	return TRUE
 

@@ -30,6 +30,7 @@
 
 /obj/structure/Destroy()
 	reset_mobs_offset()
+	QUEUE_SMOOTH_NEIGHBORS(src)
 	var/turf/T = get_turf(src)
 	if(T && parts)
 		new parts(T)
@@ -50,6 +51,9 @@
 	. = ..()
 	if(!CanFluidPass())
 		fluid_update()
+	if(smoothing_flags & SMOOTH_BITMASK)
+		QUEUE_SMOOTH(src)
+		QUEUE_SMOOTH_NEIGHBORS(src)
 
 /obj/structure/Move()
 	. = ..()
@@ -144,9 +148,7 @@
 			if(istype(T, b_type))
 				success = 1
 				if(propagate)
-					var/turf/simulated/wall/W = T
-					if(istype(W))
-						W.update_connections(1)
+					QUEUE_SMOOTH(T)
 				if(success)
 					break
 			if(success)

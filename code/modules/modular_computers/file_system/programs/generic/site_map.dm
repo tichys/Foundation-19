@@ -44,11 +44,11 @@
 /datum/nano_module/program/site_map/tgui_static_data(mob/user)
 	. = ..()
 	var/z = get_z(nano_host())
-	if(!z || SSminimap.holomaps.len < z)
+	if(!z)
 		return
-	var/datum/holomapdata/D = SSminimap.holomaps[z]
-	if(D && D.holomap_combined)
-		.["map_image"] = icon2base64(D.holomap_combined)
+	var/icon/map_icon = SSholomap.get_holomap(z)
+	if(map_icon)
+		.["map_image"] = icon2base64(map_icon)
 
 /datum/nano_module/program/site_map/tgui_data(mob/user)
 	var/list/data = host.initial_data()

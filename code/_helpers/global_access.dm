@@ -87,6 +87,8 @@
 			return global.SSgarbage;
 		if("SSghost_images")
 			return global.SSghost_images;
+		if("SSicon_smooth")
+			return global.SSicon_smooth;
 		if("SSicon_update")
 			return global.SSicon_update;
 		if("SSinactivity")
@@ -107,8 +109,8 @@
 			return global.SSmapping;
 		if("SSmaterials")
 			return global.SSmaterials;
-		if("SSminimap")
-			return global.SSminimap;
+		if("SSholomap")
+			return global.SSholomap;
 		if("SSmisc")
 			return global.SSmisc;
 		if("SSmisc_late")
@@ -912,6 +914,8 @@
 			global.SSgarbage=newval;
 		if("SSghost_images")
 			global.SSghost_images=newval;
+		if("SSicon_smooth")
+			global.SSicon_smooth=newval;
 		if("SSicon_update")
 			global.SSicon_update=newval;
 		if("SSinactivity")
@@ -932,8 +936,8 @@
 			global.SSmapping=newval;
 		if("SSmaterials")
 			global.SSmaterials=newval;
-		if("SSminimap")
-			global.SSminimap=newval;
+		if("SSholomap")
+			global.SSholomap=newval;
 		if("SSmisc")
 			global.SSmisc=newval;
 		if("SSmisc_late")
@@ -1693,6 +1697,7 @@
 	"SSfluids",
 	"SSgarbage",
 	"SSghost_images",
+	"SSicon_smooth",
 	"SSicon_update",
 	"SSinactivity",
 	"SSinput",
@@ -1703,7 +1708,7 @@
 	"SSmachines",
 	"SSmapping",
 	"SSmaterials",
-	"SSminimap",
+	"SSholomap",
 	"SSmisc",
 	"SSmisc_late",
 	"SSmobs",

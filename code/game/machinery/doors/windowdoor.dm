@@ -13,6 +13,7 @@
 	stat_immune = NOSCREEN | NOINPUT | NOPOWER
 	uncreated_component_parts = null
 	atom_flags = ATOM_FLAG_NO_TEMP_CHANGE | ATOM_FLAG_CHECKS_BORDER
+	smoothing_groups = NONE
 	opacity = 0
 	plane = OBJ_PLANE
 	var/obj/item/airlock_electronics/electronics = null

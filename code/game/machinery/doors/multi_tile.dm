@@ -43,9 +43,7 @@
 		if( istype(T, /turf/simulated/wall))
 			success = 1
 			if(propagate)
-				var/turf/simulated/wall/W = T
-				W.update_connections()
-				W.update_icon()
+				QUEUE_SMOOTH(T)
 
 		else if( istype(T, /turf/simulated/shuttle/wall))
 			success = 1

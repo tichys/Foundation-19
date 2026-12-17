@@ -1,12 +1,12 @@
-GLOBAL_LIST_INIT(default_wall_blend_turfs, list(/turf/simulated/wall/cult, /turf/simulated/wall/wood, /turf/simulated/wall/walnut, /turf/simulated/wall/maple, /turf/simulated/wall/mahogany, /turf/simulated/wall/ebony))
-GLOBAL_LIST_INIT(default_wall_blend_objects, list(/obj/machinery/door, /obj/structure/wall_frame, /obj/structure/grille, /obj/structure/window/reinforced/full, /obj/structure/window/reinforced/polarized/full, /obj/structure/window/shuttle, ,/obj/structure/window/phoronbasic/full, /obj/structure/window/phoronreinforced/full))
-GLOBAL_LIST_INIT(default_wall_noblend_objects, list(/obj/machinery/door/window))
-
 /turf/simulated/wall
 	name = "wall"
 	desc = "A huge chunk of metal used to separate rooms."
-	icon = 'icons/turf/wall_masks.dmi'
-	icon_state = "generic"
+	icon = 'icons/turf/walls/bimmer_walls.dmi'
+	icon_state = "wall-0"
+	smoothing_base_icon_state = "wall"
+	smoothing_flags = SMOOTH_BITMASK | SMOOTH_OBJ
+	smoothing_groups = SMOOTH_GROUP_WALLS | SMOOTH_GROUP_CLOSED_TURFS
+	canSmoothWith = SMOOTH_GROUP_WALLS | SMOOTH_GROUP_WINDOW_FULLTILE | SMOOTH_GROUP_AIRLOCK | SMOOTH_GROUP_SHUTTERS_BLASTDOORS | SMOOTH_GROUP_WALL_FRAME
 	opacity = 1
 	density = TRUE
 	blocks_air = 1
@@ -24,26 +24,12 @@ GLOBAL_LIST_INIT(default_wall_noblend_objects, list(/obj/machinery/door/window))
 	var/last_state
 	var/construction_stage
 	var/hitsound = 'sounds/weapons/Genhit.ogg'
-	var/list/wall_connections = list("0", "0", "0", "0")
-	var/list/other_connections = list("0", "0", "0", "0")
 	var/floor_type = /turf/simulated/floor/plating //turf it leaves after destruction
 	var/paint_color
 	var/stripe_color
-	var/static/list/wall_stripe_cache = list()
-	var/list/blend_turfs // Turfs which to blend with
-	var/list/blend_objects // Objects which to blend with
-	var/list/noblend_objects //Objects to avoid blending with (such as children of listed blend objects.)
 	var/dismantling = FALSE
 
 /turf/simulated/wall/Initialize(mapload, materialtype, rmaterialtype)
-	if(!blend_turfs)
-		blend_turfs = GLOB.default_wall_blend_turfs
-	if(!blend_objects)
-		blend_objects = GLOB.default_wall_blend_objects
-	if(!noblend_objects)
-		noblend_objects = GLOB.default_wall_noblend_objects
-
-	icon_state = "blank"
 	if(!materialtype)
 		materialtype = DEFAULT_WALL_MATERIAL
 	material = SSmaterials.get_material_by_name(materialtype)
@@ -55,6 +41,8 @@ GLOBAL_LIST_INIT(default_wall_noblend_objects, list(/obj/machinery/door/window))
 	set_extension(src, /datum/extension/penetration/proc_call, PROC_REF(CheckPenetration))
 	START_PROCESSING(SSturf, src) //Used for radiation.
 	. = ..()
+	QUEUE_SMOOTH(src)
+	QUEUE_SMOOTH_NEIGHBORS(src)
 
 /turf/simulated/wall/Destroy()
 	STOP_PROCESSING(SSturf, src)
@@ -147,8 +135,7 @@ GLOBAL_LIST_INIT(default_wall_noblend_objects, list(/obj/machinery/door/window))
 	for (var/turf/simulated/wall/W in RANGE_TURFS(new_turf, 1))
 		if (W == src)
 			continue
-		W.update_connections()
-		W.queue_icon_update()
+		QUEUE_SMOOTH(W)
 
 //Appearance
 /turf/simulated/wall/examine(mob/user)
@@ -226,7 +213,6 @@ GLOBAL_LIST_INIT(default_wall_noblend_objects, list(/obj/machinery/door/window))
 	clear_plants()
 	material = SSmaterials.get_material_by_name("placeholder")
 	reinf_material = null
-	update_connections(1)
 
 	ChangeTurf(floor_type)
 
