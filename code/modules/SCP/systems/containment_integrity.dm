@@ -188,19 +188,39 @@ SUBSYSTEM_DEF(containment_integrity)
 	ST["generic_breached"] = FALSE
 	ST["critical"] = FALSE
 
+/datum/controller/subsystem/containment_integrity/proc/find_generic_scp(designation)
+	for(var/atom/A in GLOB.SCP_list)
+		if(!QDELETED(A) && A.SCP && A.SCP.designation == designation && !istype(A, /mob/living/scp))
+			return A
+	return null
+
 /datum/controller/subsystem/containment_integrity/proc/damage_scp(designation, amount)
 	var/mob/living/scp/S = get_scp_mob(designation)
-	if(!S)
+	if(S)
+		S.containment_integrity = clamp(S.containment_integrity - amount, 0, CONTAINMENT_INTEGRITY_OPTIMAL)
+		log_integrity_event("Damage: SCP-[designation] -[amount]% integrity", "System")
+		return TRUE
+	if(!find_generic_scp(designation))
 		return FALSE
-	S.containment_integrity = clamp(S.containment_integrity - amount, 0, CONTAINMENT_INTEGRITY_OPTIMAL)
+	var/list/ST = ensure_state(designation)
+	if(isnull(ST["generic_integrity"]))
+		ST["generic_integrity"] = CONTAINMENT_INTEGRITY_OPTIMAL
+	ST["generic_integrity"] = clamp(ST["generic_integrity"] - amount, 0, CONTAINMENT_INTEGRITY_OPTIMAL)
 	log_integrity_event("Damage: SCP-[designation] -[amount]% integrity", "System")
 	return TRUE
 
 /datum/controller/subsystem/containment_integrity/proc/damage_random_scp(amount)
 	var/list/candidates = list()
 	for(var/atom/A in GLOB.SCP_list)
-		if(istype(A, /mob/living/scp) && A.SCP && A.SCP.designation)
-			candidates += A.SCP.designation
+		if(QDELETED(A) || !A.SCP || !A.SCP.designation)
+			continue
+		if(!A.SCP.is_alertable_containment())
+			continue
+		if(isliving(A))
+			var/mob/living/L = A
+			if(L.stat == DEAD)
+				continue
+		candidates |= A.SCP.designation
 	if(!length(candidates))
 		return FALSE
 	return damage_scp(pick(candidates), amount)

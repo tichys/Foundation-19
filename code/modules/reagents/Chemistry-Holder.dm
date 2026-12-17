@@ -177,6 +177,7 @@ GLOBAL_DATUM_INIT(temp_reagents_holder, /obj, new)
 			current.volume += amount
 			if(!isnull(data)) // For all we know, it could be zero or empty string and meaningful
 				current.mix_data(data, amount)
+			current.check_threshold()
 			update_total()
 			if(!safety)
 				HANDLE_REACTIONS(src)
@@ -189,6 +190,9 @@ GLOBAL_DATUM_INIT(temp_reagents_holder, /obj, new)
 		reagent_list += R
 		R.volume = amount
 		R.initialize_data(data)
+		R.on_add()
+		if(!QDELETED(R))
+			R.check_threshold()
 		update_total()
 		if(!safety)
 			HANDLE_REACTIONS(src)
@@ -205,6 +209,7 @@ GLOBAL_DATUM_INIT(temp_reagents_holder, /obj, new)
 	for(var/datum/reagent/current in reagent_list)
 		if(current.type == reagent_type)
 			current.volume -= amount // It can go negative, but it doesn't matter
+			current.check_threshold()
 			update_total() // Because this proc will delete it then
 			if(!safety)
 				HANDLE_REACTIONS(src)
@@ -217,6 +222,10 @@ GLOBAL_DATUM_INIT(temp_reagents_holder, /obj, new)
 	for(var/datum/reagent/current in reagent_list)
 		if (current.type == reagent_type)
 			reagent_list -= current
+			current.volume = 0
+			current.check_threshold()
+			if(!QDELETED(current))
+				current.on_remove()
 			qdel(current)
 			update_total()
 			if(my_atom)
@@ -324,9 +333,16 @@ GLOBAL_DATUM_INIT(temp_reagents_holder, /obj, new)
 
 	for(var/datum/reagent/current in reagent_list)
 		var/amount_to_transfer = current.volume * part
-		target.add_reagent(current.type, amount_to_transfer * multiplier, copy_data(current), safety = 1) // We don't react until everything is in place
-		if(!copy)
-			remove_reagent(current.type, amount_to_transfer, 1)
+		var/trans_amt = amount_to_transfer * multiplier
+		target.add_reagent(current.type, trans_amt, copy_data(current), safety = 1) // We don't react until everything is in place
+		if(copy)
+			var/datum/reagent/added = target.get_reagent(current.type)
+			if(added)
+				current.on_copy(added)
+		else
+			current.on_transfer(src, target, trans_amt)
+			if(!QDELETED(current) && !QDELETED(src))
+				remove_reagent(current.type, amount_to_transfer, 1)
 		if (current.color_transfer)
 			var/datum/reagent/added = target.get_reagent(current.type)
 			if (added)

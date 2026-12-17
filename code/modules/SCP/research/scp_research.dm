@@ -252,12 +252,15 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 		return
 	if(new_status == SCP_BREACHED && parent && parent.classification == SCP_SAFE)
 		return
+	var/quiet_subject = parent && !parent.is_alertable_containment()
 	containment_status = new_status
 	containment_history += list(list(
 		"status" = new_status,
 		"time" = station_time_timestamp(),
 		"world_time" = world.time
 	))
+	if(quiet_subject)
+		return
 	if(new_status == SCP_BREACHED)
 		times_breached++
 		last_breach_time = world.time

@@ -8,6 +8,8 @@ var/list/scp_breach_cooldown = list()
 
 	if(scp_atom && scp_atom.SCP && scp_atom.SCP.classification == SCP_SAFE)
 		return FALSE
+	if(scp_atom && scp_atom.SCP && !scp_atom.SCP.is_alertable_containment())
+		return FALSE
 
 	if(scp_breach_cooldown[designation] && world.time < scp_breach_cooldown[designation])
 		return FALSE
@@ -83,6 +85,10 @@ var/list/scp_breach_cooldown = list()
 
 /proc/hook_scp_recontained(designation, atom/scp_atom)
 	if(!designation)
+		return FALSE
+	if(scp_atom && scp_atom.SCP && scp_atom.SCP.classification == SCP_SAFE)
+		return FALSE
+	if(scp_atom && scp_atom.SCP && !scp_atom.SCP.is_alertable_containment())
 		return FALSE
 	if(SSscp_persistence && SSscp_persistence.manager)
 		var/datum/scp_instance/instance = SSscp_persistence.manager.get_instance(designation)

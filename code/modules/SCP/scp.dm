@@ -105,6 +105,23 @@
 /datum/scp/proc/isCompatible(atom/A)
 	return 1
 
+/// Whether movement/containment changes for this SCP should trigger site-wide
+/// breach or recontainment alerts. Safe-class subjects, immobile entities,
+/// and non-sentient simple animals are handled quietly.
+/datum/scp/proc/is_alertable_containment()
+	if(classification == SCP_SAFE)
+		return FALSE
+	if(!parent || QDELETED(parent))
+		return FALSE
+	if(!istype(parent, /mob/living))
+		return FALSE
+	var/mob/living/L = parent
+	if(L.anchored)
+		return FALSE
+	if(istype(L, /mob/living/simple_animal) && !(metaFlags & SCP_PLAYABLE))
+		return FALSE
+	return TRUE
+
 /datum/scp/proc/Remove()
 	if(parent)
 		onLose()

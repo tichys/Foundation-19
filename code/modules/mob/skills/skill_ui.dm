@@ -15,6 +15,9 @@
 		LAZYADD(skillset.nm_viewing, src)
 	..()
 
+/datum/nano_module/skill_ui/tgui_host(mob/user)
+	return src
+
 /datum/nano_module/skill_ui/Destroy()
 	if(skillset)
 		LAZYREMOVE(skillset.nm_viewing, src)

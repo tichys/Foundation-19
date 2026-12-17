@@ -155,9 +155,6 @@
 	else
 		containment_integrity -= progression_rate
 
-	if(observer_count > 0)
-		containment_integrity -= observer_count * 0.05
-
 	containment_integrity = clamp(containment_integrity, 0, 100)
 
 	if(containment_integrity > 80)

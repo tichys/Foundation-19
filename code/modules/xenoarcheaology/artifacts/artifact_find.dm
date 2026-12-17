@@ -14,5 +14,6 @@
 		100;/obj/machinery/giga_drill,
 		100;/obj/machinery/replicator,
 		150;/obj/structure/crystal,
+		500;/obj/machinery/anomalous_artifact,
 		1000;/obj/machinery/artifact
 	)
