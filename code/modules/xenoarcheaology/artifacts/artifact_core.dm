@@ -28,7 +28,7 @@ GLOBAL_LIST_INIT(artifact_core_origins, list(
 	var/impact_reaction_two = 1
 	var/heat_reaction_one = 1
 	var/heat_reaction_two = "NONE"
-	var/xray_density = 10
+	var/xray_absorption = 10
 	var/fx_red_min = 80
 	var/fx_red_max = 220
 	var/fx_green_min = 80
@@ -810,7 +810,7 @@ GLOBAL_LIST_INIT(artifact_core_origins, list(
 	A.deact_sound = length(O.deactivation_sounds) ? pick(O.deactivation_sounds) : null
 	A.react_mpct = list(O.impact_reaction_one, O.impact_reaction_two)
 	A.react_heat = list(O.heat_reaction_one, O.heat_reaction_two)
-	A.react_xray[1] = O.xray_density
+	A.react_xray[1] = O.xray_absorption
 	develop_artifact_fault(10)
 	var/trigger_amount = rand(A.min_triggers, A.max_triggers)
 	var/list/available_triggers = A.valid_triggers.Copy()
