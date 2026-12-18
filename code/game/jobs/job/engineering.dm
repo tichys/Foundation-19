@@ -8,7 +8,6 @@
 	total_positions = 1
 	spawn_positions = 1
 	economic_power = 10
-	ideal_character_age = 35
 	minimal_player_age = 20
 	requirements = list(EXP_TYPE_ENGINEERING = 720)
 	outfit_type = /decl/hierarchy/outfit/job/command/chief_engineer
@@ -67,7 +66,6 @@
 	total_positions = 1
 	spawn_positions = 1
 	economic_power = 10
-	ideal_character_age = 35
 	minimal_player_age = 20
 	requirements = list(EXP_TYPE_ENGINEERING = 560)
 	outfit_type = /decl/hierarchy/outfit/job/command/achief_engineer
@@ -127,7 +125,6 @@
 	supervisors = "the Engineering Director and Assistant Engineering Director"
 	economic_power = 5
 	minimal_player_age = 10
-	ideal_character_age = 30
 	outfit_type = /decl/hierarchy/outfit/job/engineering/conteng
 	requirements = list(EXP_TYPE_ENGINEERING = 600)
 	class = CLASS_B
@@ -215,7 +212,6 @@
 	supervisors = "the Engineering Director and Assistant Engineering Director"
 	economic_power = 4
 	minimal_player_age = 3
-	ideal_character_age = 30
 	requirements = list(EXP_TYPE_ENGINEERING = 120)
 	outfit_type = /decl/hierarchy/outfit/job/engineering/it_tech
 	class = CLASS_B
@@ -257,7 +253,6 @@
 	supervisors = "the Engineering Director"
 	economic_power = 5
 	minimal_player_age = 7
-	ideal_character_age = 30
 	requirements = list(EXP_TYPE_ENGINEERING = 480)
 	alt_titles = list(
 		"Senior Maintenance Technician",
@@ -307,7 +302,6 @@
 	supervisors = "the Engineering Director and Assistant Engineering Director"
 	economic_power = 4
 	minimal_player_age = 3
-	ideal_character_age = 30
 	requirements = list(EXP_TYPE_ENGINEERING = 120)
 	outfit_type = /decl/hierarchy/outfit/job/engineering/it_tech
 	class = CLASS_B
@@ -353,7 +347,6 @@
 	supervisors = "the Engineering Director and Assistant Engineering Director"
 	economic_power = 4
 	minimal_player_age = 3
-	ideal_character_age = 25
 	requirements = list(EXP_TYPE_ENGINEERING = 60)
 	alt_titles = list(
 		"Maintenance Technician",
@@ -403,7 +396,6 @@
 	supervisors = "the Senior Engineers and Chief Engineer"
 	economic_power = 3
 	minimal_player_age = 0
-	ideal_character_age = 20
 	alt_titles = list(
 		"Junior Maintenance Technician",
 		"Junior Engine Technician",

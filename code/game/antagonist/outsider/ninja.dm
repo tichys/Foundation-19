@@ -100,7 +100,7 @@ GLOBAL_DATUM_INIT(ninjas, /datum/antagonist/ninja, new)
 		equip_rig(/obj/item/rig/light/ninja, player)
 		var/obj/item/modular_computer/pda/syndicate/U = new
 		player.put_in_hands(U)
-		var/decl/uplink_source/pda/uplink_source = new
+		var/decl/uplink_source/pda/uplink_source = GET_DECL(/decl/uplink_source/pda) // decls are singletons; never new() one~
 		uplink_source.setup_uplink_source(player, 0)
 
 /datum/antagonist/ninja/proc/generate_ninja_directive(side)

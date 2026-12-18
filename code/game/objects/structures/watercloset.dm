@@ -425,9 +425,9 @@
 		if(B.bcell)
 			if(B.bcell.charge > 0 && B.status == 1)
 				flick("baton_active", src)
-				user.Stun(10)
-				user.adjust_stutter(10 SECONDS)
-				user.Weaken(10)
+				user.Stun(4)
+				user.adjust_stutter(5 SECONDS)
+				user.Weaken(5)
 				if(isrobot(user))
 					var/mob/living/silicon/robot/R = user
 					R.cell.charge -= 20

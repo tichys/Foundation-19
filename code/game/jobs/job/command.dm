@@ -7,7 +7,6 @@
 	req_admin_notify = 1
 	minimal_player_age = 20
 	economic_power = 15
-	ideal_character_age = 50
 	outfit_type = /decl/hierarchy/outfit/job/command/facilitydir
 	class = CLASS_A
 	hud_icon = "hudsitedirector"
@@ -29,7 +28,7 @@
 		SKILL_COMPUTER		= SKILL_MASTER,
 		SKILL_FINANCE       = SKILL_MASTER,
 	)
-	skill_points = 22
+	skill_points = 28
 
 	requirements = list(EXP_TYPE_COMMAND = 1200)
 
@@ -54,7 +53,6 @@
 	req_admin_notify = 1
 	economic_power = 10
 	minimal_player_age = 15
-	ideal_character_age = 45
 	outfit_type = /decl/hierarchy/outfit/job/command/headofhr
 	class = CLASS_A
 	hud_icon = "hudhumanresources"
@@ -89,7 +87,7 @@
 		SKILL_COMPUTER		= SKILL_MASTER,
 		SKILL_FINANCE       = SKILL_MASTER,
 	)
-	skill_points = 20
+	skill_points = 26
 
 	roleplay_difficulty = "Medium"
 	mechanical_difficulty = "Low - Medium"
@@ -109,7 +107,6 @@
 	spawn_positions = 1
 	economic_power = 10
 	minimal_player_age = 15
-	ideal_character_age = 45
 	outfit_type = /decl/hierarchy/outfit/job/command/commsofficer
 	class = CLASS_B
 	hud_icon = "hudcommsofficer"
@@ -157,7 +154,7 @@
 		SKILL_ATMOS         = SKILL_MASTER,
 		SKILL_ENGINES       = SKILL_MASTER
 	)
-	skill_points = 30
+	skill_points = 36
 
 	roleplay_difficulty = "Medium"
 	mechanical_difficulty = "Medium"
@@ -176,7 +173,6 @@
 	supervisors = "The Tribunal Department"
 	economic_power = 4
 	minimal_player_age = 5
-	ideal_character_age = 30
 	outfit_type = /decl/hierarchy/outfit/job/civ/tribunal
 	requirements = list(EXP_TYPE_COMMAND = 600, EXP_TYPE_SECURITY = 600, EXP_TYPE_BUR = 60)
 	class = CLASS_A
@@ -203,7 +199,7 @@
 		SKILL_COMPUTER		= SKILL_MASTER,
 		SKILL_FINANCE       = SKILL_MASTER,
 	)
-	skill_points = 20
+	skill_points = 26
 
 	roleplay_difficulty = "Hard"
 	mechanical_difficulty = "Easy"
@@ -220,7 +216,6 @@
 	supervisors = "the Ethics Committee"
 	economic_power = 4
 	minimal_player_age = 5
-	ideal_character_age = 30
 	outfit_type = /decl/hierarchy/outfit/job/civ/ethics
 	requirements = list(EXP_TYPE_BUR = 300)
 	class = CLASS_A
@@ -247,7 +242,7 @@
 		SKILL_COMPUTER		= SKILL_MASTER,
 		SKILL_FINANCE       = SKILL_MASTER,
 	)
-	skill_points = 20
+	skill_points = 26
 
 	roleplay_difficulty = "Hard"
 	mechanical_difficulty = "Easy"
@@ -263,7 +258,6 @@
 	spawn_positions = 1
 	economic_power = 5
 	minimal_player_age = 9
-	ideal_character_age = 30
 	alt_titles = list(
 		"Global Occult Coalition Ambassador",
 		"Global Occult Coalition Liaison",
@@ -287,7 +281,7 @@
 		SKILL_COMPUTER		= SKILL_MASTER,
 		SKILL_FINANCE		= SKILL_MASTER,
 	)
-	skill_points = 20
+	skill_points = 26
 
 	roleplay_difficulty = "Hard"
 	mechanical_difficulty = "Easy"
@@ -336,7 +330,6 @@
 	department_flag = ENG
 	economic_power = 5
 	minimal_player_age = 7
-	ideal_character_age = 30
 	requirements = list(EXP_TYPE_ENGINEERING = 300)
 	alt_titles = list(
 		"Communications Programmer",
@@ -374,7 +367,7 @@
 		SKILL_ATMOS         = SKILL_MASTER,
 		SKILL_ENGINES       = SKILL_MASTER
 	)
-	skill_points = 20
+	skill_points = 26
 
 	roleplay_difficulty = "Easy"
 	mechanical_difficulty = "Medium"

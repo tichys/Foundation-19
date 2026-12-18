@@ -96,7 +96,6 @@
 		var/new_age = tgui_input_number(user, "Choose your character's age:\n([S.min_age]-[S.max_age])", CHARACTER_PREFERENCE_INPUT_TITLE, pref.age, S.max_age, S.min_age)
 		if(new_age && CanUseTopic(user))
 			pref.age = max(min(round(text2num(new_age)), S.max_age), S.min_age)
-			pref.skills_allocated = pref.sanitize_skills(pref.skills_allocated)
 		return TRUE
 
 	else if(action == "spawnpoint")
@@ -160,7 +159,6 @@
 		var/new_age = tgui_input_number(user, "Choose your character's age:\n([S.min_age]-[S.max_age])", CHARACTER_PREFERENCE_INPUT_TITLE, pref.age, S.max_age, S.min_age)
 		if(new_age && CanUseTopic(user))
 			pref.age = max(min(round(text2num(new_age)), S.max_age), S.min_age)
-			pref.skills_allocated = pref.sanitize_skills(pref.skills_allocated)		// The age may invalidate skill loadouts
 			return TOPIC_REFRESH
 
 	else if(href_list["spawnpoint"])

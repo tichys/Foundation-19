@@ -8,6 +8,37 @@ GLOBAL_VAR_INIT(actual_error_file_line, new/regex("^%% (.*?),(.*?) %% "))
 		log_world("\[[time_stamp()]] Uncaught exception: [E]")
 		return ..()
 
+	// recursion overflow runtimes; byond bug ID:2306577 means the stack is already at its limit here~
+	// any non-builtin proc call in this block or above it can overflow again and end the handler silently; so builtins only~
+	if(copytext(E.name, 1, 32) == "Maximum recursion level reached") // 32 is the length of that text plus 1~
+		var/list/proc_path_to_count = list()
+		var/crashed = FALSE
+		// dreamchecker suite-1.9 in CI doesn't know /callee or caller; byond has both since 515 so it's hidden from the linter only~
+#ifndef SPACEMAN_DMM
+		try
+			// count each proc on the call stack so the one that recurses stands out~
+			var/callee/stack_entry = caller
+			while(!isnull(stack_entry))
+				proc_path_to_count[stack_entry.proc] += 1
+				stack_entry = stack_entry.caller
+		catch
+			// walking the stack can fail this deep too; keep what was counted~
+			crashed = TRUE
+#endif
+
+		var/list/split = splittext(E.desc, "\n")
+		for(var/i in 1 to length(split))
+			if(split[i] != "" || copytext(split[1], 1, 2) != "  ")
+				split[i] = "  [split[i]]"
+		split += "--Stack Info [crashed ? "(Crashed, may be missing info)" : ""]:"
+		for(var/path in proc_path_to_count)
+			split += "  [path] = [proc_path_to_count[path]]"
+		E.desc = jointext(split, "\n")
+		// one builtin write to the log and no helper procs; time2text() since station time needs a proc~
+		// no log_world() after it on purpose; on 516.1661 it would log the error twice~
+		to_file(world.log, "\[[time2text(world.timeofday, "hh:mm:ss")]] Runtime Error: [E.name]\n[E.desc]")
+		return
+
 	var/static/list/error_last_seen = list()
 	var/static/list/error_cooldown = list() /* Error_cooldown items will either be positive(cooldown time) or negative(silenced error)
 												If negative, starts at -1, and goes down by 1 each time that error gets skipped*/

@@ -19,16 +19,19 @@
 
 	if(istype(uplink_order))
 		pref.uplink_sources = list()
+		// saved as uids; older saves used the display name so fall back to it~
 		for(var/entry in uplink_order)
-			var/uplink_source = uplink_sources_by_name[entry]
+			var/decl/uplink_source/uplink_source = decls_repository.get_decl_by_id(entry)
+			if(!istype(uplink_source))
+				uplink_source = uplink_sources_by_name[entry]
 			if(uplink_source)
-				pref.uplink_sources += uplink_source
+				pref.uplink_sources |= uplink_source
 
 /datum/category_item/player_setup_item/antagonism/basic/save_character(datum/pref_record_writer/W)
 	var/uplink_order = list()
 	for(var/entry in pref.uplink_sources)
 		var/decl/uplink_source/UL = entry
-		uplink_order += UL.name
+		uplink_order += UL.uid || UL.name
 
 	W.write("uplink_sources", uplink_order)
 	W.write("exploit_record", pref.exploit_record)
@@ -44,7 +47,7 @@
 	var/list/sources = list()
 	for(var/entry in pref.uplink_sources)
 		var/decl/uplink_source/US = entry
-		sources += list(list("name" = US.name, "desc" = US.desc || "", "ref" = "\ref[US]"))
+		sources += list(list("name" = US.name, "desc" = US.desc || "", "ref" = US.uid))
 	data["uplink_sources"] = sources
 	data["has_sources"] = pref.uplink_sources.len > 0
 	data["exploit_record"] = pref.exploit_record
@@ -61,13 +64,13 @@
 		return FALSE
 
 	if(action == "remove_source")
-		var/decl/uplink_source/US = locate(params["source_ref"]) in pref.uplink_sources
+		var/decl/uplink_source/US = get_chosen_source(params["source_ref"])
 		if(US && pref.uplink_sources.Remove(US))
 			return TRUE
 		return FALSE
 
 	if(action == "move_source_up")
-		var/decl/uplink_source/US = locate(params["source_ref"]) in pref.uplink_sources
+		var/decl/uplink_source/US = get_chosen_source(params["source_ref"])
 		if(!US) return FALSE
 		var/index = list_find(pref.uplink_sources, US)
 		if(index <= 1) return FALSE
@@ -75,7 +78,7 @@
 		return TRUE
 
 	if(action == "move_source_down")
-		var/decl/uplink_source/US = locate(params["source_ref"]) in pref.uplink_sources
+		var/decl/uplink_source/US = get_chosen_source(params["source_ref"])
 		if(!US) return FALSE
 		var/index = list_find(pref.uplink_sources, US)
 		if(index >= pref.uplink_sources.len) return FALSE
@@ -96,7 +99,7 @@
 	. +="Uplink Source Priority: <a href='byond://?src=\ref[src];add_source=1'>Add</a><br>"
 	for(var/entry in pref.uplink_sources)
 		var/decl/uplink_source/US = entry
-		. +="[US.name] <a href='byond://?src=\ref[src];move_source_up=\ref[US]'>Move Up</a> <a href='byond://?src=\ref[src];move_source_down=\ref[US]'>Move Down</a> <a href='byond://?src=\ref[src];remove_source=\ref[US]'>Remove</a><br>"
+		. +="[US.name] <a href='byond://?src=\ref[src];move_source_up=[US.uid]'>Move Up</a> <a href='byond://?src=\ref[src];move_source_down=[US.uid]'>Move Down</a> <a href='byond://?src=\ref[src];remove_source=[US.uid]'>Remove</a><br>"
 		if(US.desc)
 			. += "<font size=1>[US.desc]</font><br>"
 	if(!pref.uplink_sources.len)
@@ -116,12 +119,12 @@
 			return TOPIC_REFRESH
 
 	if(href_list["remove_source"])
-		var/decl/uplink_source/US = locate(href_list["remove_source"]) in pref.uplink_sources
+		var/decl/uplink_source/US = get_chosen_source(href_list["remove_source"])
 		if(US && pref.uplink_sources.Remove(US))
 			return TOPIC_REFRESH
 
 	if(href_list["move_source_up"])
-		var/decl/uplink_source/US = locate(href_list["move_source_up"]) in pref.uplink_sources
+		var/decl/uplink_source/US = get_chosen_source(href_list["move_source_up"])
 		if(!US)
 			return TOPIC_NOACTION
 		var/index = list_find(pref.uplink_sources, US)
@@ -131,7 +134,7 @@
 		return TOPIC_REFRESH
 
 	if(href_list["move_source_down"])
-		var/decl/uplink_source/US = locate(href_list["move_source_down"]) in pref.uplink_sources
+		var/decl/uplink_source/US = get_chosen_source(href_list["move_source_down"])
 		if(!US)
 			return TOPIC_NOACTION
 		var/index = list_find(pref.uplink_sources, US)
@@ -148,3 +151,9 @@
 			return TOPIC_REFRESH
 
 	return ..()
+
+// the uplink source with this uid if it's in the player's priority list; else null~
+/datum/category_item/player_setup_item/antagonism/basic/proc/get_chosen_source(source_uid)
+	var/decl/uplink_source/US = decls_repository.get_decl_by_id(source_uid)
+	if(istype(US) && (US in pref.uplink_sources))
+		return US

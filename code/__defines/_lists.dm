@@ -41,6 +41,21 @@
 #define LAZYISIN(L, I) (L ? (I in L) : FALSE)
 /// Null-safe List.Cut() and discard.
 #define LAZYCLEARLIST(L) if(L) { L.Cut(); L = null; }
+
+// lazy helpers for alists; the byond 516 associative list type~
+// the A_ prefix keeps them apart from the plain list helpers above~
+// makes sure the alist exists after this point~
+#define A_LAZYINITLIST(AL) if (!AL) { AL = alist(); }
+// nulls the alist when it's empty~
+#define A_UNSETEMPTY(AL) if(!length(AL)) { AL = null; }
+// removes the key from the alist; nulls the alist when it's left empty~
+#define A_LAZYREMOVE(AL, I) if(AL) { AL -= I; A_UNSETEMPTY(AL) }
+// sets AL[A] to I; makes the alist first when needed~
+#define A_LAZYSET(AL, A, I) if(!AL) { AL = alist(); } AL[A] = I;
+// null-safe AL.Cut() then nulls the alist~
+#define A_LAZYCLEARLIST(AL) if(AL) { AL.Cut(); AL = null; }
+// length of the alist; 0 when it's null~
+#define A_LAZYLEN(AL) length(AL)
 /// Reads L or an empty list if L is not a list.  Note: Does NOT assign, L may be an expression.
 #define SANITIZE_LIST(L) ( islist(L) ? L : list() )
 /// Copies an input list if the list has entries, If it doesn't returns an empty list

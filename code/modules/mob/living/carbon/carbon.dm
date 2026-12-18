@@ -133,9 +133,9 @@
 		if(21 to 25)
 			Weaken(2)
 		if(26 to 30)
-			Weaken(5)
+			Weaken(3)
 		if(31 to INFINITY)
-			Weaken(10) //This should work for now, more is really silly and makes you lay there forever
+			Weaken(5) //This should work for now, more is really silly and makes you lay there forever
 
 	adjust_jitter(min(shock_damage/2 SECONDS, 20 SECONDS))
 

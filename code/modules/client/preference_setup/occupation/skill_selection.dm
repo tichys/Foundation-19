@@ -106,12 +106,27 @@
 
 		points_by_job[job] = job.skill_points							//We compute how many points we had.
 		if(!job.no_skill_buffs)
-			points_by_job[job] += S.skills_from_age(age)				//Applies the species-appropriate age modifier.
 			points_by_job[job] += S.job_skill_buffs[job.type]			//Applies the per-job species modifier, if any.
 
-		if((points_by_job[job] >= sum) && sum)				//we didn't overspend, so use sanitized imported data
+		// overspent saves lose their priciest levels one at a time until they fit; the rest is kept~
+		while(sum > points_by_job[job])
+			var/decl/hierarchy/skill/priciest
+			var/priciest_cost = 0
+			for(var/decl/hierarchy/skill/skill in L)
+				var/cost = skill.get_cost(get_min_skill(job, skill) + L[skill])
+				if(cost > priciest_cost)
+					priciest = skill
+					priciest_cost = cost
+			if(!priciest)
+				break
+			sum -= priciest_cost
+			L[priciest]--
+			if(!L[priciest])
+				L -= priciest
+
+		if(sum && sum <= points_by_job[job])
 			.[job] = L
-			points_by_job[job] -= sum						//if we overspent, or did no spending, default to not including the job at all
+			points_by_job[job] -= sum
 		purge_skills_missing_prerequisites(job)
 
 /datum/preferences/proc/check_skill_prerequisites(datum/job/job, decl/hierarchy/skill/S)
@@ -200,7 +215,7 @@
 	var/level = min + (pref.skills_allocated[job] ? pref.skills_allocated[job][S] : 0)				//the current skill level
 	var/cap = pref.get_max_affordable(job, S) //if selecting the skill would make you overspend, it won't be shown
 	dat += "<tr style='text-align:left;'>"
-	dat += "<th><a href='byond://?src=\ref[src];skillinfo=\ref[S]'>[S.name] ([pref.get_spent_points(job, S)])</a></th>"
+	dat += "<th><a href='byond://?src=\ref[src];skillinfo=[S.uid]'>[S.name] ([pref.get_spent_points(job, S)])</a></th>"
 	for(var/i = SKILL_MIN, i <= SKILL_MAX, i++)
 		dat += skill_to_button(S, job, level, i, min, cap)
 	dat += "</tr>"
@@ -232,5 +247,5 @@
 
 /datum/category_item/player_setup_item/occupation/proc/add_link(decl/hierarchy/skill/skill, datum/job/job, text, style, value)
 	if(pref.check_skill_prerequisites(job, skill))
-		return "<a class=[style] href='byond://?src=\ref[src];hit_skill_button=\ref[skill];at_job=\ref[job];newvalue=[value]'>[text]</a>"
+		return "<a class=[style] href='byond://?src=\ref[src];hit_skill_button=[skill.uid];at_job=\ref[job];newvalue=[value]'>[text]</a>"
 	return text

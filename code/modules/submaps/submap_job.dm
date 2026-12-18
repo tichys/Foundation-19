@@ -9,7 +9,7 @@
 	outfit_type = /decl/hierarchy/outfit/job/survivor
 	hud_icon = "hudblank"
 	available_by_default = FALSE
-	skill_points = 25
+	skill_points = 31
 	give_psionic_implant_on_join = FALSE
 	higher_mana_chance = 5
 	higher_spell_points_chance = 5

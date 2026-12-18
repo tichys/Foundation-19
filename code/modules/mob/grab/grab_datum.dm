@@ -128,6 +128,11 @@
 		special_target_effect(G)
 
 /datum/grab/proc/process(obj/item/grab/G)
+	// a stunned or knocked out or dead grabber can't keep a hold; sitting buckled is fine so wheelchair users keep theirs~
+	if(G.assailant.incapacitated(INCAPACITATION_DISABLED|INCAPACITATION_WEAKENED|INCAPACITATION_RESTRAINED))
+		G.affecting.visible_message(SPAN_WARNING("[G.assailant] loses [G.assailant.p_their()] grip on [G.affecting]!"))
+		let_go(G)
+		return
 	special_target_effect(G)
 	process_effect(G)
 
@@ -154,32 +159,36 @@
 	if(downgrade_on_action)
 		G.downgrade()
 
-	if(G.check_action_cooldown() && !G.attacking)
-		var/intent = G.assailant.a_intent
-		switch(intent)
+	// a pin or jointlock do_after is still running and shows its own progress; the cooldown has run out by now so a wait message would count below zero~
+	if(G.attacking)
+		return
 
-			if(I_HELP)
-				if(on_hit_help(G))
-					G.action_used()
-					make_log(G, help_action)
+	if(!G.check_action_cooldown())
+		G.affecting.balloon_alert(G.assailant, "wait [max(1, round(((G.last_action + action_cooldown) - world.time) / (1 SECOND), 1))] seconds!") // never shows 0; under half a second still reads as 1~
+		return
 
-			if(I_DISARM)
-				if(on_hit_disarm(G))
-					G.action_used()
-					make_log(G, disarm_action)
+	var/intent = G.assailant.a_intent
+	switch(intent)
 
-			if(I_GRAB)
-				if(on_hit_grab(G))
-					G.action_used()
-					make_log(G, grab_action)
+		if(I_HELP)
+			if(on_hit_help(G))
+				G.action_used()
+				make_log(G, help_action)
 
-			if(I_HURT)
-				if(on_hit_harm(G))
-					G.action_used()
-					make_log(G, harm_action)
+		if(I_DISARM)
+			if(on_hit_disarm(G))
+				G.action_used()
+				make_log(G, disarm_action)
 
-	else
-		G.affecting.balloon_alert(G.assailant, "wait [round(((G.last_action + action_cooldown) - world.time) / (1 SECOND), 1)] seconds!")
+		if(I_GRAB)
+			if(on_hit_grab(G))
+				G.action_used()
+				make_log(G, grab_action)
+
+		if(I_HURT)
+			if(on_hit_harm(G))
+				G.action_used()
+				make_log(G, harm_action)
 
 /datum/grab/proc/make_log(obj/item/grab/G, action)
 	admin_attack_log(G.assailant, G.affecting, "[action]s their victim", "was [action]ed", "used [action] on")
@@ -292,8 +301,17 @@
 	return 0
 
 /datum/grab/proc/handle_resist(obj/item/grab/G)
+	// the struggle grab calls this from a 1 second timer; the hold can be gone by then~
+	if(QDELETED(G) || !G.assailant || !G.affecting)
+		return
 	var/mob/living/carbon/human/affecting = G.affecting
 	var/mob/living/carbon/human/assailant = G.assailant
+
+	// the grabber is down; the hold breaks without a roll instead of waiting for their next Life() tick~
+	if(assailant.incapacitated(INCAPACITATION_DISABLED|INCAPACITATION_WEAKENED|INCAPACITATION_RESTRAINED))
+		affecting.visible_message(SPAN_WARNING("[affecting] slips out of [assailant]'s slack grip!"))
+		let_go(G)
+		return
 
 	if(affecting.incapacitated(INCAPACITATION_KNOCKOUT | INCAPACITATION_STUNNED))
 		to_chat(G.affecting, SPAN_WARNING("You can't resist in your current state!"))
@@ -304,6 +322,33 @@
 		break_strength--
 	if(affecting.has_status_effect(/datum/status_effect/confusion))
 		break_strength--
+	if(affecting.is_blind())
+		break_strength--
+	if(affecting.has_status_effect(/datum/status_effect/eye_blur))
+		break_strength--
+	// pain shock; each threshold costs one step on the break table~
+	var/victim_shock = affecting.get_shock()
+	if(victim_shock >= 10)
+		break_strength--
+	if(victim_shock >= 30)
+		break_strength--
+	if(victim_shock >= 50)
+		break_strength--
+
+	// the same conditions on the grabber loosen their hold~
+	if(assailant.has_status_effect(/datum/status_effect/confusion))
+		break_strength++
+	if(assailant.is_blind())
+		break_strength++
+	if(assailant.has_status_effect(/datum/status_effect/eye_blur))
+		break_strength++
+	var/grabber_shock = assailant.get_shock()
+	if(grabber_shock >= 10)
+		break_strength++
+	if(grabber_shock >= 30)
+		break_strength++
+	if(grabber_shock >= 50)
+		break_strength++
 
 	if(break_strength < 1)
 		to_chat(G.affecting, SPAN_WARNING("You try to break free but feel that unless something changes, you'll never escape!"))

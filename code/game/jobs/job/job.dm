@@ -29,8 +29,6 @@
 	var/head_position = FALSE
 	/// The minimum age your character has to be (to be this job).
 	var/minimum_character_age
-	/// The "ideal" age for characters with this job. Affects candidate weighting.area
-	var/ideal_character_age = 30
 	/// Do we make records for people who spawn with this job?
 	var/create_record = 1
 	/// Whether or not this job is given semi-antagonist status.
@@ -62,8 +60,8 @@
 	/// Maximum skills allowed for the job. List should contain skill (as in /decl/hierarchy/skill path), with values which are numbers.
 	var/max_skill = list()
 	/// The number of unassigned skill points the job comes with (on top of the minimum skills).
-	var/skill_points = 16
-	/// If true, age doesn't buff skill. // TODO: age shouldn't buff skill at all lol
+	var/skill_points = 22
+	/// if TRUE the species job_skill_buffs don't apply to this job~
 	var/no_skill_buffs = FALSE
 	/// If false, you can't join as this role roundstart
 	var/available_by_default = TRUE

@@ -1748,6 +1748,8 @@
 		. += 15
 	if(shock_stage > 30)
 		. += 15
+	if(weakened) // swinging from the floor; blindness and blur and confusion are already counted by the living proc~
+		. += 15
 
 /mob/living/carbon/human/ranged_accuracy_mods()
 	. = ..()

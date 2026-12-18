@@ -1,6 +1,7 @@
 GLOBAL_LIST_EMPTY(skills)
 
 /decl/hierarchy/skill
+	decl_flags = DECL_FLAG_MANDATORY_UID
 	var/ID = "none"                        // ID of this skill. Needs to be unique.
 	name = "None"                          // Name of the skill. This is what the player sees.
 	hierarchy_type = /decl/hierarchy/skill // Don't mess with this without changing how Initialize works.
@@ -40,30 +41,36 @@ GLOBAL_LIST_EMPTY(skills)
 	return ID
 
 /decl/hierarchy/skill/general
+	uid = "skill_category_general"
 	name = "General"
 	ID	 = "general"
 	difficulty = SKILL_EASY
 	default_max = SKILL_MAX
 
 /decl/hierarchy/skill/service
+	uid = "skill_category_service"
 	name = "Service"
 	ID	 = "service"
 	difficulty = SKILL_EASY
 	default_max = SKILL_MAX
 
 /decl/hierarchy/skill/security
+	uid = "skill_category_security"
 	name = "Security"
 	ID	 = "security"
 
 /decl/hierarchy/skill/engineering
+	uid = "skill_category_engineering"
 	name = "Engineering"
 	ID	 = "engineering"
 
 /decl/hierarchy/skill/research
+	uid = "skill_category_research"
 	name = "Research"
 	ID	 = "research"
 
 /decl/hierarchy/skill/medical
+	uid = "skill_category_medical"
 	name = "Medical"
 	ID	 = "medical"
 	difficulty = SKILL_HARD
@@ -73,6 +80,7 @@ GLOBAL_LIST_EMPTY(skills)
 // Category: General
 
 /decl/hierarchy/skill/general/hauling
+	uid = "skill_hauling"
 	ID = "hauling"
 	name = "Athletics"
 	desc = "Your ability to perform tasks requiring great strength, dexterity, or endurance."
@@ -83,6 +91,7 @@ GLOBAL_LIST_EMPTY(skills)
 						"Master"		= "You are in excellent shape. You're well-adapted to performing heavy physical labor, and may have requested extra PT.")
 
 /decl/hierarchy/skill/general/computer
+	uid = "skill_computer"
 	ID = "computer"
 	name = "Information Technology"
 	desc = "Describes your understanding of computers, software and communication. Not a requirement for using computers, but definitely helps. Used in telecommunications and programming of computers and AIs."
@@ -93,6 +102,7 @@ GLOBAL_LIST_EMPTY(skills)
 						"Master"		= "People are probably starting to wonder whether you might be a computer yourself. Computer code is your first language; you relate to AIs as easily as (probably more easily than) organics. You could build a telecommunications network from the ground up.")
 
 /decl/hierarchy/skill/general/finance
+	uid = "skill_finance"
 	ID = "finance"
 	name = "Finance"
 	desc = "Your ability to manage money and investments."
@@ -105,6 +115,7 @@ GLOBAL_LIST_EMPTY(skills)
 // Category: Service
 
 /decl/hierarchy/skill/service/cooking
+	uid = "skill_cooking"
 	ID = "cooking"
 	name = "Cooking"
 	desc = "Describes a character's skill at preparing meals and other consumable goods. This includes mixing alcoholic beverages."
@@ -117,6 +128,7 @@ GLOBAL_LIST_EMPTY(skills)
 // Category: Security
 
 /decl/hierarchy/skill/security/combat
+	uid = "skill_combat"
 	ID = "combat"
 	name = "Close Combat"
 	desc = "This skill describes your training in hand-to-hand combat or melee weapon usage. While expertise in this area is rare in the era of firearms, experts still exist among athletes."
@@ -138,6 +150,7 @@ GLOBAL_LIST_EMPTY(skills)
 			return 0
 
 /decl/hierarchy/skill/security/weapons
+	uid = "skill_weapons"
 	ID = "weapons"
 	name = "Weapons Expertise"
 	desc = "This skill describes your expertise with and knowledge of weapons. A low level in this skill implies knowledge of simple weapons, for example flashes. A high level in this skill implies knowledge of complex weapons, such as unconfigured grenades, riot shields, pulse rifles or bombs. A low-medium level in this skill is typical for security officers, a high level of this skill is typical for special agents and soldiers."
@@ -161,6 +174,7 @@ GLOBAL_LIST_EMPTY(skills)
 			return 0
 
 /decl/hierarchy/skill/security/forensics
+	uid = "skill_forensics"
 	ID = "forensics"
 	name = "Forensics"
 	desc = "Describes your skill at performing forensic examinations and identifying vital evidence. Does not cover analytical abilities, and as such isn't the only indicator for your investigation skill. Note that in order to perform autopsy, the surgery skill is also required."
@@ -183,6 +197,7 @@ GLOBAL_LIST_EMPTY(skills)
 // Category: Engineering
 
 /decl/hierarchy/skill/engineering/construction
+	uid = "skill_construction"
 	ID = "construction"
 	name = "Construction"
 	desc = "Your ability to construct various buildings, such as walls, floors, tables and so on. Note that constructing devices such as APCs additionally requires the Electronics skill. A low level of this skill is typical for janitors, a high level of this skill is typical for engineers."
@@ -194,6 +209,7 @@ GLOBAL_LIST_EMPTY(skills)
 	difficulty = SKILL_EASY
 
 /decl/hierarchy/skill/engineering/electrical
+	uid = "skill_electrical"
 	ID = "electrical"
 	name = "Electrical Engineering"
 	desc = "This skill describes your knowledge of electronics and the underlying physics. A low level of this skill implies you know how to lay out wiring and configure powernets, a high level of this skill is required for working complex electronic devices such as circuits or bots."
@@ -204,6 +220,7 @@ GLOBAL_LIST_EMPTY(skills)
 						"Master"		= "You are an electrical engineer or the equivalent. You can design, upgrade, and modify electrical equipment and you are good at maximizing the efficiency of your power network. You can hack anything on the installation you can deal with power outages and electrical problems easily and efficiently.")
 
 /decl/hierarchy/skill/engineering/atmos
+	uid = "skill_atmos"
 	ID = "atmos"
 	name = "Atmospherics"
 	desc = "Describes your knowledge of piping, air distribution and gas dynamics."
@@ -214,6 +231,7 @@ GLOBAL_LIST_EMPTY(skills)
 						"Master"		= "You are an atmospherics specialist. You monitor, modify, and optimize the installation atmospherics system, and you can quickly and easily deal with emergencies. You can modify atmospherics systems to do pretty much whatever you want them to. You can easily handle a fire or breach, and are proficient at securing an area and rescuing civilians, but you're equally likely to have simply prevented it from happening in the first place.")
 
 /decl/hierarchy/skill/engineering/engines
+	uid = "skill_engines"
 	ID = "engines"
 	name = "Engines"
 	desc = "Describes your knowledge of the various engine types common on space stations, such as the PACMAN or RUST engine."
@@ -227,6 +245,7 @@ GLOBAL_LIST_EMPTY(skills)
 // Category: Research
 
 /decl/hierarchy/skill/research/devices
+	uid = "skill_devices"
 	ID = "devices"
 	name = "Complex Devices"
 	desc = "Describes the ability to assemble complex devices, such as computers, circuits, printers, robots or gas tank assemblies (bombs). Note that if a device requires electronics or programming, those skills are also required in addition to this skill."
@@ -237,6 +256,7 @@ GLOBAL_LIST_EMPTY(skills)
 						"Master"		= "You are an inventor or researcher. You can design, build, and modify equipment that most people don't even know exists. You are at home in the lab and the workshop and you've never met a gadget you couldn't take apart, put back together, and replicate.")
 
 /decl/hierarchy/skill/research/science
+	uid = "skill_science"
 	ID = "science"
 	name = "Science"
 	desc = "Your experience and knowledge with scientific methods and processes."
@@ -249,6 +269,7 @@ GLOBAL_LIST_EMPTY(skills)
 // Category: Medical
 
 /decl/hierarchy/skill/medical/medical
+	uid = "skill_medical"
 	ID = "medical"
 	name = "Medicine"
 	desc = "Covers an understanding of the human body and medicine. At a low level, this skill gives a basic understanding of applying common types of medicine, and a rough understanding of medical devices like the health analyzer. At a high level, this skill grants exact knowledge of all the medicine available on the installation, as well as the ability to use complex medical devices like the body scanner or mass spectrometer."
@@ -259,6 +280,7 @@ GLOBAL_LIST_EMPTY(skills)
 						"Master"		= "You are an experienced doctor or an expert nurse or EMT. You've seen almost everything there is to see when it comes to injuries and illness and even when it comes to something you haven't seen, you can apply your wide knowledge base to put together a treatment. In a pinch, you can do just about any medicine-related task, but your specialty, whatever it may be, is where you really shine.")
 
 /decl/hierarchy/skill/medical/anatomy
+	uid = "skill_anatomy"
 	ID = "anatomy"
 	name = "Anatomy"
 	desc = "Gives you a detailed insight of the human body. A high skill in this is required to perform surgery. This skill may also help in examining alien biology."
@@ -269,6 +291,7 @@ GLOBAL_LIST_EMPTY(skills)
 						"Master"		= "You are an experienced surgeon. You can handle anything that gets rolled, pushed, or dragged into the OR, and you can keep a patient alive and stable even if there's no one to assist you. You can handle severe trauma cases or multiple organ failure, repair brain damage, and perform heart surgery. By now, you've probably specialized in one field, where you may have made new contributions to surgical technique. You can detect even small variations in the anatomy of a patient--even a changeling probably wouldn't slip by your notice, provided you could get one on the operating table.<br>- The penalty from operating on improper operating surfaces is reduced.")
 
 /decl/hierarchy/skill/medical/chemistry
+	uid = "skill_chemistry"
 	ID = "chemistry"
 	name = "Chemistry"
 	desc = "Experience with mixing chemicals, and an understanding of what the effect will be. This doesn't cover an understanding of the effect of chemicals on the human body, as such the medical skill is also required for medical chemists."

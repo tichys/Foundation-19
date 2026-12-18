@@ -19,6 +19,8 @@
 	load_sound = SFX_SHELL_INSERT
 	fire_delay = 0
 	has_bolt_icon = FALSE
+	cylinder_name = "breech"
+	open_verb = "break"
 
 /obj/item/gun/projectile/scp/revolver/doublebarrel_shotgun/attack_self()
 	. = ..()

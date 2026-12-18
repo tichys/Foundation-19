@@ -121,6 +121,7 @@
 		H.play_screen_text(message, /atom/movable/screen/text/screen_text/security_alert)
 
 /decl/security_level
+	decl_flags = DECL_FLAG_MANDATORY_UID
 	var/icon = 'icons/misc/security_state.dmi'
 	var/name
 	var/alarm_level = "off"
@@ -169,6 +170,7 @@
 // SECURITY LEVELS
 
 /decl/security_level/code_green
+	uid = "security_level_code_green"
 	name = "code green"
 
 	light_max_bright = 0.25
@@ -190,6 +192,7 @@
 	notify_station()
 
 /decl/security_level/code_yellow
+	uid = "security_level_code_yellow"
 	name = "code yellow"
 	alarm_level = "on"
 
@@ -218,6 +221,7 @@
 
 
 /decl/security_level/code_blue
+	uid = "security_level_code_blue"
 	name = "code blue"
 	alarm_level = "on"
 
@@ -245,6 +249,7 @@
 
 
 /decl/security_level/code_navy
+	uid = "security_level_code_navy"
 	name = "code navy"
 	alarm_level = "on"
 
@@ -271,6 +276,7 @@
 	notify_station()
 
 /decl/security_level/code_red
+	uid = "security_level_code_red"
 	name = "code red"
 	alarm_level = "on"
 
@@ -297,6 +303,7 @@
 	notify_station()
 
 /decl/security_level/code_black
+	uid = "security_level_code_black"
 	name = "code black"
 	alarm_level = "on"
 
@@ -323,6 +330,7 @@
 	notify_station()
 
 /decl/security_level/code_pitchblack
+	uid = "security_level_code_pitchblack"
 	name = "code pitchblack"
 	alarm_level = "on"
 
@@ -350,6 +358,7 @@
 
 
 /decl/security_level/code_delta
+	uid = "security_level_code_delta"
 	name = "code delta"
 	alarm_level = "on"
 

@@ -930,7 +930,7 @@ default behaviour is:
 	. = 0
 	if(incapacitated(INCAPACITATION_UNRESISTING))
 		. += 100
-	if(can_see())
+	if(is_blind()) // was can_see(); that put the blind penalty on everyone who could see~
 		. += 75
 	if(has_status_effect(/datum/status_effect/eye_blur))
 		. += 15
