@@ -403,6 +403,8 @@ var/global/datum/controller/radio/radio_controller
 			continue
 		if(range && get_dist(start_point, end_point) > range)
 			continue
+		if(is_radio_jammed(source, device))
+			continue
 
 		device.receive_signal(signal, TRANSMISSION_RADIO, frequency)
 

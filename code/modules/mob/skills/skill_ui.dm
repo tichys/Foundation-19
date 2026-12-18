@@ -15,6 +15,9 @@
 		LAZYADD(skillset.nm_viewing, src)
 	..()
 
+/datum/nano_module/skill_ui/tgui_host(mob/user)
+	return src
+
 /datum/nano_module/skill_ui/Destroy()
 	if(skillset)
 		LAZYREMOVE(skillset.nm_viewing, src)
@@ -104,7 +107,7 @@ GLOBAL_DATUM_INIT(skill_ui_admin_state, /datum/tgui_state/skill_ui_owner/admin, 
 	skill_item["name"] = S.name
 	var/value = get_value(S.type)
 	skill_item["val"] = value
-	skill_item["ref"] = "\ref[S.type]"
+	skill_item["ref"] = S.uid
 	var/available = check_prerequisites(S.type)
 	skill_item["available"] = available
 	var/offset = S.prerequisites ? S.prerequisites[S.parent.type] - 1 : 0
@@ -160,7 +163,7 @@ The generic antag version.
 		level_data["selected"] = list()
 		for(var/skill_type in selected)
 			var/decl/hierarchy/skill/S = skill_type // False type.
-			level_data["selected"] += list(list("name" = initial(S.name), "ref" = "\ref[skill_type]"))
+			level_data["selected"] += list(list("name" = initial(S.name), "ref" = initial(S.uid)))
 		level_data["remaining"] = choices - length(selected)
 		selection_data += list(level_data)
 	.["selection_data"] = selection_data
@@ -190,8 +193,9 @@ The generic antag version.
 	if(action == "remove_skill")
 		if(!can_choose())
 			return TRUE
-		var/skill_path = locate(params["remove_skill"])
-		deselect(skill_path)
+		var/decl/hierarchy/skill/S = decls_repository.get_decl_by_id(params["remove_skill"])
+		if(istype(S))
+			deselect(S.type)
 		skillset.refresh_uis()
 		return TRUE
 	if(action == "submit")
@@ -336,9 +340,10 @@ Admin version, with debugging options.
 		return TRUE
 
 	if(action == "value_hit")
-		var/skill_type = locate(params["skill"])
-		if(!skill_type)
+		var/decl/hierarchy/skill/S = decls_repository.get_decl_by_id(params["skill"])
+		if(!istype(S))
 			return TRUE
+		var/skill_type = S.type
 		var/new_val = sanitize_integer(text2num(params["value_hit"]), SKILL_MIN, SKILL_MAX, SKILL_MIN)
 		var/old_val = skillset.get_value(skill_type)
 		if(new_val == old_val)

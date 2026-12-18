@@ -320,6 +320,7 @@
 
 /obj/item/storage/attack_ghost(mob/user)
 	if(user.client)
+		prepare_ui()
 		show_to(user)
 
 /obj/item/storage/proc/gather_all(turf/T, mob/user)

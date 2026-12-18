@@ -33,7 +33,7 @@
 	icon_state = "pistol-brass-rubber"
 
 /obj/item/ammo_casing/pistol/magnum
-	desc = "A high-power pistol bullet casing."
+	desc = "A .357 magnum bullet casing."
 	caliber = CALIBER_PISTOL_MAGNUM
 	projectile_type = /obj/item/projectile/bullet/pistol/strong
 	icon_state = "magnum-brass"
@@ -166,7 +166,7 @@
 /obj/item/ammo_casing/a127
 	desc = "A 12.7x50mm bullet casing."
 	caliber = "12.7x50"
-	projectile_type = /obj/item/projectile/bullet/pistol/strong
+	projectile_type = /obj/item/projectile/bullet/pistol/a127
 	icon_state = "big-brass"
 
 /obj/item/ammo_casing/pistol/m500

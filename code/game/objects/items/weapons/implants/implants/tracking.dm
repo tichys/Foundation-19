@@ -2,7 +2,7 @@
 	name = "tracking implant"
 	desc = "Track with this."
 	origin_tech = list(TECH_MATERIAL = 1, TECH_BIO = 2, TECH_BLUESPACE = 2)
-	known = 1
+	known = TRUE
 	var/id = 1
 
 /obj/item/implant/tracking/get_data()
@@ -26,11 +26,15 @@
 		<A href='byond://?src=\ref[src];tracking_id=1'>+</A>
 		<A href='byond://?src=\ref[src];tracking_id=10'>+</A><BR>"}
 
-/obj/item/implant/tracking/Topic(href, href_list)
-	..()
-	if (href_list["tracking_id"])
-		id = Clamp(id+text2num(href_list["tracking_id"]), 1, 100)
-		interact(usr)
+/obj/item/implant/tracking/OnTopic(mob/user, href_list, datum/topic_state/state)
+	if(href_list["tracking_id"])
+		var/change = text2num(href_list["tracking_id"])
+		if(!(change in list(-10, -1, 1, 10))) // only the steps the page offers~
+			return TOPIC_NOACTION
+		id = clamp(id + change, 1, 100)
+		interact(user)
+		return TOPIC_HANDLED
+	return TOPIC_NOACTION
 
 /obj/item/implant/tracking/islegal()
 	return TRUE
@@ -40,7 +44,7 @@
 	if(prob(power * 15))
 		meltdown()
 	else if(prob(power * 40))
-		disable(rand(power*500,power*5000))//adds in extra time because this is the only other way to sabotage it
+		disable(rand(power * 50 SECONDS, power * 500 SECONDS))//adds in extra time because this is the only other way to sabotage it
 
 /obj/item/implantcase/tracking
 	name = "glass case - 'tracking'"

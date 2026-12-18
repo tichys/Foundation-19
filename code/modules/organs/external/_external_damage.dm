@@ -303,9 +303,9 @@
 		else if(agony_amount > 0.5 * max_damage)
 			owner.visible_message(SPAN_WARNING("[owner] reels in pain!"))
 			if(agony_amount > max_damage)
-				owner.Weaken(4)
+				owner.Weaken(2)
 			else
-				owner.Stun(4)
+				owner.Stun(3)
 				owner.drop_l_hand()
 				owner.drop_r_hand()
 			return 1

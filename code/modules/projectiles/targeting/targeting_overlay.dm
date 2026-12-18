@@ -136,7 +136,8 @@
 
 /obj/aiming_overlay/proc/aim_at(mob/target, obj/thing)
 
-	if(!owner || !isliving(target))
+	// aiming at yourself would register the overlay twice on the same mob~
+	if(!owner || !isliving(target) || target == owner)
 		return
 
 	if(owner.incapacitated())

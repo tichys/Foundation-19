@@ -33,8 +33,6 @@ User's Guide to Skills
 	This minimum value is given for free to the player, and does not use up allocation points.
 	For each job, a maximum value can also be assigned. Add a similar entry to the max_skills list.
 	For each job, a base number of free points can be assigned. This is given in the job datum's skill_points variable (should be a number).
-	Free point bonuses/penalties can be specified, for each species, as a function of a player's selected age. 
-	This can be done by overwriting species datum's skills_from_age proc, which takes in the age and returns an integer (positive or negative) which will be added to all jobs' available skill points.
 	Free point bonuses/penalties can be specified, for each species, as a function of the job.
 	To do this, add the entry /datum/job/my_job = points_to_add to the species datum's job_skill_buffs variable (this is a list). Then points_to_add (positive or negative) will be added to that job's available skill points.
 	Generally, if the free point allocations or min/max values turn out to be negative or otherwise contradictory, this will not result in runtime errors, so make sure to test whether your changes work as intended.
@@ -44,7 +42,7 @@ User's Guide to Skills
 	If a savefile represents a plausable skill point allocation, it will be imported; if not, a default skill allocation is used.
 	In particular, changes which increase the number of free skill points, decrease minimum allocations, or increase maximum allocations, will not break savefiles.
 	Changes which increase minimum allocations or decrease maximum allocations will not reset the entire allocation, but may leave extra unassigned points if the skill cap is reached.
-	Changes which decrease the number of free points (including from species/age buffs) may reset the entire job's allocation.
+	Changes which decrease the number of free points (including from species buffs) drop the most expensive allocated levels until the job fits its budget again; the rest of the allocation is kept.
 	The size of the savefile roughly corresponds to the number of skills with nondefault allocations; this is only significant if many jobs have nondefault skill selections.
 
 6. You are an admin and need to bus skill stuff.

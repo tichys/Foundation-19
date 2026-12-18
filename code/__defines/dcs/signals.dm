@@ -17,6 +17,7 @@
 #define COMSIG_GLOB_SPELL_CAST "!spell_cast"
 /// When hand type spell cast_hand is called; (user, spell, target)
 #define COMSIG_GLOB_SPELL_CAST_HAND "!spell_cast_hand"
+#define COMSIG_GLOB_HOLOMAPS_READY "!holomaps_ready"
 
 //////////////////////////////////////////////////////////////////
 
@@ -38,6 +39,8 @@
 #define COMSIG_ELEMENT_DETACH "element_detach"
 /// fires when the game starts
 #define COMSIG_TICKER_STARTED "game_started"
+#define COMSIG_HOLOMAP_VIEWER_GAINED "comsig_holomap_add_viewer"
+#define COMSIG_HOLOMAP_VIEWER_REMOVED "comsig_holomap_remove_viewer"
 /// fires when the pre-game lobby opens (world boot or round restart)
 #define COMSIG_TICKER_LOBBY_OPENED "ticker_lobby_opened"
 /// fires when the round ends

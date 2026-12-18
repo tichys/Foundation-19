@@ -41,6 +41,10 @@
 		if(holstered && istype(user))
 			to_chat(user, SPAN_WARNING("There is already \a [holstered] holstered here!"))
 			return TRUE
+		// holstering from our hands costs the item's time_to_equip; spawn code holsters straight in without a wait~
+		// the holster can be filled or the item dropped meanwhile so both are checked again~
+		if(istype(user) && (I == user.get_active_hand() || I == user.get_inactive_hand()) && (!user.do_equip_delay(I, I.time_to_equip, FALSE, " in [where_for(user, TRUE)]", " in [where_for(user, FALSE)]") || holstered || I.loc != user))
+			return TRUE
 		if(sound_in)
 			playsound(get_turf(atom_holder), sound_in, 50)
 		if(istype(user))
@@ -77,6 +81,10 @@
 		return 1
 	var/using_intent_preference = user.client ? user.client.get_preference_value(/datum/client_preference/holster_on_intent) == GLOB.PREF_YES : FALSE
 	if(avoid_intent || (using_intent_preference && user.a_intent != I_HELP))
+		// drawing costs the item's time_to_unequip; it can be taken or our hands filled meanwhile~
+		var/obj/item/drawn = holstered
+		if(!user.do_equip_delay(drawn, drawn.time_to_unequip, TRUE, " from [where_for(user, TRUE)]", " from [where_for(user, FALSE)]") || holstered != drawn || (user.get_active_hand() && user.get_inactive_hand()))
+			return 1
 		var/sound_vol = 25
 		if(user.a_intent == I_HURT)
 			sound_vol = 50

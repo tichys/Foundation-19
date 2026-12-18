@@ -27,27 +27,27 @@
 /obj/item/implantpad/attackby(obj/item/I, mob/user)
 	..()
 	if(istype(I, /obj/item/implantcase))
-		var/obj/item/implantcase/C = I
-		if(!imp && C.imp)
-			C.imp.forceMove(src)
-			imp = C.imp
-			C.imp = null
-		else if (imp && !C.imp)
-			imp.forceMove(C)
-			C.imp = imp
+		var/obj/item/implantcase/case = I
+		if(!imp && case.imp)
+			case.imp.forceMove(src)
+			imp = case.imp
+			case.imp = null
+		else if(imp && !case.imp)
+			imp.forceMove(case)
+			case.imp = imp
 			imp = null
-		C.update_icon()
+		case.update_icon()
 	else if(istype(I, /obj/item/implanter))
-		var/obj/item/implanter/C = I
-		if(!imp && C.imp)
-			C.imp.forceMove(src)
-			imp = C.imp
-			C.imp = null
-		else if (imp && !C.imp)
-			imp.forceMove(C)
-			C.imp = imp
+		var/obj/item/implanter/implanter = I
+		if(!imp && implanter.imp)
+			implanter.imp.forceMove(src)
+			imp = implanter.imp
+			implanter.imp = null
+		else if(imp && !implanter.imp)
+			imp.forceMove(implanter)
+			implanter.imp = imp
 			imp = null
-		C.update_icon()
+		implanter.update_icon()
 	else if(istype(I, /obj/item/implant) && user.unEquip(I, src))
 		imp = I
 	update_icon()

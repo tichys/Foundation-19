@@ -49,7 +49,7 @@
 
 	switch(action)
 		if("set_skill")
-			var/decl/hierarchy/skill/S = locate(params["skill"])
+			var/decl/hierarchy/skill/S = decls_repository.get_decl_by_id(params["skill"])
 			var/value = text2num(params["value"])
 			if(istype(S) && isnum(value))
 				var/datum/category_item/player_setup_item/occupation/occupation_item = preferences.player_setup ? preferences.player_setup.locate_item("Occupation") : null
@@ -58,7 +58,7 @@
 					SStgui.update_uis(src)
 					return TRUE
 		if("info")
-			var/decl/hierarchy/skill/S = locate(params["skill"])
+			var/decl/hierarchy/skill/S = decls_repository.get_decl_by_id(params["skill"])
 			if(istype(S))
 				var/list/out = list()
 				out += "[S.name]"
@@ -72,7 +72,7 @@
 /datum/preferences/proc/get_skill_row_data(datum/job/job, decl/hierarchy/skill/S)
 	var/list/row = list()
 	row["name"] = S.name
-	row["skill_ref"] = "\ref[S]"
+	row["skill_ref"] = S.uid
 	var/min = get_min_skill(job, S)
 	var/allocation = skills_allocated[job]
 	row["current"] = min + (allocation ? (allocation[S] || 0) : 0)

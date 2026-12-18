@@ -189,6 +189,8 @@ Please contact me on #coderbus IRC. ~Carn x
 		overlays_to_apply += auras
 
 	overlays = overlays_to_apply
+	if(triage_tag_image)
+		overlays += triage_tag_image
 
 	var/matrix/M = matrix()
 	if(lying)

@@ -127,9 +127,6 @@
 /datum/species/vox/disfigure_msg(mob/living/carbon/human/H)
 	return "<span class='danger'>[H.p_their(TRUE)] beak-segments are cracked and chipped! [H.p_their()] [H.p_are()] not even recognizable.</span>\n"
 
-/datum/species/vox/skills_from_age(age)
-	. = 8
-
 /datum/species/vox/armalis
 	name = SPECIES_VOX_ARMALIS
 	name_plural = SPECIES_VOX_ARMALIS

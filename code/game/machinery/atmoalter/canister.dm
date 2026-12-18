@@ -24,6 +24,8 @@
 	var/release_pressure = ONE_ATMOSPHERE
 	var/release_flow_rate = ATMOS_DEFAULT_VOLUME_PUMP //in L/s
 	var/temperature_resistance = 1000 + T0C
+	var/overpressure = 0
+	var/rupturing = FALSE
 
 	var/canister_color = "yellow"
 	var/can_label = TRUE
@@ -287,27 +289,95 @@ update_flag
 		health -= 5
 		healthcheck()
 
-/obj/machinery/portable_atmospherics/canister/proc/healthcheck()
+/obj/machinery/portable_atmospherics/canister/proc/healthcheck(mob/user)
 	if (destroyed)
 		return TRUE
+	if (health <= 10)
+		break_open(user)
+	return TRUE
 
-	if (health <= 0) // Rupture!
-		var/atom/location = loc
-		location.assume_air(air_contents)
+/obj/machinery/portable_atmospherics/canister/proc/break_open(mob/user)
+	if (destroyed)
+		return
+	user = user || usr
+	SStgui.close_uis(src)
+	var/atom/location = loc
+	var/dangerous = air_contents && (air_contents.gas[GAS_PHORON] > 10 || air_contents.gas[GAS_CO2] > 100 || air_contents.return_pressure() > 2 * ONE_ATMOSPHERE)
+	if (dangerous)
+		message_admins("\The [src] was destructively opened[user ? " by [key_name(user)]" : ""] at [x],[y],[z].")
+	log_game("\The [src] ([src.type]) was destructively opened[user ? " by [key_name(user)]" : ""] at [x],[y],[z].")
+	if (air_contents && location)
+		var/datum/gas_mixture/dumped = air_contents.remove_ratio(1)
+		if (dumped)
+			location.assume_air(dumped)
+	disconnect()
+	destroyed = TRUE
+	rupturing = FALSE
+	playsound(src.loc, 'sounds/effects/spray.ogg', 10, 1, -3)
+	set_density(FALSE)
+	if (holding)
+		holding.dropInto(loc)
+		holding = null
+	update_icon()
 
-		destroyed = TRUE
-		visible_message(SPAN_DANGER("\The [src] ruptures!"))
-		playsound(src, 'sounds/effects/spray.ogg', 10, 1, -3)
-		set_density(FALSE)
-		update_icon()
-
-		if (holding)
-			holding.dropInto(loc)
-			holding = null
-
-		return TRUE
-	else
-		return TRUE
+/obj/machinery/portable_atmospherics/canister/proc/rupture()
+	if (destroyed || rupturing)
+		return
+	rupturing = TRUE
+	spawn(1 SECONDS)
+		if (QDELETED(src) || !rupturing || destroyed)
+			return
+		visible_message(SPAN_ALERT("\The [src] hisses ominously!"))
+		playsound(src.loc, 'sounds/machines/hiss.ogg', 55, 1)
+		sleep(5 SECONDS)
+		if (QDELETED(src) || !rupturing || destroyed)
+			return
+		playsound(src.loc, 'sounds/machines/hiss.ogg', 60, 1)
+		sleep(5 SECONDS)
+		if (QDELETED(src) || !rupturing || destroyed)
+			return
+		visible_message(SPAN_ALERT("\The [src] hisses loudly!"))
+		playsound(src.loc, 'sounds/machines/hiss.ogg', 65, 1)
+		sleep(5 SECONDS)
+		if (QDELETED(src) || !rupturing || destroyed)
+			return
+		visible_message(SPAN_ALERT("\The [src] bulges!"))
+		playsound(src.loc, 'sounds/machines/hiss.ogg', 65, 1)
+		sleep(5 SECONDS)
+		if (QDELETED(src) || !rupturing || destroyed)
+			return
+		visible_message(SPAN_ALERT("\The [src] cracks!"))
+		playsound(src.loc, 'sounds/machines/hiss.ogg', 65, 1)
+		sleep(5 SECONDS)
+		if (QDELETED(src) || !rupturing || destroyed)
+			return
+		playsound(src.loc, 'sounds/effects/Explosion1.ogg', 70, 1)
+		visible_message(SPAN_ALERT("\The [src] ruptures violently!"))
+		health = 0
+		healthcheck()
+		var/turf/T = get_turf(src)
+		if (!T)
+			return
+		for (var/obj/structure/window/W in range(4, T))
+			if (prob(get_dist(W, T) * 6))
+				continue
+			W.shatter()
+		for (var/obj/structure/displaycase/D in range(4, T))
+			D.ex_act(2)
+		for (var/atom/movable/A in view(3, T))
+			if (A.anchored)
+				continue
+			if (isliving(A))
+				var/mob/living/M = A
+				M.Weaken(8)
+				M.adjustBruteLoss(20)
+				var/turf/away = get_step_away(M, src)
+				if (away)
+					M.throw_at(get_edge_target_turf(M, get_dir(src, away)), 200, 2)
+			else if (prob(50))
+				var/turf/away = get_step_away(A, src)
+				if (away)
+					A.throw_at(get_edge_target_turf(A, get_dir(src, away)), 200, 2)
 
 /obj/machinery/portable_atmospherics/canister/Process()
 	if (destroyed)
@@ -341,6 +411,22 @@ update_flag
 		can_label = FALSE
 
 	air_contents.react() //cooking up air cans - add phoron and oxygen, then heat above PHORON_MINIMUM_BURN_TEMPERATURE
+
+	overpressure = air_contents.return_pressure() / maximum_pressure
+	switch(overpressure)
+		if(-INFINITY to 12)
+			if(rupturing)
+				rupturing = FALSE
+		if(12 to 14)
+			if(prob(4))
+				visible_message(SPAN_ALERT("\The [src] hisses!"))
+				playsound(src.loc, 'sounds/machines/hiss.ogg', 50, 1)
+		if(14 to 16)
+			if(prob(3) && !rupturing)
+				rupture()
+		if(16 to INFINITY)
+			if(!rupturing)
+				rupture()
 
 /obj/machinery/portable_atmospherics/canister/proc/return_temperature()
 	var/datum/gas_mixture/GM = return_air()

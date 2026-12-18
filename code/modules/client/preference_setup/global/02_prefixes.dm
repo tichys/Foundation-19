@@ -12,23 +12,25 @@
 	SETUP_SUBTYPE_DECLS_BY_NAME(/decl/prefix, prefix_by_name)
 
 /datum/category_item/player_setup_item/player_global/prefixes/load_preferences(datum/pref_record_reader/R)
-	var/list/prefix_keys_by_name
-	prefix_keys_by_name = R.read("prefix_keys")
+	// saved as uid to key; older saves used the display name so fall back to it~
+	var/list/saved_prefix_keys = R.read("prefix_keys")
 
-	if(istype(prefix_keys_by_name))
+	if(istype(saved_prefix_keys))
 		pref.prefix_keys_by_type = list()
-		for(var/prefix_name in prefix_keys_by_name)
-			var/decl/prefix/prefix_instance = prefix_by_name[prefix_name]
+		for(var/saved_id in saved_prefix_keys)
+			var/decl/prefix/prefix_instance = decls_repository.get_decl_by_id(saved_id)
+			if(!istype(prefix_instance))
+				prefix_instance = prefix_by_name[saved_id]
 			if(prefix_instance)
-				pref.prefix_keys_by_type[prefix_instance.type] = prefix_keys_by_name[prefix_name]
+				pref.prefix_keys_by_type[prefix_instance.type] = saved_prefix_keys[saved_id]
 
 /datum/category_item/player_setup_item/player_global/prefixes/save_preferences(datum/pref_record_writer/W)
-	var/list/prefix_keys_by_name = list()
+	var/list/prefix_keys_by_uid = list()
 	for(var/prefix_type in pref.prefix_keys_by_type)
 		var/decl/prefix/prefix_instance = decls_repository.get_decl(prefix_type)
-		prefix_keys_by_name[prefix_instance.name] = pref.prefix_keys_by_type[prefix_type]
+		prefix_keys_by_uid[prefix_instance.uid || prefix_instance.name] = pref.prefix_keys_by_type[prefix_type]
 
-	W.write("prefix_keys", prefix_keys_by_name)
+	W.write("prefix_keys", prefix_keys_by_uid)
 
 /datum/category_item/player_setup_item/player_global/prefixes/sanitize_preferences()
 	if(!istype(pref.prefix_keys_by_type))
@@ -54,7 +56,7 @@
 			"current_key" = pref.prefix_keys_by_type[prefix_instance.type],
 			"default_key" = prefix_instance.default_key,
 			"is_locked" = prefix_instance.is_locked,
-			"ref" = "\ref[prefix_instance]"
+			"ref" = prefix_instance.uid
 		))
 	data["prefixes"] = prefix_entries
 	return data
@@ -62,7 +64,7 @@
 /datum/category_item/player_setup_item/player_global/prefixes/act_setup(action, list/params, mob/user)
 
 	if(action == "change_prefix")
-		var/decl/prefix/prefix_instance = locate(params["prefix_ref"])
+		var/decl/prefix/prefix_instance = decls_repository.get_decl_by_id(params["prefix_ref"])
 		if(!istype(prefix_instance) || prefix_instance.is_locked)
 			return FALSE
 		var/keys_in_use = list()
@@ -95,7 +97,7 @@
 		return TRUE
 
 	else if(action == "reset_prefix")
-		var/decl/prefix/prefix_instance = locate(params["prefix_ref"])
+		var/decl/prefix/prefix_instance = decls_repository.get_decl_by_id(params["prefix_ref"])
 		if(!istype(prefix_instance))
 			return FALSE
 		pref.prefix_keys_by_type[prefix_instance.type] = prefix_instance.default_key
@@ -117,20 +119,20 @@
 			. += SPAN_CLASS("linkOff","Change")
 		else
 
-			. += "<a href='byond://?src=\ref[src];change_prefix=\ref[prefix_instance]'>Change</a>"
+			. += "<a href='byond://?src=\ref[src];change_prefix=[prefix_instance.uid]'>Change</a>"
 
 		. += "</td><td>"
 
 		if(prefix_instance.is_locked || current_prefix == prefix_instance.default_key)
 			. += SPAN_CLASS("linkOff","Reset")
 		else
-			. += "<a href='byond://?src=\ref[src];reset_prefix=\ref[prefix_instance]'>Reset</a>"
+			. += "<a href='byond://?src=\ref[src];reset_prefix=[prefix_instance.uid]'>Reset</a>"
 		. += "</td></tr>"
 	. += "</table>"
 
 /datum/category_item/player_setup_item/player_global/prefixes/OnTopic(href, list/href_list, mob/user)
 	if(href_list["change_prefix"])
-		var/decl/prefix/prefix_instance = locate(href_list["change_prefix"])
+		var/decl/prefix/prefix_instance = decls_repository.get_decl_by_id(href_list["change_prefix"])
 		if(!istype(prefix_instance) || prefix_instance.is_locked)
 			return TOPIC_NOACTION
 
@@ -173,7 +175,7 @@
 		while(TRUE)
 
 	else if(href_list["reset_prefix"])
-		var/decl/prefix/prefix_instance = locate(href_list["reset_prefix"])
+		var/decl/prefix/prefix_instance = decls_repository.get_decl_by_id(href_list["reset_prefix"])
 		if(!istype(prefix_instance))
 			return TOPIC_NOACTION
 		pref.prefix_keys_by_type[prefix_instance.type] = prefix_instance.default_key

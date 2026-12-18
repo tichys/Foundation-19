@@ -5,6 +5,8 @@
 	desc = "Different from the Middle Ages version."
 	icon = 'icons/obj/objects.dmi'
 	icon_state = "rack"
+	smoothing_flags = NONE
+	smoothing_groups = NONE
 	can_plate = 0
 	can_reinforce = 0
 	flipped = -1
@@ -19,9 +21,6 @@
 /obj/structure/table/rack/Initialize()
 	auto_align()
 	. = ..()
-
-/obj/structure/table/rack/update_connections()
-	return
 
 /obj/structure/table/rack/update_desc()
 	. = ..()

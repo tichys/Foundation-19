@@ -25,11 +25,12 @@ SUBSYSTEM_DEF(intensity_director)
 
 	var/last_event_time = 0
 	var/next_scheduled_event_time = 0
-	var/event_cooldown = 3 MINUTES
+	var/event_cooldown = 2 MINUTES
 	var/last_catastrophe_time = 0
 	var/catastrophe_cooldown = 15 MINUTES
 
 	var/enabled = TRUE
+	var/tier_forced = FALSE
 	var/difficulty_vote_started = FALSE
 	var/datum/storyteller_policy/policy
 
@@ -41,6 +42,8 @@ SUBSYSTEM_DEF(intensity_director)
 
 /datum/controller/subsystem/intensity_director/fire()
 	if(!enabled)
+		return
+	if(!SSticker || !SSticker.HasRoundStarted())
 		return
 	recalculate_intensity_score()
 	if(policy)
@@ -77,11 +80,6 @@ SUBSYSTEM_DEF(intensity_director)
 		if(SSfacility_morale)
 			SSfacility_morale.add_morale_modifier("casualty_[world.time]", -3 * new_deaths, "all", 8 MINUTES, 0)
 	last_dead_players = dead_players
-	if(dead_players > last_dead_players)
-		var/new_deaths = dead_players - last_dead_players
-		if(SSfacility_morale)
-			SSfacility_morale.add_morale_modifier("casualty_[world.time]", -3 * new_deaths, "all", 8 MINUTES, 0)
-	last_dead_players = dead_players
 	casualty_contribution = min(dead_players * 4, 20)
 
 	security_contribution = 0
@@ -91,14 +89,7 @@ SUBSYSTEM_DEF(intensity_director)
 	security_contribution = clamp(current_index * 3, 0, 10)
 
 	var/round_minutes = (world.time - round_start_time) / (1 MINUTES)
-	if(round_minutes < 10)
-		time_contribution = 0
-	else if(round_minutes < 20)
-		time_contribution = 2
-	else if(round_minutes < 40)
-		time_contribution = 5
-	else
-		time_contribution = 8
+	time_contribution = clamp((round_minutes - 2) * 1.4, 0, 80)
 
 	intensity_score = clamp(breach_contribution + casualty_contribution + security_contribution + time_contribution, 0, 100)
 
@@ -112,6 +103,8 @@ SUBSYSTEM_DEF(intensity_director)
 		next_scheduled_event_time = max(next_scheduled_event_time, world.time + 5 MINUTES)
 
 /datum/controller/subsystem/intensity_director/proc/check_tier_transitions()
+	if(tier_forced)
+		return
 	var/new_tier = INTENSITY_CALM
 	switch(intensity_score)
 		if(0 to 19) new_tier = INTENSITY_CALM
@@ -149,16 +142,26 @@ SUBSYSTEM_DEF(intensity_director)
 	if(intensity_tier == INTENSITY_CATASTROPHE && world.time < last_catastrophe_time + catastrophe_cooldown)
 		return
 
-	trigger_tier_event()
+	var/fired = trigger_tier_event()
 	last_event_time = world.time
 	var/mult = policy ? policy.event_cooldown_multiplier : 1
-	next_scheduled_event_time = world.time + event_cooldown * (6 - intensity_tier) * 0.5 * mult
+	if(!fired)
+		next_scheduled_event_time = world.time + 1 MINUTE
+		return
+	next_scheduled_event_time = world.time + max(45 SECONDS, event_cooldown * (6 - intensity_tier) * 0.5 * mult)
 
 /datum/controller/subsystem/intensity_director/proc/trigger_tier_event()
 	var/list/options = policy ? policy.get_event_options(intensity_tier) : null
 	if(!length(options))
 		options = default_event_options(intensity_tier)
-	execute_event(pick(options))
+	var/list/remaining = options.Copy()
+	while(length(remaining))
+		var/choice = pick(remaining)
+		remaining -= choice
+		if(execute_event(choice))
+			log_game("Intensity Director: triggered event '[choice]' at tier [get_tier_label()] (score [intensity_score]).")
+			return TRUE
+	return FALSE
 
 /datum/controller/subsystem/intensity_director/proc/default_event_options(tier)
 	switch(tier)
@@ -167,7 +170,7 @@ SUBSYSTEM_DEF(intensity_director)
 		if(INTENSITY_ESCALATION)
 			return list("power_fluctuation", "stress_escalation", "single_breach", "anomaly", "fauna", "anomalous_item")
 		if(INTENSITY_CRISIS)
-			return list("multi_warning", "lockdown_drill", "anomaly", "fauna")
+			return list("multi_warning", "lockdown_drill", "anomaly", "fauna", "anomalous_item", "stress_escalation", "single_breach")
 		if(INTENSITY_CATASTROPHE)
 			return list("catastrophe")
 	return list("calm")
@@ -201,50 +204,93 @@ SUBSYSTEM_DEF(intensity_director)
 	switch(choice)
 		if("calm")
 			trigger_calm_event()
+			return TRUE
 		if("catastrophe")
-			trigger_catastrophe_event()
+			return trigger_catastrophe_event()
 		if("flicker")
 			priority_announcement.Announce("Minor power fluctuation detected in containment systems. Engineering notified.", "Automated Systems")
 			flick_lights_random_zone()
+			return TRUE
 		if("false_alarm")
 			minor_announcement.Announce("Automated containment alarm triggered... sensor error confirmed. Resetting.", "Containment Systems")
+			flick_lights_random_zone()
+			return TRUE
 		if("agitation")
 			desg = pick_random_contained_scp()
-			if(desg)
-				var/atom/agitated_atom = get_scp_atom(desg)
-				if(isliving(agitated_atom))
-					var/mob/living/agitated_mob = agitated_atom
-					agitated_mob.scp_set_agitated(2 MINUTES)
-				minor_announcement.Announce("Behavioral sensors report elevated activity from SCP-[desg]. Monitoring escalated.", "Research Advisory")
+			if(!desg)
+				return FALSE
+			var/atom/agitated_atom = get_scp_atom(desg)
+			if(isliving(agitated_atom))
+				var/mob/living/agitated_mob = agitated_atom
+				agitated_mob.scp_set_agitated(2 MINUTES)
+			minor_announcement.Announce("Behavioral sensors report elevated activity from SCP-[desg]. Monitoring escalated.", "Research Advisory")
+			return TRUE
 		if("power_fluctuation")
 			priority_announcement.Announce("Power grid instability in containment sectors. Backup generators priming.", "Engineering")
 			flick_lights_random_zone()
+			return TRUE
 		if("stress_escalation")
 			desg = pick_random_contained_scp()
-			if(desg)
+			if(!desg)
+				return FALSE
+			var/drain_amount = round(12 * (policy ? policy.containment_drain_multiplier : 1))
+			if(SScontainment_integrity)
+				SScontainment_integrity.damage_scp(desg, drain_amount)
+			else
 				var/atom/stressed_atom = get_scp_atom(desg)
 				if(istype(stressed_atom, /mob/living/scp))
 					var/mob/living/scp/stressed_scp = stressed_atom
-					stressed_scp.reduce_containment_integrity(round(12 * (policy ? policy.containment_drain_multiplier : 1)))
-				priority_announcement.Announce("SCP-[desg] containment stress rising. All personnel clear the containment wing.", "Containment Command")
+					stressed_scp.reduce_containment_integrity(drain_amount)
+			priority_announcement.Announce("SCP-[desg] containment stress rising. All personnel clear the containment wing.", "Containment Command")
+			return TRUE
 		if("single_breach")
 			desg = pick_random_contained_scp()
-			if(desg)
-				var/atom/breaching_atom = get_scp_atom(desg)
-				if(maybe_breach(breaching_atom))
-					priority_announcement.Announce("WARNING: SCP-[desg] has breached containment. Security to containment wing immediately.", "Containment Command")
-				else
-					priority_announcement.Announce("WARNING: SCP-[desg] containment integrity compromised but holding. Security to containment wing.", "Containment Command")
+			if(!desg)
+				return FALSE
+			var/atom/breaching_atom = get_scp_atom(desg)
+			if(maybe_breach(breaching_atom))
+				priority_announcement.Announce("WARNING: SCP-[desg] has breached containment. Security to containment wing immediately.", "Containment Command")
+			else
+				if(SScontainment_integrity)
+					SScontainment_integrity.damage_scp(desg, 15)
+				priority_announcement.Announce("WARNING: SCP-[desg] containment integrity compromised but holding. Security to containment wing.", "Containment Command")
+			return TRUE
 		if("multi_warning")
 			priority_announcement.Announce("MULTIPLE containment integrity warnings active. Full security response authorized.", "Containment Command")
+			if(SScontainment_integrity)
+				SScontainment_integrity.damage_random_scp(round(8 * (policy ? policy.containment_drain_multiplier : 1)))
+			flick_lights_random_zone()
+			return TRUE
 		if("lockdown_drill")
 			priority_announcement.Announce("Site lockdown drill initiated. All personnel to emergency stations.", "Site Director")
+			flick_lights_random_zone()
+			return TRUE
 		if("anomaly")
-			spawn_random_anomaly()
+			return spawn_random_anomaly()
 		if("fauna")
-			spawn_fauna_near_personnel()
+			return spawn_fauna_near_personnel()
 		if("anomalous_item")
-			spawn_anomalous_item_near_personnel()
+			return spawn_anomalous_item_near_personnel()
+	return FALSE
+
+/datum/controller/subsystem/intensity_director/proc/get_safe_event_turf(atom/center, max_range = 4)
+	if(!center)
+		return null
+	for(var/i in 1 to 15)
+		var/turf/T = get_random_turf_in_range(center, max_range, 1)
+		if(!T || T.density)
+			continue
+		var/blocked = FALSE
+		for(var/atom/movable/AM in T)
+			if(AM.density)
+				blocked = TRUE
+				break
+		if(!blocked)
+			return T
+	var/turf/base = get_turf(center)
+	if(base && !base.density)
+		return base
+	return null
 
 /datum/controller/subsystem/intensity_director/proc/spawn_fauna_near_personnel()
 	var/list/candidates = list()
@@ -254,10 +300,9 @@ SUBSYSTEM_DEF(intensity_director)
 	if(!length(candidates))
 		return FALSE
 	var/mob/living/carbon/human/H = pick(candidates)
-	var/turf/T = get_turf(H)
-	if(!T)
+	var/turf/spawn_turf = get_safe_event_turf(H, 4)
+	if(!spawn_turf)
 		return FALSE
-	var/turf/spawn_turf = get_step(T, pick(GLOB.alldirs)) || T
 	spawn_anomalous_fauna(spawn_turf, rand(1, 2))
 	priority_announcement.Announce("Anomalous fauna have manifested near personnel. Armed response advised.", "Anomaly Detection")
 	return TRUE
@@ -270,10 +315,9 @@ SUBSYSTEM_DEF(intensity_director)
 	if(!length(candidates))
 		return FALSE
 	var/mob/living/carbon/human/H = pick(candidates)
-	var/turf/T = get_turf(H)
-	if(!T)
+	var/turf/spawn_turf = get_safe_event_turf(H, 4)
+	if(!spawn_turf)
 		return FALSE
-	var/turf/spawn_turf = get_step(T, pick(GLOB.alldirs)) || T
 	spawn_anomalous_item(spawn_turf)
 	priority_announcement.Announce("An anomalous object has manifested near personnel. Research Division advised.", "Anomaly Detection")
 	return TRUE
@@ -286,11 +330,11 @@ SUBSYSTEM_DEF(intensity_director)
 	if(!length(candidates))
 		return FALSE
 	var/mob/living/carbon/human/H = pick(candidates)
-	var/turf/T = get_turf(H)
-	if(!T)
+	var/turf/spawn_turf = get_safe_event_turf(H, 4)
+	if(!spawn_turf)
 		return FALSE
 	var/anom_type = pick(/obj/effect/anomaly/grav, /obj/effect/anomaly/bluespace, /obj/effect/anomaly/flux, /obj/effect/anomaly/pyroclastic, /obj/effect/anomaly/hallucination)
-	new anom_type(T)
+	new anom_type(spawn_turf)
 	priority_announcement.Announce("A localized anomaly has manifested near personnel. Containment teams respond with neutralizers.", "Anomaly Detection")
 	return TRUE
 
@@ -306,6 +350,10 @@ SUBSYSTEM_DEF(intensity_director)
 		if(!desg)
 			break
 		maybe_breach(get_scp_atom(desg))
+	spawn_random_anomaly()
+	if(SScontainment_integrity)
+		SScontainment_integrity.damage_random_scp(20)
+	return TRUE
 
 // ---- Helpers ----
 
@@ -326,21 +374,23 @@ SUBSYSTEM_DEF(intensity_director)
 		for(var/desg in SSscp_persistence.manager.scp_instances)
 			var/datum/scp_instance/instance = SSscp_persistence.manager.scp_instances[desg]
 			if(instance && instance.containment_status == "contained")
-				var/datum/scp/SCPD = find_scp_by_designation(desg)
-				if(SCPD && SCPD.classification == SCP_SAFE)
+				var/atom/SCP_atom = get_scp_atom(desg)
+				if(!SCP_atom || QDELETED(SCP_atom) || !SCP_atom.SCP)
 					continue
-				contained += desg
+				if(!SCP_atom.SCP.is_alertable_containment())
+					continue
+				contained |= desg
 	if(!length(contained))
 		for(var/atom/A in GLOB.SCP_list)
 			if(QDELETED(A) || !A.SCP || !A.SCP.designation)
 				continue
-			if(A.SCP.classification == SCP_SAFE)
+			if(!A.SCP.is_alertable_containment())
 				continue
 			if(istype(A, /mob/living/scp))
 				var/mob/living/scp/S = A
 				if(S.breached)
 					continue
-			contained += A.SCP.designation
+			contained |= A.SCP.designation
 	return length(contained) ? pick(contained) : null
 
 /datum/controller/subsystem/intensity_director/proc/get_scp_atom(desg)
@@ -349,13 +399,57 @@ SUBSYSTEM_DEF(intensity_director)
 	var/datum/scp/S = find_scp_by_designation(desg)
 	return S ? S.parent : null
 
+/datum/controller/subsystem/intensity_director/proc/find_breach_turf(atom/A, min_distance = 4, max_distance = 20)
+	if(!A)
+		return null
+	var/area/starting_area = get_area(A)
+	var/datum/containment_zone/starting_zone = starting_area ? starting_area.get_containment_zone() : null
+	for(var/i in 1 to 25)
+		var/turf/T = get_random_turf_in_range(A, max_distance, min_distance)
+		if(!T || T.density)
+			continue
+		var/area/T_area = get_area(T)
+		var/datum/containment_zone/T_zone = T_area ? T_area.get_containment_zone() : null
+		if(starting_zone && T_zone == starting_zone)
+			continue
+		var/blocked = FALSE
+		for(var/atom/movable/AM in T)
+			if(AM.density && AM != A)
+				blocked = TRUE
+				break
+		if(blocked)
+			continue
+		return T
+	return null
+
 /datum/controller/subsystem/intensity_director/proc/maybe_breach(atom/A)
+	if(!A || QDELETED(A) || !A.SCP)
+		return FALSE
+	if(!A.SCP.is_alertable_containment())
+		return FALSE
+	var/designation = A.SCP.designation
 	if(istype(A, /mob/living/scp))
 		var/mob/living/scp/S = A
-		if(!S.breached && S.attempt_containment_breach())
-			return S.breached
+		if(!S.breached)
+			S.breach_containment()
+		if(S.breached)
+			var/turf/destination = find_breach_turf(A)
+			if(destination)
+				S.forceMove(destination)
 		return S.breached
-	return FALSE
+	var/datum/scp_research/research = A.SCP.research || (GLOB.scp_research_tracker ? GLOB.scp_research_tracker.get_research(designation) : null)
+	if(research && research.containment_status == SCP_BREACHED)
+		return TRUE
+	if(research)
+		research.set_containment_status(SCP_BREACHED)
+	else
+		hook_scp_breach(designation, A)
+	if(istype(A, /atom/movable))
+		var/atom/movable/AM = A
+		var/turf/destination = find_breach_turf(A)
+		if(destination && !AM.anchored)
+			AM.forceMove(destination)
+	return TRUE
 
 // Admin verb to override the director.
 /client/proc/set_intensity_tier()
@@ -368,28 +462,54 @@ SUBSYSTEM_DEF(intensity_director)
 	if(!choice)
 		return
 	var/datum/controller/subsystem/intensity_director/SS = SSintensity_director
+	if(choice == "Auto")
+		SS.enabled = TRUE
+		SS.tier_forced = FALSE
+		to_chat(usr, "Intensity director returned to automatic control.")
+		return
+	SS.enabled = TRUE
+	SS.tier_forced = TRUE
 	switch(choice)
 		if("Calm")
-			SS.enabled = FALSE
 			SS.intensity_tier = INTENSITY_CALM
 		if("Tension")
-			SS.enabled = FALSE
 			SS.intensity_tier = INTENSITY_TENSION
 		if("Escalation")
-			SS.enabled = FALSE
 			SS.intensity_tier = INTENSITY_ESCALATION
 		if("Crisis")
-			SS.enabled = FALSE
 			SS.intensity_tier = INTENSITY_CRISIS
 		if("Catastrophe")
-			SS.enabled = FALSE
 			SS.intensity_tier = INTENSITY_CATASTROPHE
-		if("Auto")
-			SS.enabled = TRUE
-			to_chat(usr, "Intensity director returned to automatic control.")
-			return
-	to_chat(usr, "Intensity tier forced to [choice]. Auto mode disabled.")
+	SS.last_event_time = 0
+	SS.next_scheduled_event_time = 0
+	to_chat(usr, "Intensity tier forced to [choice]. Automatic tier changes disabled.")
 	SS.announce_tier()
+
+/client/proc/force_storyteller_event()
+	set name = "Force Storyteller Event"
+	set category = "Admin"
+	set desc = "Trigger a storyteller event appropriate to the current intensity tier."
+	if(!check_rights(R_ADMIN))
+		return
+	var/datum/controller/subsystem/intensity_director/SS = SSintensity_director
+	if(!SS)
+		to_chat(usr, SPAN_WARNING("Intensity director is unavailable."))
+		return
+	var/list/options = SS.policy ? SS.policy.get_event_options(SS.intensity_tier) : null
+	if(!length(options))
+		options = SS.default_event_options(SS.intensity_tier)
+	if(!length(options))
+		to_chat(usr, SPAN_WARNING("No storyteller events are available at this tier."))
+		return
+	var/choice = tgui_input_list(usr, "Choose a storyteller event ([SS.get_tier_label()]):", "Force Storyteller Event", options)
+	if(!choice)
+		return
+	if(SS.execute_event(choice))
+		SS.last_event_time = world.time
+		log_and_message_staff("STORYTELLER: [usr.ckey] forced event [choice] at intensity tier [SS.get_tier_label()].")
+		to_chat(usr, SPAN_NOTICE("Triggered storyteller event: [choice]."))
+	else
+		to_chat(usr, SPAN_WARNING("Event [choice] had no valid target."))
 
 /client/proc/set_storyteller_policy()
 	set name = "Set Storyteller Policy"
@@ -421,6 +541,11 @@ SUBSYSTEM_DEF(intensity_director)
 	to_chat(usr, SPAN_NOTICE("Storyteller policy set to [choice]."))
 
 /datum/controller/subsystem/intensity_director/proc/on_roundstart()
+	round_start_time = world.time
+	last_dead_players = 0
+	total_casualties_this_round = 0
+	last_event_time = 0
+	next_scheduled_event_time = world.time + event_cooldown
 	if(!difficulty_vote_started)
 		addtimer(CALLBACK(src, PROC_REF(begin_difficulty_vote)), 1 MINUTES)
 

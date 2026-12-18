@@ -31,6 +31,10 @@ var/list/holder_mob_icon_cache = list()
 	qdel(src)
 
 /obj/item/holder/Destroy()
+	// the held mobs follow their carrier through movement signals; drop them or picking the same mob up again registers twice~
+	if(last_holder)
+		for(var/mob/M in contents)
+			unregister_all_movement(last_holder, M)
 	for(var/atom/movable/AM in src)
 		AM.forceMove(get_turf(src))
 	last_holder = null
@@ -105,6 +109,8 @@ var/list/holder_mob_icon_cache = list()
 	desc = M.desc
 	add_overlay(M.overlays)
 	var/mob/living/carbon/human/H = loc
+	if(last_holder) // re-synced while already carried; clear the old carrier first~
+		unregister_all_movement(last_holder, M)
 	last_holder = H
 	register_all_movement(H, M)
 

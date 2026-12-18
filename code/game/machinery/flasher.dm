@@ -8,7 +8,7 @@
 	var/range = 2 //this is roughly the size of brig cell
 	var/disable = 0
 	var/last_flash = 0 //Don't want it getting spammed like regular flashes
-	var/strength = 10 //How weakened targets are when flashed.
+	var/strength = 5 //How weakened targets are when flashed.
 	var/base_state = "mflash"
 	anchored = TRUE
 	idle_power_usage = 2
@@ -97,9 +97,8 @@
 /obj/machinery/flasher/proc/do_flash(mob/living/victim, flash_time)
 	victim.flash_eyes()
 	victim.adjust_eye_blur(flash_time)
-	victim.adjust_confusion(flash_time * 1.2)
-	victim.Stun(flash_time / 20)
-	victim.Weaken(3)
+	victim.adjust_confusion(flash_time * 0.75)
+	victim.Weaken(flash_time / 20)
 
 /obj/machinery/flasher/emp_act(severity)
 	if(stat & (BROKEN|NOPOWER))

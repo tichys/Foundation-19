@@ -84,12 +84,12 @@
 	var/datum/scp/scp_datum = linked_zone.linked_scp
 	var/desg = scp_datum ? scp_datum.designation : linked_zone.scp_designation
 	var/class = scp_datum ? scp_datum.classification : "Unknown"
-	// Safe-class drift is logged locally on the monitor, not site-sirened.
-	// The monitor still shows its red light and status readout.
-	if(class == SCP_SAFE)
+	// Safe-class drift and passive/immobile subjects are logged locally on
+	// the monitor, not site-sirened.
+	if(class == SCP_SAFE || (scp_datum && !scp_datum.is_alertable_containment()))
 		alert_active = TRUE
 		last_alert_time = world.time + alert_cooldown
-		log_game("Safe-class containment drift: SCP-[desg] in [linked_zone.zone_area ? linked_zone.zone_area.name : "unknown area"]")
+		log_game("Quiet containment drift: SCP-[desg] in [linked_zone.zone_area ? linked_zone.zone_area.name : "unknown area"]")
 		addtimer(CALLBACK(src, PROC_REF(clear_alert)), alert_cooldown)
 		return
 	alert_active = TRUE

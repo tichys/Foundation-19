@@ -15,6 +15,10 @@ var/list/admin_verbs_default = list(
 //	/client/proc/deadchat				//toggles deadchat on/off,
 	)
 var/list/admin_verbs_admin = list(
+	/client/proc/set_intensity_tier,
+	/client/proc/set_storyteller_policy,
+	/client/proc/force_storyteller_event,
+	/client/proc/force_foundation_event,
 	/client/proc/goi_adjust_relations,
 	/client/proc/goi_force_interference,
 	/client/proc/goi_force_incursion,

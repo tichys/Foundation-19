@@ -64,9 +64,10 @@
 
 	SEND_SIGNAL(src, COMSIG_MOB_EMOTE, act, use_emote)
 
-	for (var/obj/item/implant/I in src)
-		if (I.implanted)
-			I.trigger(act, src)
+	for(var/obj/item/implant/implant in src)
+		if(!implant.implanted)
+			continue
+		implant.trigger(act, src)
 
 /mob/proc/format_emote(emoter = null, message = null)
 	var/pretext

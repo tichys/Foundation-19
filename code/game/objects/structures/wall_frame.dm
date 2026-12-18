@@ -21,6 +21,7 @@
 	blend_objects = list(/obj/machinery/door, /turf/simulated/wall) // Objects which to blend with
 	noblend_objects = list(/obj/machinery/door/window)
 	material = DEFAULT_WALL_MATERIAL
+	smoothing_groups = SMOOTH_GROUP_WALL_FRAME
 
 /obj/structure/wall_frame/New(new_loc, materialtype)
 	..(new_loc)
@@ -31,10 +32,12 @@
 	set_max_health(material.integrity)
 
 	update_connections(1)
+	QUEUE_SMOOTH_NEIGHBORS(src)
 	update_icon()
 
 /obj/structure/wall_frame/Destroy()
 	var/turf/location = loc
+	QUEUE_SMOOTH_NEIGHBORS(src)
 	. = ..()
 	for(var/obj/structure/wall_frame/W in orange(1, location))
 		W.update_connections()

@@ -8,6 +8,7 @@ GLOBAL_LIST_INIT(default_uplink_source_priority, list(
 	/decl/uplink_source/unit))
 
 /decl/uplink_source
+	decl_flags = DECL_FLAG_MANDATORY_UID
 	var/name
 	var/desc
 
@@ -15,6 +16,7 @@ GLOBAL_LIST_INIT(default_uplink_source_priority, list(
 	return SETUP_FAILED
 
 /decl/uplink_source/pda
+	uid = "uplink_source_pda"
 	name = "PDA"
 	desc = NO_GUARANTEE_NO_EXTRA_COST_DESC("a PDA")
 
@@ -36,6 +38,7 @@ GLOBAL_LIST_INIT(default_uplink_source_priority, list(
 	M.StoreMemory("<B>Uplink passcode:</B> [pda_pass] ([P.name]).", /decl/memory_options/system)
 
 /decl/uplink_source/radio
+	uid = "uplink_source_radio"
 	name = "Radio"
 	desc = NO_GUARANTEE_NO_EXTRA_COST_DESC("a radio")
 
@@ -61,26 +64,22 @@ GLOBAL_LIST_INIT(default_uplink_source_priority, list(
 	M.StoreMemory("<B>Radio Freq:</B> [format_frequency(freq)] ([R.name]).", /decl/memory_options/system)
 
 /decl/uplink_source/implant
+	uid = "uplink_source_implant"
 	name = "Implant"
 	desc = "Teleports an uplink implant into your head. Costs 20% of the initial TC amount."
 
-/decl/uplink_source/implant/setup_uplink_source(mob/living/carbon/human/H, amount)
-	if(!istype(H))
+/decl/uplink_source/implant/setup_uplink_source(mob/living/carbon/human/recipient, amount)
+	if(!istype(recipient))
 		return SETUP_FAILED
 
-	var/obj/item/organ/external/head = H.organs_by_name[BP_HEAD]
-	if(!head)
+	if(!recipient.organs_by_name[BP_HEAD])
 		return SETUP_FAILED
 
-	var/obj/item/implant/uplink/U = new(H, round(amount * 0.8))
-	U.imp_in = H
-	U.implanted = TRUE
-	U.part = head
-	head.implants += U
-
-	U.implanted(H) // This proc handles the installation feedback
+	var/obj/item/implant/uplink/uplink_implant = new(recipient, round(amount * 0.8))
+	uplink_implant.implant_in_mob(recipient, recipient, BP_HEAD) // implanted() gives the setup feedback~
 
 /decl/uplink_source/unit
+	uid = "uplink_source_unit"
 	name = "Uplink Unit"
 	desc = "Teleports an uplink unit to your location. Has 30% more TC."
 
@@ -89,6 +88,7 @@ GLOBAL_LIST_INIT(default_uplink_source_priority, list(
 	put_on_mob(M, U, "\A [U]")
 
 /decl/uplink_source/telecrystals
+	uid = "uplink_source_telecrystals"
 	name = "Telecrystals"
 	desc = "Get your telecrystals in pure form, without the means to trade them for goods, Gives 150% of initial TC amount"
 

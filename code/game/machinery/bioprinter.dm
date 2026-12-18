@@ -4,7 +4,7 @@
 /obj/machinery/organ_printer
 	name = "organ printer"
 	desc = "It's a machine that prints organs."
-	icon = 'icons/obj/surgery.dmi'
+	icon = 'icons/obj/machines/fabricators/bioprinter.dmi'
 	icon_state = "bioprinter"
 
 	anchored = TRUE
@@ -148,13 +148,17 @@
 		return TRUE
 
 	if(action == "to_print")
+		var/choice = params["to_print"]
+		// The client picks the product, so check it exists and is affordable here too.
+		if(!(choice in products) || !can_print(choice))
+			return TRUE
 		if(operable() && !printing)
-			visible_message(SPAN_NOTICE("\The [src] begins printing \the [parse_zone(params["to_print"])]."))
-			stored_matter -= products[params["to_print"]][2]
+			visible_message(SPAN_NOTICE("\The [src] begins printing \the [parse_zone(choice)]."))
+			stored_matter -= products[choice][2]
 			update_use_power(POWER_USE_ACTIVE)
 			printing = TRUE
 			update_icon()
-			addtimer(CALLBACK(src, PROC_REF(attempt_to_print), params["to_print"], usr), print_delay)
+			addtimer(CALLBACK(src, PROC_REF(attempt_to_print), choice, usr), print_delay)
 			return TRUE
 
 
@@ -167,6 +171,7 @@
 /obj/machinery/organ_printer/robot
 	name = "prostheses fabricator"
 	desc = "It's a machine that fabricates mechanical limbs and organs from compressed steel."
+	icon = 'icons/obj/surgery.dmi'
 	icon_state = "roboprinter"
 	base_type = /obj/machinery/organ_printer/robot
 
@@ -285,6 +290,18 @@
 	. = ..()
 	stored_matter = max_stored_matter
 
+// _d is unpowered, _p is printing, _panel is the open maintenance panel
+/obj/machinery/organ_printer/flesh/on_update_icon()
+	cut_overlays()
+	if(stat & NOPOWER)
+		icon_state = "[initial(icon_state)]_d"
+	else if(printing)
+		icon_state = "[initial(icon_state)]_p"
+	else
+		icon_state = initial(icon_state)
+	if(panel_open)
+		add_overlay("[initial(icon_state)]_panel")
+
 /obj/machinery/organ_printer/flesh/dismantle()
 	var/turf/T = get_turf(src)
 	if (T)
@@ -326,7 +343,7 @@
 		if (istype(W, path))
 			if (max_stored_matter == stored_matter)
 				to_chat(user, SPAN_WARNING("\The [src] can't hold any more material."))
-				return
+				return TRUE
 			if (!user.unEquip(W))
 				return
 			var/add_matter = amount_list[path] ? amount_list[path] : 0.5 * get_organ_cost(W)
@@ -342,7 +359,7 @@
 		if (injected && LAZYLEN(injected.data))
 			var/loaded_dna = injected.data
 			var/weakref/R = loaded_dna["donor"]
-			var/mob/living/carbon/human/H = R.resolve()
+			var/mob/living/carbon/human/H = R?.resolve()
 			if (H && istype(H) && H.species && H.dna)
 				loaded_species = H.species
 				loaded_dna_datum = H.dna && H.dna.Clone()

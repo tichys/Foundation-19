@@ -102,7 +102,7 @@
 		. += "<td><a href='byond://?src=\ref[src];[table_tag]=1;rename=[thing]'>[thing]</a></td>"
 		var/decl/public_access/variable = selected_events[thing]
 		. += "<td><a href='byond://?src=\ref[src];[table_tag]=1;new_val=[thing]'>[variable.name]</a></td>"
-		. += "<td><a href='byond://?src=\ref[src];[table_tag]=1;desc=\ref[variable]'>(?)</a></td>"
+		. += "<td><a href='byond://?src=\ref[src];[table_tag]=1;desc=[thing]'>(?)</a></td>"
 		. += "</tr>"
 	. += "<tr><td><a href='byond://?src=\ref[src];[table_tag]=1;add=1'>(+)</a></td></tr>"
 	. += "</table>"
@@ -145,7 +145,7 @@
 		LAZYSET(selected_events, copytext(md5(num2text(rand(0, 1))), 1, 11), valid_events[pick(valid_events)]) // random key
 		return MT_REFRESH
 	if(href_list["desc"])
-		var/decl/public_access/variable = locate(href_list["desc"])
+		var/decl/public_access/variable = selected_events && selected_events[href_list["desc"]] // the event key in this table; same lookup as rename and new_val~
 		if(istype(variable))
 			to_chat(user, variable.desc)
 		return MT_NOACTION

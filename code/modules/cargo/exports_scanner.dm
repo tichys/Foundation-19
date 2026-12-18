@@ -100,13 +100,18 @@ var/global/list/export_datums
 	if(!E)
 		to_chat(H, SPAN_WARNING("[target] has no export value."))
 		return
-	var/datum/money_account/cargo_acct = department_accounts["cargo"]
-	var/price = E.unit_cost()
+	var/datum/money_account/cargo_acct = department_accounts["Logistics"] || department_accounts["cargo"]
+	var/amount = 1
+	if(istype(target, /obj/item/stack))
+		var/obj/item/stack/stack = target
+		amount = max(1, stack.amount)
 	if(!cargo_acct)
-		to_chat(H, SPAN_WARNING("No cargo account available. [target] is valued at [price] credits."))
+		to_chat(H, SPAN_WARNING("No cargo account available. [target] is valued at [E.unit_cost() * amount] credits."))
 		return
+	var/price = 0
+	for(var/i in 1 to amount)
+		price += E.sell_object(target)
 	var/item_name = target.name
 	cargo_acct.deposit(price, "export")
-	E.sell_object(target)
 	qdel(target)
 	to_chat(H, SPAN_NOTICE("Exported [item_name] for [price] credits."))

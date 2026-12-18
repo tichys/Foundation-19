@@ -160,6 +160,11 @@
 	else
 		slot_orient_objs()
 
+	// Give the rebuilt slot boxes back to everyone still looking, not just whoever triggered the rebuild
+	for(var/mob/user in is_seeing)
+		if(user.s_active == storage && user.client)
+			user.client.screen += containers
+
 /datum/storage_ui/default/close_all()
 	for(var/mob/M in can_see_contents())
 		storage.close(M)

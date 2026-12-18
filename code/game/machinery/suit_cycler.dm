@@ -208,7 +208,7 @@
 	for(var/decl/item_modifier/mod in available_modifications)
 		modifications += list(list(
 			"name" = mod.name,
-			"ref" = REF(mod),
+			"ref" = mod.uid,
 			"selected" = (mod == target_modification)))
 	data["modifications"] = modifications
 	var/list/species_list = list()
@@ -239,8 +239,8 @@
 			helmet.dropInto(loc)
 			helmet = null
 		if("select_department")
-			var/decl/item_modifier/choice = locate(params["modification"])
-			if(isnull(choice) || !(choice in available_modifications))
+			var/decl/item_modifier/choice = decls_repository.get_decl_by_id(params["modification"])
+			if(!(choice in available_modifications))
 				return TRUE
 			if(CanPhysicallyInteract(usr))
 				target_modification = choice

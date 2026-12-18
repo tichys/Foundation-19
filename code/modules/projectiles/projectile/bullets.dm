@@ -237,8 +237,9 @@
 	penetration_modifier = 1.2
 	distance_falloff = 4
 
+// .357 magnum from the magnum pistol and the carbine and every .357 box; a tier under the .44 at DAM_BULLET_44~
 /obj/item/projectile/bullet/pistol/strong
-	fire_sound = 'sounds/weapons/gunshot/revolver.ogg'
+	fire_sound = 'sounds/weapons/gunshot/gunshot_strong.ogg'
 	damage = DAM_BULLET_357
 	penetration_modifier = 0.8
 	distance_falloff = 2.5
@@ -429,17 +430,11 @@
 	damage = DAM_BULLET_45 //.45
 	armor_penetration = 12
 
+// .44 magnum for the mateba and Big Iron and the S&W Model 29; hits harder than the .357 so it gets the heavier revolver report~
 /obj/item/projectile/bullet/pistol/medium/revolver
-	fire_sound = 'sounds/weapons/guns/revolvers/fire_revolver1.ogg'
-	damage = DAM_BULLET_44 //.44 magnum
+	fire_sound = 'sounds/weapons/gunshot/revolver.ogg'
+	damage = DAM_BULLET_44
 	armor_penetration = 8
-
-/obj/item/projectile/bullet/pistol/strong //matebas
-	fire_sound = 'sounds/weapons/gunshot/gunshot_strong.ogg'
-	damage = DAM_BULLET_44 //snowflake bullet
-	armor_penetration = 8
-	penetration_modifier = 0.8
-	distance_falloff = 2.5
 
 /obj/item/projectile/bullet/pistol/vstrong //tacrevolver
 	fire_sound = 'sounds/weapons/gunshot/gunshot_strong.ogg'
@@ -447,10 +442,17 @@
 	armor_penetration = 14 // the heaviest handgun round: still below every rifle
 	penetration_modifier = 1.2 // a wide, heavy bullet: more likely to lodge or open an artery
 
-/obj/item/projectile/bullet/pistol/strong/revolver //revolvers
+// .357 for the rhino and the MK27; same round and damage as its parent but with the revolver report~
+/obj/item/projectile/bullet/pistol/strong/revolver
 	fire_sound = 'sounds/weapons/guns/revolvers/fire_revolver1.ogg'
-	damage = DAM_BULLET_127X50 //Revolvers get snowflake bullets, to keep them relevant
+
+// 12.7x50mm; no gun or box fires it yet so it keeps the 40 damage it had before~
+/obj/item/projectile/bullet/pistol/a127
+	fire_sound = 'sounds/weapons/gunshot/gunshot_strong.ogg'
+	damage = DAM_BULLET_127X50
 	armor_penetration = 8
+	penetration_modifier = 0.8
+	distance_falloff = 2.5
 
 // P90 SMG
 /obj/item/projectile/bullet/a57

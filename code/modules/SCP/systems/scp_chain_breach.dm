@@ -101,7 +101,10 @@ SUBSYSTEM_DEF(scp_chain_breach)
 		if("power_failure")
 			return count_unpowered_apcs() >= 3
 		if("time_elapsed_30min")
-			return world.time >= 30 MINUTES
+			var/datum/controller/subsystem/scp_chain_breach/SS = SSscp_chain_breach
+			if(!SS || !SS.round_active_since)
+				return FALSE
+			return (world.time - SS.round_active_since) >= 30 MINUTES
 		if("personnel_casualties_5")
 			var/dead_count = 0
 			for(var/mob/living/carbon/human/H in GLOB.player_list)

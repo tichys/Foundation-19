@@ -67,11 +67,14 @@
 			//success
 			if(artifact_find)
 				var/spawn_type = artifact_find.artifact_find_type
-				var/obj/O = new spawn_type(get_turf(src))
-				if(istype(O, /obj/machinery/artifact))
-					var/obj/machinery/artifact/X = O
-					if(X.my_effect)
-						X.my_effect.artifact_id = artifact_find.artifact_id
+				if(spawn_type == /obj/machinery/anomalous_artifact)
+					spawn_anomalous_artifact(get_turf(src))
+				else
+					var/obj/O = new spawn_type(get_turf(src))
+					if(istype(O, /obj/machinery/artifact))
+						var/obj/machinery/artifact/X = O
+						if(X.my_effect)
+							X.my_effect.artifact_id = artifact_find.artifact_id
 				src.visible_message(SPAN_WARNING("\The [src] suddenly crumbles away."))
 			else
 				user.visible_message(SPAN_WARNING("\The [src] suddenly crumbles away."), SPAN_NOTICE("\The [src] has been whittled away under your careful excavation, but there was nothing of interest inside."))

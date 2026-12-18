@@ -634,12 +634,6 @@
 	area_flags = AREA_FLAG_RAD_SHIELDED
 	sound_env = SMALL_ENCLOSED
 
-/area/site53/llcz/scp263
-	name = "\improper SCP-263"
-	icon_state = "research"
-	area_flags = AREA_FLAG_RAD_SHIELDED
-	sound_env = SMALL_ENCLOSED
-
 /area/site53/llcz/maintenance
 	name = "\improper LLCZ Substation"
 	icon_state = "pmaint"
@@ -898,7 +892,7 @@
 	icon_state = "explored"
 
 /area/site53/llcz/mine/unexplored
-	name = "Mine"
+	name = "Unexplored Mine"
 	icon_state = "unexplored"
 
 /area/site53/engineering/lowernukeladders
@@ -1160,7 +1154,7 @@
 	area_flags = AREA_FLAG_RAD_SHIELDED
 
 /area/site53/engineering/janitorial
-	name = "\improper Auxiliary Engineering Storage"
+	name = "\improper Engineering Janitorial Closet"
 	icon_state = "janitor"
 	area_flags = AREA_FLAG_RAD_SHIELDED
 
@@ -1384,3 +1378,234 @@
 	name = "Pocket Dimension"
 	requires_power = 0
 	dynamic_lighting = 0
+
+/area/site53
+	holomap_color = HOLOMAP_AREACOLOR_GENERIC_ROOM
+
+/area/site53/surface
+	holomap_color = HOLOMAP_AREACOLOR_SURFACE
+
+/area/site53/surface/bunker
+	holomap_color = HOLOMAP_AREACOLOR_COMMAND
+
+/area/site53/surface/cryogenicsprimary
+	holomap_color = HOLOMAP_AREACOLOR_GENERIC_ROOM
+
+/area/site53/surface/explorers
+	holomap_color = HOLOMAP_AREACOLOR_GENERIC_ROOM
+
+/area/site53/surface/explorers/surrounding
+	holomap_color = HOLOMAP_AREACOLOR_SURFACE
+
+/area/site53/upper_surface
+	holomap_color = HOLOMAP_AREACOLOR_SURFACE
+
+/area/site53/upper_surface/commstower
+	holomap_color = HOLOMAP_AREACOLOR_SECURITY
+
+/area/site53/upper_surface/serverfarmcontrol
+	holomap_color = HOLOMAP_AREACOLOR_ENGINEERING
+
+/area/site53/upper_surface/serverfarminterior
+	holomap_color = HOLOMAP_AREACOLOR_ENGINEERING
+
+/area/site53/upper_surface/serverfarmtunnel
+	holomap_color = HOLOMAP_AREACOLOR_MAINTENANCE
+
+/area/site53/maintenance
+	holomap_color = HOLOMAP_AREACOLOR_MAINTENANCE
+
+/area/site53/uez/hallway
+	holomap_color = HOLOMAP_AREACOLOR_HALLWAYS
+
+/area/site53/uez/bridge
+	holomap_color = HOLOMAP_AREACOLOR_COMMAND
+
+/area/site53/uez/sitemanager
+	holomap_color = HOLOMAP_AREACOLOR_COMMAND
+
+/area/site53/uez/sitedirector
+	holomap_color = HOLOMAP_AREACOLOR_COMMAND
+
+/area/site53/uez/engineerdirector
+	holomap_color = HOLOMAP_AREACOLOR_COMMAND
+
+/area/site53/uez/researchdirector
+	holomap_color = HOLOMAP_AREACOLOR_COMMAND
+
+/area/site53/uez/medicaldirector
+	holomap_color = HOLOMAP_AREACOLOR_COMMAND
+
+/area/site53/uez/commandpanicbunker
+	holomap_color = HOLOMAP_AREACOLOR_COMMAND
+
+/area/site53/uez/repoffice
+	holomap_color = HOLOMAP_AREACOLOR_COMMAND
+
+/area/site53/uez/goirepoffice
+	holomap_color = HOLOMAP_AREACOLOR_COMMAND
+
+/area/site53/uez/armory
+	holomap_color = HOLOMAP_AREACOLOR_SECURITY
+
+/area/site53/uez/guardcommander
+	holomap_color = HOLOMAP_AREACOLOR_SECURITY
+
+/area/site53/uez/senioragentoffice
+	holomap_color = HOLOMAP_AREACOLOR_SECURITY
+
+/area/site53/uez/equipmentroom
+	holomap_color = HOLOMAP_AREACOLOR_SECURITY
+
+/area/site53/uez/probequipmentroom
+	holomap_color = HOLOMAP_AREACOLOR_SECURITY
+
+/area/site53/uez/substation
+	holomap_color = HOLOMAP_AREACOLOR_ENGINEERING
+
+/area/site53/uez/mcrsubstation
+	holomap_color = HOLOMAP_AREACOLOR_ENGINEERING
+
+/area/site53/uez/maintenance
+	holomap_color = HOLOMAP_AREACOLOR_MAINTENANCE
+
+/area/site53/entrancezone/hallway
+	holomap_color = HOLOMAP_AREACOLOR_HALLWAYS
+
+/area/site53/entrancezone/securitypost
+	holomap_color = HOLOMAP_AREACOLOR_SECURITY
+
+/area/site53/entrancezone/forensics
+	holomap_color = HOLOMAP_AREACOLOR_SECURITY
+
+/area/site53/entrancezone/substation
+	holomap_color = HOLOMAP_AREACOLOR_ENGINEERING
+
+/area/site53/llcz/hallways
+	holomap_color = HOLOMAP_AREACOLOR_HALLWAYS
+
+/area/site53/llcz/checkequip
+	holomap_color = HOLOMAP_AREACOLOR_SECURITY
+
+/area/site53/llcz/maintenance
+	holomap_color = HOLOMAP_AREACOLOR_MAINTENANCE
+
+/area/site53/llcz/mine
+	holomap_color = HOLOMAP_AREACOLOR_SURFACE
+
+/area/site53/llcz/dclass/armory
+	holomap_color = HOLOMAP_AREACOLOR_SECURITY
+
+/area/site53/llcz/dclass/checkpoint
+	holomap_color = HOLOMAP_AREACOLOR_SECURITY
+
+/area/site53/llcz/dclass/checkpointoverlook
+	holomap_color = HOLOMAP_AREACOLOR_SECURITY
+
+/area/site53/llcz/dclass/checkcryo
+	holomap_color = HOLOMAP_AREACOLOR_SECURITY
+
+/area/site53/llcz/dclass/cellbubble
+	holomap_color = HOLOMAP_AREACOLOR_SECURITY
+
+/area/site53/llcz/dclass/primaryhallway
+	holomap_color = HOLOMAP_AREACOLOR_HALLWAYS
+
+/area/site53/llcz/dclass/briefing
+	holomap_color = HOLOMAP_AREACOLOR_HALLWAYS
+
+/area/site53/llcz/dclass/medicalpost
+	holomap_color = HOLOMAP_AREACOLOR_MEDICAL
+
+/area/site53/ulcz/hallways
+	holomap_color = HOLOMAP_AREACOLOR_HALLWAYS
+
+/area/site53/ulcz/maintenance
+	holomap_color = HOLOMAP_AREACOLOR_MAINTENANCE
+
+/area/site53/lhcz/hallway
+	holomap_color = HOLOMAP_AREACOLOR_HALLWAYS
+
+/area/site53/lhcz/maintenance
+	holomap_color = HOLOMAP_AREACOLOR_MAINTENANCE
+
+/area/site53/lhcz/hczguardgear
+	holomap_color = HOLOMAP_AREACOLOR_SECURITY
+
+/area/site53/lhcz/divisions
+	holomap_color = HOLOMAP_AREACOLOR_SECURITY
+
+/area/site53/uhcz/hallways
+	holomap_color = HOLOMAP_AREACOLOR_HALLWAYS
+
+/area/site53/uhcz/securitypost
+	holomap_color = HOLOMAP_AREACOLOR_SECURITY
+
+/area/site53/uhcz/commanderoffice
+	holomap_color = HOLOMAP_AREACOLOR_SECURITY
+
+/area/site53/uhcz/scp106parts
+	holomap_color = HOLOMAP_AREACOLOR_MAINTENANCE
+
+/area/site53/uhcz/scp106maintup
+	holomap_color = HOLOMAP_AREACOLOR_MAINTENANCE
+
+/area/site53/zonecommanderoffice
+	holomap_color = HOLOMAP_AREACOLOR_SECURITY
+
+/area/site53/lowertrams
+	holomap_color = HOLOMAP_AREACOLOR_HALLWAYS
+
+/area/site53/lowertrams/hczmaint
+	holomap_color = HOLOMAP_AREACOLOR_MAINTENANCE
+
+/area/site53/lowertrams/maintenance
+	holomap_color = HOLOMAP_AREACOLOR_MAINTENANCE
+
+/area/site53/lowertrams/restaurantkitchenarea
+	holomap_color = HOLOMAP_AREACOLOR_GENERIC_ROOM
+
+/area/site53/lowertrams/janitoroffice
+	holomap_color = HOLOMAP_AREACOLOR_GENERIC_ROOM
+
+/area/site53/tram
+	holomap_color = HOLOMAP_AREACOLOR_HALLWAYS
+
+/area/site53/tram/maintrain/Tunnel
+	holomap_color = HOLOMAP_AREACOLOR_MAINTENANCE
+
+/area/site53/reswing
+	holomap_color = HOLOMAP_AREACOLOR_SCIENCE
+
+/area/site53/reswing/lowres/researchmaint
+	holomap_color = HOLOMAP_AREACOLOR_MAINTENANCE
+
+/area/site53/reswing/lowres/researchmaint2
+	holomap_color = HOLOMAP_AREACOLOR_MAINTENANCE
+
+/area/site53/science
+	holomap_color = HOLOMAP_AREACOLOR_SCIENCE
+
+/area/site53/medical
+	holomap_color = HOLOMAP_AREACOLOR_MEDICAL
+
+/area/site53/engineering
+	holomap_color = HOLOMAP_AREACOLOR_ENGINEERING
+
+/area/site53/engineering/maintenance
+	holomap_color = HOLOMAP_AREACOLOR_MAINTENANCE
+
+/area/site53/logistics
+	holomap_color = HOLOMAP_AREACOLOR_CARGO
+
+/area/supply/dock
+	holomap_color = HOLOMAP_AREACOLOR_CARGO
+
+/area/quartermaster/hangar
+	holomap_color = HOLOMAP_AREACOLOR_CARGO
+
+/area/vacant/prototype/engine
+	holomap_color = HOLOMAP_AREACOLOR_ENGINEERING
+
+/area/vacant/prototype/control
+	holomap_color = HOLOMAP_AREACOLOR_ENGINEERING

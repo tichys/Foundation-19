@@ -1,3 +1,4 @@
+#define MALFUNCTION_NONE      0
 #define MALFUNCTION_TEMPORARY 1
 #define MALFUNCTION_PERMANENT 2
 
@@ -10,13 +11,15 @@ GLOBAL_LIST_EMPTY(all_implants)
 	icon = 'icons/obj/device.dmi'
 	icon_state = "implant"
 	w_class = ITEM_SIZE_TINY
-	var/implanted = null
-	var/mob/imp_in = null
-	var/obj/item/organ/external/part = null
+	var/implanted = FALSE
+	var/mob/imp_in
+	var/obj/item/organ/external/part
 	var/implant_color = "b"
-	var/malfunction = 0
-	var/known //if advanced scanners would name these in results
-	var/hidden //if scanners will locate this implant at all
+	var/malfunction = MALFUNCTION_NONE
+	/// if TRUE advanced scanners name the implant in their results~
+	var/known = FALSE
+	/// if TRUE scanners don't find the implant at all~
+	var/hidden = FALSE
 
 /obj/item/implant/New(loc)
 	GLOB.all_implants += src
@@ -31,48 +34,49 @@ GLOBAL_LIST_EMPTY(all_implants)
 /obj/item/implant/proc/activate()
 	return
 
-/obj/item/implant/proc/disable(time = 100)
+/obj/item/implant/proc/disable(time = 10 SECONDS)
 	if(malfunction)
-		return 0
+		return FALSE
 
 	malfunction = MALFUNCTION_TEMPORARY
-	addtimer(CALLBACK(src, PROC_REF(restore)),time)
-	return 1
+	addtimer(CALLBACK(src, PROC_REF(restore)), time)
+	return TRUE
 
 /obj/item/implant/proc/restore()
 	if(malfunction == MALFUNCTION_PERMANENT || !malfunction)
-		return 0
+		return FALSE
 
-	malfunction = 0
-	return 1
-
-// What does the implant do upon injection?
-// return 0 if the implant fails (ex. Revhead and loyalty implant.)
-// return TRUE if the implant succeeds (ex. Nonrevhead and loyalty implant.)
-/obj/item/implant/proc/implanted(mob/source)
+	malfunction = MALFUNCTION_NONE
 	return TRUE
 
-/obj/item/implant/proc/can_implant(mob/M, mob/user, target_zone)
-	var/mob/living/carbon/human/H = M
-	if(istype(H) && !H.get_organ(target_zone))
-		to_chat(user, SPAN_WARNING("\The [M] is missing that body part."))
+// What does the implant do upon injection?
+// return FALSE if the implant fails (ex. Revhead and loyalty implant.)
+// return TRUE if the implant succeeds (ex. Nonrevhead and loyalty implant.)
+/obj/item/implant/proc/implanted(mob/living/source)
+	return TRUE
+
+/obj/item/implant/proc/can_implant(mob/living/victim, mob/user, target_zone)
+	var/mob/living/carbon/human/human_victim = victim
+	if(istype(human_victim) && !human_victim.get_organ(target_zone))
+		to_chat(user, SPAN_WARNING("\The [human_victim] is missing that body part."))
 		return FALSE
 	return TRUE
 
-/obj/item/implant/proc/implant_in_mob(mob/M, target_zone)
-	if (ishuman(M))
-		var/mob/living/carbon/human/H = M
-		var/obj/item/organ/external/affected = H.get_organ(target_zone)
+/// puts the implant in the victim; user is whoever did it and can be the victim itself~
+/obj/item/implant/proc/implant_in_mob(mob/living/victim, mob/living/user, target_zone)
+	if(ishuman(victim))
+		var/mob/living/carbon/human/human_victim = victim
+		var/obj/item/organ/external/affected = human_victim.get_organ(target_zone)
 		if(affected)
-			affected.implants += src
+			affected.implants |= src
 			part = affected
 
-		BITSET(H.hud_updateflag, IMPLOYAL_HUD)
+		BITSET(human_victim.hud_updateflag, IMPLOYAL_HUD) // refreshes the loyalty and chem and tracking hud icons together~
 
-	forceMove(M)
-	imp_in = M
-	implanted = 1
-	implanted(M)
+	forceMove(victim)
+	imp_in = victim
+	implanted = TRUE
+	implanted(victim)
 
 	return TRUE
 
@@ -81,7 +85,7 @@ GLOBAL_LIST_EMPTY(all_implants)
 	if(part)
 		part.implants -= src
 		part = null
-	implanted = 0
+	implanted = FALSE
 
 //Called in surgery when incision is retracted open / ribs are opened - basically before you can take implant out
 /obj/item/implant/proc/exposed()
@@ -99,17 +103,22 @@ GLOBAL_LIST_EMPTY(all_implants)
 	popup.set_content(dat)
 	popup.open()
 
+/// implant pages open from an implant pad in hand; the implant sits two containers deep so only the holder may use them~
+/obj/item/implant/DefaultTopicState()
+	return GLOB.deep_inventory_state
+
 /obj/item/implant/proc/islegal()
 	return FALSE
 
 /obj/item/implant/proc/meltdown()	//breaks it down, making implant unrecongizible
-	if(malfunction == MALFUNCTION_PERMANENT) return
+	if(malfunction == MALFUNCTION_PERMANENT)
+		return
 	to_chat(imp_in, SPAN_DANGER("You feel something melting inside [part ? "your [part.name]" : "you"]!"))
-	if (part)
+	if(part)
 		part.take_external_damage(burn = 15, used_weapon = "Electronics meltdown")
-	else
-		var/mob/living/M = imp_in
-		M.apply_damage(15,BURN)
+	else if(isliving(imp_in)) // an implant in a case or on the floor has nobody to burn~
+		var/mob/living/host = imp_in
+		host.apply_damage(15, BURN, used_weapon = "Electronics meltdown")
 	name = "melted implant"
 	desc = "Charred circuit in melted plastic case. Wonder what that used to be..."
 	icon_state = "implant_melted"
@@ -122,10 +131,15 @@ GLOBAL_LIST_EMPTY(all_implants)
 	else if(prob(power * 25))
 		activate()
 	else if(prob(power * 33))
-		disable(rand(power*100,power*1000))
+		disable(rand(power * 10 SECONDS, power * 100 SECONDS))
 
 /obj/item/implant/Destroy()
 	if(part)
-		part.implants.Remove(src)
+		part.implants -= src
+		part = null
+	imp_in = null
+	var/obj/item/implanter/implanter = loc
+	if(istype(implanter) && implanter.imp == src)
+		implanter.imp = null
 	GLOB.all_implants -= src
 	return ..()

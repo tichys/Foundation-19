@@ -153,8 +153,7 @@
 			M.stop_pulling()
 			to_chat(M, SPAN_NOTICE("You slipped on the [name]!"))
 			playsound(src.loc, 'sounds/misc/slip.ogg', 50, 1, -3)
-			M.Stun(8)
-			M.Weaken(5)
+			M.Weaken(3)
 			seed.thrown_at(src,M)
 			qdel(src)
 

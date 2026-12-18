@@ -11,8 +11,10 @@ This saves us from having to call add_fingerprint() any time something is put in
 		var/mob/living/carbon/human/H = src
 		var/obj/item/I = H.get_active_hand()
 		if(!I)
-			// An empty hand draws: from the belt's holster, or the uniform's if the belt has none or it is empty.
-			if(!H.incapacitated() && H.draw_from_holsters(belt_first = TRUE))
+			// An empty hand draws a gun from suit storage first, so a slung rifle comes before a holstered sidearm.
+			// then from the belt's holster, or the uniform's if the belt has none or it is empty~
+			// with no holstered gun it takes a gun from the belt slot then inside the belt~
+			if(!H.incapacitated() && (H.draw_suit_storage_gun() || H.draw_from_holsters(belt_first = TRUE) || H.draw_worn_gun()))
 				return
 			to_chat(H, SPAN_NOTICE("You are not holding anything to equip."))
 			return
@@ -33,8 +35,12 @@ This saves us from having to call add_fingerprint() any time something is put in
 		// Small things that fit an ear AND the belt slot (screwdrivers, pens, autoinjectors) would
 		// otherwise be worn as the belt when no belt is on. They try storage first too.
 		var/skip_belt = (skip_ears && (I.slot_flags & SLOT_EARS)) || free_holster
+		// find the worn slot first so a wait only starts when the item will really go on; "unable to equip" comes at once otherwise~
+		var/worn_slot = H.get_appropriate_slot(I, skip_store = TRUE, skip_ears = skip_ears, skip_belt = skip_belt) // suit storage and pockets come later, after the belt
+		if(worn_slot && !H.do_equip_delay(I, I.time_to_equip))
+			return
 		var/placed = FALSE
-		if(H.equip_to_appropriate_slot(I, skip_store = TRUE, skip_ears = skip_ears, skip_belt = skip_belt)) // suit storage and pockets come later, after the belt
+		if(worn_slot && H.equip_to_slot_if_possible(I, worn_slot, del_on_fail = 0, disable_warning = 1, redraw_mob = 1))
 			placed = TRUE
 			if(H.belt == I && !(I.item_flags & ITEM_FLAG_IS_BELT)) // a baton or gun hung where a belt goes
 				H.stow_message(I, "You clip \the [I] to your waist.", "\The [H] clips \the [I] to [H.p_their()] waist.")
@@ -74,7 +80,10 @@ This saves us from having to call add_fingerprint() any time something is put in
 	if(quick_store(belt, I, silent))
 		return TRUE
 
-	if(wear_suit && equip_to_slot_if_possible(I, slot_s_store, disable_warning = TRUE))
+	if(wear_suit && I.mob_can_equip(src, slot_s_store, TRUE))
+		// suit storage is a worn slot so it costs time_to_equip like clicking it; a cancelled wait still counts as handled~
+		if(!do_equip_delay(I, I.time_to_equip) || !equip_to_slot_if_possible(I, slot_s_store, disable_warning = TRUE))
+			return TRUE
 		if(!silent)
 			stow_message(I, "You attach \the [I] to your [wear_suit.name].", "\The [src] attaches \the [I] to [p_their()] [wear_suit.name].")
 		return TRUE
@@ -132,6 +141,27 @@ This saves us from having to call add_fingerprint() any time something is put in
 			H.unholster(src, TRUE)
 			return TRUE
 	return FALSE
+
+// Draws the gun in suit storage. TRUE if there was one to reach for.
+// it goes through attack_hand() so it pays the same time_to_unequip as clicking it~
+/mob/living/carbon/human/proc/draw_suit_storage_gun()
+	if(!istype(s_store, /obj/item/gun))
+		return FALSE
+	s_store.attack_hand(src)
+	return TRUE
+
+// draws a gun clipped to the belt slot or carried inside the belt; TRUE if we reached for one~
+// it goes through attack_hand() so it pays the same time_to_unequip as clicking it~
+/mob/living/carbon/human/proc/draw_worn_gun()
+	var/obj/item/gun/G
+	if(istype(belt, /obj/item/gun))
+		G = belt
+	else if(istype(belt, /obj/item/storage))
+		G = locate(/obj/item/gun) in belt
+	if(!G)
+		return FALSE
+	G.attack_hand(src)
+	return TRUE
 
 /// Puts I into storage S with the storage's sound, and says so unless silent. FALSE if S is missing, can't take I, or I can't leave our hand.
 /mob/living/carbon/human/proc/quick_store(obj/item/storage/S, obj/item/I, silent = FALSE)

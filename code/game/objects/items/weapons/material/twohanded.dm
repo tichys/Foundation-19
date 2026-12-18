@@ -54,7 +54,7 @@
 
 /obj/item/material/twohanded/get_parry_chance(mob/user)
 	. = ..()
-	if(wielded)
+	if(wielded && user && user.a_intent != I_HELP) // same help intent rule as the base parry~
 		. += wielded_parry_bonus
 
 /obj/item/material/twohanded/on_update_icon()

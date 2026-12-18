@@ -66,6 +66,10 @@
 	if (usr.incapacitated())
 		return
 
+	// dragging worn clothing off costs its time_to_unequip like clicking it does; it can be stripped meanwhile~
+	if(time_to_unequip && (!usr.do_equip_delay(src, time_to_unequip, TRUE) || loc != usr))
+		return
+
 	if (!usr.unEquip(src))
 		return
 

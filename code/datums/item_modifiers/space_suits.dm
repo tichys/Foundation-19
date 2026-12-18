@@ -1,4 +1,8 @@
+/decl/item_modifier/space_suit
+	decl_flags = DECL_FLAG_MANDATORY_UID
+
 /decl/item_modifier/space_suit/engineering
+	uid = "space_suit_mod_engineering"
 	name = "Engineering"
 	type_setups = list(
 		/obj/item/clothing/head/helmet/space = list(
@@ -17,6 +21,7 @@
 	)
 
 /decl/item_modifier/space_suit/engineering/alt
+	uid = "space_suit_mod_engineering_alt"
 	name = "Engineering, Alt"
 
 /decl/item_modifier/space_suit/engineering/alt/Initialize()
@@ -29,6 +34,7 @@
 	suit_setup[SETUP_ICON_STATE] = "rig-engineeringalt"
 
 /decl/item_modifier/space_suit/mining
+	uid = "space_suit_mod_mining"
 	name = "Mining"
 	type_setups = list(
 		/obj/item/clothing/head/helmet/space = list(
@@ -46,6 +52,7 @@
 		)
 	)
 /decl/item_modifier/space_suit/salvage
+	uid = "space_suit_mod_salvage"
 	name = "Salvage"
 	type_setups = list(
 		/obj/item/clothing/head/helmet/space = list(
@@ -62,6 +69,7 @@
 
 
 /decl/item_modifier/space_suit/science
+	uid = "space_suit_mod_science"
 	name = "Science"
 	type_setups = list(
 		/obj/item/clothing/head/helmet/space = list(
@@ -80,6 +88,7 @@
 	)
 
 /decl/item_modifier/space_suit/medical
+	uid = "space_suit_mod_medical"
 	name = "Medical"
 	type_setups = list(
 		/obj/item/clothing/head/helmet/space = list(
@@ -98,6 +107,7 @@
 	)
 
 /decl/item_modifier/space_suit/medical/alt
+	uid = "space_suit_mod_medical_alt"
 	name = "Medical, Alt"
 
 /decl/item_modifier/space_suit/medical/alt/Initialize()
@@ -110,6 +120,7 @@
 	suit_setup[SETUP_ICON_STATE] = "rig-medicalalt"
 
 /decl/item_modifier/space_suit/security
+	uid = "space_suit_mod_security"
 	name = "Security"
 	type_setups = list(
 		/obj/item/clothing/head/helmet/space = list(
@@ -128,6 +139,7 @@
 	)
 
 /decl/item_modifier/space_suit/security/alt
+	uid = "space_suit_mod_security_alt"
 	name = "Security, Alt"
 
 /decl/item_modifier/space_suit/security/alt/Initialize()
@@ -140,6 +152,7 @@
 	suit_setup[SETUP_ICON_STATE] = "rig-secalt"
 
 /decl/item_modifier/space_suit/atmos
+	uid = "space_suit_mod_atmos"
 	name = "Atmos"
 	type_setups = list(
 		/obj/item/clothing/head/helmet/space = list(
@@ -158,6 +171,7 @@
 	)
 
 /decl/item_modifier/space_suit/atmos/alt
+	uid = "space_suit_mod_atmos_alt"
 	name = "Atmos, Alt"
 
 /decl/item_modifier/space_suit/atmos/alt/Initialize()
@@ -170,6 +184,7 @@
 	suit_setup[SETUP_ICON_STATE] = "rig-atmosalt"
 
 /decl/item_modifier/space_suit/explorer
+	uid = "space_suit_mod_explorer"
 	name = "Explorer"
 	type_setups = list(
 		/obj/item/clothing/head/helmet/space = list(
@@ -188,6 +203,7 @@
 	)
 
 /decl/item_modifier/space_suit/command
+	uid = "space_suit_mod_command"
 	name = "Command"
 	type_setups = list(
 		/obj/item/clothing/head/helmet/space = list(
@@ -206,6 +222,7 @@
 	)
 
 /decl/item_modifier/space_suit/mercenary
+	uid = "space_suit_mod_mercenary"
 	name = "Mercenary"
 	type_setups = list(
 		/obj/item/clothing/head/helmet/space = list(
@@ -224,9 +241,11 @@
 	)
 
 /decl/item_modifier/space_suit/mercenary/emag
+	uid = "space_suit_mod_mercenary_emag"
 	name = "^%###^%$"
 
 /decl/item_modifier/space_suit/pilot
+	uid = "space_suit_mod_pilot"
 	name = "Pilot"
 	type_setups = list(
 		/obj/item/clothing/head/helmet/space = list(
@@ -245,6 +264,7 @@
 	)
 
 /decl/item_modifier/space_suit/hazard
+	uid = "space_suit_mod_hazard"
 	name = "Hazard"
 	type_setups = list(
 		/obj/item/clothing/head/helmet/space = list(

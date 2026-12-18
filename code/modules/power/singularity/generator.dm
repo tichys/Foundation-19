@@ -29,3 +29,29 @@
 				"You hear a ratchet")
 		return
 	return ..()
+
+/obj/machinery/the_singularitygen/containment
+	name = "containment singularity generator"
+	desc = "An odd device which produces a gravitational singularity once fully enclosed by active containment fields."
+	var/activating = FALSE
+
+/obj/machinery/the_singularitygen/containment/Process()
+	if(activating)
+		return
+	var/turf/T = get_turf(src)
+	if(!T)
+		return
+	var/containment_distance = singularity_containment_check(T)
+	if(isnull(containment_distance))
+		return
+	activating = TRUE
+	visible_message(SPAN_DANGER("[src] begins to ripple as a singularity forms..."))
+	investigate_log("activated by containment fields at [T.x],[T.y],[T.z].", I_SINGULO)
+	log_game("[name] activated by containment fields at [T.x],[T.y],[T.z].")
+	addtimer(CALLBACK(src, PROC_REF(finish_activation), T), 7 SECONDS)
+
+/obj/machinery/the_singularitygen/containment/proc/finish_activation(turf/T)
+	if(QDELETED(src) || QDELETED(T))
+		return
+	new /obj/singularity(T, 50)
+	qdel(src)

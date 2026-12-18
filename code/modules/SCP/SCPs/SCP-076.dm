@@ -284,6 +284,20 @@
 		kill_count++
 		rage_meter = max(rage_meter - 15, 0)
 
+/mob/living/scp076/attack_hand(mob/living/carbon/human/user)
+	if(!istype(user) || user.a_intent != I_HURT)
+		return ..()
+	var/datum/unarmed_attack/attack = user.get_unarmed_attack(src)
+	var/dealt_damage = attack ? attack.damage : 3
+	var/harm_verb = attack ? pick(attack.attack_verb) : "punches"
+	if(attack)
+		playsound(loc, attack.attack_sound, 25, 1, -1)
+	adjustBruteLoss(dealt_damage)
+	visible_message(SPAN_WARNING("[user] [harm_verb] \the [src]!"))
+	user.do_attack_animation(src)
+	ai_react_to_attack(user)
+	return
+
 /mob/living/scp076/examine(mob/user)
 	. = ..()
 	if(ishuman(user))

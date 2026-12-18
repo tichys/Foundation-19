@@ -7,7 +7,7 @@ I IS TYPIN'!'
 	var/atom/movable/overlay/typing_indicator/typing_indicator = null
 
 /atom/movable/overlay/typing_indicator
-	follow_proc = TYPE_PROC_REF(/atom/movable, move_to_turf_or_null)
+	follow_proc = TYPE_PROC_REF(/atom/movable/overlay/typing_indicator, follow_master)
 	icon = 'icons/mob/talk.dmi'
 	icon_state = "typing"
 
@@ -25,6 +25,14 @@ I IS TYPIN'!'
 
 /atom/movable/overlay/typing_indicator/SetInitLoc()
 	forceMove(get_turf(master))
+
+// borrow the master's glide so the bubble slides with them instead of reaching the next turf first at the default speed
+// hidden while inside anything, since the mob is off the map and a carried closet or holder never moves the bubble
+/atom/movable/overlay/typing_indicator/proc/follow_master(atom/movable/am, old_loc, new_loc)
+	glide_size = am.glide_size
+	if(!isturf(new_loc))
+		set_invisibility(INVISIBILITY_MAXIMUM)
+	move_to_turf_or_null(am, old_loc, new_loc)
 
 /mob/proc/create_typing_indicator()
 	if(client && !stat && get_preference_value(/datum/client_preference/show_typing_indicator) == GLOB.PREF_SHOW && !src.is_cloaked() && isturf(src.loc))

@@ -94,7 +94,8 @@
 		adjust_eye_blur(stun_amount SECONDS)
 
 	if (agony_amount)
-		apply_damage(agony_amount, PAIN, def_zone, used_weapon)
+		// used_weapon is named; passed fourth it lands in damage_flags and the armor checks bitwise and the weapon itself~
+		apply_damage(agony_amount, PAIN, def_zone, used_weapon = used_weapon)
 		adjust_stutter((agony_amount/5) SECONDS)
 		adjust_eye_blur((agony_amount/10) SECONDS)
 

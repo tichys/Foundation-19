@@ -2,7 +2,7 @@
 	name = "adrenaline implant"
 	desc = "Removes all stuns and knockdowns upon activation."
 	origin_tech = list(TECH_MATERIAL = 1, TECH_BIO = 2, TECH_ESOTERIC = 2)
-	hidden = 1
+	hidden = TRUE
 	var/uses = 3
 
 /obj/item/implant/adrenaline/get_data()
@@ -22,16 +22,18 @@
 		activate()
 
 /obj/item/implant/adrenaline/activate()//this implant is unused but I'm changing it for the sake of consistency
-	if (uses < 1 || malfunction || !imp_in)	return 0
+	if (uses < 1 || malfunction || !imp_in)
+		return FALSE
 	uses--
 	to_chat(imp_in, SPAN_NOTICE("You feel a sudden surge of energy!"))
 	imp_in.SetStunned(0)
 	imp_in.SetWeakened(0)
 	imp_in.SetParalysis(0)
 
-/obj/item/implant/adrenaline/implanted(mob/source)
-	source.StoreMemory("A implant can be activated by using the pale emote, <B>say *pale</B> to attempt to activate.", /decl/memory_options/system)
-	to_chat(source, "The implanted adrenaline implant can be activated by using the pale emote, <B>say *pale</B> to attempt to activate.")
+/obj/item/implant/adrenaline/implanted(mob/living/source)
+	var/activation_string = "can be activated by using the pale emote, <B>say *pale</B> to attempt to activate."
+	source.StoreMemory("\A [src] [activation_string]", /decl/memory_options/system)
+	to_chat(source, "\The [src] [activation_string]")
 	return TRUE
 
 /obj/item/implanter/adrenaline

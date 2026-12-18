@@ -201,18 +201,20 @@
 		return
 	var/old_tier = get_stress_tier()
 	var/breach_pressure = SSfacility_morale ? SSfacility_morale.get_breach_chance_mult_gentle() : 1
-	stress_level = min(max_stress, stress_level + stress_rate * breach_pressure)
-	if(is_contained())
+	var/contained = is_contained()
+	if(contained)
 		stress_level = max(0, stress_level - stress_decay_rate)
+	else
+		stress_level = min(max_stress, stress_level + stress_rate * breach_pressure)
 	var/area/A = get_area(get_turf(owner))
-	if(A)
+	if(A && A.requires_power)
 		var/obj/machinery/power/apc/apc = A.apc
 		if(!apc || !apc.operating)
 			stress_level = min(max_stress, stress_level + 0.05)
 	var/new_tier = get_stress_tier()
 	if(new_tier > old_tier)
 		on_stress_tier_changed(old_tier, new_tier)
-	if(stress_level >= max_stress)
+	if(stress_level >= max_stress && !contained)
 		trigger_breach()
 
 /datum/containment_stress/proc/get_stress_tier()
@@ -338,6 +340,10 @@
 		return FALSE
 	if(!is_contained())
 		return FALSE // already breached
+	var/area/current_area = get_area(get_turf(owner))
+	var/datum/containment_zone/current_zone = current_area ? current_area.get_containment_zone() : null
+	if(current_zone && (!current_zone.scp_designation || "[current_zone.scp_designation]" == get_scp_id()))
+		return FALSE // physically still inside its containment zone
 	hook_scp_breach(get_scp_id(), owner)
 	priority_announcement.Announce(
 		"Containment breach detected. [owner.name] has escaped containment. All personnel are advised to exercise caution.",

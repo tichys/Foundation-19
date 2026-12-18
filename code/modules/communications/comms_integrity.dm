@@ -145,24 +145,24 @@ SUBSYSTEM_DEF(comms_integrity)
 /obj/machinery/telecomms/attack_hand(mob/user)
 	if(..())
 		return TRUE
-	var/ch_name = null
-	for(var/ch in SScomms_integrity?.channels)
-		// Each server preset carries channel traffic; approximate mapping by
-		// matching names in the channel state list.
-		if(istype(src, /obj/machinery/telecomms/server))
-			var/obj/machinery/telecomms/server/S = src
-			var/server_name = "[S.name]"
-			for(var/possible in SScomms_integrity.channels)
-				if(findtext(lowertext(server_name), lowertext(copytext(possible, 1, 5))))
-					ch_name = possible
-					break
-		if(ch_name)
-			break
-	if(ch_name && SScomms_integrity.rebooting[ch_name])
-		to_chat(user, SPAN_WARNING("The [ch_name] relay is already cycling down for a reboot."))
-		return TRUE
-	if(ch_name && get_channel_integrity(ch_name) < 100)
-		to_chat(user, SPAN_NOTICE("You run a manual integrity cycle on the [ch_name] relay."))
-		SScomms_integrity.reboot_channel(ch_name, user)
-		return TRUE
-	return FALSE
+	if(!istype(src, /obj/machinery/telecomms/server))
+		return FALSE
+	var/obj/machinery/telecomms/server/S = src
+	var/list/target_channels = list()
+	var/server_base = S.id ? replacetext("[S.id]", " Server", "") : ""
+	if(server_base == "Security")
+		target_channels = list("HCZ-Security", "LCZ-Security", "ECZ-Security")
+	else if(server_base && (server_base in SScomms_integrity.channels))
+		target_channels = list(server_base)
+	if(!target_channels.len)
+		return FALSE
+	var/did_something = FALSE
+	for(var/ch_name in target_channels)
+		if(SScomms_integrity.rebooting[ch_name])
+			to_chat(user, SPAN_WARNING("The [ch_name] relay is already cycling down for a reboot."))
+			did_something = TRUE
+		else if(get_channel_integrity(ch_name) < 100)
+			to_chat(user, SPAN_NOTICE("You run a manual integrity cycle on the [ch_name] relay."))
+			SScomms_integrity.reboot_channel(ch_name, user)
+			did_something = TRUE
+	return did_something

@@ -196,6 +196,10 @@
 
 	for(var/obj/item/grab/G in mob.grabbed_by)
 		if(G.assailant != mob && G.stop_move())
+			// the grabber got knocked or teleported away; a hold from another tile or z can't stop us~
+			if(get_dist(G.assailant, mob) > 1 || G.assailant.z != mob.z)
+				qdel(G)
+				continue
 			if(mover == mob)
 				to_chat(mob, SPAN_NOTICE("You're stuck in a grab!"))
 			mob.ProcessGrabs()

@@ -9,6 +9,8 @@
 	heat_protection = UPPER_TORSO|LOWER_TORSO
 	max_heat_protection_temperature = ARMOR_MAX_HEAT_PROTECTION_TEMPERATURE
 	siemens_coefficient = 0.6
+	time_to_equip = 1.2 SECONDS // straps and plates take a moment to put on or off~
+	time_to_unequip = 1.2 SECONDS
 
 
 /obj/item/clothing/suit/armor/vest/old //just realized these had never been removed

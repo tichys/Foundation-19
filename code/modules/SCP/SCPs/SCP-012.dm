@@ -76,6 +76,7 @@
 				sound_token = GLOB.sound_player.PlayLoopingSound(src, sound_id, looping_sound, looping_sound_volume, 24, 3)
 			if(SCP && SCP.research)
 				SCP.research.set_containment_status(SCP_BREACHED)
+			if(SCP && SCP.is_alertable_containment())
 				for(var/mob/living/carbon/human/H in viewers(7, src))
 					var/datum/job/job = SSjobs.get_by_title(H.job)
 					if(job && (job.department_flag & (COM|SCI|SEC)))

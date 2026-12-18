@@ -85,7 +85,7 @@ SUBSYSTEM_DEF(tgui)
  * required user mob
  * return datum/tgui
  */
-/datum/controller/subsystem/tgui/proc/request_pooled_window(mob/user)
+/datum/controller/subsystem/tgui/proc/request_pooled_window(mob/user, interface = null)
 	if(!user.client)
 		return null
 	var/list/windows = user.client.tgui_windows
@@ -94,6 +94,18 @@ SUBSYSTEM_DEF(tgui)
 		// hasn't initialized yet ("bad index" runtimes at first lobby UI).
 		windows = list()
 		user.client.tgui_windows = windows
+	if(interface)
+		for(var/id in windows)
+			var/datum/tgui_window/suspended_window = windows[id]
+			if(suspended_window?.interface != interface)
+				continue
+			if(suspended_window.locked)
+				continue
+			if(suspended_window.status == TGUI_WINDOW_READY)
+				return suspended_window
+			if(suspended_window.status == TGUI_WINDOW_CLOSED)
+				suspended_window.status = TGUI_WINDOW_LOADING
+				return suspended_window
 	var/window_id
 	var/datum/tgui_window/window
 	var/window_found = FALSE
@@ -103,14 +115,16 @@ SUBSYSTEM_DEF(tgui)
 		window = windows[window_id]
 		// As we are looping, create missing window datums
 		if(!window)
-			window = new(user.client, window_id, pooled = TRUE)
+			window = new /datum/tgui_window(user.client, window_id, TRUE, interface)
 		// Skip windows with acquired locks
 		if(window.locked)
 			continue
 		if(window.status == TGUI_WINDOW_READY)
+			window.interface = interface
 			return window
 		if(window.status == TGUI_WINDOW_CLOSED)
 			window.status = TGUI_WINDOW_LOADING
+			window.interface = interface
 			window_found = TRUE
 			break
 	if(!window_found)

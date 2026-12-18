@@ -51,6 +51,8 @@
 	pickup_sound = 'sounds/items/equip/gun_equip.ogg'
 	obj_flags =  OBJ_FLAG_CONDUCTIBLE
 	slot_flags = SLOT_BELT|SLOT_HOLSTER
+	time_to_equip = 0.3 SECONDS // slinging or clipping it to a worn slot; holsters and storage pay the same wait~
+	time_to_unequip = 0.3 SECONDS
 	matter = list(MATERIAL_STEEL = 2000)
 	w_class = ITEM_SIZE_NORMAL
 	throwforce = 5
@@ -127,6 +129,9 @@
 	autofiring_at = null
 	autofiring_by = null
 	. = ..()
+
+/obj/item/gun/equip_delay_action(taking_off)
+	return taking_off ? "drawing" : "stowing"
 
 /obj/item/gun/proc/set_autofire(atom/fire_at, mob/fire_by)
 	. = TRUE
@@ -529,7 +534,8 @@
 	mouthshoot = 1
 	admin_attacker_log(user, "is attempting to suicide with \a [src]")
 	M.visible_message(SPAN_DANGER("[user] sticks their gun in their mouth, ready to pull the trigger..."))
-	if(!do_after(user, 4 SECONDS))
+	// the gun has to still be in the active hand after the wait; it could have been dropped or swapped~
+	if(!do_after(user, 4 SECONDS) || user.get_active_hand() != src)
 		M.visible_message(SPAN_NOTICE("[user] decided life was worth living"))
 		mouthshoot = 0
 		return
@@ -546,14 +552,16 @@
 			mouthshoot = 0
 			return
 
-		in_chamber.on_hit(M)
-		if (in_chamber.damage_type != PAIN)
+		// the shot lands in the mouth so its hit effects go to the head~
+		in_chamber.on_hit(M, 0, BP_HEAD)
+		// tasers and rubber rounds carry a token burn or brute value; only a round that does more harm than pain is lethal~
+		if(in_chamber.nodamage || in_chamber.damage_type == PAIN || in_chamber.damage_type == STUN || in_chamber.agony >= in_chamber.damage)
+			to_chat(user, SPAN_NOTICE("Ow..."))
+			user.apply_effect(110,PAIN,0)
+		else
 			admin_attacker_log(user, "commited suicide using \a [src]")
 			user.apply_damage(in_chamber.damage*2.5, in_chamber.damage_type, BP_HEAD, in_chamber.damage_flags(), used_weapon = "Point blank shot in the mouth with \a [in_chamber]")
 			user.death()
-		else
-			to_chat(user, SPAN_NOTICE("Ow..."))
-			user.apply_effect(110,PAIN,0)
 		qdel(in_chamber)
 		mouthshoot = 0
 		return

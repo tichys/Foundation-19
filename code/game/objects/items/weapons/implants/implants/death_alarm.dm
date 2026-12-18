@@ -2,8 +2,12 @@
 	name = "death alarm implant"
 	desc = "An alarm which monitors host vital signs and transmits a radio message upon death."
 	origin_tech = list(TECH_MATERIAL = 1, TECH_BIO = 2, TECH_DATA = 1)
-	known = 1
+	known = TRUE
 	var/mobname = "John Doe"
+	var/const/DEATH_ALARM_CAUSE_EMP = "emp"
+	/// the implant lost its host while still implanted; a gibbed limb for example~
+	var/const/DEATH_ALARM_CAUSE_GIB = "gib"
+	var/const/DEATH_ALARM_CAUSE_DEATH = "death"
 	/// the turf the host was last on while it still had one; a gibbed host is deleted into nullspace soon after it dies~
 	var/turf/last_known_turf
 
@@ -23,13 +27,12 @@
 	return TRUE
 
 /obj/item/implant/death_alarm/Process()
-	if (!implanted) return
-	var/mob/M = imp_in
-
-	if(isnull(M)) // If the mob got gibbed
-		activate(null)
-	else if(M.stat == DEAD)
-		activate("death")
+	if(!implanted)
+		return
+	if(isnull(imp_in)) // If the mob got gibbed
+		activate(DEATH_ALARM_CAUSE_GIB)
+	else if(imp_in.stat == DEAD)
+		activate(DEATH_ALARM_CAUSE_DEATH)
 	else
 		remember_location()
 
@@ -43,21 +46,22 @@
 /obj/item/implant/death_alarm/proc/on_host_death(mob/living/source, gibbed)
 	SIGNAL_HANDLER
 	remember_location()
-	INVOKE_ASYNC(src, PROC_REF(activate), "death")
+	INVOKE_ASYNC(src, PROC_REF(activate), DEATH_ALARM_CAUSE_DEATH)
 
-/obj/item/implant/death_alarm/activate(cause = "emp")
-	if(malfunction) return
+/obj/item/implant/death_alarm/activate(cause = DEATH_ALARM_CAUSE_EMP)
+	if(malfunction)
+		return
 	remember_location()
 	var/turf/T = last_known_turf
 	var/area/t = T?.loc
 	var/location = t ? t.name : "an unknown location"
-	if (cause == "emp" && prob(50))
+	if(cause == DEATH_ALARM_CAUSE_EMP && prob(50))
 		location =  pick(teleportlocs)
 	if(T && !isPlayerLevel(T.z)) // off the site's levels i.e; admin or away levels stay hidden~
 		var/area/default = world.area
 		location = initial(default.name)
 	var/death_message = "[mobname] has died in [location]!"
-	if(!cause)
+	if(cause == DEATH_ALARM_CAUSE_GIB)
 		death_message = "[mobname] has died-zzzzt in-in-in..."
 	STOP_PROCESSING(SSobj, src)
 	if(imp_in)
@@ -81,7 +85,7 @@
 	. = ..()
 	STOP_PROCESSING(SSobj, src)
 
-/obj/item/implant/death_alarm/implanted(mob/source as mob)
+/obj/item/implant/death_alarm/implanted(mob/living/source)
 	mobname = source.real_name
 	remember_location()
 	RegisterSignal(source, COMSIG_LIVING_DEATH, PROC_REF(on_host_death))

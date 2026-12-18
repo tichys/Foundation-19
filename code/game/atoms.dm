@@ -23,6 +23,12 @@
 	/// How this atom should react to having its pathfinding blocking checked
 	var/can_astar_pass = CANPATHINGPASS_DENSITY
 
+	var/tmp/smoothing_flags = NONE
+	var/tmp/smoothing_junction = null
+	var/tmp/smoothing_groups = NONE
+	var/tmp/canSmoothWith = null
+	var/tmp/smoothing_base_icon_state = null
+
 /atom/New(loc, ...)
 	//atom creation method that preloads variables at creation
 	if(GLOB.use_preloader && (src.type == GLOB._preloader.target_path))//in case the instanciated atom is creating other atoms in New()

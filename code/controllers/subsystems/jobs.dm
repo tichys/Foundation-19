@@ -271,26 +271,16 @@ SUBSYSTEM_DEF(jobs)
 			if(!job)	continue
 			var/list/candidates = find_occupation_candidates(job, level)
 			if(!candidates.len)	continue
-			// Build a weighted list, weight by age.
-			var/list/weightedCandidates = list()
+			var/list/available_candidates = list()
 			for(var/mob/V in candidates)
 				// Log-out during round-start? What a bad boy, no head position for you!
 				if(!V.client) continue
-				var/age = V.client.prefs.age
-				if(age < job.minimum_character_age) // Nope.
+				if(V.client.prefs.age < job.minimum_character_age) // Nope.
 					continue
-				if(age >= job.minimum_character_age && age <= (job.minimum_character_age+10))
-					weightedCandidates[V] = 3 // Still a bit young.
-				else if(age >= (job.minimum_character_age+10) && age <= (job.ideal_character_age-10))
-					weightedCandidates[V] = 6 // Better.
-				else if(age >= (job.ideal_character_age-10) && age <= (job.ideal_character_age+10))
-					weightedCandidates[V] = 10 // Great.
-				else if(age >= (job.ideal_character_age+10) && age <= (job.ideal_character_age+20))
-					weightedCandidates[V] = 6 // Still good.
-				else if(age >= (job.ideal_character_age+20))
-					weightedCandidates[V] = 3 // Geezer.
-			var/mob/new_player/candidate = pickweight(weightedCandidates)
-			if(assign_role(candidate, command_position, mode = mode))
+				available_candidates += V
+			if(!length(available_candidates))
+				continue
+			if(assign_role(pick(available_candidates), command_position, mode = mode))
 				return 1
 	return 0
 

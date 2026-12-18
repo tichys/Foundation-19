@@ -3,7 +3,7 @@
 	desc = "Use this to escape from those evil Red Shirts."
 	origin_tech = list(TECH_MATERIAL = 1, TECH_BIO = 2, TECH_ESOTERIC = 2)
 	implant_color = "r"
-	hidden = 1
+	hidden = TRUE
 	var/activation_emote
 	var/uses
 
@@ -33,23 +33,26 @@
 		activate()
 
 /obj/item/implant/freedom/activate()
-	if(uses < 1 || malfunction)	return 0
+	if(uses < 1 || malfunction)
+		return FALSE
 	if(remove_cuffs_and_unbuckle(imp_in))
 		uses--
 		to_chat(imp_in, "You feel a faint click.")
 
 /obj/item/implant/freedom/proc/remove_cuffs_and_unbuckle(mob/living/carbon/user)
 	if(!user.handcuffed)
-		return 0
-	. = user.unEquip(user.handcuffed)
-	if(. && user.buckled && user.buckled.buckle_require_restraints)
+		return FALSE
+	if(!user.unEquip(user.handcuffed))
+		return FALSE
+	if(user.buckled && user.buckled.buckle_require_restraints)
 		user.buckled.unbuckle_mob()
-	return
+	return TRUE
 
 /obj/item/implant/freedom/implanted(mob/living/carbon/source)
-	src.activation_emote = input("Choose activation emote:") in list("blink", "blink_r", "eyebrow", "chuckle", "twitch_v", "frown", "nod", "blush", "giggle", "grin", "groan", "shrug", "smile", "pale", "sniff", "whimper", "wink")
-	source.StoreMemory("Freedom implant can be activated by using the [src.activation_emote] emote, <B>say *[src.activation_emote]</B> to attempt to activate.", /decl/memory_options/system)
-	to_chat(source, "The implanted freedom implant can be activated by using the [src.activation_emote] emote, <B>say *[src.activation_emote]</B> to attempt to activate.")
+	activation_emote = input("Choose activation emote:") in list("blink", "blink_r", "eyebrow", "chuckle", "twitch_v", "frown", "nod", "blush", "giggle", "grin", "groan", "shrug", "smile", "pale", "sniff", "whimper", "wink")
+	var/activation_string = "can be activated by using the [activation_emote] emote, <B>say *[activation_emote]</B> to attempt to activate."
+	source.StoreMemory("\A [src] [activation_string]", /decl/memory_options/system)
+	to_chat(source, "\The [src] [activation_string]")
 	return TRUE
 
 /obj/item/implanter/freedom

@@ -74,6 +74,11 @@
 			A.anchored = FALSE
 			A.being_used = 0
 			scanned_object = null
+		else if(scanned_object && istype(scanned_object, /obj/machinery/anomalous_artifact))
+			var/obj/machinery/anomalous_artifact/A = scanned_object
+			A.anchored = FALSE
+			A.being_used = FALSE
+			scanned_object = null
 
 /obj/machinery/artifact_analyser/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
 	if(..())
@@ -96,6 +101,13 @@
 						else
 							A.anchored = TRUE
 							A.being_used = 1
+					else if(istype(O, /obj/machinery/anomalous_artifact))
+						var/obj/machinery/anomalous_artifact/A = O
+						if(A.being_used)
+							artifact_in_use = 1
+						else
+							A.anchored = TRUE
+							A.being_used = TRUE
 
 					if(artifact_in_use)
 						src.visible_message("<b>[name]</b> states, \"Cannot scan. Too much interference.\"")
@@ -116,6 +128,8 @@
 
 //hardcoded responses, oh well
 /obj/machinery/artifact_analyser/proc/get_scan_info(obj/scanned_obj)
+	if(istype(scanned_obj, /obj/machinery/anomalous_artifact))
+		return get_anomalous_artifact_scan_info(scanned_obj)
 	switch(scanned_obj.type)
 		if(/obj/machinery/auto_cloner)
 			return "Automated cloning pod - appears to rely on an artificial ecosystem formed by semi-organic nanomachines and the contained liquid.<br>The liquid resembles protoplasmic residue supportive of unicellular organism developmental conditions.<br>The structure is composed of a titanium alloy."
@@ -143,3 +157,28 @@
 			return out
 		else
 			return "[scanned_obj.name] - mundane application."
+
+/obj/machinery/artifact_analyser/proc/get_anomalous_artifact_scan_info(obj/machinery/anomalous_artifact/A)
+	var/datum/artifact_core/AC = A.artifact_core
+	if(!AC)
+		return "Anomalous object - no readable internal data."
+	var/out = "Anomalous [lowertext(AC.type_name)] - composition and purpose unknown.<br>"
+	out += "Apparent origin: [AC.apparent_origin ? AC.apparent_origin.type_name : "unknown"].<br>"
+	out += "Catalogued name: [AC.internal_name ? AC.internal_name : "uncatalogued"].<br>"
+	out += "Structural integrity: [AC.health]/[AC.max_health].<br><br>"
+	out += "<b>Sensor readings:</b><br>"
+	out += "Impact response: amplitude [AC.react_mpct[1]], frequency [AC.react_mpct[2]].<br>"
+	out += "Electrical response: current [AC.react_elec[1]], capacity [AC.react_elec[2]], interference [AC.react_elec[3]].<br>"
+	out += "Thermal response: [AC.react_heat[1]] ([AC.react_heat[2]]).<br>"
+	out += "X-ray scan: density [AC.react_xray[1]], consistency [AC.react_xray[2]], integrity [AC.react_xray[3]], response [AC.react_xray[4]] ([AC.react_xray[5]]).<br>"
+	out += "<br><b>Observed trigger relationship:</b><br>"
+	if(length(AC.triggers))
+		for(var/datum/artifact_core_trigger/T in AC.triggers)
+			out += "- [T.type_name][T.stimulus_required ? " ([T.stimulus_required])" : ""]<br>"
+	else
+		out += "No reaction to standard stimuli.<br>"
+	if(length(AC.faults))
+		out += "<br><b>Detected fault modes:</b><br>"
+		for(var/datum/artifact_core_fault/F in AC.faults)
+			out += "- [F.type_name]<br>"
+	return out

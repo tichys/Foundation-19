@@ -16,6 +16,10 @@
 			reenter_corpse()						// (cloning scanner, body bag, closet, exosuit, etc)
 			return
 
+	// HUD objects live on the client's screen, not the map: nothing to follow or jump to
+	if(istype(A, /atom/movable/screen))
+		return
+
 	// Things you might plausibly want to follow
 	if(istype(A,/atom/movable))
 		start_following(A)

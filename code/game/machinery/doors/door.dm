@@ -11,6 +11,7 @@
 	layer = CLOSED_DOOR_LAYER
 	plane = DEFAULT_PLANE
 	interact_offline = TRUE
+	smoothing_groups = SMOOTH_GROUP_AIRLOCK
 
 	var/open_layer = OPEN_DOOR_LAYER
 	var/closed_layer = CLOSED_DOOR_LAYER
@@ -104,6 +105,7 @@
 /obj/machinery/door/Destroy()
 	set_density(0)
 	update_nearby_tiles()
+	QUEUE_SMOOTH_NEIGHBORS(src)
 	. = ..()
 
 /obj/machinery/door/Process()
@@ -555,9 +557,7 @@
 		if( istype(T, /turf/simulated/wall))
 			success = 1
 			if(propagate)
-				var/turf/simulated/wall/W = T
-				W.update_connections(1)
-				W.update_icon()
+				QUEUE_SMOOTH(T)
 
 		else if( istype(T, /turf/simulated/shuttle/wall) ||	istype(T, /turf/unsimulated/wall))
 			success = 1

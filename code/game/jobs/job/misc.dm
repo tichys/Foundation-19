@@ -36,7 +36,6 @@
 	selection_color = "#c4a071"
 	economic_power = 5
 	minimal_player_age = 7
-	ideal_character_age = 35
 	requirements = list("Logistics Specialist" = 300)
 	outfit_type = /decl/hierarchy/outfit/job/command/logisticsofficer
 	hud_icon = "huddeckchief"
@@ -62,7 +61,7 @@
 	)
 
 	max_skill = list()
-	skill_points = 18
+	skill_points = 24
 
 	software_on_spawn = list(/datum/computer_file/program/supply,
 							/datum/computer_file/program/reports,
@@ -81,7 +80,6 @@
 	selection_color = "#927248"
 	supervisors = "the Logistics Officer"
 	minimal_player_age = 3
-	ideal_character_age = 24
 	outfit_type = /decl/hierarchy/outfit/job/command/logisticspecialist
 	class = CLASS_C
 	hud_icon = "huddecktechnician"
@@ -104,7 +102,7 @@
 	)
 
 	max_skill = list()
-	skill_points = 18
+	skill_points = 24
 
 	software_on_spawn = list(/datum/computer_file/program/supply,
 							/datum/computer_file/program/reports,
@@ -125,7 +123,6 @@
 	minimal_player_age = 10
 	economic_power = 2
 	minimal_player_age = 5
-	ideal_character_age = 30
 	alt_titles = list("Administrative Assistant", "Accountant", "Auditor", "Secretary")
 	outfit_type = /decl/hierarchy/outfit/job/civ/officeworker
 	class = CLASS_C
@@ -157,7 +154,6 @@
 	total_positions = 3
 	spawn_positions = 3
 	supervisors = "the Human Resources Officer"
-	ideal_character_age = 16
 	alt_titles = list("Interior caretaker")
 	outfit_type = /decl/hierarchy/outfit/job/civ/janitor
 	class = CLASS_C
@@ -188,7 +184,6 @@
 	total_positions = 2
 	spawn_positions = 1
 	supervisors = "the Human Resources Officer"
-	ideal_character_age = 18
 	alt_titles = list("Cook")
 	outfit_type = /decl/hierarchy/outfit/job/civ/chef
 	class = CLASS_C
@@ -222,7 +217,6 @@
 	total_positions = 1
 	spawn_positions = 1
 	supervisors = "the Human Resources Officer"
-	ideal_character_age = 21
 	alt_titles = list("Waiter")
 	outfit_type = /decl/hierarchy/outfit/job/civ/bartender
 	class = CLASS_C

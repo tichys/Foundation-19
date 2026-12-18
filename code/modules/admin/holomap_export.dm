@@ -16,7 +16,7 @@
 		to_chat(usr, "You are not allowed to use this command")
 		return
 
-	if(!SSminimap || !LAZYLEN(SSminimap.holomaps))
+	if(!SSholomap || !LAZYLEN(SSholomap.holomaps_by_z))
 		to_chat(usr, SPAN_WARNING("Holomap data is not generated. Has the round initialized?"))
 		return
 
@@ -27,10 +27,9 @@
 
 	var/exported = 0
 	for(var/z in GLOB.using_map.map_levels)
-		var/datum/holomapdata/data = SSminimap.holomaps[z]
-		if(!data || !data.holomap_combined)
+		var/icon/map = SSholomap.get_holomap(z)
+		if(!map)
 			continue
-		var/icon/map = data.holomap_combined
 		if(map.Width() != 480 || map.Height() != 480)
 			to_chat(usr, SPAN_WARNING("Unexpected holomap size [map.Width()]x[map.Height()] for z[z]."))
 			continue

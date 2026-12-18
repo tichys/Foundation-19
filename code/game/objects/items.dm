@@ -57,6 +57,8 @@
 	var/slowdown_general = 0 // How much clothing is slowing you down. Negative values speeds you up. This is a genera##l slowdown, no matter equipment slot.
 	var/slowdown_per_slot[slot_last] // How much clothing is slowing you down. This is an associative list: item slot - slowdown
 	var/slowdown_accessory // How much an accessory will slow you down when attached to a worn article of clothing.
+	var/time_to_equip = 0 // deciseconds spent putting this into a worn slot by hand; hands and holsters stay instant~
+	var/time_to_unequip = 0 // deciseconds spent taking this out of a worn slot by hand~
 	var/canremove = 1 //Mostly for Ninja code at this point but basically will not allow the item to be removed if set to 0. /N
 	var/armor_type = /datum/extension/armor
 	var/list/armor
@@ -246,6 +248,15 @@
 			to_chat(user, SPAN_NOTICE("You try to use your hand, but realize it is no longer attached!"))
 			return
 
+	// a worn item costs its time_to_unequip to take off; it can be stripped meanwhile so check it's still on us~
+	if(time_to_unequip && loc == user && (!user.do_equip_delay(src, time_to_unequip, TRUE) || loc != user))
+		return
+	// pulling it out of any storage costs the same; the storage can be carried off meanwhile so it must still be in reach~
+	if(time_to_unequip && istype(loc, /obj/item/storage))
+		var/obj/item/storage/S = loc
+		if(!user.do_equip_delay(src, time_to_unequip, TRUE, " from \the [S]") || loc != S || !(user.contains(S) || S.Adjacent(user)))
+			return
+
 	var/old_loc = loc
 
 	pickup(user)
@@ -425,6 +436,12 @@ var/list/global/slot_flags_enumeration = list(
 //Set disable_warning to 1 if you wish it to not give you outputs.
 //Should probably move the bulk of this into mob code some time, as most of it is related to the definition of slots and not item-specific
 //set force to ignore blocking overwear and occupied slots
+// the words do_equip_delay() uses for this item; i.e; "You start putting on the vest."~
+/obj/item/proc/equip_delay_action(taking_off)
+	if(taking_off && istype(loc, /obj/item/storage))
+		return "taking out"
+	return taking_off ? "taking off" : "putting on"
+
 /obj/item/proc/mob_can_equip(M as mob, slot, disable_warning = 0, force = 0)
 	if(!slot) return 0
 	if(!M) return 0
@@ -617,9 +634,14 @@ var/list/global/slot_flags_enumeration = list(
 
 /obj/item/proc/get_parry_chance(mob/user)
 	. = base_parry_chance
-	if(user)
-		if(base_parry_chance || user.skill_check(SKILL_COMBAT, SKILL_TRAINED))
-			. += 10 * (user.get_skill_value(SKILL_COMBAT) - SKILL_BASIC)
+	if(!user)
+		return
+	// nobody parries while not trying to fight; help intent targets already can't make attackers miss~
+	if(user.a_intent == I_HELP)
+		return 0
+	// only real weapons parry; combat skill adds 10 percent per level above basic and never takes any away~
+	if(.)
+		. += clamp(10 * (user.get_skill_value(SKILL_COMBAT) - SKILL_BASIC), 0, 75)
 
 /obj/item/proc/on_disarm_attempt(mob/target, mob/living/attacker)
 	if(force < 1)

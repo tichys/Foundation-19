@@ -121,9 +121,9 @@
 		. |= base_type
 
 /obj/item/stock_parts/circuitboard/shipmap
-	name = T_BOARD("ship holomap")
+	name = T_BOARD("station map")
 	board_type = "machine"
-	build_path = /obj/machinery/ship_map
+	build_path = /obj/machinery/holomap
 	origin_tech = list(TECH_ENGINEERING = 1)
 	req_components = list()
 	additional_spawn_components = list(

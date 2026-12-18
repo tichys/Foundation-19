@@ -12,7 +12,6 @@
 	spawn_positions = 1
 	alt_titles = list("Security Chief", "Head of Security")
 	minimal_player_age = 15
-	ideal_character_age = 35
 	outfit_type = /decl/hierarchy/outfit/job/command/cos
 	class = CLASS_A
 	hud_icon = "hudguardcommander"
@@ -57,7 +56,7 @@
 	    SKILL_WEAPONS     = SKILL_MASTER,
 	    SKILL_FORENSICS   = SKILL_MASTER
 	)
-	skill_points = 28
+	skill_points = 34
 
 	software_on_spawn = list(/datum/computer_file/program/digitalwarrant,
 							 /datum/computer_file/program/camera_monitor)
@@ -81,7 +80,6 @@
 	economic_power = 4
 	requirements = list(EXP_TYPE_LCZ = 720)
 	minimal_player_age = 10
-	ideal_character_age = 30
 	outfit_type = /decl/hierarchy/outfit/job/security/lcz_zone_commander
 	class = CLASS_B
 	hud_icon = "hudlczcommander"
@@ -112,7 +110,7 @@
 	    SKILL_WEAPONS     = SKILL_MASTER,
 	    SKILL_FORENSICS   = SKILL_TRAINED
 	)
-	skill_points = 25
+	skill_points = 31
 
 	roleplay_difficulty = "Medium - Hard"
 	mechanical_difficulty = "Medium"
@@ -129,7 +127,6 @@
 	economic_power = 4
 	requirements = list(EXP_TYPE_HCZ = 720)
 	minimal_player_age = 10
-	ideal_character_age = 30
 	outfit_type = /decl/hierarchy/outfit/job/security/hcz_zone_commander
 	class = CLASS_B
 	hud_icon = "hudhczcommander"
@@ -161,7 +158,7 @@
 	    SKILL_WEAPONS     = SKILL_MASTER,
 	    SKILL_FORENSICS   = SKILL_TRAINED
 	)
-	skill_points = 25
+	skill_points = 31
 
 	roleplay_difficulty = "Medium - Hard"
 	mechanical_difficulty = "Medium"
@@ -179,7 +176,6 @@
 	economic_power = 4
 	requirements = list(EXP_TYPE_ECZ = 720)
 	minimal_player_age = 10
-	ideal_character_age = 27
 	outfit_type = /decl/hierarchy/outfit/job/security/ez_zone_commander
 	class = CLASS_B
 	hud_icon = "hudezcommander"
@@ -219,7 +215,7 @@
 	    SKILL_WEAPONS     = SKILL_MASTER,
 	    SKILL_FORENSICS   = SKILL_MASTER
 	)
-	skill_points = 25
+	skill_points = 31
 
 	roleplay_difficulty = "Medium - Hard"
 	mechanical_difficulty = "Medium"
@@ -241,7 +237,6 @@
 	requirements = list(EXP_TYPE_COMMAND = 120, EXP_TYPE_SECURITY = 180, EXP_TYPE_ENGINEERING = 90, EXP_TYPE_BUR = 60)
 	alt_titles = list()
 	minimal_player_age = 7
-	ideal_character_age = 25
 	outfit_type = /decl/hierarchy/outfit/job/security/raisa_agent
 	class = CLASS_B
 	hud_icon = "hudraisa"
@@ -273,7 +268,7 @@
 	    SKILL_COMPUTER    = SKILL_MASTER,
 	    SKILL_FORENSICS   = SKILL_EXPERIENCED
 	)
-	skill_points = 17
+	skill_points = 23
 
 	roleplay_difficulty = "Medium - Hard"
 	mechanical_difficulty = "Medium"
@@ -293,7 +288,6 @@
 	requirements = list(EXP_TYPE_LCZ = 480)
 	alt_titles = list("LCZ Senior Combat Medic" = /decl/hierarchy/outfit/job/security/lcz_medic, "LCZ Senior Riot Control Unit" = /decl/hierarchy/outfit/job/security/lcz_riot)
 	minimal_player_age = 5
-	ideal_character_age = 25
 	outfit_type = /decl/hierarchy/outfit/job/security/lcz_sergeant
 	class = CLASS_C
 	hud_icon = "hudlczsarge"
@@ -327,7 +321,7 @@
 	    SKILL_WEAPONS     = SKILL_EXPERIENCED,
 	    SKILL_FORENSICS   = SKILL_TRAINED
 	)
-	skill_points = 21
+	skill_points = 27
 
 /datum/job/ncoofficerhcz
 	title = "HCZ Sergeant"
@@ -342,7 +336,6 @@
 	requirements = list(EXP_TYPE_HCZ = 480)
 	alt_titles = list("HCZ Senior Containment Response Agent", "HCZ Containment Response Sergeant", "HCZ Senior Combat Medic", "HCZ Senior Agent")
 	minimal_player_age = 5
-	ideal_character_age = 25
 	outfit_type = /decl/hierarchy/outfit/job/security/hcz_sergeant
 	class = CLASS_C
 	hud_icon = "hudhczsarge"
@@ -371,7 +364,7 @@
 	    SKILL_WEAPONS     = SKILL_MASTER,
 	    SKILL_FORENSICS   = SKILL_TRAINED
 	)
-	skill_points = 21
+	skill_points = 27
 
 /datum/job/ncoofficerez
 	title = "EZ Senior Agent"
@@ -386,7 +379,6 @@
 	requirements = list(EXP_TYPE_ECZ = 480)
 	alt_titles = list("Investigation Officer" = /decl/hierarchy/outfit/job/security/ez_sergeant_investigative, "EZ Senior Combat Medic" = /decl/hierarchy/outfit/job/security/ez_medic)
 	minimal_player_age = 5
-	ideal_character_age = 25
 	outfit_type = /decl/hierarchy/outfit/job/security/ez_sergeant
 	class = CLASS_C
 	hud_icon = "hudezsarge"
@@ -420,7 +412,7 @@
 	    SKILL_WEAPONS     = SKILL_EXPERIENCED,
 	    SKILL_FORENSICS   = SKILL_MASTER
 	)
-	skill_points = 21
+	skill_points = 27
 //##
 //JUNIOR OFFICER
 //##
@@ -439,7 +431,6 @@
 	requirements = list(EXP_TYPE_LCZ = 220)
 	alt_titles = list("LCZ Combat Medic" = /decl/hierarchy/outfit/job/security/lcz_medic, "LCZ Riot Control Unit" = /decl/hierarchy/outfit/job/security/lcz_riot)
 	minimal_player_age = 0
-	ideal_character_age = 25
 	balance_limited = TRUE
 	outfit_type = /decl/hierarchy/outfit/job/security/lcz_guard
 	class = CLASS_C
@@ -473,7 +464,7 @@
 	    SKILL_WEAPONS     = SKILL_EXPERIENCED,
 	    SKILL_FORENSICS   = SKILL_TRAINED
 	)
-	skill_points = 17
+	skill_points = 23
 
 /datum/job/enlistedofficerhcz
 	title = "HCZ Guard"
@@ -488,7 +479,6 @@
 	requirements = list(EXP_TYPE_HCZ = 220)
 	alt_titles = list("HCZ Containment Response Agent", "HCZ Containment Response Guard", "HCZ Combat Medic", "HCZ Agent")
 //	minimal_player_age = 0
-	ideal_character_age = 25
 	outfit_type = /decl/hierarchy/outfit/job/security/hcz_guard
 	class = CLASS_C
 	hud_icon = "hudhczsenior"
@@ -517,7 +507,7 @@
 	    SKILL_WEAPONS     = SKILL_EXPERIENCED,
 	    SKILL_FORENSICS   = SKILL_TRAINED
 	)
-	skill_points = 17
+	skill_points = 23
 
 /datum/job/enlistedofficerez
 
@@ -533,7 +523,6 @@
 	requirements = list(EXP_TYPE_ECZ = 220)
 	alt_titles = list("Investigation Agent" = /decl/hierarchy/outfit/job/security/ez_guard_investigative, "EZ Combat Medic" = /decl/hierarchy/outfit/job/security/ez_medic)
 	minimal_player_age = 0
-	ideal_character_age = 25
 	outfit_type = /decl/hierarchy/outfit/job/security/ez_guard
 	class = CLASS_C
 	hud_icon = "hudezsenior"
@@ -566,7 +555,7 @@
 	    SKILL_WEAPONS     = SKILL_EXPERIENCED,
 	    SKILL_FORENSICS   = SKILL_MASTER
 	)
-	skill_points = 17
+	skill_points = 23
 
 /datum/job/guardlcz
 	title = "LCZ Cadet"
@@ -579,7 +568,6 @@
 	supervisors = "the LCZ Security and Zone Lieutenant"
 	economic_power = 4
 	minimal_player_age = 0
-	ideal_character_age = 25
 	balance_limited = TRUE
 	outfit_type = /decl/hierarchy/outfit/job/security/lcz_cadet
 	class = CLASS_C
@@ -612,7 +600,7 @@
 	    SKILL_WEAPONS     = SKILL_EXPERIENCED,
 	    SKILL_FORENSICS   = SKILL_TRAINED
 	)
-	skill_points = 15
+	skill_points = 21
 
 /datum/job/guardhcz
 	title = "HCZ Private"
@@ -625,7 +613,6 @@
 	supervisors = "the HCZ Security and Zone Lieutenant"
 	economic_power = 4
 //	minimal_player_age = 0
-	ideal_character_age = 25
 	outfit_type = /decl/hierarchy/outfit/job/security/hcz_cadet
 	class = CLASS_C
 	hud_icon = "hudhczguard"
@@ -653,7 +640,7 @@
 	    SKILL_WEAPONS     = SKILL_EXPERIENCED,
 	    SKILL_FORENSICS   = SKILL_TRAINED
 	)
-	skill_points = 15
+	skill_points = 21
 
 /datum/job/guardez
 	title = "EZ Probationary Agent"
@@ -666,7 +653,6 @@
 	supervisors = "the EZ Security and Zone Supervisor"
 	economic_power = 4
 	minimal_player_age = 0
-	ideal_character_age = 25
 	outfit_type = /decl/hierarchy/outfit/job/security/ez_probationary
 	class = CLASS_C
 	hud_icon = "hudezguard"
@@ -698,5 +684,5 @@
 	    SKILL_WEAPONS     = SKILL_EXPERIENCED,
 	    SKILL_FORENSICS   = SKILL_EXPERIENCED
 	)
-	skill_points = 15
+	skill_points = 21
 
