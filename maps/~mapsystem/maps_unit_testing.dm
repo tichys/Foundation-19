@@ -43,7 +43,9 @@
 		/area/supply,
 		/area/syndicate_elite_squad,
 		/area/template_noop,
-		/area/droppod
+		/area/droppod,
+		/area/engineering,
+		/area/scp3008_ikea
 	)
 
 	var/list/area_usage_test_exempted_root_areas = list(
