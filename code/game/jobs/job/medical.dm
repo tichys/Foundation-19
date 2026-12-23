@@ -52,6 +52,11 @@
 	mechanical_difficulty = "Medium - Hard"
 	duties = "Manage the Medical department. Delegate treatment and surgeries. Facilitate responses to emergencies."
 
+/datum/job/cmo/post_equip_rank(mob/person, alt_title)
+	var/sound/announce_sound = (GAME_STATE <= RUNLEVEL_SETUP)? null : sound('sounds/misc/notice3.ogg', volume=20)
+	captain_announcement.Announce("Attention, site personnel: [person.real_name] ([alt_title || title]) is now released from cryogenic stasis.", new_sound = announce_sound)
+	..()
+
 /datum/job/acmo
 	title = "Assistant Medical Director"
 	supervisors = "the Site Director and Medical Director"

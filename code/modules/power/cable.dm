@@ -341,8 +341,8 @@ By design, d1 is the smallest direction and d2 is the highest
 				else
 					powernet.add_cable(C) //the cable was powernetless, let's just add it to our powernet
 
-		else if(istype(AM,/obj/machinery/power/apc))
-			var/obj/machinery/power/apc/N = AM
+		else if(istype(AM,/obj/machinery/apc))
+			var/obj/machinery/apc/N = AM
 			var/obj/machinery/power/terminal/terminal = N.terminal()
 			if(!terminal)	continue // APC are connected through their terminal
 
@@ -403,7 +403,6 @@ By design, d1 is the smallest direction and d2 is the highest
 
 	if(d1 == 0)
 		for(var/obj/machinery/power/P in loc)
-			if(P.powernet == 0) continue // exclude APCs with powernet=0
 			if(!powernetless_only || !P.powernet)
 				. += P
 
@@ -419,27 +418,33 @@ By design, d1 is the smallest direction and d2 is the highest
 	var/turf/T1 = loc
 	if(!T1) return
 
-	var/list/powerlist = power_list(T1,src,0,0) //find the other cables that ended in the centre of the turf, with or without a powernet
-	if(powerlist.len>0)
+	// only cables here; starting the flood from a machine never walks the cables and leaves both runs on one powernet~
+	var/obj/structure/cable/node_cable = get_matching_cable(T1, src, 0)
+	if(node_cable)
 		var/datum/powernet/PN = new()
-		propagate_network(powerlist[1],PN) //propagates the new powernet beginning at the source cable
+		propagate_network(node_cable, PN) //propagates the new powernet beginning at the other node cable
 
 		if(PN.is_empty()) //can happen with machines made nodeless when smoothing cables
 			qdel(PN)
+	else
+		// No knot is left on this turf, so any machine here has lost its connection and must leave the grid.
+		for(var/obj/machinery/power/P in T1)
+			if(!P.connect_to_network())
+				P.disconnect_from_network()
 
 // cut the cable's powernet at this cable and updates the powergrid
 /obj/structure/cable/proc/cut_cable_from_powernet()
 	var/turf/T1 = loc
-	var/list/P_list
+	var/obj/structure/cable/first_cable
 	if(!T1)	return
 	if(d1)
 		T1 = get_step(T1, d1)
-		P_list = power_list(T1, src, turn(d1,180),0,cable_only = 1)	// what adjacently joins on to cut cable...
+		first_cable = get_matching_cable(T1, src, d1)	// what adjacently joins on to cut cable...
 
-	P_list += power_list(loc, src, d1, 0, cable_only = 1)//... and on turf
+	if(!first_cable)
+		first_cable = get_matching_cable(loc, src, d1)	//... and on turf
 
-
-	if(P_list.len == 0)//if nothing in both list, then the cable was a lone cable, just delete it and its powernet
+	if(!first_cable)//if nothing on both turfs, then the cable was a lone cable, just delete it and its powernet
 		powernet.remove_cable(src)
 
 		for(var/obj/machinery/power/P in T1)//check if it was powering a machine
@@ -452,7 +457,7 @@ By design, d1 is the smallest direction and d2 is the highest
 	powernet.remove_cable(src) //remove the cut cable from its powernet
 
 	var/datum/powernet/newPN = new()// creates a new powernet...
-	propagate_network(P_list[1], newPN)//... and propagates it to the other side of the cable
+	propagate_network(first_cable, newPN)//... and propagates it to the other side of the cable
 
 	// Disconnect machines connected to nodes
 	if(d1 == 0) // if we cut a node (O-X) cable

@@ -1665,27 +1665,33 @@
 			var/feels = 1 + round(org.pain/100, 0.1)
 			var/brutedamage = org.brute_dam * feels
 			var/burndamage = org.burn_dam * feels
+			// the bands are a share of what the limb can take, so a hand close to breaking reads worse than a chest with the same damage
+			var/limb_health = max(org.max_damage, 1)
 
-			switch(brutedamage)
-				if(1 to 20)
-					status += "slightly sore"
-				if(20 to 40)
-					status += "very sore"
-				if(40 to INFINITY)
-					status += "throbbing with agony"
+			if(brutedamage >= 1) // under one point stays OK like before~
+				switch(brutedamage / limb_health)
+					if(0 to 0.35)
+						status += "slightly sore"
+					if(0.35 to 0.65)
+						status += "very sore"
+					if(0.65 to INFINITY)
+						status += "throbbing with agony"
 
-			switch(burndamage)
-				if(1 to 10)
-					status += "tingling"
-				if(10 to 40)
-					status += "stinging"
-				if(40 to INFINITY)
-					status += "burning fiercely"
+			if(burndamage >= 1)
+				switch(burndamage / limb_health)
+					if(0 to 0.35)
+						status += "tingling"
+					if(0.35 to 0.65)
+						status += "stinging"
+					if(0.65 to INFINITY)
+						status += "burning fiercely"
 
 			if(org.is_stump())
 				status += "MISSING"
 			if(org.status & ORGAN_MUTATED)
 				status += "misshapen"
+			if(org.status & ORGAN_BLEEDING)
+				status += "<b>bleeding</b>"
 			if(org.dislocated == 2)
 				status += "dislocated"
 			if(org.status & ORGAN_BROKEN)
@@ -1993,6 +1999,7 @@ GLOBAL_LIST_INIT(dream_tokens, list(
 						E.dislocated = -1
 						E.arterial_bleed_severity = 0
 						E.limb_flags = 0
+					pain_cache = null
 					skillset.on_levels_change()
 					playsound(src, 'sounds/effects/screech2.ogg', 150, FALSE, 32)
 					to_chat(src, SPAN_USERDANGER(pick("POWER! UNLIMITED POWER!!!", "I AM UNSTOPPABLE!", "HAHAHAHAHA!!!", "FEAR ME MORTALS!")))

@@ -1,0 +1,3 @@
+# APCs are no longer a subtype of /obj/machinery/power; they reach the powernet through their terminal.
+
+/obj/machinery/power/apc/@SUBTYPES : /obj/machinery/apc/@SUBTYPES{@OLD}

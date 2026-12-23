@@ -127,7 +127,7 @@
 
 	var/area/A = get_area(eyeobj)
 	if(A)
-		var/obj/machinery/power/apc/P = A.get_apc()
+		var/obj/machinery/apc/P = A.get_apc()
 		if(P && P.attack_ai(src))
 			return
 	to_chat(usr, SPAN_WARNING("Unable to interface with area APC."))

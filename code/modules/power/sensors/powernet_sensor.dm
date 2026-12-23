@@ -7,10 +7,12 @@
 // may be used in PDAs or similar applications. Second proc, return_reading_data will return list containing needed data.
 // This is used in NanoUI, for example.
 
-/obj/machinery/power/sensor
+/obj/machinery/power_sensor
 	name = "Powernet Sensor"
 	desc = "Small machine which transmits data about specific powernet."
 	anchored = TRUE
+	plane = DEFAULT_PLANE
+	use_power = POWER_USE_OFF // Process() sets it on the first tick; same start as when it was a power machine
 	density = FALSE
 	level = 1
 	icon = 'icons/obj/objects.dmi'
@@ -27,11 +29,11 @@
 // Proc: New()
 // Parameters: None
 // Description: Automatically assigns name according to ID tag.
-/obj/machinery/power/sensor/New()
+/obj/machinery/power_sensor/New()
 	..()
 	auto_set_name()
 
-/obj/machinery/power/sensor/Initialize()
+/obj/machinery/power_sensor/Initialize()
 	. = ..()
 	history["supply"] = list()
 	history["demand"] = list()
@@ -40,23 +42,33 @@
 // Proc: auto_set_name()
 // Parameters: None
 // Description: Sets name of this sensor according to the ID tag.
-/obj/machinery/power/sensor/proc/auto_set_name()
+/obj/machinery/power_sensor/proc/auto_set_name()
 	name = "[name_tag] - Powernet Sensor"
+
+// Proc: get_powernet()
+// Parameters: None
+// Description: Powernet of the node cable on the sensor's turf, or null. The sensor isn't a powernet node,
+// so it reads the cable under it each time instead of keeping a copy that can go stale.
+/obj/machinery/power_sensor/proc/get_powernet()
+	var/turf/T = loc
+	if(!istype(T))
+		return null
+	var/obj/structure/cable/node_cable = T.get_cable_node()
+	return node_cable?.powernet
 
 // Proc: check_grid_warning()
 // Parameters: None
 // Description: Checks connected powernet for warnings. If warning is found returns 1
-/obj/machinery/power/sensor/proc/check_grid_warning()
-	connect_to_network()
-	if(powernet)
-		if(powernet.problem)
-			return 1
+/obj/machinery/power_sensor/proc/check_grid_warning()
+	var/datum/powernet/net_to_check = get_powernet() // runs for every sensor on every console tick; read only, no reconnect~
+	if(net_to_check?.problem)
+		return 1
 	return 0
 
 // Proc: reading_to_text()
 // Parameters: 1 (amount - Power in Watts to be converted to W, kW or MW)
 // Description: Helper proc that converts reading in Watts to kW or MW (returns string version of amount parameter)
-/obj/machinery/power/sensor/proc/reading_to_text(amount = 0)
+/obj/machinery/power_sensor/proc/reading_to_text(amount = 0)
 	var/units = ""
 	// 10kW and less - Watts
 	if(amount < 10000)
@@ -77,25 +89,25 @@
 // Proc: process()
 // Parameters: None
 // Description: This tracks historical usage, for TGUI power monitors
-/obj/machinery/power/sensor/Process()
-	if(!powernet)
+/obj/machinery/power_sensor/Process()
+	var/datum/powernet/net_to_check = get_powernet()
+	if(!net_to_check)
 		use_power = POWER_USE_IDLE
-		connect_to_network()
 	else
 		use_power = POWER_USE_ACTIVE
-		record()
+		record(net_to_check)
 	return 1
 
 // Proc: find_apcs()
-// Parameters: None
-// Description: Searches powernet for APCs and returns them in a list.
-/obj/machinery/power/sensor/proc/find_apcs()
-	if(!powernet)
+// Parameters: 1 (net_to_check - powernet to search, from get_powernet())
+// Description: Searches the given powernet for APCs and returns them in a list.
+/obj/machinery/power_sensor/proc/find_apcs(datum/powernet/net_to_check)
+	if(!net_to_check)
 		return
 
 	var/list/L = list()
-	for(var/obj/machinery/power/terminal/term in powernet.nodes)
-		var/obj/machinery/power/apc/A = term.master_machine()
+	for(var/obj/machinery/power/terminal/term in net_to_check.nodes)
+		var/obj/machinery/apc/A = term.master_machine()
 		if(istype(A))
 			L += A
 
@@ -105,17 +117,15 @@
 // Proc: return_reading_text()
 // Parameters: None
 // Description: Generates string which contains HTML table with reading data.
-/obj/machinery/power/sensor/proc/return_reading_text()
-	// No powernet. Try to connect to one first.
-	if(!powernet)
-		connect_to_network()
+/obj/machinery/power_sensor/proc/return_reading_text()
+	var/datum/powernet/powernet = get_powernet()
 	var/out = ""
 	if(!powernet) // No powernet.
 		out = "# SYSTEM ERROR - NO POWERNET #"
 		return out
 
 
-	var/list/L = find_apcs()
+	var/list/L = find_apcs(powernet)
 	var/total_apc_load = 0
 	if(L.len <= 0) 	// No APCs found.
 		out = "<b>No APCs located in connected powernet!</b>"
@@ -128,7 +138,7 @@
 		var/list/chg = list("N","C","F")
 
 		// Split to multiple lines to make it more readable
-		for(var/obj/machinery/power/apc/A in L)
+		for(var/obj/machinery/apc/A in L)
 			out += "<tr><td>\The [A.area]" 															// Add area name
 			out += "<td>[S[A.equipment+1]]<td>[S[A.lighting+1]]<td>[S[A.environ+1]]" 				// Show status of channels
 			var/obj/item/cell/cell = A.get_cell()
@@ -153,10 +163,8 @@
 // Proc: return_reading_data()
 // Parameters: None
 // Description: Generates list containing all powernet data. Optimised for usage with NanoUI
-/obj/machinery/power/sensor/proc/return_reading_data()
-	// No powernet. Try to connect to one first.
-	if(!powernet)
-		connect_to_network()
+/obj/machinery/power_sensor/proc/return_reading_data()
+	var/datum/powernet/powernet = get_powernet()
 	var/list/data = list()
 	data["name"] = name_tag
 	if(!powernet)
@@ -164,7 +172,7 @@
 		data["alarm"] = 0 // Runtime Prevention
 		return data
 
-	var/list/L = find_apcs()
+	var/list/L = find_apcs(powernet)
 	var/total_apc_load = 0
 	var/list/APC_data = list()
 	if(L.len > 0)
@@ -172,7 +180,7 @@
 		var/list/S = list("M-OFF", "DC-OFF","A-OFF","M-ON", "A-ON")
 		var/list/chg = list("N","C","F")
 
-		for(var/obj/machinery/power/apc/A in L)
+		for(var/obj/machinery/apc/A in L)
 			var/list/APC_entry = list()
 			// Channel Statuses
 			APC_entry["s_equipment"] = S[A.equipment+1]
@@ -203,11 +211,9 @@
 	return data
 
 // This tracks historical usage, for TGUI power monitors
-/obj/machinery/power/sensor/proc/record()
+/obj/machinery/power_sensor/proc/record(datum/powernet/connected_powernet)
 	if(world.time >= next_record)
 		next_record = world.time + record_interval
-
-		var/datum/powernet/connected_powernet = powernet
 
 		var/list/supply = history["supply"]
 		if(connected_powernet)
@@ -221,24 +227,25 @@
 		if(demand.len > record_size)
 			demand.Cut(1, 2)
 
-/obj/machinery/power/sensor/tgui_data()
+/obj/machinery/power_sensor/tgui_data()
 	var/list/data = list()
 
 	data["name"] = name_tag
 	data["stored"] = record_size
 	data["interval"] = record_interval / 10
-	data["attached"] = !!powernet
+	var/datum/powernet/net_to_check = get_powernet()
+	data["attached"] = !!net_to_check
 	data["history"] = history
 
 	data["areas"] = list()
-	if(powernet)
-		for(var/obj/machinery/power/terminal/term in powernet.nodes)
-			if(istype(term.master, /obj/machinery/power/apc))
-				var/obj/machinery/power/apc/A = term.master
+	if(net_to_check)
+		for(var/obj/machinery/power/terminal/term in net_to_check.nodes)
+			if(istype(term.master, /obj/machinery/apc))
+				var/obj/machinery/apc/A = term.master
 				if(istype(A))
 					var/obj/item/stock_parts/power/battery/bat = A.get_component_of_type(/obj/item/stock_parts/power/battery)
 					var/cell_charge
-					if(!bat.cell)
+					if(!bat?.cell) // an APC can lose its battery slot part; count it as empty instead of a runtime~
 						cell_charge = 0
 					else
 						cell_charge = bat.cell.percent()

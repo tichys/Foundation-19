@@ -184,6 +184,7 @@
 
 /obj/item/organ/internal/posibrain/emp_act(severity)
 	damage += rand(15 - severity * 5, 20 - severity * 5)
+	owner?.pain_cache = null
 	..()
 
 /obj/item/organ/internal/posibrain/proc/PickName()
@@ -303,6 +304,7 @@
 
 /obj/item/organ/internal/posibrain/die()
 	damage = max_damage
+	owner?.pain_cache = null
 	status |= ORGAN_DEAD
 	STOP_PROCESSING(SSobj, src)
 	death_time = world.time

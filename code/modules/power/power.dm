@@ -8,6 +8,7 @@
 
 /obj/machinery/power
 	name = null
+	abstract_type = /obj/machinery/power
 	icon = 'icons/obj/power.dmi'
 	anchored = TRUE
 	var/datum/powernet/powernet = null
@@ -162,31 +163,15 @@
 //////////////////////////////////////////
 
 
-// returns a list of all power-related objects (nodes, cable, junctions) in turf,
-// excluding source, that match the direction d
-// if unmarked==1, only return those with no powernet
-/proc/power_list(turf/T, source, d, unmarked=0, cable_only = 0)
-	. = list()
-
-	var/reverse = d ? GLOB.reverse_dir[d] : 0
-	for(var/AM in T)
-		if(AM == source)	continue			//we don't want to return source
-
-		if(!cable_only && istype(AM,/obj/machinery/power))
-			var/obj/machinery/power/P = AM
-			if(P.powernet == 0)	continue		// exclude APCs which have powernet=0
-
-			if(!unmarked || !P.powernet)		//if unmarked=1 we only return things with no powernet
-				if(d == 0)
-					. += P
-
-		else if(istype(AM,/obj/structure/cable))
-			var/obj/structure/cable/C = AM
-
-			if(!unmarked || !C.powernet)
-				if(C.d1 == d || C.d2 == d || C.d1 == reverse || C.d2 == reverse )
-					. += C
-	return .
+// first cable on the turf that has an end pointing at direction or its reverse; excluded_cable is skipped
+// pass 0 as the direction to find a node cable, i.e; one that ends in the centre of the turf~
+/proc/get_matching_cable(turf/target_turf, obj/structure/cable/excluded_cable, direction)
+	var/reverse = direction ? GLOB.reverse_dir[direction] : 0
+	for(var/obj/structure/cable/C in target_turf)
+		if(C == excluded_cable)
+			continue
+		if(C.d1 == direction || C.d2 == direction || C.d1 == reverse || C.d2 == reverse)
+			return C
 
 //remove the old powernet and replace it with a new one throughout the network.
 /proc/propagate_network(obj/O, datum/powernet/PN)
@@ -275,8 +260,8 @@
 		PN = power_source
 	else if(istype(power_source,/obj/item/cell))
 		cell = power_source
-	else if(istype(power_source,/obj/machinery/power/apc))
-		var/obj/machinery/power/apc/apc = power_source
+	else if(istype(power_source,/obj/machinery/apc))
+		var/obj/machinery/apc/apc = power_source
 		cell = apc.get_cell()
 		var/obj/machinery/power/terminal/term = apc.terminal()
 		if (term)

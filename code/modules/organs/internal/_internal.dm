@@ -52,6 +52,7 @@
 		owner.internal_organs_by_name -= organ_tag
 		owner.internal_organs_by_name -= null
 		owner.internal_organs -= src
+		owner.pain_cache = null // its damage no longer hurts the limb it sat in~
 
 		if(detach)
 			var/obj/item/organ/external/affected = owner.get_organ(parent_organ)
@@ -77,6 +78,7 @@
 	STOP_PROCESSING(SSobj, src)
 	target.internal_organs |= src
 	affected.internal_organs |= src
+	target.pain_cache = null
 	target.internal_organs_by_name[organ_tag] = src
 	return 1
 
@@ -116,6 +118,7 @@
 
 /obj/item/organ/internal/proc/bruise()
 	damage = max(damage, min_bruised_damage)
+	owner?.pain_cache = null
 
 /obj/item/organ/internal/proc/is_damaged()
 	return damage > 0
@@ -132,6 +135,7 @@
 	take_internal_damage(amount, silent)
 
 /obj/item/organ/internal/proc/take_internal_damage(amount, silent = FALSE)
+	owner?.pain_cache = null // the limb around this organ is about to hurt more~
 	if(BP_IS_ROBOTIC(src))
 		damage = clamp(damage + (amount * 0.8), 0, max_damage)
 	else

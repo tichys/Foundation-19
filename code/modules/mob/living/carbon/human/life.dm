@@ -55,6 +55,10 @@
 	// update the current life tick, can be used to e.g. only do something every 4 ticks
 	life_tick++
 
+	// count pain afresh each tick, dead or in stasis too: the scanner and succumb read it, and a few
+	// writers (chems, surgery steps) change bones or organs without clearing it themselves
+	pain_cache = null
+
 	// This is not an ideal place for this but it will do for now.
 	if(wearing_rig && wearing_rig.offline)
 		wearing_rig = null
@@ -77,6 +81,7 @@
 
 		//Organs and blood
 		handle_organs()
+		pain_cache = null // organs just healed and pain wore off; handle_shock() below has to see that~
 		stabilize_body_temperature() //Body temperature adjusts itself (self-regulation)
 
 		handle_shock()

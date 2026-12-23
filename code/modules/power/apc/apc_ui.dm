@@ -1,9 +1,9 @@
-/obj/machinery/power/apc/updateDialog()
+/obj/machinery/apc/updateDialog()
 	if(stat & (BROKEN|MAINT))
 		return
 	SStgui.update_uis(src)
 
-/obj/machinery/power/apc/tgui_status(mob/user, datum/tgui_state/state)
+/obj/machinery/apc/tgui_status(mob/user, datum/tgui_state/state)
 	if(user.lying)
 		balloon_alert(user, "can't reach!")
 		return STATUS_CLOSE
@@ -23,11 +23,11 @@
 		balloon_alert(user, "no free hands!")
 		. = min(., STATUS_UPDATE)
 
-/obj/machinery/power/apc/interface_interact(mob/user)
+/obj/machinery/apc/interface_interact(mob/user)
 	tgui_interact(user)
 	return TRUE
 
-/obj/machinery/power/apc/tgui_interact(mob/user, datum/tgui/ui)
+/obj/machinery/apc/tgui_interact(mob/user, datum/tgui/ui)
 	if(!user)
 		return
 	ui = SStgui.try_update_ui(user, src, ui)
@@ -35,7 +35,7 @@
 		ui = new(user, src, "Apc", "[area.name] - APC")
 		ui.open()
 
-/obj/machinery/power/apc/tgui_data(mob/user)
+/obj/machinery/apc/tgui_data(mob/user)
 	var/obj/item/cell/cell = get_cell()
 
 	var/list/data = list(
@@ -70,7 +70,7 @@
 	)
 	return data
 
-/obj/machinery/power/apc/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+/obj/machinery/apc/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
 	if(..())
 		return TRUE
 

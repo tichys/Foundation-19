@@ -1,4 +1,4 @@
-/obj/machinery/power/apc/get_power_usage()
+/obj/machinery/apc/get_power_usage()
 	if(autoflag)
 		return lastused_total // If not, we need to do something more sophisticated: compute how much power we would need in order to come back online.
 	. = 0
@@ -9,7 +9,7 @@
 	if(autoset(environ, 1) >= POWERCHAN_ON)
 		. += area.usage(EQUIP)
 
-/obj/machinery/power/apc/drain_power(drain_check, surge, amount = 0)
+/obj/machinery/apc/drain_power(drain_check, surge, amount = 0)
 
 	if(drain_check)
 		return 1
@@ -23,29 +23,22 @@
 
 	return amount - use_power_oneoff(amount, LOCAL)
 
-/obj/machinery/power/apc/proc/energy_fail(duration)
+/obj/machinery/apc/proc/energy_fail(duration)
 	if(malf_upgraded)
 		return
 	failure_timer = max(failure_timer, round(duration))
 	playsound(src, 'sounds/machines/apc_nopower.ogg', 75, 0)
 	update()
 
-/obj/machinery/power/apc/connect_to_network()
-	//Override because the APC does not directly connect to the network; it goes through a terminal.
-	//The terminal is what the power computer looks for anyway.
-	var/obj/machinery/power/terminal/terminal = terminal()
-	if(terminal)
-		terminal.connect_to_network()
-
-/obj/machinery/power/apc/proc/terminal()
+/obj/machinery/apc/proc/terminal()
 	var/obj/item/stock_parts/power/terminal/term = get_component_of_type(/obj/item/stock_parts/power/terminal)
 	return term && term.terminal
 
-/obj/machinery/power/apc/proc/toggle_breaker()
+/obj/machinery/apc/proc/toggle_breaker()
 	operating = !operating
 	force_update_channels()
 
-/obj/machinery/power/apc/proc/setsubsystem(val)
+/obj/machinery/apc/proc/setsubsystem(val)
 	switch(val)
 		if(2)
 			return POWERCHAN_OFF_AUTO
@@ -54,14 +47,14 @@
 		else
 			return POWERCHAN_OFF
 
-/obj/machinery/power/apc/proc/set_chargemode(new_mode)
+/obj/machinery/apc/proc/set_chargemode(new_mode)
 	chargemode = new_mode
 	var/obj/item/stock_parts/power/battery/power = get_component_of_type(/obj/item/stock_parts/power/battery)
 	if(power)
 		power.can_charge = chargemode
 		power.charge_wait_counter = initial(power.charge_wait_counter)
 
-/obj/machinery/power/apc/proc/reboot()
+/obj/machinery/apc/proc/reboot()
 	//reset various counters so that process() will start fresh
 	charging = initial(charging)
 	autoflag = initial(autoflag)
@@ -80,7 +73,7 @@
 
 	force_update_channels()
 
-/obj/machinery/power/apc/proc/update_channels(suppress_alarms = FALSE)
+/obj/machinery/apc/proc/update_channels(suppress_alarms = FALSE)
 	// Allow the APC to operate as normal if the cell can charge
 	if(charging && longtermpower < 10)
 		longtermpower += 1
@@ -124,7 +117,7 @@
 // val 0=off, 1=off(auto) 2=on 3=on(auto)
 // on 0=off, 1=on, 2=autooff
 // defines a state machine, returns the new state
-/obj/machinery/power/apc/proc/autoset(cur_state, on)
+/obj/machinery/apc/proc/autoset(cur_state, on)
 	//autoset will never turn on a channel set to off
 	switch(cur_state)
 		if(POWERCHAN_OFF_TEMP)
@@ -142,17 +135,17 @@
 
 	return cur_state //leave unchanged
 
-/obj/machinery/power/apc/proc/force_update_channels()
+/obj/machinery/apc/proc/force_update_channels()
 	autoflag = -1 // This clears state, forcing a full recalculation
 	update_channels(TRUE)
 	update()
 	queue_icon_update()
 
-/obj/machinery/power/apc/proc/report()
+/obj/machinery/apc/proc/report()
 	var/obj/item/cell/cell = get_cell()
 	return "[area.name] : [equipment]/[lighting]/[environ] ([lastused_equip+lastused_light+lastused_environ]) : [cell? cell.percent() : "N/C"] ([charging])"
 
-/obj/machinery/power/apc/proc/update()
+/obj/machinery/apc/proc/update()
 	if(operating && !shorted && !failure_timer)
 		//prevent unnecessary updates to emergency lighting
 		var/new_power_light = (lighting >= POWERCHAN_ON)

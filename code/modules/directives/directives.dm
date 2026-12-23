@@ -9,7 +9,7 @@
 
 /datum/directive/containment
 	name = "Containment Priority"
-	description = "By order of Site Command, this shift is flagged for heightened containment vigilance. Security and containment personnel are to prioritize the integrity of all containment cells and the safety of Foundation personnel over non-critical tasks."
+	description = "This shift has been flagged for heightened containment vigilance under orders of the Board's Directive. Security and containment personnel are to prioritize the integrity of all containment cells and the safety of Foundation personnel over non-critical tasks."
 	objectives = list(
 		"Maintain the containment of all anomalous entities.",
 		"Verify blast doors and run containment-cell integrity checks.",

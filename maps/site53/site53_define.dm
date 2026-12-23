@@ -136,3 +136,11 @@
 	system_name = generate_system_name()
 	minor_announcement = new(new_sound = sound('sounds/AI/torch/commandreport.ogg', volume = 45))
 */
+
+// The "Aux Generators - Primary Grid" breaker box (64,184,2) starts off with no cables on its tile, so the aux grid stays isolated until it is switched on.
+// These two cable ends point at the box and only connect once it creates its own cables.
+/datum/unit_test/station_wires_shall_be_connected
+	exceptions = list(
+		list(64, 183, 2, NORTH),
+		list(65, 184, 2, WEST)
+	)

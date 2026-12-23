@@ -61,6 +61,7 @@
 	icon_state = "secguncomp"
 	safety_icon = "safety"
 	magazine_type = /obj/item/ammo_magazine/pistol/rubber
+	allowed_magazines = /obj/item/ammo_magazine/pistol/rubber
 	accuracy = -1
 	fire_delay = 6
 	origin_tech = list(TECH_COMBAT = 2, TECH_MATERIAL = 2)
@@ -94,6 +95,7 @@
 	icon = 'icons/obj/guns/pistol_throwback.dmi'
 	icon_state = "pistol1"
 	magazine_type = /obj/item/ammo_magazine/pistol/throwback
+	allowed_magazines = /obj/item/ammo_magazine/pistol/throwback
 	accuracy_power = 5
 	one_hand_penalty = 2
 	fire_delay = 7

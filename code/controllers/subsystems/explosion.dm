@@ -159,6 +159,7 @@ SUBSYSTEM_DEF(explosions)
 				if(E.is_bruised() && prob(E.damage + 50))
 					H.flash_eyes()
 					E.damage += rand(1, 5)
+					H.pain_cache = null
 			if(O.can_see())
 				if (istype(O,/mob/living/silicon/ai))
 					return

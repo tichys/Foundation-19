@@ -373,7 +373,7 @@
 "ba" = (
 /obj/effect/floor_decal/corner/purple/mono,
 /obj/structure/closet/secure_closet/virology,
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24;
@@ -809,7 +809,7 @@
 /turf/simulated/floor/plating,
 /area/site53/maintenance/surfaceeast)
 "bV" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1
 	},
 /obj/structure/cable/green{
@@ -1487,7 +1487,7 @@
 /turf/simulated/open,
 /area/site53/surface/surface)
 "dC" = (
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 1
 	},
 /obj/structure/cable{
@@ -1628,7 +1628,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/medical/infirmreception)
 "dU" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24;
@@ -1645,7 +1645,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/medical/chemistry)
 "dZ" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 4;
 	name = "east bump";
 	pixel_x = 24
@@ -1715,7 +1715,7 @@
 /area/site53/medical/surgery/hall)
 "ek" = (
 /obj/effect/floor_decal/corner/red/diagonal,
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 8;
 	name = "west bump";
 	pixel_x = -24
@@ -1828,7 +1828,7 @@
 /obj/item/clothing/accessory/storage/white_vest,
 /obj/item/clothing/suit/bio_suit/general,
 /obj/item/clothing/head/bio_hood/general,
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 4;
 	name = "east bump";
 	pixel_x = 24
@@ -2009,7 +2009,7 @@
 /obj/effect/floor_decal/corner/orange{
 	dir = 6
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 4;
 	name = "east bump";
 	pixel_x = 24
@@ -2094,7 +2094,7 @@
 /turf/simulated/floor/plating,
 /area/site53/medical/mentalhealth/office)
 "fm" = (
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 8
 	},
 /obj/structure/disposalpipe/segment{
@@ -2148,7 +2148,7 @@
 /turf/simulated/floor/tiled,
 /area/site53/upper_surface/innerentrancehallway)
 "fr" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24;
@@ -2757,7 +2757,7 @@
 /obj/effect/floor_decal/corner/green{
 	dir = 6
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 8;
 	name = "west bump";
 	pixel_x = -24
@@ -3028,7 +3028,7 @@
 /area/site53/surface/surface)
 "ie" = (
 /obj/structure/table/standard,
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24;
@@ -3761,7 +3761,7 @@
 	},
 /obj/item/clothing/glasses/science,
 /obj/effect/floor_decal/corner/purple/mono,
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24;
@@ -3832,7 +3832,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/quartermaster/hangar)
 "kd" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24;
@@ -4701,7 +4701,7 @@
 	d2 = 4;
 	icon_state = "0-4"
 	},
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 1
 	},
 /obj/effect/floor_decal/corner/orange/border{
@@ -4841,7 +4841,7 @@
 	d2 = 4;
 	icon_state = "2-4"
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	req_access = list("ACCESS_SCIENCE_LEVEL1")
@@ -5064,7 +5064,7 @@
 /turf/simulated/floor/plating,
 /area/site53/medical/morgue)
 "oO" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 8
 	},
 /obj/structure/cable/green,
@@ -5618,7 +5618,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uez/repoffice/ethics)
 "rG" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	name = "south bump";
 	pixel_y = -24
 	},
@@ -6871,7 +6871,7 @@
 /obj/effect/floor_decal/corner/orange/border{
 	dir = 5
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 4
 	},
 /obj/structure/cable/green{
@@ -7792,7 +7792,7 @@
 	d2 = 8;
 	icon_state = "0-8"
 	},
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/monotile,
@@ -7832,7 +7832,7 @@
 "Ig" = (
 /obj/effect/paint_stripe/paleblue,
 /obj/effect/floor_decal/corner/paleblue/mono,
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 4;
 	name = "west bump"
 	},
@@ -7859,7 +7859,7 @@
 /turf/simulated/floor/wood/walnut,
 /area/site53/lowertrams/restaurantkitchenarea)
 "It" = (
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 8
 	},
 /obj/structure/cable,
@@ -8619,7 +8619,7 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/obj/machinery/power/apc/high{
+/obj/machinery/apc/high{
 	dir = 8;
 	pixel_x = -23
 	},
@@ -8818,7 +8818,7 @@
 /turf/simulated/floor/plating,
 /area/site53/medical/surgery/op1)
 "SS" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 4;
 	name = "east bump";
 	pixel_x = 24
@@ -9013,7 +9013,7 @@
 /area/site53/medical/infirmary)
 "UD" = (
 /obj/structure/cable/green,
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 4;
 	name = "east bump";
 	pixel_x = 24

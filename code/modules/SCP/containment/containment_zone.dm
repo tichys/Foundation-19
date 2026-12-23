@@ -59,7 +59,7 @@ GLOBAL_LIST_EMPTY(containment_zones)
 	if(!zone_area.requires_power)
 		has_power = TRUE
 		return
-	var/obj/machinery/power/apc/apc = zone_area.get_apc()
+	var/obj/machinery/apc/apc = zone_area.get_apc()
 	has_power = apc && apc.operating
 
 /datum/containment_zone/proc/check_integrity()

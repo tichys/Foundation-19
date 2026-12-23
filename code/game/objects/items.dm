@@ -699,6 +699,7 @@ var/list/global/slot_flags_enumeration = list(
 			)
 
 		eyes.damage += rand(3,4)
+		eyes.owner?.pain_cache = null // limb pain counts eye damage too~
 		if(eyes.damage >= eyes.min_bruised_damage)
 			if(M.stat != 2)
 				if(!BP_IS_ROBOTIC(eyes)) //robot eyes bleeding might be a bit silly

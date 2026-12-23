@@ -18,7 +18,7 @@
 /datum/event/electrical_storm/start()
 	..()
 	valid_apcs = list()
-	for(var/obj/machinery/power/apc/A in SSmachines.machinery)
+	for(var/obj/machinery/apc/A in SSmachines.machinery)
 		if(A.z in affecting_z)
 			valid_apcs.Add(A)
 	endWhen = (severity * 60) + startWhen
@@ -41,7 +41,7 @@
 	for(var/i=0, i< severity*2, i++) // up to 2/4/6 APCs per tick depending on severity
 		picked_apcs |= pick(valid_apcs)
 
-	for(var/obj/machinery/power/apc/T in picked_apcs)
+	for(var/obj/machinery/apc/T in picked_apcs)
 		// Main breaker is turned off. Consider this APC protected.
 		if(!T.operating)
 			continue

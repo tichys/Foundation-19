@@ -16,12 +16,6 @@
 // debug
 /turf/var/tmp/z_depth
 
-/turf/Entered(atom/movable/thing, turf/oldLoc)
-	. = ..()
-	if (thing.bound_overlay || thing.no_z_overlay || !TURF_IS_MIMICING(above))
-		return
-	above.update_mimic()
-
 /turf/update_above()
 	if (TURF_IS_MIMICING(above))
 		above.update_mimic()

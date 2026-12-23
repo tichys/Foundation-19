@@ -142,6 +142,7 @@
 		if(limb_flags & ORGAN_FLAG_CAN_GRASP) owner.grasp_limbs -= src
 		if(limb_flags & ORGAN_FLAG_CAN_STAND) owner.stance_limbs -= src
 		owner.organs -= src
+		owner.pain_cache = null
 		owner.organs_by_name[organ_tag] = null
 		owner.organs_by_name -= organ_tag
 		while(null in owner.organs)
@@ -306,6 +307,7 @@
 
 	dislocated = 1
 	if(owner)
+		owner.pain_cache = null // child limbs count as dislocated too, so the whole total changes~
 		add_verb(owner, /mob/living/carbon/human/proc/undislocate)
 
 /obj/item/organ/external/proc/undislocate()
@@ -314,6 +316,7 @@
 
 	dislocated = 0
 	if(owner)
+		owner.pain_cache = null
 		owner.shock_stage += 20
 
 		//check to see if we still need the verb
@@ -336,6 +339,7 @@
 		if(limb_flags & ORGAN_FLAG_CAN_STAND) owner.stance_limbs[src] = TRUE
 		owner.organs_by_name[organ_tag] = src
 		owner.organs |= src
+		owner.pain_cache = null // a new or regrown limb brings its own pain into the total~
 
 		for(var/obj/item/organ/organ in internal_organs)
 			organ.replaced(owner, src)
@@ -455,10 +459,12 @@ This function completely restores a damaged organ to perfect condition.
 
 	if(!QDELETED(src) && species)
 		species.post_organ_rejuvenate(src, owner)
+	owner?.pain_cache = null // status, damage and pain were all just reset; owner.updatehealth() above doesn't always run~
 
 /obj/item/organ/external/remove_rejuv()
 	if(owner)
 		owner.organs -= src
+		owner.pain_cache = null
 		owner.organs_by_name[organ_tag] = null
 		owner.organs_by_name -= organ_tag
 		while(null in owner.organs) owner.organs -= null
@@ -557,12 +563,15 @@ This function completely restores a damaged organ to perfect condition.
 
 //Determines if we even need to process this organ.
 /obj/item/organ/external/proc/need_process()
-	if(get_pain())
-		return 1
 	if(status & (ORGAN_CUT_AWAY|ORGAN_BLEEDING|ORGAN_BROKEN|ORGAN_DEAD|ORGAN_MUTATED))
 		return 1
 	if((brute_dam || burn_dam) && !BP_IS_ROBOTIC(src)) //Robot limbs don't autoheal and thus don't need to process when damaged
 		return 1
+	// Same answer get_pain() gave here before, minus the parts the two checks above already cover.
+	// The pain check matters most: leftover pain only wears off in Process().
+	if(can_feel_pain())
+		if(pain || is_dislocated() || get_genetic_damage() || get_internal_tox_damage())
+			return 1
 	if(last_dam != brute_dam + burn_dam) // Process when we are fully healed up.
 		last_dam = brute_dam + burn_dam
 		return 1
@@ -771,6 +780,7 @@ Note that amputating the affected organ does in fact remove the infection from t
 
 	damage = brute_dam + burn_dam
 	update_damage_ratios()
+	owner?.pain_cache = null // every brute and burn change ends up here; damage, healing and surgery alike~
 
 /obj/item/organ/external/proc/update_damage_ratios()
 	var/limb_loss_threshold = max_damage
@@ -1087,6 +1097,7 @@ Note that amputating the affected organ does in fact remove the infection from t
 
 	playsound(src.loc, SFX_BONE_FRACTURE, 100, 1, -2)
 	status |= ORGAN_BROKEN
+	owner?.pain_cache = null
 	broken_description = pick("broken","fracture","hairline fracture")
 
 	// Fractures have a chance of getting you out of restraints
@@ -1107,11 +1118,13 @@ Note that amputating the affected organ does in fact remove the infection from t
 		return 0	//will just immediately fracture again
 
 	status &= ~ORGAN_BROKEN
+	owner?.pain_cache = null
 	return 1
 
 /obj/item/organ/external/proc/apply_splint(atom/movable/splint)
 	if(!splinted)
 		splinted = splint
+		owner?.pain_cache = null // a splinted bone stops counting as broken~
 		if(!applied_pressure)
 			applied_pressure = splint
 		return 1
@@ -1124,6 +1137,7 @@ Note that amputating the affected organ does in fact remove the infection from t
 		if(applied_pressure == splinted)
 			applied_pressure = null
 		splinted = null
+		owner?.pain_cache = null
 		return 1
 	return 0
 
@@ -1190,8 +1204,9 @@ Note that amputating the affected organ does in fact remove the infection from t
 			return 1
 	return 0
 
+// pain goes last: summing it walks every organ inside the limb, and the cheaper checks before it often decide first
 /obj/item/organ/external/is_usable()
-	return ..() && !is_stump() && !(status & ORGAN_TENDON_CUT) && (!can_feel_pain() || get_pain() < pain_disability_threshold) && brute_ratio < 1 && burn_ratio < 1
+	return ..() && !is_stump() && !(status & ORGAN_TENDON_CUT) && brute_ratio < 1 && burn_ratio < 1 && (!can_feel_pain() || get_pain() < pain_disability_threshold)
 
 /obj/item/organ/external/proc/is_malfunctioning()
 	return (BP_IS_ROBOTIC(src) && (brute_dam + burn_dam) >= malfunction_threshold && prob((brute_dam + burn_dam) - malfunction_threshold))
@@ -1297,6 +1312,7 @@ Note that amputating the affected organ does in fact remove the infection from t
 
 	release_restraints(victim)
 	victim.organs -= src
+	victim.pain_cache = null // the lost limb's pain leaves with it~
 	victim.organs_by_name[organ_tag] = null // Remove from owner's vars.
 	victim.organs_by_name -= organ_tag
 

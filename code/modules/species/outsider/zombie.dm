@@ -97,6 +97,7 @@ GLOBAL_LIST_INIT(zombie_species, list(\
 	for(var/obj/item/organ/I in H.internal_organs)
 		if (I.damage > 0)
 			I.damage = max(I.damage - heal_rate, 0)
+			H.pain_cache = null
 
 	H.vessel.add_reagent(/datum/reagent/blood, min(heal_rate * 10, blood_volume - H.vessel.total_volume))
 

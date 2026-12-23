@@ -298,7 +298,7 @@
 /mob/living/scp079/proc/release_door(obj/machinery/door/airlock/door)
 	hacked_doors -= door
 
-/mob/living/scp079/proc/control_apc(obj/machinery/power/apc/target)
+/mob/living/scp079/proc/control_apc(obj/machinery/apc/target)
 	if(tier < 2)
 		return FALSE
 	if(!target || !istype(target))
@@ -440,7 +440,7 @@
 			nearby_doors += A
 
 	var/list/nearby_apcs = list()
-	for(var/obj/machinery/power/apc/APC in range(7, T))
+	for(var/obj/machinery/apc/APC in range(7, T))
 		nearby_apcs += APC
 
 	var/hacked_something = FALSE
@@ -452,7 +452,7 @@
 		hacked_something = TRUE
 
 	if(length(nearby_apcs) && prob(50))
-		var/obj/machinery/power/apc/target_apc = pick(nearby_apcs)
+		var/obj/machinery/apc/target_apc = pick(nearby_apcs)
 		target_apc.energy_fail(rand(20, 60))
 		hacked_something = TRUE
 
@@ -612,7 +612,7 @@
 				"hacked" = (D in hacked_doors),
 			))
 
-		for(var/obj/machinery/power/apc/A in range(7, T))
+		for(var/obj/machinery/apc/A in range(7, T))
 			var/power_status = "offline"
 			var/obj/item/cell/apc_cell = A.get_cell()
 			if(apc_cell && apc_cell.charge > 0)
@@ -663,7 +663,7 @@
 				SStgui.update_uis(src)
 				return TRUE
 		if("control_apc")
-			var/obj/machinery/power/apc/target = locate(params["ref"])
+			var/obj/machinery/apc/target = locate(params["ref"])
 			if(!target)
 				return
 			if(control_apc(target))

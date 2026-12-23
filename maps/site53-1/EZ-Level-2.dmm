@@ -124,7 +124,7 @@
 /turf/simulated/open,
 /area/site53/surface/surface)
 "ba" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	name = "south bump";
 	pixel_y = -24
 	},
@@ -201,7 +201,7 @@
 /area/maintenance/auxsolarbridge)
 "bL" = (
 /obj/effect/floor_decal/corner/red/diagonal,
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 4;
 	name = "east bump";
 	pixel_x = 24
@@ -258,7 +258,7 @@
 /area/site53/surface/surface)
 "ck" = (
 /obj/effect/floor_decal/industrial/warning,
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 8;
 	name = "west bump";
 	pixel_x = -24
@@ -334,7 +334,7 @@
 /turf/simulated/floor/tiled/white,
 /area/vacant)
 "cO" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 8;
 	name = "west bump";
 	pixel_x = -24
@@ -963,7 +963,7 @@
 /obj/structure/cable/orange{
 	icon_state = "0-4"
 	},
-/obj/machinery/power/apc/super/critical{
+/obj/machinery/apc/super/critical{
 	dir = 1;
 	pixel_y = 24
 	},
@@ -995,7 +995,7 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/surface/surface)
 "iu" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	name = "south bump";
 	pixel_y = -24
 	},
@@ -1094,7 +1094,7 @@
 /obj/structure/cable/orange{
 	icon_state = "2-8"
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24
@@ -1130,7 +1130,7 @@
 /obj/item/stock_parts/scanning_module,
 /obj/item/stock_parts/scanning_module,
 /obj/effect/floor_decal/industrial/outline/yellow,
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24
@@ -1435,7 +1435,7 @@
 /turf/simulated/floor/tiled,
 /area/site53/surface/surface)
 "mk" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24;
@@ -1520,7 +1520,7 @@
 /area/engineering/foyer)
 "mN" = (
 /obj/structure/cable/green,
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	name = "south bump";
 	pixel_y = -24
 	},
@@ -1667,7 +1667,7 @@
 /turf/simulated/floor/carpet/purple,
 /area/site53/uez/rdoffice)
 "oa" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	name = "south bump";
 	pixel_y = -24
 	},
@@ -1752,7 +1752,7 @@
 	dir = 4
 	},
 /obj/structure/table/standard,
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 4;
 	name = "east bump";
 	pixel_x = 24
@@ -1816,7 +1816,7 @@
 /obj/structure/cable/green{
 	dir = 1
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24
@@ -1976,7 +1976,7 @@
 /obj/structure/cable/orange{
 	icon_state = "0-4"
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24
@@ -2992,7 +2992,7 @@
 /obj/effect/floor_decal/corner/blue/border{
 	dir = 9
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 8;
 	name = "west bump";
 	pixel_x = -24
@@ -3092,7 +3092,7 @@
 /obj/effect/floor_decal/corner/orange/border{
 	dir = 5
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 4;
 	name = "east bump";
 	pixel_x = 24
@@ -3605,7 +3605,7 @@
 /turf/simulated/floor/grass,
 /area/site53/engineering/server_room)
 "Et" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 8;
 	name = "west bump";
 	pixel_x = -24
@@ -3640,7 +3640,7 @@
 /area/maintenance/bridge/foreport)
 "EE" = (
 /obj/effect/floor_decal/corner/blue/diagonal,
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 4;
 	name = "east bump";
 	pixel_x = 24
@@ -3776,7 +3776,7 @@
 /obj/effect/floor_decal/corner/orange/border{
 	dir = 9
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24;
@@ -4566,7 +4566,7 @@
 /obj/effect/floor_decal/corner/orange/border{
 	dir = 1
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24
@@ -5886,7 +5886,7 @@
 /area/site53/surface/surface)
 "WQ" = (
 /obj/structure/window/reinforced,
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 8;
 	name = "west bump";
 	pixel_x = -24

@@ -1,5 +1,5 @@
 /datum/wires/apc
-	holder_type = /obj/machinery/power/apc
+	holder_type = /obj/machinery/apc
 	wire_count = 6	// 2 duds
 	proper_name = "APC"
 
@@ -9,40 +9,40 @@
 
 /datum/wires/apc/get_status()
 	. = ..()
-	var/obj/machinery/power/apc/A = holder
+	var/obj/machinery/apc/A = holder
 	. += "The APC is [A.locked ? "" : "un"]locked."
 	. += A.shorted ? "The APCs power has been shorted." : "The APC is working properly!"
 	. += "The 'AI control allowed' light is [A.aidisabled ? "off" : "on"]."
 
 /datum/wires/apc/interactable(mob/user)
-	var/obj/machinery/power/apc/A = holder
+	var/obj/machinery/apc/A = holder
 	if(A.wiresexposed)
 		return 1
 	return 0
 
 /datum/wires/apc/on_pulse(wire)
-	var/obj/machinery/power/apc/A = holder
+	var/obj/machinery/apc/A = holder
 
 	switch(wire)
 		if(WIRE_IDSCAN)
 			A.locked = FALSE
 
-			addtimer(CALLBACK(A, TYPE_PROC_REF(/obj/machinery/power/apc, reset_wire), wire), 30 SECONDS)
+			addtimer(CALLBACK(A, TYPE_PROC_REF(/obj/machinery/apc, reset_wire), wire), 30 SECONDS)
 
 		if(WIRE_MAIN_POWER1, WIRE_MAIN_POWER2)
 			if(!A.shorted)
 				A.shorted = TRUE
 
-				addtimer(CALLBACK(A, TYPE_PROC_REF(/obj/machinery/power/apc, reset_wire), wire), 120 SECONDS)
+				addtimer(CALLBACK(A, TYPE_PROC_REF(/obj/machinery/apc, reset_wire), wire), 120 SECONDS)
 
 		if(WIRE_AI_CONTROL)
 			if(!A.aidisabled)
 				A.aidisabled = TRUE
 
-				addtimer(CALLBACK(A, TYPE_PROC_REF(/obj/machinery/power/apc, reset_wire), wire), 1 SECOND)
+				addtimer(CALLBACK(A, TYPE_PROC_REF(/obj/machinery/apc, reset_wire), wire), 1 SECOND)
 
 /datum/wires/apc/on_cut(wire, mend)
-	var/obj/machinery/power/apc/A = holder
+	var/obj/machinery/apc/A = holder
 
 	switch(wire)
 		if(WIRE_MAIN_POWER1, WIRE_MAIN_POWER2)

@@ -1,9 +1,29 @@
 /mob/living/proc/modify_damage_by_armor(def_zone, damage, damage_type, damage_flags, mob/living/victim, armor_pen, silent = FALSE)
 	var/list/armors = get_armors_by_zone(def_zone, damage_type, damage_flags)
-	. = args.Copy(2)
+	var/list/layer_args = args.Copy(2)
+	// Every layer runs quietly, then the whole stack gets one message below.
+	layer_args[6] = TRUE
+	var/passed_share = 1
+	var/top_block = 0
+	var/datum/extension/armor/top_layer
 	for(var/armor in armors)
 		var/datum/extension/armor/armor_datum = armor
-		. = armor_datum.apply_damage_modifications(arglist(.))
+		if(layer_args[1] > 0)
+			var/layer_block = armor_datum.get_blocked(layer_args[2], layer_args[3], layer_args[5], layer_args[1])
+			passed_share *= 1 - layer_block
+			if(layer_block > top_block)
+				top_block = layer_block
+				top_layer = armor_datum
+		layer_args = armor_datum.apply_damage_modifications(arglist(layer_args))
+	. = layer_args
+	if(silent || !top_layer || damage_type == IRRADIATE)
+		return
+	// Wording comes from whichever layer stopped the most, so psionic shielding can still speak for itself.
+	var/total_block = 1 - passed_share
+	if(total_block > 0.7)
+		to_chat(victim, SPAN_NOTICE(top_layer.full_block_message))
+	else if(total_block > 0.2)
+		to_chat(victim, SPAN_NOTICE(top_layer.partial_block_message))
 
 /mob/living/proc/get_blocked_ratio(def_zone, damage_type, damage_flags, armor_pen, damage)
 	var/list/armors = get_armors_by_zone(def_zone, damage_type, damage_flags)

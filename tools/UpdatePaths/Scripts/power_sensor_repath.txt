@@ -1,0 +1,3 @@
+# Powernet sensors are no longer power machines; they read the powernet from the cable under them.
+
+/obj/machinery/power/sensor/@SUBTYPES : /obj/machinery/power_sensor/@SUBTYPES{@OLD}

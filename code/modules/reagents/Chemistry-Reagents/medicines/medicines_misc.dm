@@ -109,3 +109,4 @@
 		if (E && istype(E))
 			if (E.damage > 0)
 				E.damage = max(E.damage - 5 * removed, 0)
+				H.pain_cache = null

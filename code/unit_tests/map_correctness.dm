@@ -42,7 +42,7 @@
 
 /datum/map_correctness_check/unwired_apcs/run_check()
 	. = list()
-	for(var/obj/machinery/power/apc/apc in SSmachines.machinery)
+	for(var/obj/machinery/apc/apc in SSmachines.machinery)
 		if(!(apc.z in GLOB.using_map.station_levels))
 			continue
 		var/turf/T = apc.loc

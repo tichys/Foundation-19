@@ -71,6 +71,16 @@
 	desc = "Syndicate"
 	access_type = ACCESS_TYPE_SYNDICATE
 
+/datum/access/ci
+	id = ACCESS_CI
+	desc = "Chaos Insurgency"
+	access_type = ACCESS_TYPE_SYNDICATE
+
+/datum/access/cilead
+	id = ACCESS_CILEAD
+	desc = "Chaos Insurgency Lead"
+	access_type = ACCESS_TYPE_SYNDICATE
+
 /*******
 * Misc *
 *******/

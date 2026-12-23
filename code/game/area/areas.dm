@@ -302,9 +302,9 @@ var/list/mob/living/forced_ambiance_list = new
 			to_chat(mob, SPAN_NOTICE("The sudden appearance of gravity makes you fall to the floor!"))
 
 /area/proc/prison_break()
-	var/obj/machinery/power/apc/theAPC = get_apc()
+	var/obj/machinery/apc/theAPC = get_apc()
 	if(theAPC && theAPC.operating)
-		for(var/obj/machinery/power/apc/temp_apc in src)
+		for(var/obj/machinery/apc/temp_apc in src)
 			temp_apc.overload_lighting(70)
 		for(var/obj/machinery/door/airlock/temp_airlock in src)
 			temp_airlock.lock_open()
@@ -319,7 +319,7 @@ var/list/mob/living/forced_ambiance_list = new
 			INVOKE_ASYNC(BD, TYPE_PROC_REF(/obj/machinery/door/blast, force_open))
 			continue
 		temp_door.open(TRUE) // Forced
-	for(var/obj/machinery/power/apc/temp_apc in src)
+	for(var/obj/machinery/apc/temp_apc in src)
 		temp_apc.energy_fail(30 SECONDS)
 
 /area/proc/has_gravity()

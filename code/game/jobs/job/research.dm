@@ -57,6 +57,10 @@
 		/datum/computer_file/program/research_laboratory,
 	)
 
+/datum/job/rd/post_equip_rank(mob/person, alt_title)
+	var/sound/announce_sound = (GAME_STATE <= RUNLEVEL_SETUP)? null : sound('sounds/misc/notice3.ogg', volume=20)
+	captain_announcement.Announce("Attention, site personnel: [person.real_name] ([alt_title || title]) is now released from cryogenic stasis.", new_sound = announce_sound)
+	..()
 
 /datum/job/ard
 	title = "Assistant Research Director"

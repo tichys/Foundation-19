@@ -148,7 +148,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/dclass/checkpoint)
 "aA" = (
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 8
 	},
 /obj/structure/cable,
@@ -436,7 +436,7 @@
 /area/site53/llcz/dclass/medicalpost/morgue)
 "br" = (
 /obj/machinery/flasher/portable,
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 8
 	},
 /obj/structure/cable/green,
@@ -1242,7 +1242,7 @@
 	d2 = 8;
 	icon_state = "2-8"
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24;
@@ -1379,7 +1379,7 @@
 /area/site53/llcz/dclass/medicalpost/surgery)
 "dm" = (
 /obj/structure/closet/secure_closet/freezer/meat,
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 4
 	},
 /obj/structure/cable/green{
@@ -1588,7 +1588,7 @@
 	d2 = 8;
 	icon_state = "0-8"
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 4;
 	name = "east bump";
 	pixel_x = 24
@@ -1851,7 +1851,7 @@
 	d2 = 8;
 	icon_state = "0-8"
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1
 	},
 /turf/simulated/floor,
@@ -2041,7 +2041,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/dclass/primaryhallway)
 "eN" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 4
 	},
 /obj/structure/cable/green{
@@ -2137,7 +2137,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/dclass/checkpoint)
 "eY" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24;
@@ -2782,7 +2782,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/dclass/checkpoint)
 "gy" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 4
 	},
 /obj/structure/cable/green{
@@ -2963,7 +2963,7 @@
 /turf/simulated/floor/tiled/dark,
 /area/site53/llcz/dclass/cellbubble)
 "ha" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 8
 	},
 /obj/structure/cable/green{
@@ -3079,7 +3079,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/mining/miningops)
 "hq" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 8
 	},
 /obj/structure/cable/green,
@@ -3197,7 +3197,7 @@
 /turf/simulated/wall/titanium,
 /area/site53/engineering/lowernukeladders)
 "hJ" = (
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 1
 	},
 /obj/structure/cable/green{
@@ -3207,7 +3207,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/hallways)
 "hK" = (
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 1
 	},
 /obj/structure/cable/green{
@@ -3648,7 +3648,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/dclass/recreationhallway)
 "iC" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24;
@@ -4609,7 +4609,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/dclass/kitchen)
 "kQ" = (
-/obj/machinery/power/apc,
+/obj/machinery/apc,
 /obj/structure/cable/green,
 /obj/structure/table/reinforced,
 /obj/machinery/camera/network/lcz{
@@ -4906,7 +4906,7 @@
 /turf/simulated/floor/lino,
 /area/site53/llcz/dclass/canteen)
 "lz" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 4
 	},
 /obj/structure/cable/green{
@@ -5448,7 +5448,7 @@
 	d2 = 4;
 	icon_state = "0-4"
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 8;
 	name = "west bump";
 	pixel_x = -24
@@ -5687,7 +5687,7 @@
 /area/site53/engineering/selfdestruct)
 "nn" = (
 /obj/structure/cable/green,
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	name = "south bump";
 	pixel_y = -24
 	},
@@ -5982,7 +5982,7 @@
 	d2 = 2;
 	icon_state = "0-2"
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24;
@@ -6118,7 +6118,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/hallways)
 "op" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 4;
 	pixel_x = 24
 	},
@@ -6301,7 +6301,7 @@
 /turf/simulated/floor/plating,
 /area/site53/uhcz/scp8containment)
 "oN" = (
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 8
 	},
 /obj/structure/cable,
@@ -6523,7 +6523,7 @@
 	d2 = 2;
 	icon_state = "0-2"
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24;
@@ -6890,7 +6890,7 @@
 	d2 = 2;
 	icon_state = "0-2"
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24;
@@ -7131,7 +7131,7 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/lhcz/maintenance)
 "qF" = (
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 1
 	},
 /obj/structure/cable/green{
@@ -7913,7 +7913,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/hallways)
 "sw" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24;
@@ -8429,7 +8429,7 @@
 /turf/simulated/floor,
 /area/site53/llcz/maintenance)
 "tN" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 4
 	},
 /obj/structure/cable/green{
@@ -9797,7 +9797,7 @@
 /obj/machinery/camera/network/lcz{
 	dir = 1
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 8;
 	name = "west bump";
 	pixel_x = -24
@@ -10393,7 +10393,7 @@
 /turf/simulated/floor,
 /area/site53/llcz/dclass/medicalpost)
 "yi" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	pixel_y = 18
 	},
@@ -10740,7 +10740,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/lhcz/scp1102room)
 "zh" = (
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 1
 	},
 /obj/structure/cable/green{
@@ -10981,7 +10981,7 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/dclass/medicalpost/surgery)
 "zS" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1
 	},
 /obj/structure/railing/mapped,
@@ -12165,7 +12165,7 @@
 /area/site53/ulcz/scp173)
 "Db" = (
 /obj/item/device/flashlight/pen,
-/obj/machinery/power/apc,
+/obj/machinery/apc,
 /obj/structure/cable/green,
 /obj/structure/table/reinforced,
 /turf/simulated/floor/tiled/monotile,
@@ -12586,7 +12586,7 @@
 	d2 = 8;
 	icon_state = "4-8"
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1
 	},
 /turf/simulated/floor,
@@ -12942,7 +12942,7 @@
 /turf/simulated/floor/grass,
 /area/site53/llcz/dclass/botany)
 "EU" = (
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 1
 	},
 /obj/structure/cable/green{
@@ -13226,7 +13226,7 @@
 /obj/machinery/camera/network/lcz{
 	dir = 1
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	name = "south bump";
 	pixel_y = -24
 	},
@@ -14417,7 +14417,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/dclass/entrance_checkpoint)
 "IJ" = (
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 4
 	},
 /obj/structure/cable/green{
@@ -14942,7 +14942,7 @@
 	pixel_y = 32;
 	req_access = list("ACCESS_SECURITY_LEVEL2")
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 8
 	},
 /obj/machinery/light{
@@ -15410,7 +15410,7 @@
 	d2 = 2;
 	icon_state = "0-2"
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24;
@@ -15448,7 +15448,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/dclass/cells)
 "Lb" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	name = "south bump";
 	pixel_y = -24
 	},
@@ -15637,7 +15637,7 @@
 /area/site53/llcz/dclass/luxuryhall)
 "Ly" = (
 /obj/structure/railing/mapped,
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 8;
 	name = "west bump";
 	pixel_x = -24
@@ -15671,7 +15671,7 @@
 	name = "emergency alarm";
 	pixel_y = 17
 	},
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 1
 	},
 /obj/structure/cable/green{
@@ -16562,7 +16562,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	pixel_y = -25
 	},
 /obj/structure/cable/green{
@@ -17555,7 +17555,7 @@
 /obj/item/stack/material/phoron/ten,
 /obj/item/stack/material/phoron/ten,
 /obj/item/stack/material/phoron/ten,
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	name = "south bump";
 	pixel_y = -24
 	},
@@ -18804,7 +18804,7 @@
 /turf/simulated/floor/tiled/steel_grid,
 /area/site53/uhcz/scp8containment)
 "TM" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 4
 	},
 /obj/structure/cable/green{
@@ -18889,7 +18889,7 @@
 /turf/simulated/floor/tiled/white,
 /area/site53/uhcz/scp8containment)
 "TZ" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 8;
 	name = "west bump";
 	pixel_x = -24
@@ -19049,7 +19049,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/dclass/primaryhallway)
 "Ut" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 8;
 	name = "west bump";
 	pixel_x = -24
@@ -19136,7 +19136,7 @@
 /area/site53/uhcz/scp8containment)
 "UI" = (
 /obj/machinery/light,
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 8
 	},
 /obj/structure/cable/green,
@@ -19226,7 +19226,7 @@
 /area/site53/llcz/dclass/med_checkpoint)
 "UV" = (
 /obj/effect/floor_decal/industrial/outline/orange,
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24;
@@ -20295,7 +20295,7 @@
 /obj/effect/floor_decal/corner/purple/border{
 	dir = 5
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24;
@@ -20740,7 +20740,7 @@
 /turf/simulated/floor/tiled/white,
 /area/site53/uhcz/scp8containment)
 "YI" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	name = "south bump";
 	pixel_y = -24
 	},
@@ -20780,7 +20780,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/scp500)
 "YM" = (
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 1
 	},
 /obj/structure/cable/green{
@@ -21000,7 +21000,7 @@
 "Zt" = (
 /obj/structure/cable/green,
 /obj/effect/floor_decal/corner/b_green/mono,
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	name = "south bump";
 	pixel_y = -24
 	},

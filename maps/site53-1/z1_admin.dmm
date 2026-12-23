@@ -344,18 +344,6 @@
 	icon_state = "monotiledark"
 	},
 /area/centcom)
-"dr" = (
-/obj/item/clothing/head/helmet/scp/goc,
-/obj/item/clothing/suit/armor/goc,
-/obj/structure/closet,
-/obj/item/storage/belt/holster/security,
-/obj/item/clothing/gloves/thick/swat,
-/obj/item/clothing/shoes/jackboots,
-/obj/item/clothing/under/ert,
-/obj/item/clothing/glasses/night,
-/obj/item/device/radio/headset/goc,
-/turf/simulated/floor/wood,
-/area/centcom/goc)
 "dt" = (
 /obj/structure/bed/chair/shuttle/black{
 	dir = 8
@@ -604,7 +592,7 @@
 /turf/simulated/floor/lino,
 /area/site53/lhcz/scp1102entrance)
 "fk" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 4;
 	name = "east bump";
 	pixel_x = 24
@@ -1779,8 +1767,7 @@
 /area/centcom/goc)
 "jE" = (
 /obj/effect/wallframe_spawn/reinforced,
-/turf/simulated/floor/plating,
-/area/site53/tram/car1)
+/turf/simulated/floor/plating)
 "jF" = (
 /obj/structure/flora/ausbushes/fullgrass,
 /turf/simulated/floor/exoplanet/snow,
@@ -1790,14 +1777,12 @@
 	dir = 8;
 	icon_state = "tube1"
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/tram/car1)
+/turf/simulated/floor/tiled/techfloor/grid)
 "jH" = (
 /obj/machinery/computer/shuttle_control{
 	shuttle_tag = "Chaos Car 1"
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/tram/car1)
+/turf/simulated/floor/tiled/techfloor/grid)
 "jI" = (
 /obj/structure/table/steel_reinforced,
 /turf/simulated/floor/wood,
@@ -1806,7 +1791,6 @@
 /obj/structure/closet,
 /obj/item/device/radio/headset/syndicate,
 /obj/item/device/flashlight/maglight,
-/obj/item/clothing/under/scp/utility/chaos,
 /obj/item/clothing/shoes/dutyboots,
 /turf/simulated/floor/wood,
 /area/centcom/chaos)
@@ -1846,25 +1830,21 @@
 	},
 /obj/item/device/radio/headset/syndicate,
 /obj/item/device/flashlight/maglight,
-/obj/item/clothing/under/scp/utility/chaos,
 /obj/item/clothing/shoes/dutyboots,
 /turf/simulated/floor/wood,
 /area/centcom/chaos)
 "jN" = (
 /obj/structure/grille,
-/turf/simulated/floor/exoplanet/snow,
-/area/site53/tram/car1)
+/turf/simulated/floor/exoplanet/snow)
 "jO" = (
 /obj/structure/bed/chair/office{
 	dir = 1;
 	icon_state = "chair_preview"
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/tram/car1)
+/turf/simulated/floor/tiled/techfloor/grid)
 "jP" = (
 /obj/structure/grille,
-/turf/simulated/floor/exoplanet/grass,
-/area/site53/tram/car1)
+/turf/simulated/floor/exoplanet/grass)
 "jQ" = (
 /obj/machinery/light{
 	dir = 8;
@@ -1896,8 +1876,7 @@
 /turf/simulated/floor/exoplanet/snow,
 /area/centcom/chaos)
 "jV" = (
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/tram/car1)
+/turf/simulated/floor/tiled/techfloor/grid)
 "jW" = (
 /obj/structure/table/reinforced,
 /obj/item/reagent_containers/hypospray,
@@ -1927,8 +1906,7 @@
 	dir = 8;
 	icon_state = "tube1"
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/tram/car1)
+/turf/simulated/floor/tiled/techfloor/grid)
 "ka" = (
 /obj/structure/bed/chair/shuttle/black{
 	dir = 4
@@ -1944,12 +1922,10 @@
 	dir = 8;
 	icon_state = "closed"
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/tram/car1)
+/turf/simulated/floor/tiled/techfloor/grid)
 "kf" = (
 /obj/effect/shuttle_landmark/chaos1/start,
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/tram/car1)
+/turf/simulated/floor/tiled/techfloor/grid)
 "kg" = (
 /obj/machinery/light,
 /turf/simulated/floor/wood,
@@ -1984,8 +1960,7 @@
 	dir = 8;
 	icon_state = "tube1"
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/tram/car1)
+/turf/simulated/floor/tiled/techfloor/grid)
 "ko" = (
 /obj/structure/flora/ausbushes/grassybush,
 /turf/simulated/floor/exoplanet/snow,
@@ -2037,8 +2012,7 @@
 	name = "Car Storage Shutters button";
 	pixel_y = -23
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/tram/car1)
+/turf/simulated/floor/tiled/techfloor/grid)
 "kA" = (
 /obj/structure/coatrack,
 /turf/simulated/floor/tiled/steel_grid,
@@ -2135,8 +2109,7 @@
 /obj/machinery/door/blast/shutters{
 	id_tag = "chaos1"
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/tram/car1)
+/turf/simulated/floor/tiled/techfloor/grid)
 "kX" = (
 /obj/structure/table/woodentable,
 /turf/simulated/floor/lino,
@@ -2170,8 +2143,7 @@
 /obj/effect/landmark{
 	name = "Nuclear-Bomb"
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/tram/car1)
+/turf/simulated/floor/tiled/techfloor/grid)
 "lm" = (
 /obj/structure/table/steel_reinforced,
 /obj/random/drinkbottle,
@@ -2216,8 +2188,7 @@
 /area/centcom/chaos)
 "lB" = (
 /obj/machinery/light/small,
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/tram/car1)
+/turf/simulated/floor/tiled/techfloor/grid)
 "lC" = (
 /obj/effect/paint_stripe/paleblue,
 /turf/simulated/wall/r_wall,
@@ -2245,8 +2216,7 @@
 /area/centcom/goc)
 "lJ" = (
 /obj/effect/paint_stripe/red,
-/turf/simulated/wall/r_wall,
-/area/site53/tram/car1)
+/turf/simulated/wall/r_wall)
 "lK" = (
 /obj/structure/table/steel_reinforced,
 /obj/item/device/flashlight/maglight,
@@ -2772,8 +2742,7 @@
 /obj/machinery/light{
 	dir = 4
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/tram/car1)
+/turf/simulated/floor/tiled/techfloor/grid)
 "om" = (
 /obj/structure/bed/chair/comfy/black{
 	dir = 4
@@ -3716,11 +3685,9 @@
 	icon_state = "agent-locked";
 	name = "Alpha-1 Gear Closet"
 	},
-/obj/item/clothing/mask/gas/alpha,
 /obj/item/clothing/gloves/tactical/alpha,
 /obj/item/clothing/under/scp/alpha,
 /obj/item/clothing/head/beret/scp/alpha,
-/obj/item/clothing/suit/armor/vest/scp/medarmor/alpha,
 /obj/item/clothing/glasses/thermal,
 /obj/item/clothing/glasses/night,
 /obj/item/storage/belt/holster/security/tactical,
@@ -3777,11 +3744,9 @@
 	icon_state = "agent-locked";
 	name = "Alpha-1 Gear Closet"
 	},
-/obj/item/clothing/mask/gas/alpha,
 /obj/item/clothing/gloves/tactical/alpha,
 /obj/item/clothing/under/scp/alpha,
 /obj/item/clothing/head/beret/scp/alpha,
-/obj/item/clothing/suit/armor/vest/scp/medarmor/alpha,
 /obj/item/clothing/glasses/thermal,
 /obj/item/clothing/glasses/night,
 /obj/item/storage/belt/holster/security/tactical,
@@ -4051,11 +4016,9 @@
 	icon_state = "agent-locked";
 	name = "Alpha-1 Gear Closet"
 	},
-/obj/item/clothing/mask/gas/alpha,
 /obj/item/clothing/gloves/tactical/alpha,
 /obj/item/clothing/under/scp/alpha,
 /obj/item/clothing/head/beret/scp/alpha,
-/obj/item/clothing/suit/armor/vest/scp/medarmor/alpha,
 /obj/item/clothing/glasses/thermal,
 /obj/item/clothing/glasses/night,
 /obj/item/storage/belt/holster/security/tactical,
@@ -4259,11 +4222,9 @@
 	icon_state = "agent-locked";
 	name = "Alpha-1 Gear Closet"
 	},
-/obj/item/clothing/mask/gas/alpha,
 /obj/item/clothing/gloves/tactical/alpha,
 /obj/item/clothing/under/scp/alpha,
 /obj/item/clothing/head/beret/scp/alpha,
-/obj/item/clothing/suit/armor/vest/scp/medarmor/alpha,
 /obj/item/clothing/glasses/thermal,
 /obj/item/clothing/glasses/night,
 /obj/item/storage/belt/holster/security/tactical,
@@ -4922,16 +4883,6 @@
 /area/centcom)
 "vq" = (
 /obj/structure/table/rack,
-/obj/item/clothing/under/ert,
-/obj/item/clothing/under/ert,
-/obj/item/clothing/under/ert,
-/obj/item/clothing/under/ert,
-/obj/item/clothing/under/ert,
-/obj/item/clothing/under/ert,
-/obj/item/clothing/under/ert,
-/obj/item/clothing/under/ert,
-/obj/item/clothing/under/ert,
-/obj/item/clothing/under/ert,
 /obj/effect/floor_decal/corner/red/border{
 	dir = 4
 	},
@@ -5853,11 +5804,9 @@
 	icon_state = "agent-locked";
 	name = "Alpha-1 Gear Closet"
 	},
-/obj/item/clothing/mask/gas/alpha,
 /obj/item/clothing/gloves/tactical/alpha,
 /obj/item/clothing/under/scp/alpha,
 /obj/item/clothing/head/beret/scp/alpha,
-/obj/item/clothing/suit/armor/vest/scp/medarmor/alpha,
 /obj/item/clothing/glasses/thermal,
 /obj/item/clothing/glasses/night,
 /obj/item/storage/belt/holster/security/tactical,
@@ -5935,11 +5884,6 @@
 /obj/item/storage/firstaid/adv,
 /obj/item/storage/firstaid/adv,
 /obj/item/storage/firstaid/adv,
-/obj/item/storage/firstaid/fire,
-/obj/item/storage/firstaid/fire,
-/obj/item/storage/firstaid/fire,
-/obj/item/storage/firstaid/fire,
-/obj/item/storage/firstaid/fire,
 /obj/item/storage/firstaid/o2,
 /obj/item/storage/firstaid/o2,
 /obj/item/storage/firstaid/o2,
@@ -5950,11 +5894,6 @@
 /obj/item/storage/firstaid/toxin,
 /obj/item/storage/firstaid/toxin,
 /obj/item/storage/firstaid/toxin,
-/obj/item/storage/firstaid/trauma,
-/obj/item/storage/firstaid/trauma,
-/obj/item/storage/firstaid/trauma,
-/obj/item/storage/firstaid/trauma,
-/obj/item/storage/firstaid/trauma,
 /obj/item/storage/firstaid/stab,
 /obj/item/storage/firstaid/stab,
 /obj/item/storage/firstaid/stab,
@@ -6611,7 +6550,6 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/centcom/goc)
 "Hv" = (
-/turf/unsimulated/floor/sky,
 /area/space)
 "HA" = (
 /obj/effect/floor_decal/corner/paleblue/bordercorner{
@@ -7781,7 +7719,6 @@
 /obj/item/rig/ert/engineer,
 /obj/structure/table/rack,
 /obj/item/storage/backpack/dufflebag/firefighter,
-/obj/item/storage/firstaid/fire,
 /obj/item/material/twohanded/fireaxe,
 /obj/item/flamethrower/full,
 /obj/item/tank/phoron,
@@ -8493,7 +8430,6 @@
 /obj/item/rig/ert/engineer,
 /obj/structure/table/rack,
 /obj/item/storage/backpack/dufflebag/firefighter,
-/obj/item/storage/firstaid/fire,
 /obj/item/material/twohanded/fireaxe,
 /obj/item/flamethrower/full,
 /obj/item/tank/phoron,
@@ -9030,10 +8966,6 @@
 /obj/machinery/vending/weaponry/goc,
 /turf/simulated/floor/tiled/techfloor,
 /area/centcom/goc)
-"XS" = (
-/obj/effect/shuttle_landmark/escape_pod/out,
-/turf/simulated/floor,
-/area/centcom)
 "XU" = (
 /obj/effect/floor_decal/spline/fancy/black{
 	dir = 8
@@ -9124,8 +9056,7 @@
 /obj/machinery/light{
 	dir = 4
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/tram/car1)
+/turf/simulated/floor/tiled/techfloor/grid)
 "YR" = (
 /obj/machinery/vending/soda{
 	dir = 8
@@ -22480,7 +22411,7 @@ PZ
 PZ
 PZ
 PZ
-XS
+PZ
 PZ
 PZ
 PZ
@@ -27654,9 +27585,9 @@ xE
 mr
 lI
 XG
-dr
+PW
 Um
-dr
+PW
 XG
 lI
 eL
@@ -28058,9 +27989,9 @@ lI
 lI
 lI
 XG
-dr
+PW
 Um
-dr
+PW
 XG
 lI
 eL
@@ -28464,7 +28395,7 @@ lI
 XG
 PW
 Um
-dr
+PW
 XG
 lI
 eL

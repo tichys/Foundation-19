@@ -39,5 +39,5 @@
 			C.amount = 10
 			to_chat(usr, "You cut the cables and disassemble the unused power terminal.")
 			qdel(T)
-	new /obj/machinery/power/apc(loc, ndir, TRUE, 1)
+	new /obj/machinery/apc(loc, ndir, TRUE, 1)
 	qdel(src)

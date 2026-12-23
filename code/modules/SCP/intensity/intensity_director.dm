@@ -122,13 +122,13 @@ SUBSYSTEM_DEF(intensity_director)
 	var/msg
 	switch(intensity_tier)
 		if(INTENSITY_CALM)
-			msg = "Site activity has returned to baseline. All personnel resume standard operations."
+			msg = "Site activity has returned to baseline and is now calm. All personnel resume standard operations."
 		if(INTENSITY_TENSION)
-			msg = "Increased anomalous activity detected. Remain alert."
+			msg = "Increased anomalous activity detected, tense conditions. Remain alert."
 		if(INTENSITY_ESCALATION)
-			msg = "Site conditions escalating. Security personnel to heightened readiness."
+			msg = "Site conditions have escalated rapidly! any security personnel are to increase security measures."
 		if(INTENSITY_CRISIS)
-			msg = "Site emergency conditions. All personnel follow emergency protocols."
+			msg = "Site emergency conditions are now active. All site personnel should follow emergency protocols and ensure callouts are reported for dangerous situations."
 		if(INTENSITY_CATASTROPHE)
 			msg = "SITE-WIDE CATASTROPHIC EVENT IN PROGRESS. THIS IS NOT A DRILL."
 	minor_announcement.Announce("[msg] Current threat level: [get_difficulty_label()].", "Site Activity Monitor")
@@ -226,7 +226,7 @@ SUBSYSTEM_DEF(intensity_director)
 			minor_announcement.Announce("Behavioral sensors report elevated activity from SCP-[desg]. Monitoring escalated.", "Research Advisory")
 			return TRUE
 		if("power_fluctuation")
-			priority_announcement.Announce("Power grid instability in containment sectors. Backup generators priming.", "Engineering")
+			priority_announcement.Announce("Power grid instability in containment sectors. Lights may flicker.", "Engineering")
 			flick_lights_random_zone()
 			return TRUE
 		if("stress_escalation")
@@ -241,7 +241,7 @@ SUBSYSTEM_DEF(intensity_director)
 				if(istype(stressed_atom, /mob/living/scp))
 					var/mob/living/scp/stressed_scp = stressed_atom
 					stressed_scp.reduce_containment_integrity(drain_amount)
-			priority_announcement.Announce("SCP-[desg] containment stress rising. All personnel clear the containment wing.", "Containment Command")
+			priority_announcement.Announce("SCP-[desg] containment stress rising. All personnel clear the containment chamber.", "Containment Command")
 			return TRUE
 		if("single_breach")
 			desg = pick_random_contained_scp()
@@ -249,11 +249,11 @@ SUBSYSTEM_DEF(intensity_director)
 				return FALSE
 			var/atom/breaching_atom = get_scp_atom(desg)
 			if(maybe_breach(breaching_atom))
-				priority_announcement.Announce("WARNING: SCP-[desg] has breached containment. Security to containment wing immediately.", "Containment Command")
+				priority_announcement.Announce("WARNING: SCP-[desg] has breached containment. Security to containment chamber immediately.", "Containment Command")
 			else
 				if(SScontainment_integrity)
 					SScontainment_integrity.damage_scp(desg, 15)
-				priority_announcement.Announce("WARNING: SCP-[desg] containment integrity compromised but holding. Security to containment wing.", "Containment Command")
+				priority_announcement.Announce("WARNING: SCP-[desg] containment integrity compromised but holding. Security to containment chamber.", "Containment Command")
 			return TRUE
 		if("multi_warning")
 			priority_announcement.Announce("MULTIPLE containment integrity warnings active. Full security response authorized.", "Containment Command")
@@ -359,9 +359,9 @@ SUBSYSTEM_DEF(intensity_director)
 
 /datum/controller/subsystem/intensity_director/proc/flick_lights_random_zone()
 	// Simple ambient: find a random powered APC area and flick its lights.
-	var/obj/machinery/power/apc/target_apc
+	var/obj/machinery/apc/target_apc
 	var/list/apcs = list()
-	for(var/obj/machinery/power/apc/A in SSmachines.machinery)
+	for(var/obj/machinery/apc/A in SSmachines.machinery)
 		if(A.operating)
 			apcs += A
 	if(length(apcs))

@@ -142,7 +142,7 @@
 /obj/machinery/door/airlock/BorgCtrlClick() // Bolts doors. Forwards to AI code.
 	return AICtrlClick()
 
-/obj/machinery/power/apc/BorgCtrlClick() // turns off/on APCs. Forwards to AI code.
+/obj/machinery/apc/BorgCtrlClick() // turns off/on APCs. Forwards to AI code.
 	return AICtrlClick()
 
 /obj/machinery/turretid/BorgCtrlClick() //turret control on/off. Forwards to AI code.

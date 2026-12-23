@@ -97,6 +97,7 @@
 			O.status &= ~ORGAN_DEAD
 		if(prob(25))
 			O.status &= ~ORGAN_BROKEN
+			user.pain_cache = null
 		if(prob(35))
 			O.status &= ~ORGAN_TENDON_CUT
 		if(prob(35))

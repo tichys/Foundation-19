@@ -54,7 +54,7 @@
 	if(!ability_prechecks(user, price) || !ability_pay(user,price))
 		return
 	to_chat(user, "Sending feedback pulse...")
-	for(var/obj/machinery/power/apc/AP in SSmachines.machinery)
+	for(var/obj/machinery/apc/AP in SSmachines.machinery)
 		if(prob(5))
 			AP.overload_lighting()
 		if(prob(2.5) && (get_area(AP) != get_area(user))) // Very very small chance to actually destroy the APC, but not if the APC is powering the AI.
@@ -123,18 +123,18 @@
 	var/explosion_intensity = 2
 
 	// Verify if we can overload the target, if yes, calculate explosion strength. Some things have higher explosion strength than others, depending on charge(APCs, SMESs)
-	if(N && istype(N)) // /obj/machinery/power first, these create bigger explosions due to direct powernet connection
-		if(!istype(N, /obj/machinery/power/apc) && !istype(N, /obj/machinery/power/smes/buildable) && (!N.powernet || !N.powernet.avail)) // Directly connected machine which is not an APC or SMES. Either it has no powernet connection or it's powernet does not have enough power to overload
+	if(istype(M, /obj/machinery/apc)) // APC. Explosion is increased by available cell power. Checked on its own since APCs aren't /obj/machinery/power
+		var/obj/machinery/apc/A = M
+		var/obj/item/cell/cell = A.get_cell()
+		if(cell && cell.charge)
+			explosion_intensity = 4 + round((cell.charge / CELLRATE) / 100000)
+		else
+			to_chat(user, SPAN_NOTICE("ERROR: APC Malfunction - Cell depleted or removed. Unable to overload."))
+			return
+	else if(N && istype(N)) // /obj/machinery/power first, these create bigger explosions due to direct powernet connection
+		if(!istype(N, /obj/machinery/power/smes/buildable) && (!N.powernet || !N.powernet.avail)) // Directly connected machine which is not a SMES. Either it has no powernet connection or it's powernet does not have enough power to overload
 			to_chat(user, SPAN_NOTICE("ERROR: Low network voltage. Unable to overload. Increase network power level and try again."))
 			return
-		else if (istype(N, /obj/machinery/power/apc)) // APC. Explosion is increased by available cell power.
-			var/obj/machinery/power/apc/A = N
-			var/obj/item/cell/cell = A.get_cell()
-			if(cell && cell.charge)
-				explosion_intensity = 4 + round((cell.charge / CELLRATE) / 100000)
-			else
-				to_chat(user, SPAN_NOTICE("ERROR: APC Malfunction - Cell depleted or removed. Unable to overload."))
-				return
 		else if (istype(N, /obj/machinery/power/smes/buildable)) // SMES. These explode in a very very very big boom. Similar to magnetic containment failure when messing with coils.
 			var/obj/machinery/power/smes/buildable/S = N
 			if(S.charge && S.RCon)
@@ -167,7 +167,7 @@
 	// Trigger a powernet alarm. Careful engineers will probably notice something is going on.
 	var/area/temp_area = get_area(M)
 	if(temp_area)
-		var/obj/machinery/power/apc/temp_apc = temp_area.get_apc()
+		var/obj/machinery/apc/temp_apc = temp_area.get_apc()
 		var/obj/machinery/power/terminal/terminal = temp_apc && temp_apc.terminal()
 		if(terminal && terminal.powernet)
 			terminal.powernet.trigger_warning(50) // Long alarm

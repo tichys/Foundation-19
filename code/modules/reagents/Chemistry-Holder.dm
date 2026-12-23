@@ -375,15 +375,17 @@ GLOBAL_DATUM_INIT(temp_reagents_holder, /obj, new)
 	return 0
 
 //Splashing reagents is messier than trans_to, the target's loc gets some of the reagents as well.
+//Returns the total amount removed from [src], spill included.
 /datum/reagents/proc/splash(atom/target, amount = 1, multiplier = 1, copy = 0, min_spill=0, max_spill=60)
+	. = 0
 	var/spill = 0
 	if(!isturf(target) && target.loc)
 		spill = amount*(rand(min_spill, max_spill)/100)
 		amount -= spill
 	if(spill)
-		splash(target.loc, spill, multiplier, copy, min_spill, max_spill)
+		. += splash(target.loc, spill, multiplier, copy, min_spill, max_spill)
 
-	trans_to(target, amount, multiplier, copy)
+	. += trans_to(target, amount, multiplier, copy)
 
 /datum/reagents/proc/trans_type_to(target, type, amount = 1, multiplier = 1)
 	// datum/reagents targets are legal (cooking recipe buffers pass their

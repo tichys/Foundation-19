@@ -84,12 +84,6 @@
 
 	return CLAMP01(totallums)
 
-// If an opaque movable atom moves around we need to potentially update visibility.
-/turf/Entered(atom/movable/AM, atom/OldLoc)
-	. = ..()
-	if(AM?.opacity)
-		RecalculateOpacity()
-
 /turf/Exited(atom/movable/AM, atom/newloc)
 	. = ..()
 	if(AM?.opacity)

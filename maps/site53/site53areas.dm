@@ -154,6 +154,27 @@
 	dynamic_lighting = 1
 	area_flags = AREA_FLAG_RAD_SHIELDED
 
+/area/centcom/uiu
+		name = "UIU Headquarters"
+		icon_state = "Sleep"
+		requires_power = 0
+		dynamic_lighting = 1
+		area_flags = AREA_FLAG_RAD_SHIELDED
+
+/area/site53/tram/uiu2
+		name = "UIU Helicopter"
+		icon_state = "Sleep"
+		requires_power = 0
+		dynamic_lighting = 1
+		area_flags = AREA_FLAG_RAD_SHIELDED
+
+/area/site53/tram/uiu3
+		name = "UIU Truck"
+		icon_state = "Sleep"
+		requires_power = 0
+		dynamic_lighting = 1
+		area_flags = AREA_FLAG_RAD_SHIELDED
+
 /area/site53/tram/scpcar
 	name = "Car"
 	icon_state = "Sleep"
@@ -183,6 +204,13 @@
 	dynamic_lighting = 1
 	area_flags = AREA_FLAG_RAD_SHIELDED
 	forced_ambience = list('sounds/effects/Traininmotion.ogg')
+
+/area/site53/tram/road
+	name = "highway"
+	icon_state = "shuttle"
+	requires_power = 0
+	dynamic_lighting = 1
+	area_flags = AREA_FLAG_RAD_SHIELDED
 
 /area/supply/dock
 	name = "Supply Dock"
@@ -647,13 +675,31 @@
 	icon_state = "head_quarters"
 
 /area/site53/uez/repoffice/ethics
-	name = "\improper Ethics Representative's Office"
+	name = "\improper Ethics representative's Office"
 	sound_env = MEDIUM_SOFTFLOOR
 	area_flags = AREA_FLAG_RAD_SHIELDED
 	icon_state = "head_quarters"
 
-/area/site53/uez/goirepoffice
-	name = "\improper GoI Representative's Office"
+/area/site53/uez/gocrepoffice
+	name = "\improper GOC Representative's Office"
+	sound_env = MEDIUM_SOFTFLOOR
+	area_flags = AREA_FLAG_RAD_SHIELDED
+	icon_state = "head_quarters"
+
+/area/site53/uez/uiurepoffice
+	name = "\improper UIU Representative's Office"
+	sound_env = MEDIUM_SOFTFLOOR
+	area_flags = AREA_FLAG_RAD_SHIELDED
+	icon_state = "head_quarters"
+
+/area/site53/uez/mcdrepoffice
+	name = "\improper MCD Representative's Office"
+	sound_env = MEDIUM_SOFTFLOOR
+	area_flags = AREA_FLAG_RAD_SHIELDED
+	icon_state = "head_quarters"
+
+/area/site53/uez/gbrrepoffice
+	name = "\improper GBR Representative's Office"
 	sound_env = MEDIUM_SOFTFLOOR
 	area_flags = AREA_FLAG_RAD_SHIELDED
 	icon_state = "head_quarters"
@@ -663,6 +709,13 @@
 	sound_env = MEDIUM_SOFTFLOOR
 	area_flags = AREA_FLAG_RAD_SHIELDED
 	icon_state = "head_quarters"
+
+/area/site53/uez/reppanicbunker
+	name = "\improper Representative Panic Bunker"
+	sound_env = MEDIUM_SOFTFLOOR
+	area_flags = AREA_FLAG_RAD_SHIELDED
+	icon_state = "head_quarters"
+
 
 /area/site53/uez/sitemanager
 	name = "\improper Site Manager's Office"
@@ -721,7 +774,7 @@
 /area/site53/uez/probequipmentroom
 	name = "EZ Probationary Agent Equipment Room"
 	icon_state = "security"
-	
+
 /area/site53/uez/senioragentoffice
 	name = "\improper EZ Zone Supervisor's Office"
 	icon_state = "security"
@@ -1440,9 +1493,6 @@
 	holomap_color = HOLOMAP_AREACOLOR_COMMAND
 
 /area/site53/uez/repoffice
-	holomap_color = HOLOMAP_AREACOLOR_COMMAND
-
-/area/site53/uez/goirepoffice
 	holomap_color = HOLOMAP_AREACOLOR_COMMAND
 
 /area/site53/uez/armory

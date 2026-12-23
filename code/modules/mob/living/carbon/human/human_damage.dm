@@ -1,5 +1,6 @@
 //Updates the mob's health from organs and mob damage variables
 /mob/living/carbon/human/updatehealth()
+	pain_cache = null // limb damage just changed somewhere; getHalLoss() counts it again~
 
 	if(status_flags & GODMODE)
 		health = maxHealth
@@ -94,10 +95,14 @@
 
 //Straight pain values, not affected by painkillers etc
 /mob/living/carbon/human/getHalLoss()
-	var/amount = 0
-	for(var/obj/item/organ/external/E in organs)
-		amount += E.get_pain()
-	return amount
+	// movement delay and grabs ask for this many times between two Life() ticks, so the total is kept
+	// until a limb's pain or damage changes or the next tick starts
+	if(isnull(pain_cache))
+		var/amount = 0
+		for(var/obj/item/organ/external/E in organs)
+			amount += E.get_pain()
+		pain_cache = amount
+	return pain_cache
 
 /mob/living/carbon/human/setHalLoss(amount)
 	adjustHalLoss(getHalLoss()-amount)
@@ -236,6 +241,8 @@
 
 	if((species.species_flags & SPECIES_FLAG_NO_POISON) || isSynthetic())
 		return
+
+	pain_cache = null // limbs feel the damage of the organs inside them; healing below writes that damage directly~
 
 	var/heal = amount < 0
 	amount = abs(amount)

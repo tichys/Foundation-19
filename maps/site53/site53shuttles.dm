@@ -145,6 +145,7 @@
 	landmark_tag = "goc1_out"
 	base_turf = /turf/simulated/floor/exoplanet/concrete/reinforced/road
 	base_area = /area/site53/surface/surface/east
+
 /*
 /datum/shuttle/autodock/multi/antag/rescue
 	name = "Rescue"

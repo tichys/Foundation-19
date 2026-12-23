@@ -92,6 +92,7 @@ var/list/organ_cache = list()
 
 /obj/item/organ/proc/die()
 	damage = max_damage
+	owner?.pain_cache = null
 	status |= ORGAN_DEAD
 	STOP_PROCESSING(SSobj, src)
 	death_time = world.time
@@ -100,6 +101,7 @@ var/list/organ_cache = list()
 
 /obj/item/organ/proc/revive()
 	damage = 0
+	owner?.pain_cache = null
 	status &= ~ORGAN_DEAD
 	START_PROCESSING(SSobj, src)
 
@@ -237,6 +239,7 @@ var/list/organ_cache = list()
 			robotize()
 	if(species)
 		species.post_organ_rejuvenate(src, owner)
+	owner?.pain_cache = null
 
 //Germs
 /obj/item/organ/proc/handle_antibiotics()
@@ -263,13 +266,16 @@ var/list/organ_cache = list()
 /obj/item/organ/proc/heal_damage(amount)
 	if (can_recover())
 		damage = between(0, damage - round(amount, 0.1), max_damage)
+		owner?.pain_cache = null
 
 
 /obj/item/organ/proc/robotize() //Being used to make robutt hearts, etc
 	status = ORGAN_ROBOTIC
+	owner?.pain_cache = null // a robotic part can't feel pain, and robotic organs count half their damage~
 
 /obj/item/organ/proc/mechassist() //Used to add things like pacemakers, etc
 	status = ORGAN_ASSISTED
+	owner?.pain_cache = null // this also wipes ORGAN_BROKEN and ORGAN_ROBOTIC~
 
 /**
  *  Remove an organ

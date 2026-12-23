@@ -151,7 +151,7 @@
 
 	for(var/obj/machinery/alarm/M in A)
 		M.SetName(replacetext(M.name,oldtitle,title))
-	for(var/obj/machinery/power/apc/M in A)
+	for(var/obj/machinery/apc/M in A)
 		M.SetName(replacetext(M.name,oldtitle,title))
 	for(var/obj/machinery/atmospherics/unary/vent_scrubber/M in A)
 		M.SetName(replacetext(M.name,oldtitle,title))

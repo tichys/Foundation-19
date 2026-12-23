@@ -164,7 +164,7 @@
 		Topic(src, list("command"="bolts", "activate" = "1"))
 	return TRUE
 
-/obj/machinery/power/apc/AICtrlClick() // turns off/on APCs.
+/obj/machinery/apc/AICtrlClick() // turns off/on APCs.
 	if(usr.incapacitated())
 		return FALSE
 	Topic(src, list("breaker"="1"))

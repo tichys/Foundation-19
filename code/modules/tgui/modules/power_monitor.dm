@@ -13,10 +13,10 @@
 
 	var/list/sensors = list()
 	// Focus: If it remains null if no sensor is selected and UI will display sensor list, otherwise it will display sensor reading.
-	var/obj/machinery/power/sensor/focus = null
+	var/obj/machinery/power_sensor/focus = null
 
 	// Build list of data from sensor readings.
-	for(var/obj/machinery/power/sensor/S in grid_sensors)
+	for(var/obj/machinery/power_sensor/S in grid_sensors)
 		if(!(S.z in GLOB.using_map.station_levels))
 			continue
 		sensors.Add(list(list(
@@ -50,7 +50,7 @@
 			. = TRUE
 
 /datum/tgui_module/power_monitor/proc/has_alarm()
-	for(var/obj/machinery/power/sensor/S in grid_sensors)
+	for(var/obj/machinery/power_sensor/S in grid_sensors)
 		if(S.check_grid_warning())
 			return TRUE
 	return FALSE
@@ -61,7 +61,7 @@
 	// Handle ultranested programs
 	var/turf/T = get_turf(tgui_host())
 
-	for(var/obj/machinery/power/sensor/S in SSmachines.machinery)
+	for(var/obj/machinery/power_sensor/S in SSmachines.machinery)
 		if(T && (S.loc.z == T.z) || (S.loc.z in GLOB.using_map.station_levels) || (S.long_range)) // Consoles have range on their Z-Level. Sensors with long_range var will work between Z levels.
 			if(S.name_tag == "#UNKN#") // Default name. Shouldn't happen!
 				warning("Powernet sensor with unset ID Tag! [S.x]X [S.y]Y [S.z]Z")

@@ -4,7 +4,7 @@
 	d2 = 2;
 	icon_state = "0-2"
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 8;
 	name = "west bump";
 	pixel_x = -24;
@@ -1157,7 +1157,7 @@
 	d2 = 8;
 	icon_state = "0-8"
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 4;
 	name = "east bump";
 	pixel_x = 24;
@@ -1721,7 +1721,7 @@
 /obj/machinery/light{
 	dir = 1
 	},
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 1
 	},
 /obj/structure/table/standard,
@@ -1792,7 +1792,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uez/conference)
 "fj" = (
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 1
 	},
 /obj/structure/cable/green{
@@ -1935,7 +1935,7 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 4
 	},
 /obj/structure/cable{
@@ -2629,7 +2629,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/logistics/logisticsbreak)
 "ir" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24;
@@ -2788,7 +2788,7 @@
 /area/site53/logistics/logisticsbreak)
 "iU" = (
 /obj/structure/cable,
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 8;
 	name = "west bump";
 	pixel_x = -24
@@ -3407,7 +3407,7 @@
 	d2 = 8;
 	icon_state = "0-8"
 	},
-/obj/machinery/power/apc,
+/obj/machinery/apc,
 /obj/effect/floor_decal/corner/orange/border,
 /obj/structure/table/standard,
 /turf/simulated/floor/tiled/monotile/white,
@@ -3792,7 +3792,7 @@
 /turf/simulated/floor/tiled/dark,
 /area/site53/uez/equipmentroom)
 "mV" = (
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 1
 	},
 /obj/structure/cable/green{
@@ -4415,7 +4415,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/upper_surface/commstower)
 "rJ" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 1;
 	name = "north bump";
 	pixel_y = 24;
@@ -5408,7 +5408,7 @@
 	d2 = 2;
 	icon_state = "0-2"
 	},
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 8
 	},
 /turf/simulated/floor/wood,
@@ -5674,7 +5674,7 @@
 /turf/simulated/floor/wood,
 /area/site53/uez/canteen)
 "BP" = (
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 1
 	},
 /obj/structure/cable/green{
@@ -6347,7 +6347,7 @@
 /obj/structure/closet,
 /obj/item/gun/projectile/scp/automatic/saiga12/buckshot,
 /obj/item/gun/projectile/scp/automatic/saiga12/buckshot,
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 1
 	},
 /obj/structure/cable/green{
@@ -6362,7 +6362,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uez/armory)
 "HN" = (
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 1
 	},
 /obj/structure/cable/green{
@@ -6896,7 +6896,7 @@
 /turf/simulated/floor/tiled/dark,
 /area/site53/uez/senioragentoffice)
 "Mo" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	name = "south bump";
 	pixel_y = -24
 	},
@@ -7801,7 +7801,7 @@
 /turf/simulated/floor/exoplanet/barren,
 /area/site53/uez/commandpanicbunker)
 "Tb" = (
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 1
 	},
 /obj/structure/cable/green{

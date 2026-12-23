@@ -64,6 +64,7 @@
 				if(regen_organ.damage > 0 && !(regen_organ.status & ORGAN_DEAD))
 					if (H.nutrition >= organ_mult)
 						regen_organ.damage = max(regen_organ.damage - organ_mult, 0)
+						H.pain_cache = null
 						H.adjust_nutrition(-organ_mult)
 						if(prob(5))
 							to_chat(H, replacetext(regen_message,"ORGAN", regen_organ.name))

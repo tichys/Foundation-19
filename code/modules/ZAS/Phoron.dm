@@ -120,6 +120,7 @@ var/image/contamination_overlay = image('icons/effects/contamination.dmi')
 	if(E && !E.phoron_guard)
 		if(prob(20)) to_chat(src, SPAN_DANGER("Your eyes burn!"))
 		E.damage += 2.5
+		pain_cache = null
 		adjust_eye_blur_up_to(1.5 SECONDS, 50 SECONDS)
 		if (prob(max(0,E.damage - 15) + 1) && can_see())
 			to_chat(src, SPAN_DANGER("You are blinded!"))
@@ -155,16 +156,3 @@ var/image/contamination_overlay = image('icons/effects/contamination.dmi')
 	if(w_uniform) w_uniform.contaminate()
 	if(shoes) shoes.contaminate()
 	if(gloves) gloves.contaminate()
-
-
-/turf/Entered(obj/item/I)
-	. = ..()
-	//Items that are in phoron, but not on a mob, can still be contaminated.
-	if(istype(I) && vsc && vsc.plc.CLOTH_CONTAMINATION && I.can_contaminate())
-		var/datum/gas_mixture/env = return_air(1)
-		if(!env)
-			return
-		for(var/g in env.gas)
-			if(gas_data.flags[g] & XGM_GAS_CONTAMINANT && env.gas[g] > gas_data.overlay_limit[g] + 1)
-				I.contaminate()
-				break

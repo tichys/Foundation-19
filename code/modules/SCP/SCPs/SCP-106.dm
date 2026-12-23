@@ -192,7 +192,7 @@
 /mob/living/carbon/human/scp106/proc/CorrodeObject(obj/O)
 	if(QDELETED(O))
 		return
-	if(istype(O, /obj/machinery/shieldwall) || istype(O, /obj/machinery/shieldwallgen) || istype(O, /obj/machinery/door/airlock/vault) || istype(O, /obj/structure/femur_breaker) || istype(O, /obj/machinery/power/apc))
+	if(istype(O, /obj/machinery/shieldwall) || istype(O, /obj/machinery/shieldwallgen) || istype(O, /obj/machinery/door/airlock/vault) || istype(O, /obj/structure/femur_breaker) || istype(O, /obj/machinery/apc))
 		to_chat(src, SPAN_WARNING("\The [O] resists your corrosion."))
 		return
 	if(istype(O, /obj/structure/girder) || istype(O, /obj/structure/window) || istype(O, /obj/structure/grille))

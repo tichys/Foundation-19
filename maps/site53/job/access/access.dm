@@ -9,6 +9,50 @@
 	desc = "MTF"
 	region = ACCESS_TYPE_CENTCOM
 
+// off-site GOI
+
+/datum/access/goc
+	id = ACCESS_GOC
+	desc = "GOC Headquarters"
+	region = ACCESS_TYPE_CENTCOM
+
+/datum/access/uiu
+	id = ACCESS_UIU
+	desc = "UIU Field Office"
+	region = ACCESS_TYPE_CENTCOM
+
+/datum/access/mcd
+	id = ACCESS_MCD
+	desc = "MCD Sales Floor"
+	region = ACCESS_TYPE_CENTCOM
+
+/datum/access/gbr
+	id = ACCESS_GBR
+	desc = "GBR Headquarters"
+	region = ACCESS_TYPE_CENTCOM
+
+// on-site GOI
+
+/datum/access/gocinnerofficer
+	id = ACCESS_GOC_INNEROFFICE
+	desc = "GOC Representatives Office"
+	region = ACCESS_TYPE_CENTCOM
+
+/datum/access/uiuinnerofficer
+	id = ACCESS_UIU_INNEROFFICE
+	desc = "UIU Representatives Office"
+	region = ACCESS_TYPE_CENTCOM
+
+/datum/access/mcdinnerofficer
+	id = ACCESS_MCD_INNEROFFICE
+	desc = "MCD Representatives Office"
+	region = ACCESS_TYPE_CENTCOM
+
+/datum/access/gbrinnerofficer
+	id = ACCESS_GBR_INNEROFFICE
+	desc = "GBR Representatives Office"
+	region = ACCESS_TYPE_CENTCOM
+
 // D-CLASS WORK
 
 /datum/access/dclasskitchen

@@ -48,7 +48,7 @@
 /datum/event/prison_break/tick()
 	if(activeFor == releaseWhen)
 		if(areas && areas.len > 0)
-			var/obj/machinery/power/apc/theAPC = null
+			var/obj/machinery/apc/theAPC = null
 			for(var/area/A in areas)
 				theAPC = A.get_apc()
 				if(theAPC && theAPC.operating)	//If the apc's off, it's a little hard to overload the lights.

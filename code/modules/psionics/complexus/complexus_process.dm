@@ -185,6 +185,7 @@
 
 					if(I.damage > 0 && spend_power(heal_rate))
 						I.damage = max(I.damage - heal_rate, 0)
+						H.pain_cache = null
 						if(prob(25))
 							to_chat(H, SPAN_NOTICE("Your innards itch as your autoredactive faculty mends your [I.name]."))
 						return

@@ -380,5 +380,6 @@
 			playsound(H, 'sounds/effects/wounds/bonebreak1.ogg', 25, TRUE)
 			E.take_external_damage(20)
 			E.status &= ~ORGAN_BROKEN
+			H.pain_cache = null
 			H.custom_pain(SPAN_WARNING("You feel bones in your [E.name] move!"), 50, TRUE, E)
 			break

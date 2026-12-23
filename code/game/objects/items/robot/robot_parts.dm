@@ -161,6 +161,7 @@
 			H.organs -= brain
 			H.organs_by_name[brain.organ_tag] = null
 			qdel(brain)
+			H.pain_cache = null
 
 			// Robotize remaining organs: Eyes, head, and chest.
 			// Respect brand used.

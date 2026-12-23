@@ -85,6 +85,7 @@
 		E.limb_flags &= ~ORGAN_FLAG_CAN_BREAK
 		E.dislocated = -1
 		E.max_damage = 5
+		H.pain_cache = null // no longer broken or dislocated~
 		E.update_icon(1)
 	O.max_damage = 15
 	if (prob(10))

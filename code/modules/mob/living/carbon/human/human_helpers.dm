@@ -266,6 +266,7 @@
 			to_chat(src, SPAN_DANGER("Your equipment intensifies the welder's glow. Your eyes itch and burn severely."))
 			adjust_eye_blur(rand(14 SECONDS, 18 SECONDS))
 			E.damage += rand(12, 16)
+	pain_cache = null // every case above can hurt the eyes, and eye damage counts toward pain
 
 /mob/living/carbon/human/proc/make_grab(mob/living/carbon/human/attacker, mob/living/carbon/human/victim, grab_tag)
 	var/obj/item/grab/G

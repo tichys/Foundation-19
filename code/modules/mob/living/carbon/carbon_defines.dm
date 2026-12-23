@@ -34,6 +34,8 @@
 	var/list/organs = list()
 	var/list/obj/item/organ/external/organs_by_name = list() // map organ names to organs
 	var/list/internal_organs_by_name = list() // so internal organs have less ickiness too
+	/// Sum of get_pain() over every limb as getHalLoss() last counted it; null means it has to be counted again.
+	var/pain_cache
 
 	var/list/stasis_sources = list()
 	var/stasis_value

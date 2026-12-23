@@ -1,6 +1,6 @@
 // update the APC icon to show the three base states
 // also add overlays for indicator lights
-/obj/machinery/power/apc/on_update_icon()
+/obj/machinery/apc/on_update_icon()
 	if (!status_overlays)
 		status_overlays = 1
 		status_overlays_lock = new
@@ -106,7 +106,7 @@
 		else
 			set_light(0)
 
-/obj/machinery/power/apc/proc/check_updates()
+/obj/machinery/apc/proc/check_updates()
 	if(!update_overlay_chan)
 		update_overlay_chan = new/list()
 	var/last_update_state = update_state

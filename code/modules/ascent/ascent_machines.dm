@@ -1,4 +1,4 @@
-MANTIDIFY(/obj/machinery/power/apc/hyper, "mantid power node", "power controller")
+MANTIDIFY(/obj/machinery/apc/hyper, "mantid power node", "power controller")
 MANTIDIFY(/obj/machinery/atmospherics/unary/vent_pump/on, "mantid atmosphere outlet", "vent")
 MANTIDIFY(/obj/machinery/atmospherics/unary/vent_scrubber/on, "mantid atmosphere intake", "scrubber")
 MANTIDIFY(/obj/machinery/hologram/holopad/longrange, "mantid holopad", "holopad")
@@ -90,9 +90,9 @@ MANTIDIFY(/obj/machinery/door/airlock/external/bolted, "mantid airlock", "door")
 	base_type = /obj/machinery/fabricator
 	construct_state = /decl/machine_construction/default/no_deconstruct
 
-/obj/machinery/power/apc/hyper/ascent
+/obj/machinery/apc/hyper/ascent
 	req_access = list(ACCESS_ASCENT)
-	base_type = /obj/machinery/power/apc
+	base_type = /obj/machinery/apc
 
 /obj/machinery/hologram/holopad/longrange/ascent
 	req_access = list(ACCESS_ASCENT)
@@ -119,25 +119,25 @@ MANTIDIFY(/obj/machinery/door/airlock/external/bolted, "mantid airlock", "door")
 	door_color = COLOR_PURPLE
 	stripe_color = COLOR_GRAY40
 
-/obj/machinery/power/apc/hyper/ascent/north
+/obj/machinery/apc/hyper/ascent/north
 	name = "north bump"
 	pixel_x = 0
 	pixel_y = 24
 	dir = NORTH
 
-/obj/machinery/power/apc/hyper/ascent/south
+/obj/machinery/apc/hyper/ascent/south
 	name = "south bump"
 	pixel_x = 0
 	pixel_y = -24
 	dir = SOUTH
 
-/obj/machinery/power/apc/hyper/ascent/east
+/obj/machinery/apc/hyper/ascent/east
 	name = "east bump"
 	pixel_x = 24
 	pixel_y = 0
 	dir = EAST
 
-/obj/machinery/power/apc/hyper/ascent/west
+/obj/machinery/apc/hyper/ascent/west
 	name = "west bump"
 	pixel_x = -24
 	pixel_y = 0

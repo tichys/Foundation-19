@@ -21,6 +21,6 @@
 	report_message = "A recent power surge has left several light fixtures in need of replacement."
 
 /datum/station_trait/disabled_lighting/on_round_start()
-	for(var/obj/machinery/power/apc/C in SSmachines.machinery)
+	for(var/obj/machinery/apc/C in SSmachines.machinery)
 		if(!C.is_critical && (C.z in GLOB.using_map.station_levels))
 			C.overload_lighting(10) // Every tenth light

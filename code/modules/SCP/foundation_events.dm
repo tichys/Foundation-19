@@ -176,7 +176,7 @@ SUBSYSTEM_DEF(foundation_events)
 	var/list/participants = list()
 
 /datum/foundation_event/security_sweep/on_start()
-	priority_announcement.Announce("FOUNDATION EVENT: Facility-wide Security Sweep initiated. All personnel cooperate with security inspection.", "SECURITY DIVISION")
+	priority_announcement.Announce("FOUNDATION EVENT: Facility-wide Security Sweep initiated. All personnel should cooperate with security inspection.", "SECURITY DIVISION")
 	participants = SSfoundation_events.get_security_in_zones(list(SCP_ZONE_LCZ, SCP_ZONE_HCZ, SCP_ZONE_EZ))
 
 /datum/foundation_event/security_sweep/on_end()
@@ -190,7 +190,7 @@ SUBSYSTEM_DEF(foundation_events)
 	duration = 5 MINUTES
 
 /datum/foundation_event/facility_wide_scan/on_start()
-	priority_announcement.Announce("FOUNDATION EVENT: Facility-Wide Anomaly Scan initiated. Containment chambers under enhanced monitoring.", "RESEARCH DIVISION")
+	priority_announcement.Announce("FOUNDATION EVENT: Facility-Wide Containment scan of anomalous activity initiated. Updating anomalous traits from scan...", "RESEARCH DIVISION")
 	if(!SSscp_personality)
 		return
 	for(var/desg in SSscp_personality.active_traits)
@@ -215,7 +215,7 @@ SUBSYSTEM_DEF(foundation_events)
 	duration = 10 MINUTES
 
 /datum/foundation_event/containment_degradation/on_start()
-	priority_announcement.Announce("CONTAINMENT ALERT: Multiple chambers showing degradation. Maintenance teams dispatched.", "CONTAINMENT")
+	priority_announcement.Announce("CONTAINMENT ALERT: Two anomaly chambers showing evidence of accelerated degradation.", "CONTAINMENT")
 	if(SScontainment_integrity)
 		SScontainment_integrity.damage_random_scp(20)
 		SScontainment_integrity.damage_random_scp(20)
@@ -226,7 +226,7 @@ SUBSYSTEM_DEF(foundation_events)
 	duration = 10 MINUTES
 
 /datum/foundation_event/power_cascade/on_start()
-	priority_announcement.Announce("POWER ALERT: Cascade power failure detected. Engineering respond immediately.", "ENGINEERING")
+	priority_announcement.Announce("POWER ALERT: Cascade power failure detected in either LCZ or HCZ. Engineering respond immediately to the affected zone.", "ENGINEERING")
 	if(SSfacility_power)
 		SSfacility_power.trigger_cascade_failure(pick(SCP_ZONE_LCZ, SCP_ZONE_HCZ))
 
@@ -288,7 +288,7 @@ SUBSYSTEM_DEF(foundation_events)
 		var/mob/living/carbon/human/H = candidates[i]
 		var/datum/disease/advance/bsl4/D = new /datum/disease/advance/bsl4()
 		H.ForceContractDisease(D)
-		to_chat(H, SPAN_DANGER("You feel suddenly feverish as an engineered pathogen takes hold!"))
+		to_chat(H, SPAN_DANGER("You feel suddenly... [pick("sick", "feverish", "nauseous")]... But you can't tell why."))
 
 /datum/foundation_event/equipment_malfunction
 	name = "Equipment Malfunction"
@@ -296,15 +296,15 @@ SUBSYSTEM_DEF(foundation_events)
 	duration = 5 MINUTES
 
 /datum/foundation_event/equipment_malfunction/on_start()
-	priority_announcement.Announce("ENGINEERING ALERT: APC faults detected across the facility. Systems may fail intermittently.", "ENGINEERING")
 	var/count = 0
-	for(var/obj/machinery/power/apc/APC in SSmachines.machinery)
+	for(var/obj/machinery/apc/APC in SSmachines.machinery)
 		if(QDELETED(APC) || !scp_zone_of(get_area(APC)))
 			continue
 		APC.energy_fail(rand(30, 90))
 		count++
 		if(count >= 6)
 			break
+	priority_announcement.Announce("ENGINEERING ALERT: APC faults detected across the facility. APCs may lose power intermittently. Amount of APCs affected: [count]", "ENGINEERING")
 
 /datum/foundation_event/recontainment_opportunity
 	name = "Recontainment Opportunity"

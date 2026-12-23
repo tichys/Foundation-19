@@ -19,7 +19,7 @@
 		power_status = FACILITY_POWER_OFFLINE
 		power_integrity = 0
 		return
-	for(var/obj/machinery/power/apc/A as anything in zone_apcs)
+	for(var/obj/machinery/apc/A as anything in zone_apcs)
 		if(A && !QDELETED(A) && !(A.stat & NOPOWER))
 			functional_apcs++
 	var/ratio = functional_apcs / total_apcs
@@ -65,7 +65,7 @@ SUBSYSTEM_DEF(facility_power)
 			zone.emergency_fuel = max(0, zone.emergency_fuel - 0.5)
 			if(zone.emergency_fuel <= 0)
 				zone.emergency_generator = FALSE
-				for(var/obj/machinery/power/apc/A as anything in zone.zone_apcs)
+				for(var/obj/machinery/apc/A as anything in zone.zone_apcs)
 					if(A && !QDELETED(A))
 						A.energy_fail(rand(30, 60))
 	update_grid_integrity()
@@ -82,13 +82,13 @@ SUBSYSTEM_DEF(facility_power)
 		zone.name = zone_defs[tag]
 		zone.zone_tag = tag
 		power_zones[tag] = zone
-	for(var/obj/machinery/power/apc/A in SSmachines.machinery)
+	for(var/obj/machinery/apc/A in SSmachines.machinery)
 		var/datum/facility_power_zone/Z = get_zone_for_apc(A)
 		if(Z)
 			Z.zone_apcs += A
 	flags &= ~SS_NO_FIRE
 
-/datum/controller/subsystem/facility_power/proc/get_zone_for_apc(obj/machinery/power/apc/apc)
+/datum/controller/subsystem/facility_power/proc/get_zone_for_apc(obj/machinery/apc/apc)
 	if(!istype(apc))
 		return null
 	var/area/A = get_area(apc)
@@ -111,7 +111,7 @@ SUBSYSTEM_DEF(facility_power)
 			var/list/apcs = shuffle(zone.zone_apcs.Copy())
 			var/count = max(1, round(length(apcs) * 0.25))
 			for(var/i in 1 to count)
-				var/obj/machinery/power/apc/A = apcs[i]
+				var/obj/machinery/apc/A = apcs[i]
 				if(A && !QDELETED(A))
 					A.energy_fail(rand(10, 30))
 			for(var/mob/living/carbon/human/H in zone.get_living_mobs())
@@ -123,7 +123,7 @@ SUBSYSTEM_DEF(facility_power)
 			var/list/apcs = shuffle(zone.zone_apcs.Copy())
 			var/count = round(length(apcs) * 0.5)
 			for(var/i in 1 to count)
-				var/obj/machinery/power/apc/A = apcs[i]
+				var/obj/machinery/apc/A = apcs[i]
 				if(A && !QDELETED(A))
 					A.energy_fail(rand(30, 90))
 			for(var/mob/living/carbon/human/H in zone.get_living_mobs())
@@ -131,7 +131,7 @@ SUBSYSTEM_DEF(facility_power)
 				if(H.sanity)
 					H.sanity.adjust_sanity(-5, "power_failure")
 		if(3)
-			for(var/obj/machinery/power/apc/A as anything in zone.zone_apcs)
+			for(var/obj/machinery/apc/A as anything in zone.zone_apcs)
 				if(A && !QDELETED(A))
 					A.energy_fail(rand(60, 120))
 			for(var/mob/living/carbon/human/H in zone.get_living_mobs())
@@ -189,7 +189,7 @@ SUBSYSTEM_DEF(facility_power)
 	var/datum/facility_power_zone/zone = power_zones[zone_tag]
 	if(!zone)
 		return
-	for(var/obj/machinery/power/apc/A as anything in zone.zone_apcs)
+	for(var/obj/machinery/apc/A as anything in zone.zone_apcs)
 		if(A && !QDELETED(A))
 			A.charging = 1
 			A.stat &= ~NOPOWER
@@ -215,7 +215,7 @@ SUBSYSTEM_DEF(facility_power)
 	var/list/apcs = shuffle(zone.zone_apcs.Copy())
 	var/count = max(1, round(length(apcs) * 0.4))
 	for(var/i in 1 to count)
-		var/obj/machinery/power/apc/A = apcs[i]
+		var/obj/machinery/apc/A = apcs[i]
 		if(A && !QDELETED(A))
 			A.charging = 1
 			A.stat &= ~NOPOWER

@@ -712,7 +712,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 1;
 	pixel_y = 18;
 	req_access = list("ACCESS_SYNDICATE")
@@ -3257,7 +3257,7 @@
 /turf/simulated/floor/tiled/dark,
 /area/map_template/merc_spawn)
 "YX" = (
-/obj/machinery/power/apc/hyper{
+/obj/machinery/apc/hyper{
 	dir = 1;
 	pixel_y = 18;
 	req_access = list("ACCESS_SYNDICATE")

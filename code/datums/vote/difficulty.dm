@@ -24,5 +24,5 @@
 		return
 	SSintensity_director.policy = new policy_type()
 	SSintensity_director.enabled = TRUE
-	minor_announcement.Announce("Site Command has set the anomalous threat level to [winning_option] for this shift.", "Site Command")
+	minor_announcement.Announce("The board directive has set the anomalous threat level to [winning_option] for this shift.", "Board Directive")
 	log_and_message_staff("DIFFICULTY VOTE: intensity policy set to [winning_option] (breach x[SSintensity_director.policy.breach_chance_multiplier], drain x[SSintensity_director.policy.containment_drain_multiplier]).")

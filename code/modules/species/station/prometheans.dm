@@ -102,6 +102,7 @@ var/datum/species/shapeshifter/promethean/prometheans
 	for(var/obj/item/organ/I in H.internal_organs)
 		if(I.damage > 0)
 			I.damage = max(I.damage - heal_rate, 0)
+			H.pain_cache = null
 			if (prob(5))
 				to_chat(H, SPAN_NOTICE("You feel a soothing sensation within your [I.name]..."))
 			return 1

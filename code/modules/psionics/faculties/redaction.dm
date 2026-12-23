@@ -94,6 +94,7 @@
 			if(E.status & ORGAN_BROKEN)
 				to_chat(user, SPAN_NOTICE("You coax shattered bones to come together and fuse, mending the break."))
 				E.status &= ~ORGAN_BROKEN
+				E.owner?.pain_cache = null
 				E.stage = 0
 				return TRUE
 
@@ -114,6 +115,7 @@
 					to_chat(user, SPAN_NOTICE("You encourage the damaged tissue of \the [I] to repair itself."))
 					var/heal_rate = redaction_rank
 					I.damage = max(0, I.damage - rand(heal_rate,heal_rate*2))
+					I.owner?.pain_cache = null
 					return TRUE
 
 		to_chat(user, SPAN_NOTICE("You can find nothing within \the [target]'s [E.name] to mend."))

@@ -44,6 +44,7 @@
 			E.status &= ~ORGAN_BLEEDING
 		if(E.status & ORGAN_BROKEN)
 			E.status &= ~ORGAN_BROKEN
+			H.pain_cache = null
 
 	if(restore_missing_limbs)
 		// Remove all stumps first

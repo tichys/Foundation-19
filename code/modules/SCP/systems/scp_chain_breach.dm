@@ -67,7 +67,7 @@ SUBSYSTEM_DEF(scp_chain_breach)
 
 /datum/scp_chain_breach/proc/count_unpowered_apcs()
 	var/failed = 0
-	for(var/obj/machinery/power/apc/APC in SSmachines.machinery)
+	for(var/obj/machinery/apc/APC in SSmachines.machinery)
 		if(QDELETED(APC))
 			continue
 		if(!scp_zone_of(get_area(APC)))
@@ -144,7 +144,7 @@ SUBSYSTEM_DEF(scp_chain_breach)
 			SS.announce_once("LOCKDOWN ALERT", "FACILITY-WIDE LOCKDOWN ENGAGED. ALL PERSONNEL REMAIN AT CURRENT POSTS.")
 		if("power_cascade_effect")
 			var/count = 0
-			for(var/obj/machinery/power/apc/APC in SSmachines.machinery)
+			for(var/obj/machinery/apc/APC in SSmachines.machinery)
 				if(QDELETED(APC))
 					continue
 				if(!scp_zone_of(get_area(APC)))

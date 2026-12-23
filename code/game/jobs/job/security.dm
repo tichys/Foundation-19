@@ -65,6 +65,11 @@
 	mechanical_difficulty = "Easy - Medium"
 	duties = "Manage all three Security branches. Keep track of potential and on-going threats (such as containment breaches). Work with other departments to respond to said threats."
 
+/datum/job/hos/post_equip_rank(mob/person, alt_title)
+	var/sound/announce_sound = (GAME_STATE <= RUNLEVEL_SETUP)? null : sound('sounds/misc/notice3.ogg', volume=20)
+	captain_announcement.Announce("Attention, site personnel: [person.real_name] ([alt_title || title]) is now released from cryogenic stasis.", new_sound = announce_sound)
+	..()
+
 //##
 //ZONE COMMANDERS
 //##
@@ -116,6 +121,11 @@
 	mechanical_difficulty = "Medium"
 	duties = "Manage the Light Containment Zone. Keep track of potential and on-going riots and containment breaches."
 
+/datum/job/ltofficerlcz/post_equip_rank(mob/person, alt_title)
+	var/sound/announce_sound = (GAME_STATE <= RUNLEVEL_SETUP)? null : sound('sounds/misc/notice3.ogg', volume=20)
+	captain_announcement.Announce("Attention, site personnel: [person.real_name] is the LCZ Zone Commander on duty!", new_sound = announce_sound)
+	..()
+
 /datum/job/ltofficerhcz
 	title = "HCZ Zone Senior Lieutenant"
 	department = "Heavy Containment Personnel"
@@ -163,6 +173,12 @@
 	roleplay_difficulty = "Medium - Hard"
 	mechanical_difficulty = "Medium"
 	duties = "Manage the Heavy Containment Zone. Keep track of potential and on-going containment breaches."
+
+/datum/job/ltofficerhcz/post_equip_rank(mob/person, alt_title)
+	var/sound/announce_sound = (GAME_STATE <= RUNLEVEL_SETUP)? null : sound('sounds/misc/notice3.ogg', volume=20)
+	captain_announcement.Announce("Attention, site personnel: [person.real_name] is the HCZ Zone Commander on duty!", new_sound = announce_sound)
+	..()
+
 
 /datum/job/ltofficerez
 	title = "EZ Zone Supervisor"
@@ -220,6 +236,12 @@
 	roleplay_difficulty = "Medium - Hard"
 	mechanical_difficulty = "Medium"
 	duties = "Manage the Entrance Zone. Ensure safety of all administrative staff, especially during containment breaches."
+
+/datum/job/ltofficerez/post_equip_rank(mob/person, alt_title)
+	var/sound/announce_sound = (GAME_STATE <= RUNLEVEL_SETUP)? null : sound('sounds/misc/notice3.ogg', volume=20)
+	captain_announcement.Announce("Attention, site personnel: [person.real_name] is the EZ Zone Commander on duty!", new_sound = announce_sound)
+	..()
+
 
 //##
 // OFFICERS

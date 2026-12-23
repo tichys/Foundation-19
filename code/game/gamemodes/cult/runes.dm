@@ -563,6 +563,7 @@
 		for(var/obj/item/organ/external/e in user.organs)
 			if(e && e.status & ORGAN_BROKEN)
 				e.status &= ~ORGAN_BROKEN
+				user.pain_cache = null
 				statuses += "bones in your [e.name] snap into place"
 				charges -= 15
 				if(charges < 15)
@@ -578,6 +579,7 @@
 		while(charges && damaged.len)
 			var/obj/item/organ/fix = pick(damaged)
 			fix.damage = max(0, fix.damage - min(charges, 1))
+			fix.owner?.pain_cache = null
 			charges = max(charges - 1, 0)
 			if(fix.damage == 0)
 				damaged -= fix

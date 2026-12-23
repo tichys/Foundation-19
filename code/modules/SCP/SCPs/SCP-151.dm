@@ -119,6 +119,7 @@
 	var/obj/item/organ/internal/lungs/L = internal_organs_by_name[species.breathing_organ]
 	if(L)
 		L.damage = max(0, L.damage - 20)
+		pain_cache = null
 	var/obj/item/organ/internal/stomach/S = internal_organs_by_name[BP_STOMACH]
 	if(S && S.ingested)
 		S.ingested.remove_reagent(/datum/reagent/water, S.ingested.get_reagent_amount(/datum/reagent/water))
