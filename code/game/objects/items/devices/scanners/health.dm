@@ -150,7 +150,13 @@
 				oxygenation_string = SPAN_CLASS("scan_warning","[oxygenation_string]")
 			if(-(INFINITY) to BLOOD_VOLUME_SURVIVE)
 				oxygenation_string = SPAN_CLASS("scan_danger","[oxygenation_string]")
-		dat += "[b]Blood pressure:[endb] [H.get_blood_pressure()] ([oxygenation_string])"
+		var/bp_status = H.get_blood_pressure_status()
+		var/bp_string = "[H.get_blood_pressure()] ([bp_status])"
+		if(bp_status == "NORMAL")
+			bp_string = SPAN_CLASS("scan_notice", bp_string)
+		else
+			bp_string = SPAN_CLASS("scan_warning", bp_string)
+		dat += "[b]Blood pressure:[endb] [bp_string] ([oxygenation_string])"
 	else
 		dat += "[b]Blood pressure:[endb] N/A"
 

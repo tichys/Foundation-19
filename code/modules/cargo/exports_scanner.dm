@@ -113,5 +113,6 @@ var/global/list/export_datums
 		price += E.sell_object(target)
 	var/item_name = target.name
 	cargo_acct.deposit(price, "export")
+	goi_notify("export_sale", list("user" = H, "value" = price))
 	qdel(target)
 	to_chat(H, SPAN_NOTICE("Exported [item_name] for [price] credits."))

@@ -71,11 +71,19 @@ def update_path(dmm_data, replacement_string, verbose=False):
         new_paths.append((new_path, new_path_props))
 
     subtypes = ""
-    if old_path.endswith("/@SUBTYPES"):
-        old_path = old_path[:-len("/@SUBTYPES")]
+    split_position = old_path.find("/@SUBTYPES")
+    if split_position != -1:
+        remaining_path = re.escape(old_path[split_position:])
+        old_path = old_path[:split_position]
         if verbose:
             print("Looking for subtypes of", old_path)
-        subtypes = r"(?:/\w+)*"
+
+        i = 1
+        while remaining_path.find("/@SUBTYPES") != -1:
+            remaining_path = remaining_path.replace("/@SUBTYPES", fr"(?P<subtype_{i}>(?:/\w+)*)", 1)
+            i += 1
+
+        subtypes = remaining_path
 
     replacement_pattern = re.compile(rf"(?P<path>{re.escape(old_path)}(?P<subtype>{subtypes}))\s*(:?{{(?P<props>.*)}})?$")
 
@@ -91,7 +99,9 @@ def update_path(dmm_data, replacement_string, verbose=False):
                 else:
                     return [match.group(0)]
             else:
-                if old_props[filter_prop] != old_path_props[filter_prop] or old_path_props[filter_prop] == "@UNSET":
+                if old_path_props[filter_prop] == "@ANY":
+                    continue
+                elif old_props[filter_prop] != old_path_props[filter_prop] or old_path_props[filter_prop] == "@UNSET":
                     return [match.group(0)] #does not match current filter, skip the change.
         if verbose:
             print("Found match : {0}".format(match.group(0)))
@@ -103,9 +113,16 @@ def update_path(dmm_data, replacement_string, verbose=False):
                 if verbose:
                     print("Deleting match : {0}".format(match.group(0)))
                 return [None]
-            elif new_path.endswith("/@SUBTYPES"):
-                path_start = new_path[:-len("/@SUBTYPES")]
-                out = path_start + match.group('subtype')
+            elif new_path.find("/@SUBTYPES") != -1:
+                find_position = new_path.find("/@SUBTYPES_")
+                if find_position != -1:
+                    out = new_path
+                    while find_position != -1:
+                        i = int(out[find_position + len("/@SUBTYPES_")])
+                        out = out.replace(f"/@SUBTYPES_{i}", match.group(f"subtype_{i}"))
+                        find_position = out.find("/@SUBTYPES_")
+                else:
+                    out = new_path.replace("/@SUBTYPES", match.group('subtype'))
             else:
                 out = new_path
 
@@ -121,6 +138,12 @@ def update_path(dmm_data, replacement_string, verbose=False):
                     params = prop_value.split(":")
                     if prop_name in old_props:
                         out_props[prop_name] = old_props[params[1]] if len(params) > 1 else old_props[prop_name]
+                    continue
+                if prop_value.startswith("@ADD"):
+                    if prop_name in old_props:
+                        old_value = int(old_props[prop_name])
+                        to_add = int(prop_value.split(":")[1])
+                        out_props[prop_name] = str(old_value + to_add)
                     continue
                 out_props[prop_name] = prop_value
             if out_props:
@@ -192,7 +215,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(prog=prog, description=desc, formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("update_source", help="update file path / line of update notation")
     parser.add_argument("--map", "-m", help="path to update, defaults to all maps in maps directory")
-    parser.add_argument("--directory", "-d", help="path to maps directory, defaults to _maps/")
+    parser.add_argument("--directory", "-d", help="path to maps directory, defaults to maps/")
     parser.add_argument("--inline", "-i", help="treat update source as update string instead of path", action="store_true")
     parser.add_argument("--verbose", "-v", help="toggle detailed update information", action="store_true")
     main(parser.parse_args())

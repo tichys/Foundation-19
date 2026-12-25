@@ -706,6 +706,10 @@ default behaviour is:
 			process_resist()
 
 /mob/living/proc/process_resist()
+	if(istype(src.loc, /mob/living/silicon/robot/platform))
+		var/mob/living/silicon/robot/platform/R = src.loc
+		R.drop_stored_atom(src, src)
+		return TRUE
 	//Getting out of someone's inventory.
 	if(istype(src.loc, /obj/item/holder))
 		escape_inventory(src.loc)
@@ -907,6 +911,7 @@ default behaviour is:
 		ai_holder.UnregisterSignal(src, COMSIG_SET_STAT)
 		QDEL_NULL(ai_holder)
 	QDEL_NULL(ai_controller)
+	QDEL_NULL(SCP)
 
 	if(aiming)
 		qdel(aiming)

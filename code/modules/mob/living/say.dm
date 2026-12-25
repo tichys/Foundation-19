@@ -265,6 +265,8 @@ var/list/channel_to_radio_key = new
 
 	var/list/listening = list()
 	var/list/listening_obj = list()
+	var/list/multiz_above = list()
+	var/list/multiz_below = list()
 	var/turf/T = get_turf(src)
 
 	//handle nonverbal and sign languages here
@@ -290,6 +292,22 @@ var/list/channel_to_radio_key = new
 
 		get_mobs_and_objs_in_view_fast(T, message_range, listening, listening_obj, /datum/client_preference/ghost_ears)
 
+		for(var/atom/movable/AM in get_above_oo())
+			var/turf/ST = get_turf(AM)
+			if(!ST)
+				continue
+			var/list/above_mobs = list()
+			var/list/above_objs = list()
+			get_mobs_and_objs_in_view_fast(ST, message_range, above_mobs, above_objs, /datum/client_preference/ghost_ears)
+			for(var/mob/M in above_mobs)
+				if(M == src)
+					continue
+				if(get_dist(ST, get_turf(M)) > message_range)
+					continue
+				multiz_above[M] = AM
+			listening_obj += above_objs
+		multiz_below = get_multiz_mobs_below(src, message_range)
+
 
 	var/speech_bubble_test = say_test(message)
 	var/image/speech_bubble = image('icons/mob/talk.dmi',src,"h[speech_bubble_test]")
@@ -298,15 +316,6 @@ var/list/channel_to_radio_key = new
 	speech_bubble.alpha = 0
 	speech_bubble.pixel_x = speech_bubble_pixel_x_offset
 	speech_bubble.pixel_y = speech_bubble_pixel_y_offset
-	// VOREStation Port - Attempt Multi-Z Talking
-	// for (var/atom/movable/AM in get_above_oo())
-	// 	var/turf/ST = get_turf(AM)
-	// 	if(ST)
-	// 		get_mobs_and_objs_in_view_fast(ST, world.view, listening, listening_obj, /datum/client_preference/ghost_ears)
-	// 		var/image/z_speech_bubble = image('icons/mob/talk.dmi', AM, "h[speech_bubble_test]")
-	// 		QDEL_IN(z_speech_bubble, 30)
-
-	// VOREStation Port End
 
 	var/list/speech_bubble_recipients = list()
 	for(var/mob/M in listening)
@@ -315,6 +324,32 @@ var/list/channel_to_radio_key = new
 			SEND_SIGNAL(M, COMSIG_MOB_HEARD_SPEECH, src, message)
 			if(M.client)
 				speech_bubble_recipients += M.client
+
+	var/list/multiz_bubbles = list()
+	var/list/multiz_bubble_recipients = list()
+	for(var/mob/M in multiz_above)
+		if(M && M.can_hear())
+			M.hear_say(message, verb, speaking, alt_name, italics, src, speech_sound, sound_vol)
+			SEND_SIGNAL(M, COMSIG_MOB_HEARD_SPEECH, src, message)
+			if(M.client)
+				var/atom/movable/AM = multiz_above[M]
+				var/image/z_bubble = multiz_bubbles[AM]
+				if(!z_bubble)
+					z_bubble = image('icons/mob/talk.dmi', AM, "h[speech_bubble_test]")
+					z_bubble.layer = layer
+					z_bubble.plane = plane
+					z_bubble.alpha = 0
+					z_bubble.pixel_x = speech_bubble_pixel_x_offset
+					z_bubble.pixel_y = speech_bubble_pixel_y_offset
+					multiz_bubbles[AM] = z_bubble
+				if(!multiz_bubble_recipients[z_bubble])
+					multiz_bubble_recipients[z_bubble] = list()
+				multiz_bubble_recipients[z_bubble] += M.client
+
+	for(var/mob/M in multiz_below)
+		if(M && M.can_hear())
+			M.hear_say(message, "[verb] from above", speaking, alt_name, italics, src, speech_sound, sound_vol)
+			SEND_SIGNAL(M, COMSIG_MOB_HEARD_SPEECH, src, message)
 
 
 	for(var/obj/O in listening_obj)
@@ -357,6 +392,15 @@ var/list/channel_to_radio_key = new
 	animate(speech_bubble, alpha = 255, time = 1 SECOND, easing = CIRCULAR_EASING)
 	animate(time = 2 SECONDS)
 	animate(alpha = 0, pixel_y = speech_bubble.pixel_y + 12, time = 2 SECONDS, easing = CIRCULAR_EASING)
+	for(var/atom/movable/bubble_loc in multiz_bubbles)
+		var/image/z_bubble = multiz_bubbles[bubble_loc]
+		var/list/recipients = multiz_bubble_recipients[z_bubble]
+		if(!length(recipients))
+			continue
+		flick_overlay(z_bubble, recipients, 50)
+		animate(z_bubble, alpha = 255, time = 1 SECOND, easing = CIRCULAR_EASING)
+		animate(time = 2 SECONDS)
+		animate(alpha = 0, pixel_y = z_bubble.pixel_y + 12, time = 2 SECONDS, easing = CIRCULAR_EASING)
 
 	return 1
 

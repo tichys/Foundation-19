@@ -1,0 +1,114 @@
+// IE11-safe layout helpers for the Research interfaces.
+// Avoids flex gap (unsupported in the BYOND browser) and fragile flex sizing.
+
+.ru-row {
+  display: block;
+  > * {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 5px;
+    margin-bottom: 4px;
+  }
+  > *:last-child {
+    margin-right: 0;
+  }
+}
+
+.ru-row--tight > * {
+  margin-right: 3px;
+  margin-bottom: 2px;
+}
+
+.ru-row--loose > * {
+  margin-right: 8px;
+  margin-bottom: 6px;
+}
+
+.ru-row--top > * {
+  vertical-align: top;
+}
+
+.ru-row--right {
+  text-align: right;
+}
+
+.ru-row--nowrap {
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.ru-trow {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  > * {
+    display: table-cell;
+    vertical-align: middle;
+  }
+}
+
+.ru-trow--top > * {
+  vertical-align: top;
+}
+
+.ru-shell-stack > .Stack__item {
+  margin-left: 0;
+}
+
+.ru-main-col > .Stack__item {
+  margin-top: 0;
+}
+
+.theme-scp_terminal .Section.ru-sidebar {
+  height: 100%;
+  margin-bottom: 0;
+  border: 0;
+  border-right: 1px solid #2a2a30;
+  border-radius: 0;
+  background: #111114;
+}
+
+.ru-main-scroll > .Section__rest > .Section__content {
+  overflow-y: scroll;
+  overflow-x: hidden;
+  padding: 0;
+}
+
+.theme-scp_terminal .Section.ru-main-scroll {
+  margin-bottom: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.ru-content-pad {
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+.ru-scrollbox {
+  overflow-y: scroll;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.ru-scrollbox--scp {
+  height: 208px;
+}
+
+.ru-scrollbox--feed {
+  height: 440px;
+}
+
+.ru-scrollbox--interactions {
+  height: 440px;
+}
+
+.ru-scrollbox--log {
+  height: 420px;
+}
+
+.ru-scrollbox--anomalies {
+  height: 440px;
+}

@@ -117,6 +117,14 @@
 			containment_cell_type = "observation"
 		if("966")
 			containment_cell_type = "infrared"
+		if("049")
+			containment_cell_type = "standard"
+		if("082")
+			containment_cell_type = "standard"
+		if("3199")
+			containment_cell_type = "reinforced"
+		if("1048")
+			containment_cell_type = "standard"
 		if("1507")
 			containment_cell_type = "open_air"
 		if("2427-3")
@@ -154,6 +162,8 @@
 		containment_integrity = min(100, containment_integrity + 0.02)
 	else
 		containment_integrity -= progression_rate
+	if(observer_count > 0)
+		containment_integrity -= observer_count * 0.05
 
 	containment_integrity = clamp(containment_integrity, 0, 100)
 
@@ -232,6 +242,13 @@
 			if(nearby_corpses > 0)
 				resources[RESOURCE_OFFSPRING] = min(100, resources[RESOURCE_OFFSPRING] + nearby_corpses * 0.2)
 			resources[RESOURCE_TENSION] = min(100, resources[RESOURCE_TENSION] + 0.05)
+		if("1507")
+			var/nearby_flock = 0
+			for(var/mob/living/simple_animal/hostile/retaliate/scp1507/F in range(7, owner))
+				if(F != owner)
+					nearby_flock++
+			resources[RESOURCE_TENSION] = min(100, resources[RESOURCE_TENSION] + 0.1)
+			resources[RESOURCE_OFFSPRING] = min(100, resources[RESOURCE_OFFSPRING] + nearby_flock * 0.05)
 		if("2427-3")
 			resources[RESOURCE_HACK_PROGRESS] = min(100, resources[RESOURCE_HACK_PROGRESS] + 0.1)
 			resources[RESOURCE_TENSION] = min(100, resources[RESOURCE_TENSION] + 0.12)

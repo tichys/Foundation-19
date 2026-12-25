@@ -139,6 +139,8 @@
 	. = ..()
 	if(stat == DEAD)
 		return
+	if(!client && !scp_can_run_autonomous_ai(src))
+		return
 	ProcessHeat()
 	ProcessFireSpreading()
 	ProcessSuppression()
@@ -625,6 +627,9 @@
 // ATTACKS
 // ===========================================================================
 
+/mob/living/simple_animal/hostile/scp457/attack_target(atom/A)
+	return UnarmedAttack(A)
+
 /mob/living/simple_animal/hostile/scp457/UnarmedAttack(atom/A)
 	if(A.SCP && A != src)
 		to_chat(src, SPAN_WARNING(SPAN_ITALIC("That thing is not like the others. You know better than to mess with it.")))
@@ -661,7 +666,8 @@
 		return
 
 	if(istype(A, /obj/machinery/door))
-		OpenDoor(A)
+		if((world.time - door_cooldow_track) >= door_cooldown_base)
+			INVOKE_ASYNC(src, TYPE_PROC_REF(/mob/living/simple_animal/hostile/scp457, OpenDoor), A)
 		aflame_cooldown_track = world.time
 		return
 
@@ -847,6 +853,116 @@
 	V.Grant(src)
 	W.Grant(src)
 
+/mob/living/simple_animal/hostile/scp457/proc/has_flame_dash_path(direction)
+	if(!direction)
+		return FALSE
+	var/turf/first = get_step(src, direction)
+	if(!first || first.density)
+		return FALSE
+	for(var/atom/A in first)
+		if(A.density && A != src)
+			return FALSE
+	return TRUE
+
+/mob/living/simple_animal/hostile/scp457/proc/try_flame_dash(direction = null)
+	if(!direction)
+		direction = dir
+	if(current_heat < 15 || world.time < flame_dash_cooldown)
+		return FALSE
+	if(!has_flame_dash_path(direction))
+		return FALSE
+	flame_dash_cooldown = world.time + 25 SECONDS
+	ConsumeHeat(15)
+	visible_message(SPAN_DANGER("[src] erupts forward in a blazing dash!"), SPAN_DANGER("You erupt forward in a blazing dash!"))
+	playsound(src, 'sounds/effects/Explosion1.ogg', 60, 1)
+	INVOKE_ASYNC(src, PROC_REF(flame_dash_sequence), direction)
+	return TRUE
+
+/mob/living/simple_animal/hostile/scp457/proc/flame_dash_sequence(direction)
+	for(var/i in 1 to 4)
+		if(QDELETED(src) || stat == DEAD)
+			break
+		var/turf/current = get_turf(src)
+		var/turf/next = get_step(src, direction)
+		if(!current || !next || next.density)
+			break
+		var/blocked = FALSE
+		for(var/atom/A in next)
+			if(A.density && A != src)
+				blocked = TRUE
+				break
+		if(blocked)
+			break
+		CreateAbilityFireAtTurf(current)
+		step(src, direction)
+		if(get_turf(src) != next)
+			break
+		CreateAbilityFireAtTurf(next)
+		for(var/mob/living/L in next)
+			if(L == src || L.stat == DEAD)
+				continue
+			L.apply_damage(15, BURN)
+			L.adjust_fire_stacks(2)
+			L.IgniteMob()
+		stoplag()
+
+/mob/living/simple_animal/hostile/scp457/proc/try_heat_vent()
+	if(current_heat < 20 || world.time < heat_vent_cooldown)
+		return FALSE
+	heat_vent_cooldown = world.time + 30 SECONDS
+	ConsumeHeat(20)
+	visible_message(SPAN_DANGER("[src] releases a wave of scorching heat!"), SPAN_DANGER("You release a wave of scorching heat!"))
+	playsound(src, 'sounds/effects/Explosion1.ogg', 80, 1)
+	for(var/mob/living/L in range(3, src))
+		if(L == src || L.stat == DEAD)
+			continue
+		L.apply_damage(20, BURN)
+		L.adjust_fire_stacks(2)
+		L.IgniteMob()
+		var/turf/here = get_turf(src)
+		var/turf/target_turf = get_turf(L)
+		if(here && target_turf && here != target_turf)
+			var/turf/push_turf = get_step(target_turf, get_dir(src, L))
+			if(push_turf && !push_turf.density)
+				L.forceMove(push_turf)
+		to_chat(L, SPAN_USERDANGER("A wave of searing heat pushes you back!"))
+	return TRUE
+
+/mob/living/simple_animal/hostile/scp457/proc/can_use_fire_wall()
+	var/turf/here = get_turf(src)
+	if(!here)
+		return FALSE
+	for(var/turf/T in range(1, here))
+		if(T != here && CanSpreadToTurf(T))
+			return TRUE
+	return FALSE
+
+/mob/living/simple_animal/hostile/scp457/proc/try_fire_wall()
+	if(current_heat < 25 || world.time < fire_wall_cooldown)
+		return FALSE
+	fire_wall_cooldown = world.time + 40 SECONDS
+	ConsumeHeat(25)
+	visible_message(SPAN_DANGER("[src] summons a ring of living flame!"), SPAN_DANGER("You summon a ring of living flame!"))
+	playsound(src, 'sounds/magic/fireball.ogg', 60, 1)
+	var/turf/here = get_turf(src)
+	if(here)
+		for(var/turf/T in range(1, here))
+			if(T != here && CanSpreadToTurf(T))
+				CreateAbilityFireAtTurf(T)
+	return TRUE
+
+/mob/living/simple_animal/hostile/scp457/proc/get_best_fuel_target(max_range = 1)
+	var/atom/best
+	var/best_value = 0
+	for(var/atom/A in range(max_range, src))
+		if(A == src || isturf(A))
+			continue
+		var/value = GetFuelValue(A)
+		if(value > best_value)
+			best = A
+			best_value = value
+	return best
+
 // --- Fireball ---
 
 /datum/action/scp457_fireball
@@ -988,36 +1104,8 @@
 	var/mob/living/simple_animal/hostile/scp457/S = owner
 	if(!istype(S) || S.current_heat < 15 || world.time < S.flame_dash_cooldown)
 		return
-	S.flame_dash_cooldown = world.time + 25 SECONDS
-	S.ConsumeHeat(15)
-	S.visible_message(SPAN_DANGER("[S] erupts forward in a blazing dash!"))
-	playsound(S, 'sounds/effects/Explosion1.ogg', 60, 1)
-	for(var/i in 1 to 4)
-		var/turf/next = get_step(S, S.dir)
-		// Fire can't pass through solid walls or dense obstacles.
-		// NOTE: contains_dense_objects() excludes ATOM_FLAG_CHECKS_BORDER
-		// atoms -- and windows carry that flag, which let the dash slip
-		// straight through 457's phoronreinforced windows. Check density
-		// on every structure instead.
-		if(!next || next.density)
-			break
-		var/blocked = FALSE
-		for(var/atom/A in next)
-			if(A.density && A != S)
-				blocked = TRUE
-				break
-		if(blocked)
-			break
-		// Blaze the trail behind AND ahead so the dash visibly leaves fire.
-		S.CreateAbilityFireAtTurf(get_turf(S))
-		S.forceMove(next)
-		S.CreateAbilityFireAtTurf(next)
-		for(var/mob/living/L in next)
-			if(L == S || L.stat == DEAD)
-				continue
-			L.apply_damage(15, BURN)
-			L.adjust_fire_stacks(2)
-			L.IgniteMob()
+	if(!S.try_flame_dash(S.dir))
+		to_chat(S, SPAN_WARNING("There is no clear path to dash!"))
 
 // --- Heat Vent ---
 
@@ -1039,20 +1127,7 @@
 	var/mob/living/simple_animal/hostile/scp457/S = owner
 	if(!istype(S) || S.current_heat < 20 || world.time < S.heat_vent_cooldown)
 		return
-	S.heat_vent_cooldown = world.time + 30 SECONDS
-	S.ConsumeHeat(20)
-	S.visible_message(SPAN_DANGER("[S] releases a wave of scorching heat!"))
-	playsound(S, 'sounds/effects/Explosion1.ogg', 80, 1)
-	for(var/mob/living/L in range(3, S))
-		if(L == S || L.stat == DEAD)
-			continue
-		L.apply_damage(20, BURN)
-		L.adjust_fire_stacks(2)
-		L.IgniteMob()
-		var/turf/push_turf = get_step(get_turf(L), get_dir(S, L))
-		if(push_turf && !push_turf.density)
-			L.forceMove(push_turf)
-		to_chat(L, SPAN_USERDANGER("A wave of searing heat pushes you back!"))
+	S.try_heat_vent()
 
 // --- Fire Wall ---
 
@@ -1074,13 +1149,7 @@
 	var/mob/living/simple_animal/hostile/scp457/S = owner
 	if(!istype(S) || S.current_heat < 25 || world.time < S.fire_wall_cooldown)
 		return
-	S.fire_wall_cooldown = world.time + 40 SECONDS
-	S.ConsumeHeat(25)
-	S.visible_message(SPAN_DANGER("[S] summons a ring of living flame!"))
-	playsound(S, 'sounds/magic/fireball.ogg', 60, 1)
-	for(var/turf/T in range(1, S))
-		if(T != get_turf(S) && S.CanSpreadToTurf(T))
-			S.CreateAbilityFireAtTurf(T)
+	S.try_fire_wall()
 
 // ===========================================================================
 // STATUS TAB
@@ -1224,11 +1293,163 @@
 		return BT_FAILURE
 	return BT_SUCCESS
 
+/datum/bt_node/action/scp457_skill_think/tick(datum/ai_controller/controller)
+	var/mob/living/simple_animal/hostile/scp457/flame = controller.get_pawn()
+	var/datum/ai_controller/scp457/scp_controller = controller
+	if(!istype(flame) || !istype(scp_controller))
+		return BT_FAILURE
+	if(world.time < scp_controller.next_skill_time)
+		return BT_FAILURE
+	scp_controller.next_skill_time = world.time + 3
+	if(scp_controller.execute_best_skill(flame))
+		return BT_SUCCESS
+	return BT_FAILURE
+
 /datum/ai_controller/scp457
-	var/target_range = 7
+	var/target_range = 8
+	var/list/last_skill_scores = list()
+	var/last_skill_used = null
+	var/dash_direction = 0
+	var/next_skill_time = 0
+
+/datum/ai_controller/scp457/proc/get_threats(mob/living/simple_animal/hostile/scp457/flame, range_val)
+	var/list/threats = list()
+	for(var/mob/living/L in range(range_val, flame))
+		if(L == flame || L.stat == DEAD)
+			continue
+		if(L.faction == flame.faction)
+			continue
+		if(L in flame.friends)
+			continue
+		if(!flame.is_valid_ai_target(L))
+			continue
+		threats += L
+	return threats
+
+/datum/ai_controller/scp457/proc/score_skills(mob/living/simple_animal/hostile/scp457/flame)
+	var/list/scores = list()
+	dash_direction = 0
+	var/mob/living/target = get_blackboard_value(AI_BB_TARGET)
+	if(target)
+		if(QDELETED(target) || target.stat == DEAD || get_dist(flame, target) > target_range || !flame.is_valid_ai_target(target) || target.faction == flame.faction)
+			target = null
+	var/list/threats = get_threats(flame, 3)
+	var/adjacent_threats = 0
+	for(var/mob/living/L in threats)
+		if(get_dist(flame, L) <= 1)
+			adjacent_threats++
+	var/health_ratio = flame.maxHealth > 0 ? flame.health / flame.maxHealth : 1
+	if(target)
+		var/dist = get_dist(flame, target)
+		if(flame.current_heat >= 10 && world.time >= flame.fireball_cooldown && dist >= 2 && dist <= 7 && flame.CanThrowFireballAt(target))
+			var/score = 45 + (dist >= 4 ? 20 : 10) + min(20, flame.current_heat / 5)
+			if(target.health && target.maxHealth && target.health / target.maxHealth < 0.5)
+				score += 10
+			if(ishuman(target))
+				score += 5
+			scores["fireball"] = score
+	if(flame.current_heat >= 20 && world.time >= flame.heat_vent_cooldown && length(threats))
+		var/score = 15 + length(threats) * 20 + adjacent_threats * 15
+		if(health_ratio <= 0.55)
+			score += 18
+		scores["heat_vent"] = score
+	if(flame.current_heat >= 15 && world.time >= flame.flame_dash_cooldown)
+		var/best_dir = 0
+		var/best_score = 0
+		if(target)
+			var/dist = get_dist(flame, target)
+			if(dist >= 2 && dist <= 5)
+				var/toward = get_dir(flame, target)
+				if(flame.has_flame_dash_path(toward))
+					best_dir = toward
+					best_score = 25 + (dist >= 4 ? 15 : 5) + (flame.current_heat >= 50 ? 5 : 0)
+		if(health_ratio <= 0.45 && length(threats))
+			var/mob/living/nearest = threats[1]
+			var/best_dist = get_dist(flame, nearest)
+			for(var/mob/living/L in threats)
+				var/d = get_dist(flame, L)
+				if(d < best_dist)
+					nearest = L
+					best_dist = d
+			var/away = turn(get_dir(flame, nearest), 180)
+			if(flame.has_flame_dash_path(away))
+				var/escape_score = 35 + max(0, length(threats) - 1) * 8 + (flame.current_heat >= 40 ? 5 : 0)
+				if(escape_score > best_score)
+					best_score = escape_score
+					best_dir = away
+		if(best_dir && best_score > 0)
+			dash_direction = best_dir
+			scores["flame_dash"] = best_score
+	if(flame.current_heat >= 25 && world.time >= flame.fire_wall_cooldown && flame.can_use_fire_wall() && (length(threats) || (target && get_dist(flame, target) <= 3)))
+		var/score = 20 + min(4, length(threats)) * 15
+		if(target && get_dist(flame, target) <= 2)
+			score += 10
+		if(health_ratio <= 0.6)
+			score += 10
+		scores["fire_wall"] = score
+	if(world.time >= flame.consume_fuel_cooldown)
+		var/atom/fuel = flame.get_best_fuel_target()
+		if(fuel)
+			var/score = 0
+			if(flame.current_heat < 65)
+				score += 10 + (65 - flame.current_heat) * 0.5
+			if(flame.current_heat < 30)
+				score += 25
+			if(health_ratio < 0.6)
+				score += 15
+			if(!target && !length(threats))
+				score += 10
+			if(score >= 20)
+				scores["consume"] = score
+	last_skill_scores = scores
+	return scores
+
+/datum/ai_controller/scp457/proc/execute_best_skill(mob/living/simple_animal/hostile/scp457/flame)
+	var/list/scores = score_skills(flame)
+	var/best_key = null
+	var/best_score = 0
+	for(var/key in scores)
+		if(scores[key] > best_score)
+			best_score = scores[key]
+			best_key = key
+	if(!best_key)
+		return FALSE
+	var/mob/living/target = get_blackboard_value(AI_BB_TARGET)
+	switch(best_key)
+		if("fireball")
+			if(flame.throw_fireball_at(target))
+				last_skill_used = best_key
+				return TRUE
+		if("heat_vent")
+			if(flame.try_heat_vent())
+				last_skill_used = best_key
+				return TRUE
+		if("flame_dash")
+			if(flame.try_flame_dash(dash_direction))
+				last_skill_used = best_key
+				return TRUE
+		if("fire_wall")
+			if(flame.try_fire_wall())
+				last_skill_used = best_key
+				return TRUE
+		if("consume")
+			var/atom/fuel = flame.get_best_fuel_target()
+			if(!fuel)
+				return FALSE
+			flame.consume_fuel_cooldown = world.time + 5 SECONDS
+			last_skill_used = best_key
+			INVOKE_ASYNC(flame, TYPE_PROC_REF(/mob/living/simple_animal/hostile/scp457, ConsumeFlammable), fuel)
+			return TRUE
+	return FALSE
 
 /datum/ai_controller/scp457/setup_behavior()
 	var/datum/bt_node/selector/root = new
+	var/datum/bt_node/sequence/skill_sequence = new
+	var/datum/bt_node/action/acquire_target/skill_target = new
+	skill_target.range = target_range
+	skill_sequence.add_child(skill_target)
+	skill_sequence.add_child(new /datum/bt_node/action/scp457_skill_think)
+	root.add_child(skill_sequence)
 	var/datum/bt_node/sequence/ranged_sequence = new
 	var/datum/bt_node/action/acquire_target/ranged_target = new
 	ranged_target.range = target_range
@@ -1243,6 +1464,7 @@
 	melee_sequence.add_child(new /datum/bt_node/action/attack_key)
 	root.add_child(melee_sequence)
 	var/datum/bt_node/selector/idle = new
+	idle.add_child(new /datum/bt_node/action/scp457_skill_think)
 	idle.add_child(new /datum/bt_node/action/speak)
 	idle.add_child(new /datum/bt_node/action/wander)
 	root.add_child(idle)

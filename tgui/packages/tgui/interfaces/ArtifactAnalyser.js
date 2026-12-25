@@ -38,6 +38,7 @@ export const ArtifactAnalyser = (props, context) => {
               <Box style={{ color: C.text }}>Scanner is ready.</Box>
               <Box mt={1}>
                 <Button inline icon="search" content="Begin Scanning" onClick={() => act('begin_scan')} />
+                <Button inline ml={0.5} icon="file-alt" content="Print Analysis Form" onClick={() => act('print_form')} />
               </Box>
             </Section>
           )}

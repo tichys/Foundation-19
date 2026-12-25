@@ -158,7 +158,7 @@
 /obj/item/gun/projectile/scp/proc/check_magazine_empty()
 	if(length(loaded)) // FIXME switch to magazine/internal instead of loaded list
 		return FALSE
-	if(ammo_magazine && length(ammo_magazine.stored_ammo))
+	if(ammo_magazine && ammo_magazine.get_stored_ammo_count())
 		return FALSE
 	return TRUE
 
@@ -169,11 +169,12 @@
 		chambered = loaded[1]
 		loaded -= chambered
 		return TRUE
-	if(ammo_magazine && length(ammo_magazine.stored_ammo))
+	if(ammo_magazine && ammo_magazine.get_stored_ammo_count())
 		if(prob(ammo_magazine.misfeed_chance))
 			if(user)
 				balloon_alert(user, "misfeed!")
 			return
+		ammo_magazine.create_stored_ammo()
 		chambered = ammo_magazine.stored_ammo[length(ammo_magazine.stored_ammo)]
 		ammo_magazine.stored_ammo -= chambered
 		return TRUE
@@ -605,6 +606,7 @@
 		balloon_alert(user, "full!")
 		return
 	var/count = 0
+	AM.create_stored_ammo()
 	for(var/obj/item/ammo_casing/C in AM.stored_ammo)
 		if(length(loaded) >= max_shells)
 			break

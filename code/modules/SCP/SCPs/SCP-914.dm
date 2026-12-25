@@ -220,6 +220,9 @@
 	for(var/atom/movable/A in upgrade_items)
 		// Even if it gets deleted, some objects have effects on destruction, so let's keep them at output
 		A.forceMove(get_turf(output_part))
+		if(SSscp_cross_interactions && SSscp_cross_interactions.setup_complete && handle_914_cross_interaction(A, src))
+			objects_enhanced++
+			continue
 		var/CR = A.Conversion914(current_mode, user)
 		if(CR == A)
 			continue
@@ -252,6 +255,7 @@
 	upgrade_items = null
 
 	refinements_performed++
+	goi_notify("scp914_refinement", list("user" = user))
 	total_items_processed += current_count
 	refinement_efficiency = min(max_efficiency, refinement_efficiency + 0.01)
 

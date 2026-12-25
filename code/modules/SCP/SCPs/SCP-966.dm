@@ -1,6 +1,7 @@
 /mob/living/scp/scp966
 	dextrous = FALSE
 	ai_enabled = TRUE
+	ai_controller_type = /datum/ai_controller/scp966
 	name = "SCP-966"
 	desc = "An invisible creature that causes sleep deprivation. You can barely make out its shimmering outline."
 	icon = 'icons/SCP/scp-966.dmi'
@@ -28,6 +29,8 @@
 
 	var/next_research = 0
 	var/research_interval = 40 SECONDS
+	var/next_ai_attack = 0
+	var/next_wander = 0
 
 	var/victims_sleep_deprived = 0
 	var/nightmares_caused = 0
@@ -41,6 +44,8 @@
 /mob/living/scp/scp966/Life()
 	. = ..()
 	if(stat == DEAD)
+		return
+	if(!client && !scp_can_run_autonomous_ai(src))
 		return
 	ProcessSleepDrain()
 	ProcessNightmares()
@@ -121,22 +126,35 @@
 
 /mob/living/scp/scp966/proc/ai_find_drowsy_target()
 	for(var/mob/living/carbon/human/H in view(5, src))
-		if(H == src || H.stat == DEAD)
+		if(H == src || H.stat == DEAD || H.SCP)
 			continue
-		if(H.has_status_effect(/datum/status_effect/drowsiness))
-			return H
+		if(!H.has_status_effect(/datum/status_effect/drowsiness))
+			continue
+		return H
 	return null
 
 /mob/living/scp/scp966/proc/ai_attack_drowsy(mob/living/carbon/human/target)
+	if(!target || QDELETED(target) || target.stat == DEAD)
+		return
 	if(get_dist(src, target) > 1)
-		step_to(src, target)
+		if(ai_controller)
+			if(ai_controller.follow_path(target))
+				return
+			if(ai_controller.path_pending)
+				return
+			var/turf/next = get_step_towards(src, target)
+			if(next)
+				ai_controller.move_to_turf(next)
+		else
+			step_to(src, target)
 		if(stealth_active && prob(30))
 			stealth_active = FALSE
 			addtimer(CALLBACK(src, PROC_REF(restore_stealth)), 3 SECONDS, TIMER_UNIQUE | TIMER_OVERRIDE)
 		return
-	target.apply_damage(sleep_intensity * 3, BRUTE)
-	target.visible_message(SPAN_DANGER("Something invisible slashes at [target]!"), SPAN_DANGER("You feel claws tear into you!"))
-	hook_scp_combat(target, "966", sleep_intensity * 3, 10)
+	if(world.time < next_ai_attack)
+		return
+	next_ai_attack = world.time + 10
+	UnarmedAttack(target)
 	playsound(target, 'sounds/weapons/slash.ogg', 40, TRUE)
 	if(prob(20))
 		stealth_active = FALSE
@@ -149,7 +167,7 @@
 	var/mob/living/carbon/human/best = null
 	var/best_dist = INFINITY
 	for(var/mob/living/carbon/human/H in view(8, src))
-		if(H == src || H.stat == DEAD)
+		if(H == src || H.stat == DEAD || H.SCP)
 			continue
 		var/d = get_dist(src, H)
 		if(d < best_dist)
@@ -158,33 +176,88 @@
 	return best
 
 /mob/living/scp/scp966/proc/ai_stalk_target(mob/living/carbon/human/target)
-	if(get_dist(src, target) <= 2)
+	if(!target || QDELETED(target) || target.stat == DEAD)
+		return
+	var/distance = get_dist(src, target)
+	if(distance <= 2)
 		if(!(target in stalked_targets))
 			stalked_targets += target
 			to_chat(target, SPAN_DANGER("You feel an unseen gaze upon you..."))
 			hook_scp_interaction(target, "966", "observation")
 		return
 	var/ideal_dist = 3
-	if(get_dist(src, target) > ideal_dist + 2)
-		step_to(src, target)
-	else if(get_dist(src, target) < ideal_dist)
-		var/atom/flee_dir = get_step_away(src, target)
-		if(flee_dir)
-			Move(get_turf(flee_dir))
-	else if(prob(30))
-		var/atom/flank = get_step(target, pick(GLOB.alldirs))
-		if(flank && !flank.density)
-			step_to(src, flank)
+	if(distance > ideal_dist + 2)
+		if(ai_controller)
+			if(ai_controller.follow_path(target) || ai_controller.path_pending)
+				return
+			var/turf/next = get_step_towards(src, target)
+			if(next)
+				ai_controller.move_to_turf(next)
+		else
+			step_to(src, target)
+	else if(distance < ideal_dist)
+		if(ai_controller)
+			ai_controller.move_away(target)
+		else
+			var/atom/flee_dir = get_step_away(src, target)
+			if(flee_dir)
+				Move(get_turf(flee_dir))
+	else if(prob(3))
+		var/turf/flank = get_step(target, pick(GLOB.alldirs))
+		if(flank && !flank.density && ai_controller)
+			ai_controller.move_to_turf(flank)
 
 /mob/living/scp/scp966/proc/ai_stealth_wander()
+	if(world.time < next_wander)
+		return
+	next_wander = world.time + 20
 	if(prob(15))
 		stealth_active = !stealth_active
 	if(ai_home_turf && get_dist(src, ai_home_turf) > ai_wander_range * 2)
-		step_to(src, ai_home_turf)
-	else
-		step_rand(src)
+		if(ai_controller && !ai_controller.follow_path(ai_home_turf))
+			var/turf/home_step = get_step_towards(src, ai_home_turf)
+			if(home_step)
+				ai_controller.move_to_turf(home_step)
+		return
+	var/turf/random_step = get_step(src, pick(GLOB.cardinal))
+	if(random_step && ai_controller)
+		ai_controller.move_to_turf(random_step)
 	if(prob(10))
 		visible_message(SPAN_NOTICE("A shimmer reveals something in the air, then fades."))
+
+/datum/ai_controller/scp966
+	process_interval = 1
+	idle_process_interval = 3
+	var/mob/living/carbon/human/drowsy_target
+	var/mob/living/carbon/human/stalk_target
+	var/next_scan = 0
+
+/datum/ai_controller/scp966/setup_behavior()
+	behavior = new /datum/bt_node/action/scp966_think
+
+/datum/bt_node/action/scp966_think/tick(datum/ai_controller/controller)
+	var/mob/living/scp/scp966/insomnia = controller.get_pawn()
+	var/datum/ai_controller/scp966/AI = controller
+	if(!istype(insomnia) || !istype(AI))
+		return BT_FAILURE
+	if(world.time >= AI.next_scan)
+		AI.next_scan = world.time + 4
+		AI.drowsy_target = insomnia.ai_find_drowsy_target()
+		AI.stalk_target = insomnia.ai_find_stalk_target()
+		if(!AI.drowsy_target && !AI.stalk_target)
+			var/mob/living/heard = controller.find_heard_target(12)
+			if(ishuman(heard))
+				AI.stalk_target = heard
+	if(AI.drowsy_target && (!QDELETED(AI.drowsy_target) && AI.drowsy_target.stat != DEAD))
+		controller.set_blackboard_key(AI_BB_TARGET, AI.drowsy_target)
+		insomnia.ai_attack_drowsy(AI.drowsy_target)
+		return BT_RUNNING
+	controller.clear_blackboard_key(AI_BB_TARGET)
+	if(AI.stalk_target && (!QDELETED(AI.stalk_target) && AI.stalk_target.stat != DEAD))
+		insomnia.ai_stalk_target(AI.stalk_target)
+	else
+		insomnia.ai_stealth_wander()
+	return BT_RUNNING
 
 /mob/living/scp/scp966/examine(mob/user)
 	. = ..()

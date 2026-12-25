@@ -113,6 +113,7 @@ SUBSYSTEM_DEF(breach_aftermath)
 	to_chat(engineer, SPAN_NOTICE("Structural repairs: -[amount] damage. Remaining: [aftermath["structural_damage"]]."))
 	if(SSfacility_morale)
 		SSfacility_morale.add_morale_modifier("aftermath_repair_[aftermath_id]", 1, "all", 2 MINUTES, 0)
+	goi_notify("aftermath_repair", list("actor" = engineer, "scp_id" = aftermath["scp_id"], "area" = get_area(engineer)))
 	return TRUE
 
 /datum/controller/subsystem/breach_aftermath/proc/decontaminate(aftermath_id, amount, mob/living/carbon/human/medic)
@@ -125,6 +126,7 @@ SUBSYSTEM_DEF(breach_aftermath)
 	to_chat(medic, SPAN_NOTICE("Decontamination: -[amount]. Remaining: [aftermath["contamination_level"]]."))
 	if(SSfacility_morale)
 		SSfacility_morale.add_morale_modifier("aftermath_decon_[aftermath_id]", 1, "all", 2 MINUTES, 0)
+	goi_notify("aftermath_decon", list("actor" = medic, "scp_id" = aftermath["scp_id"], "area" = get_area(medic)))
 	return TRUE
 
 /datum/controller/subsystem/breach_aftermath/proc/submit_lesson(aftermath_id, lesson_text, mob/living/carbon/human/submitter)

@@ -170,3 +170,7 @@ GLOBAL_LIST_EMPTY(scp_menu_flat_icons)
 	// ckey transfer (and several overrides don't return success).
 	selected_scp.SCP.record_possession_join(src)
 	selected_scp.do_possession(src)
+	if(!QDELETED(selected_scp) && selected_scp.SCP && ismob(selected_scp))
+		var/mob/possession_mob = selected_scp
+		if(possession_mob.client)
+			assign_scp_objective(possession_mob)

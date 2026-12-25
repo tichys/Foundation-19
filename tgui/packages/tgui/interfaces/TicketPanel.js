@@ -4,7 +4,9 @@ import { Window } from '../layouts';
 
 export const TicketPanel = (props, context) => {
   const { act, data } = useBackend(context);
-  const { tickets = [], open } = data;
+  const tickets = Array.isArray(data?.tickets) ? data.tickets : [];
+  const open = data?.open && typeof data.open === 'object' ? data.open : null;
+  const messages = Array.isArray(open?.messages) ? open.messages : [];
 
   return (
     <Window width={1024} height={768} resizable>
@@ -15,9 +17,9 @@ export const TicketPanel = (props, context) => {
               {tickets.length === 0 ? (
                 <Box color="label">No tickets.</Box>
               ) : (
-                tickets.map((ticket) => (
+                tickets.map((ticket, i) => (
                   <Box
-                    key={ticket.ref}
+                    key={ticket?.ref || ticket?.id || i}
                     mb={1}
                     style={{
                       borderTop: '1px solid rgba(255,255,255,0.1)',
@@ -25,37 +27,37 @@ export const TicketPanel = (props, context) => {
                     }}
                   >
                     <Box
-                      style={{ fontStyle: ticket.is_selected ? 'italic' : 'normal' }}
+                      style={{ fontStyle: ticket?.is_selected ? 'italic' : 'normal' }}
                     >
-                      Ticket #{ticket.id} - {ticket.owner}
-                      {ticket.connected ? '' : ' (DC)'}
+                      Ticket #{ticket?.id} - {ticket?.owner || 'Unknown'}
+                      {ticket?.connected ? '' : ' (DC)'}
                     </Box>
-                    <Box color="label">{ticket.status}</Box>
+                    <Box color="label">{ticket?.status || 'Unknown'}</Box>
                     <Box mt={0.5}>
                       <Button
                         content="VIEW"
                         mr={0.5}
-                        onClick={() => act('view', { ref: ticket.ref })}
+                        onClick={() => act('view', { ref: ticket?.ref })}
                       />
-                      {ticket.open ? (
+                      {ticket?.open ? (
                         <Button
                           content="PM"
                           mr={0.5}
-                          onClick={() => act('pm', { ref: ticket.ref })}
+                          onClick={() => act('pm', { ref: ticket?.ref })}
                         />
                       ) : null}
-                      {ticket.can_take ? (
+                      {ticket?.can_take ? (
                         <Button
                           content={ticket.take_label}
                           mr={0.5}
-                          onClick={() => act('take', { ref: ticket.ref })}
+                          onClick={() => act('take', { ref: ticket?.ref })}
                         />
                       ) : null}
-                      {ticket.can_close ? (
+                      {ticket?.can_close ? (
                         <Button
                           content="CLOSE"
                           color="bad"
-                          onClick={() => act('close', { ref: ticket.ref })}
+                          onClick={() => act('close', { ref: ticket?.ref })}
                         />
                       ) : null}
                     </Box>
@@ -73,12 +75,12 @@ export const TicketPanel = (props, context) => {
                   mb={1}
                   onClick={() => act('unview')}
                 />
-                {open.messages.length === 0 ? (
+                {messages.length === 0 ? (
                   <Box color="label">No messages to display.</Box>
                 ) : (
-                  open.messages.map((msg, i) => (
+                  messages.map((msg, i) => (
                     <Box key={i} mb={0.5}>
-                      [{msg.time}] {msg.from} -&gt; {msg.to}: {msg.msg}
+                      [{msg?.time}] {msg?.from} -&gt; {msg?.to}: {msg?.msg}
                     </Box>
                   ))
                 )}

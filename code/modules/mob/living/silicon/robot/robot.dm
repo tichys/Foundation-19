@@ -1,5 +1,7 @@
 #define CYBORG_POWER_USAGE_MULTIPLIER 2.5 // Multiplier for amount of power cyborgs use.
 
+GLOBAL_LIST_EMPTY(available_ai_shells)
+
 /mob/living/silicon/robot
 	name = "Cyborg"
 	real_name = "Cyborg"
@@ -62,6 +64,9 @@
 	var/list/components = list()
 
 	var/obj/item/device/mmi/mmi = null
+	var/shell = FALSE
+	var/deployed = FALSE
+	var/mob/living/silicon/ai/mainframe = null
 
 	var/obj/item/stock_parts/matter_bin/storage = null
 
@@ -161,7 +166,7 @@
 /mob/living/silicon/robot/proc/init()
 	if(ispath(module))
 		new module(src)
-	if(lawupdate)
+	if(lawupdate && !shell)
 		var/new_ai = select_active_ai_with_fewest_borgs(get_z(src))
 		if(new_ai)
 			lawupdate = TRUE
@@ -202,6 +207,10 @@
 //If there's an MMI in the robot, have it ejected when the mob goes away. --NEO
 //Improved /N
 /mob/living/silicon/robot/Destroy()
+	if(shell)
+		if(deployed)
+			undeploy("AI shell destroyed.")
+		GLOB.available_ai_shells -= src
 	if(mmi)//Safety for when a cyborg gets dust()ed. Or there is no MMI inside.
 		if(mind)
 			mmi.dropInto(loc)
@@ -288,6 +297,19 @@
 /mob/living/silicon/robot/proc/updatename(prefix as text)
 	if(prefix)
 		modtype = prefix
+
+	if(shell)
+		braintype = "AI Shell"
+		var/shell_name
+		if(deployed && mainframe)
+			shell_name = "[mainframe.real_name] shell [num2text(ident)]"
+		else
+			shell_name = "[modtype] AI Shell [num2text(ident)]"
+		real_name = shell_name
+		name = real_name
+		if(camera)
+			camera.c_tag = real_name
+		return
 
 	if(istype(mmi, /obj/item/organ/internal/posibrain))
 		braintype = "Robot"
@@ -991,6 +1013,8 @@
 		if(ROBOT_NOTIFICATION_NEW_NAME) //New Name
 			if(first_arg != second_arg)
 				to_chat(connected_ai, "<br><br><span class='notice'>NOTICE - [braintype] reclassification detected: [first_arg] is now designated as [second_arg].</span><br>")
+		if(ROBOT_NOTIFICATION_AI_SHELL)
+			to_chat(connected_ai, "<br><br><span class='notice'>NOTICE - AI shell [name] is now available.</span><br>")
 /mob/living/silicon/robot/proc/disconnect_from_ai()
 	if(connected_ai)
 		sync() // One last sync attempt
@@ -1085,3 +1109,94 @@
 	var/datum/job/cyborg/cyborg_job_ref = SSjobs.get_by_path(/datum/job/cyborg)
 
 	.[cyborg_job_ref.title] = minutes
+
+/mob/living/silicon/robot/proc/setup_ai_shell()
+	if(!istype(mmi, /obj/item/device/mmi/inert/ai_remote))
+		mmi = new /obj/item/device/mmi/inert/ai_remote(src)
+	make_shell()
+
+/mob/living/silicon/robot/proc/make_shell()
+	shell = TRUE
+	braintype = "AI Shell"
+	GLOB.available_ai_shells |= src
+	updatename()
+	if(camera)
+		camera.c_tag = real_name
+	notify_ai(ROBOT_NOTIFICATION_AI_SHELL)
+	update_icon()
+
+/mob/living/silicon/robot/proc/revert_shell()
+	if(!shell)
+		return
+	undeploy()
+	shell = FALSE
+	GLOB.available_ai_shells -= src
+	if(camera)
+		camera.c_tag = real_name
+	update_icon()
+
+/mob/living/silicon/robot/proc/deploy_init(mob/living/silicon/ai/AI)
+	if(!AI)
+		return
+	mainframe = AI
+	deployed = TRUE
+	connected_ai = mainframe
+	mainframe.connected_robots |= src
+	lawsync()
+	updatename()
+	update_icon()
+	languages = AI.languages.Copy()
+	speech_synthesizer_langs = AI.speech_synthesizer_langs.Copy()
+	if(silicon_radio && AI.ai_radio)
+		silicon_radio.subspace_transmission = TRUE
+		silicon_radio.channels = AI.ai_radio.channels.Copy()
+	add_verb(src, /mob/living/silicon/robot/proc/undeploy_act)
+	to_chat(AI, SPAN_NOTICE("You have connected to an AI Shell remotely, and are now in control of it.<br>To return to your core, use the <b>Release Control</b> verb."))
+
+/mob/living/silicon/robot/proc/post_deploy()
+	return
+
+/mob/living/silicon/robot/proc/undeploy(message)
+	if(!deployed || !mind || !mainframe)
+		return
+	var/mob/living/silicon/ai/AI = mainframe
+	if(message)
+		to_chat(src, SPAN_NOTICE(message))
+	if(silicon_radio)
+		silicon_radio.subspace_transmission = FALSE
+		silicon_radio.recalculateChannels()
+	deployed = FALSE
+	mainframe = null
+	connected_ai = null
+	if(AI)
+		AI.connected_robots -= src
+		if(AI.deployed_shell == src)
+			AI.deployed_shell = null
+	remove_verb(src, /mob/living/silicon/robot/proc/undeploy_act)
+	mind.transfer_to(AI)
+	updatename()
+	update_icon()
+	if(AI && AI.laws)
+		AI.laws.show_laws(AI)
+
+/mob/living/silicon/robot/proc/undeploy_act()
+	set name = "Release Control"
+	set desc = "Release control of a remote shell."
+	set category = "Silicon Commands"
+	undeploy("Remote session terminated.")
+
+/mob/living/silicon/robot/attack_ai(mob/user)
+	if(shell && config.allow_ai_shells && istype(user, /mob/living/silicon/ai) && (!connected_ai || connected_ai == user))
+		var/mob/living/silicon/ai/AI = user
+		AI.deploy_to_shell(src)
+		return TRUE
+	return ..()
+
+/mob/living/silicon/robot/ai_shell
+	name = "AI shell"
+	desc = "A remote-controlled robotic chassis awaiting an artificial intelligence."
+	shell = TRUE
+
+/mob/living/silicon/robot/ai_shell/Initialize()
+	. = ..()
+	setup_ai_shell()

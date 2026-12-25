@@ -116,6 +116,8 @@
 		laser = ARMOR_LASER_SMALL,
 		energy = ARMOR_ENERGY_MINOR
 		)
+	armor_integrity = ARMOR_INTEGRITY_STANDARD
+	armor_material = ARMOR_MATERIAL_SOFT
 
 /obj/item/clothing/suit/storage/det_trench/ft
 	desc = "A rugged canvas trenchcoat, designed and created by TX Fabrication Corp. This one wouldn't block much of anything."

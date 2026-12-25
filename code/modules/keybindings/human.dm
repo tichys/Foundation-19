@@ -6,6 +6,7 @@
 
 /datum/keybinding/human/quick_equip
 	hotkey_keys = list("E")
+	classic_keys = list("Unbound")
 	name = "quick_equip"
 	full_name = "Quick Equip"
 	description = "Quickly puts an item in the best slot available"
@@ -17,6 +18,7 @@
 
 /datum/keybinding/human/holster
 	hotkey_keys = list("J")
+	classic_keys = list("Unbound")
 	name = "holster"
 	full_name = "Holster"
 	description = "Draw or holster weapon"
@@ -47,6 +49,7 @@
 
 /datum/keybinding/human/uniform_holster
 	hotkey_keys = list("ShiftE")
+	classic_keys = list("Unbound")
 	name = "uniform_holster"
 	full_name = "Uniform Holster"
 	description = "Holster into the holster on your uniform, or draw from it (from the belt if it is empty)"
@@ -79,6 +82,7 @@
 
 /datum/keybinding/human/give
 	hotkey_keys = list("G")
+	classic_keys = list("Unbound")
 	name = "give_item"
 	full_name = "Give Item"
 	description = "Give the item you're currently holding"
@@ -97,7 +101,8 @@
 	return TRUE
 
 /datum/keybinding/human/delay_blink
-	hotkey_keys = list("SPACEBAR")
+	hotkey_keys = list("Space")
+	classic_keys = list("Unbound")
 	name = "d_blink"
 	full_name = "Delay Blink"
 	description = "Spam in order to delay blinking."
@@ -105,6 +110,6 @@
 /datum/keybinding/human/delay_blink/down(client/user)
 	var/mob/living/carbon/human/H = user.mob
 	var/obj/item/organ/internal/eyes/h_eyes = H.internal_organs_by_name[BP_EYES]
-	h_eyes.delay_blink()
+	h_eyes?.delay_blink()
 	return TRUE
 

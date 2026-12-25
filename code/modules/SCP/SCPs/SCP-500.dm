@@ -30,19 +30,28 @@
 		M.rejuvenate()
 		if(ishuman(M))
 			var/mob/living/carbon/human/H = M
+			var/atom/cure_source = holder?.my_atom || H
+			var/cross_ready = SSscp_cross_interactions && SSscp_cross_interactions.setup_complete
 			if(H.humanStageHandler.getStage("BlueLady"))
 				H.cure_bluelady(3)
+				if(cross_ready)
+					SSscp_cross_interactions.trigger_cross_interaction("500_cure_013", cure_source, H)
 			if(H.humanStageHandler.getStage("513_victim"))
-				H.cure_scp513()
+				if(H.cure_scp513() && cross_ready)
+					SSscp_cross_interactions.trigger_cross_interaction("500_cure_513_stalked", cure_source, H)
 			H.cure_scp151()
 			var/datum/reagent/scp008/infection = H.reagents.get_reagent(/datum/reagent/scp008)
 			if(infection)
 				H.reagents.remove_reagent(/datum/reagent/scp008, infection.volume)
 				H.visible_message(SPAN_NOTICE("[H]'s skin returns to a normal color as the infection recedes."))
+				if(cross_ready)
+					SSscp_cross_interactions.trigger_cross_interaction("500_cure_008", cure_source, H)
 			if(istype(H.species, /datum/species/scp049_1))
 				var/orig_species = H.species.primitive_form || /datum/species/human
 				H.set_species(orig_species)
 				H.visible_message(SPAN_NOTICE("[H] returns to a normal appearance!"))
+				if(cross_ready)
+					SSscp_cross_interactions.trigger_cross_interaction("500_cure_049_touch", cure_source, H)
 		remove_self(volume)
 
 /obj/item/storage/pill_bottle/scp500

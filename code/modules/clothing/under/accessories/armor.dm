@@ -66,6 +66,8 @@
 		)
 	slot = ACCESSORY_SLOT_ARMOR_C
 	flags_inv = CLOTHING_BULKY
+	armor_integrity = ARMOR_INTEGRITY_LIGHT
+	armor_material = ARMOR_MATERIAL_SOFT
 
 /obj/item/clothing/accessory/armorplate/get_fibers()
 	return null	//plates do not shed
@@ -92,72 +94,65 @@
 		energy = ARMOR_ENERGY_SMALL,
 		bomb = ARMOR_BOMB_PADDED
 	)
+	armor_integrity = ARMOR_INTEGRITY_GUARD
 
 /obj/item/clothing/accessory/armorplate/medium
 	name = "medium armor plate"
-	desc = "A plasteel-reinforced synthetic armor plate, providing good protection. Attaches to a plate carrier."
+	desc = "The standard issue ceramic composite armor plate, stamped NIJ RF1. Attaches to a plate carrier."
 	icon_state = "armor_medium"
 	armor = list(
-		melee = ARMOR_MELEE_RESISTANT,
-		bullet = ARMOR_BALLISTIC_PISTOL,
-		laser = ARMOR_LASER_HANDGUNS,
+		melee = ARMOR_MELEE_VRESISTANT,
+		bullet = ARMOR_BALLISTIC_RESISTANT,
+		laser = ARMOR_LASER_HANDGUNS_PLUS,
 		energy = ARMOR_ENERGY_SMALL,
 		bomb = ARMOR_BOMB_PADDED
 		)
-
-/obj/item/clothing/accessory/armorplate/tactical
-	name = "tactical armor plate"
-	desc = "A heavier armor plate with additional ablative coating. Attaches to a plate carrier."
-	icon_state = "armor_tactical"
-	// Bullet 70 turns 7.62mm rifle hits into blunt hits, while staying under the heavy plate's 80
-	armor = list(
-		melee = ARMOR_MELEE_VRESISTANT,
-		bullet = ARMOR_BALLISTIC_VRESISTANT,
-		laser = ARMOR_LASER_MAJOR,
-		energy = ARMOR_ENERGY_RESISTANT,
-		bomb = ARMOR_BOMB_PADDED
-		)
-	slowdown = 0.25
-
-/obj/item/clothing/accessory/armorplate/tactical/mtf
-	name = "mtf tactical armor plate"
-	desc = "A heavier armor plate with additional ablative coating. Attaches to a plate carrier. This one is specialized for MTF units."
-	icon_state = "armor_tactical"
-	armor = list(
-		melee = ARMOR_MELEE_VRESISTANT,
-		bullet = ARMOR_BALLISTIC_VRESISTANT,
-		laser = ARMOR_LASER_MAJOR,
-		energy = ARMOR_ENERGY_RESISTANT,
-		bomb = ARMOR_BOMB_PADDED
-		)
-	slowdown = 0
+	armor_integrity = ARMOR_INTEGRITY_STANDARD
+	armor_material = ARMOR_MATERIAL_METAL
 
 /obj/item/clothing/accessory/armorplate/merc
 	name = "heavy armor plate"
-	desc = "A ceramics-reinforced synthetic armor plate, providing state of of the art protection. Attaches to a plate carrier."
+	desc = "A thick ceramic armor plate with a steel backing, stamped NIJ RF2. It is heavy enough to slow you down. Attaches to a plate carrier."
 	icon_state = "armor_merc"
 	armor = list(
-		melee = ARMOR_MELEE_RESISTANT,
+		melee = ARMOR_MELEE_MAJOR,
 		bullet = ARMOR_BALLISTIC_RIFLE,
 		laser = ARMOR_LASER_MAJOR,
 		energy = ARMOR_ENERGY_RESISTANT,
-		bomb = ARMOR_BOMB_PADDED
+		bomb = ARMOR_BOMB_RESISTANT
 		)
+	armor_integrity = ARMOR_INTEGRITY_HEAVY
+	armor_material = ARMOR_MATERIAL_CERAMIC
 	slowdown = 0.5
+
+// issued to the guard commander, zone commanders and MTF, keep it out of supply crates
+/obj/item/clothing/accessory/armorplate/specialized
+	name = "specialized heavy armor plate"
+	desc = "A ceramic armor plate on a light polyethylene backing, stamped NIJ RF2. It stops as much as a heavy plate without the weight. Attaches to a plate carrier."
+	icon_state = "armor_tactical"
+	armor = list(
+		melee = ARMOR_MELEE_MAJOR,
+		bullet = ARMOR_BALLISTIC_RIFLE,
+		laser = ARMOR_LASER_MAJOR,
+		energy = ARMOR_ENERGY_RESISTANT,
+		bomb = ARMOR_BOMB_RESISTANT
+		)
+	armor_integrity = ARMOR_INTEGRITY_HEAVY
+	armor_material = ARMOR_MATERIAL_CERAMIC
 
 //Arm guards
 /obj/item/clothing/accessory/armguards
 	name = "arm guards"
-	desc = "A pair of black arm pads reinforced with armor plating. Attaches to a plate carrier."
+	desc = "A pair of black arm pads and gauntlets reinforced with armor plating. Attaches to a plate carrier."
 	icon_override = 'icons/mob/onmob/onmob_modular_armor.dmi'
 	icon = 'icons/obj/clothing/obj_suit_modular_armor.dmi'
 	accessory_icons = list(slot_tie_str = 'icons/mob/onmob/onmob_modular_armor.dmi', slot_wear_suit_str = 'icons/mob/onmob/onmob_modular_armor.dmi')
 	icon_state = "armguards"
 	gender = PLURAL
-	body_parts_covered = ARMS
+	body_parts_covered = FULL_ARMS
 	armor = list(
 		melee = ARMOR_MELEE_KNIVES,
-		bullet = ARMOR_BALLISTIC_PISTOL,
+		bullet = ARMOR_BALLISTIC_RESISTANT,
 		laser = ARMOR_LASER_SMALL,
 		energy = ARMOR_ENERGY_SMALL,
 		bomb = ARMOR_BOMB_PADDED
@@ -165,21 +160,22 @@
 	slot = ACCESSORY_SLOT_ARMOR_A
 	body_location = ARMS
 	flags_inv = CLOTHING_BULKY
+	armor_integrity = ARMOR_INTEGRITY_GUARD
 
 /obj/item/clothing/accessory/armguards/blue
-	desc = "A pair of blue arm pads reinforced with armor plating. Attaches to a plate carrier."
+	desc = "A pair of blue arm pads and gauntlets reinforced with armor plating. Attaches to a plate carrier."
 	icon_state = "armguards_blue"
 
 /obj/item/clothing/accessory/armguards/navy
-	desc = "A pair of navy blue arm pads reinforced with armor plating. Attaches to a plate carrier."
+	desc = "A pair of navy blue arm pads and gauntlets reinforced with armor plating. Attaches to a plate carrier."
 	icon_state = "armguards_navy"
 
 /obj/item/clothing/accessory/armguards/green
-	desc = "A pair of green arm pads reinforced with armor plating. Attaches to a plate carrier."
+	desc = "A pair of green arm pads and gauntlets reinforced with armor plating. Attaches to a plate carrier."
 	icon_state = "armguards_green"
 
 /obj/item/clothing/accessory/armguards/tan
-	desc = "A pair of tan arm pads reinforced with armor plating. Attaches to a plate carrier."
+	desc = "A pair of tan arm pads and gauntlets reinforced with armor plating. Attaches to a plate carrier."
 	icon_state = "armguards_tan"
 
 /obj/item/clothing/accessory/armguards/merc
@@ -188,7 +184,7 @@
 	icon_state = "armguards_merc"
 	armor = list(
 		melee = ARMOR_MELEE_RESISTANT,
-		bullet = ARMOR_BALLISTIC_PISTOL,
+		bullet = ARMOR_BALLISTIC_VRESISTANT,
 		laser = ARMOR_LASER_HANDGUNS,
 		energy = ARMOR_ENERGY_RESISTANT,
 		bomb = ARMOR_BOMB_PADDED
@@ -239,16 +235,16 @@
 //Leg guards
 /obj/item/clothing/accessory/legguards
 	name = "leg guards"
-	desc = "A pair of armored leg pads in black. Attaches to a plate carrier."
+	desc = "A pair of armored leg pads and boot covers in black. Attaches to a plate carrier."
 	icon_override = 'icons/mob/onmob/onmob_modular_armor.dmi'
 	icon = 'icons/obj/clothing/obj_suit_modular_armor.dmi'
 	accessory_icons = list(slot_tie_str = 'icons/mob/onmob/onmob_modular_armor.dmi', slot_wear_suit_str = 'icons/mob/onmob/onmob_modular_armor.dmi')
 	icon_state = "legguards"
 	gender = PLURAL
-	body_parts_covered = LEGS
+	body_parts_covered = FULL_LEGS
 	armor = list(
 		melee = ARMOR_MELEE_KNIVES,
-		bullet = ARMOR_BALLISTIC_PISTOL,
+		bullet = ARMOR_BALLISTIC_RESISTANT,
 		laser = ARMOR_LASER_SMALL,
 		energy = ARMOR_ENERGY_SMALL,
 		bomb = ARMOR_BOMB_PADDED
@@ -256,30 +252,31 @@
 	slot = ACCESSORY_SLOT_ARMOR_L
 	body_location = LEGS
 	flags_inv = CLOTHING_BULKY
+	armor_integrity = ARMOR_INTEGRITY_GUARD
 
 /obj/item/clothing/accessory/legguards/blue
-	desc = "A pair of armored leg pads in blue. Attaches to a plate carrier."
+	desc = "A pair of armored leg pads and boot covers in blue. Attaches to a plate carrier."
 	icon_state = "legguards_blue"
 
 /obj/item/clothing/accessory/legguards/navy
-	desc = "A pair of armored leg pads in navy blue. Attaches to a plate carrier."
+	desc = "A pair of armored leg pads and boot covers in navy blue. Attaches to a plate carrier."
 	icon_state = "legguards_navy"
 
 /obj/item/clothing/accessory/legguards/green
-	desc = "A pair of armored leg pads in green. Attaches to a plate carrier."
+	desc = "A pair of armored leg pads and boot covers in green. Attaches to a plate carrier."
 	icon_state = "legguards_green"
 
 /obj/item/clothing/accessory/legguards/tan
-	desc = "A pair of armored leg pads in tan. Attaches to a plate carrier."
+	desc = "A pair of armored leg pads and boot covers in tan. Attaches to a plate carrier."
 	icon_state = "legguards_tan"
 
 /obj/item/clothing/accessory/legguards/merc
 	name = "heavy leg guards"
-	desc = "A pair of heavily armored leg pads in red-trimmed black. Attaches to a plate carrier."
+	desc = "A pair of heavily armored leg pads and boot covers in red-trimmed black. Attaches to a plate carrier."
 	icon_state = "legguards_merc"
 	armor = list(
 		melee = ARMOR_MELEE_RESISTANT,
-		bullet = ARMOR_BALLISTIC_PISTOL,
+		bullet = ARMOR_BALLISTIC_VRESISTANT,
 		laser = ARMOR_LASER_HANDGUNS,
 		energy = ARMOR_ENERGY_RESISTANT,
 		bomb = ARMOR_BOMB_PADDED

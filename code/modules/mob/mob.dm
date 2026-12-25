@@ -234,6 +234,7 @@
 			exclude_objs -= O
 			continue
 		O.show_message(message, AUDIBLE_MESSAGE, deaf_message, VISIBLE_MESSAGE)
+	broadcast_multiz_audible(src, message, deaf_message, hearing_distance, checkghosts, exclude_objs, exclude_mobs)
 
 /mob/proc/add_ghost_track(message, mob/observer/ghost/M)
 	ASSERT(istype(M))
@@ -326,11 +327,17 @@
 	if((sdisabilities & DEAFENED) || ear_deaf || incapacitated(INCAPACITATION_KNOCKOUT) || HAS_TRAIT(src, TRAIT_DEAF))
 		return FALSE
 	if(origin)
+		var/turf/T = get_turf(src)
+		var/turf/O = get_turf(origin)
+		if(!T || !O)
+			return FALSE
+		if(T.z != O.z)
+			return can_hear_through_openspace(src, origin, 7)
 		if(isturf(origin.loc))
-			if(!(origin in hear(7, get_turf(src))))
+			if(!(origin in hear(7, T)))
 				return FALSE
 		else
-			if(!(get_turf(origin) in hear(7,get_turf(src))))
+			if(!(O in hear(7, T)))
 				return FALSE
 	return TRUE
 
@@ -1279,7 +1286,7 @@
 
 	client.mouse_pointer_icon = initial(client.mouse_pointer_icon)
 
-	if(examine_cursor_icon && client.keys_held["Shift"])
+	if(examine_cursor_icon && client.keys_held && client.keys_held["Shift"])
 		client.mouse_pointer_icon = examine_cursor_icon
 
 /mob/keybind_face_direction(direction)

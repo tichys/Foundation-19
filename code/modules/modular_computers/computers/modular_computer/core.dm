@@ -284,6 +284,19 @@
 	else
 		return ..()
 
+/obj/item/modular_computer/relaymove(mob/user, direction)
+	if(active_program)
+		return active_program.relaymove(user, direction)
+	return FALSE
+
+/obj/item/modular_computer/apply_visual(mob/M)
+	if(active_program)
+		active_program.apply_visual(M)
+
+/obj/item/modular_computer/remove_visual(mob/M)
+	if(active_program)
+		active_program.remove_visual(M)
+
 /obj/item/modular_computer/proc/set_autorun(program)
 	if(!hard_drive)
 		return

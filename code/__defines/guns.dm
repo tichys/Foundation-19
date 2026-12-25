@@ -39,5 +39,11 @@
 
 #define SOUNDS_BULLET_MEAT  list('sounds/effects/projectile_impact/bullet_meat1.ogg', 'sounds/effects/projectile_impact/bullet_meat2.ogg', 'sounds/effects/projectile_impact/bullet_meat3.ogg', 'sounds/effects/projectile_impact/bullet_meat4.ogg')
 #define SOUNDS_BULLET_METAL  list('sounds/effects/projectile_impact/bullet_metal1.ogg', 'sounds/effects/projectile_impact/bullet_metal2.ogg', 'sounds/effects/projectile_impact/bullet_metal3.ogg')
+#define SOUNDS_ARMOR_SOFT_HIT  list('sounds/effects/projectile_impact/armor_vest1.ogg', 'sounds/effects/projectile_impact/armor_vest2.ogg', 'sounds/effects/projectile_impact/armor_vest3.ogg', 'sounds/effects/projectile_impact/armor_vest4.ogg')
+#define SOUNDS_ARMOR_SOFT_BREAK  list('sounds/effects/projectile_impact/armor_vest5.ogg')
+#define SOUNDS_ARMOR_METAL_HIT  list('sounds/effects/projectile_impact/armor_metal1.ogg', 'sounds/effects/projectile_impact/armor_metal2.ogg', 'sounds/effects/projectile_impact/armor_metal3.ogg')
+#define SOUNDS_ARMOR_METAL_BREAK  list('sounds/effects/projectile_impact/armor_metal4.ogg')
+#define SOUNDS_ARMOR_CERAMIC_HIT  list('sounds/effects/projectile_impact/armor_stone1.ogg', 'sounds/effects/projectile_impact/armor_stone2.ogg', 'sounds/effects/projectile_impact/armor_stone3.ogg')
+#define SOUNDS_ARMOR_CERAMIC_BREAK  list('sounds/effects/projectile_impact/armor_stone4.ogg')
 #define SOUNDS_LASER_MEAT  list('sounds/effects/projectile_impact/energy_meat1.ogg','sounds/effects/projectile_impact/energy_meat2.ogg')
 #define SOUNDS_LASER_METAL  list('sounds/effects/projectile_impact/energy_metal1.ogg','sounds/effects/projectile_impact/energy_metal2.ogg')

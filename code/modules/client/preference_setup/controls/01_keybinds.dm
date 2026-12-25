@@ -33,7 +33,9 @@
 		var/addedbind = FALSE
 		var/list/default_keys = hotkeys ? kb.hotkey_keys : kb.classic_keys
 		for(var/default_key in default_keys)
-			if(default_key == "Unbound")
+			if(default_key == "Unbound" || default_key == "None")
+				LAZYADD(key_bindings["None"], kb.name)
+				addedbind = TRUE
 				continue
 			var/can_bind = !length(key_bindings[default_key])
 			if(!can_bind)
@@ -69,6 +71,8 @@
 	pref.key_bindings = R.read("key_bindings")
 
 /datum/category_item/player_setup_item/controls/keybindings/sanitize_preferences()
+	// the Global category is sanitized before this one; its values are safe to read here.
+	pref.hotkeys = (pref.preference_values["HOTKEY_MODE"] != GLOB.PREF_FOCUS_CHAT)
 	pref.key_bindings = sanitize_keybindings(pref.key_bindings)
 	pref.check_keybindings()
 
@@ -83,9 +87,15 @@
 		user.client?.prefs.macros.tgui_interact(user)
 
 /proc/sanitize_keybindings(value)
+	/// Matches the plus sign that older saves put after each modifier
+	var/static/regex/old_separator = regex(@"(Alt|Ctrl|Shift)\+", "g")
 	var/list/base_bindings = sanitize_islist(value,list())
+	. = list()
 	for(var/key in base_bindings)
-		base_bindings[key] = base_bindings[key] & GLOB.keybindings_by_name
-		if(!length(base_bindings[key]))
-			base_bindings -= key
-	return base_bindings
+		var/list/binding_names = base_bindings[key] & GLOB.keybindings_by_name
+		if(!length(binding_names))
+			continue
+		// key presses arrive as CtrlW and Space; Ctrl+W and SPACEBAR never matched them.
+		var/fixed_key = replacetext(key, old_separator, "$1")
+		fixed_key = GLOB._kbMap[fixed_key] || fixed_key
+		LAZYDISTINCTADD(.[fixed_key], binding_names)

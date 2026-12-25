@@ -8,6 +8,7 @@
 	roundstart_traits = list(TRAIT_ADVANCED_TOOL_USER)
 
 	handcuffs_breakout_modifier = 0.2
+	ai_controller_type = /datum/ai_controller/scp049
 
 	//Config
 
@@ -57,6 +58,10 @@
 	var/dialogue_cooldown = 30 SECONDS
 	var/list/servant_refs = list()
 	var/obj/item/paper/my_journal
+	var/mob/living/carbon/human/scp049_ai_cure_target = null
+	var/next_servant_command = 0
+	/// Timed suppression of the cure compulsion from cross-anomaly influences.
+	var/compulsion_suppressed_until = 0
 
 /mob/living/carbon/human/scp049/Initialize(mapload, new_species = "SCP-049")
 	. = ..()
@@ -550,30 +555,32 @@
 		servant_refs += weakref(S)
 	return living
 
+/mob/living/carbon/human/scp049/proc/command_servants(order)
+	var/list/servants = get_servants()
+	if(!length(servants))
+		to_chat(src, SPAN_WARNING("You have no servants to command."))
+		return FALSE
+	for(var/mob/living/carbon/human/S in servants)
+		var/datum/ai_controller/humanoid_hunter/scp049_1/servant_ai = S.ai_controller
+		servant_ai.master = src
+		servant_ai.order = order
+		servant_ai.order_point = get_turf(src)
+	to_chat(src, SPAN_NOTICE("You command your servants to [order]."))
+	visible_message(SPAN_WARNING(SPAN_ITALIC("[src] issues a command to its servants.")))
+	return TRUE
+
 /mob/living/carbon/human/scp049/verb/CommandServants()
 	set category = "SCP-049"
 	set name = "Command servants"
 	var/choice = tgui_input_list(src, "Issue a command to your servants:", "Command Servants", list("follow", "guard", "attack", "spread"))
 	if(!choice)
 		return
-	var/list/servants = get_servants()
-	if(!length(servants))
-		to_chat(src, SPAN_WARNING("You have no servants to command."))
-		return
-	for(var/mob/living/carbon/human/S in servants)
-		var/datum/ai_controller/humanoid_hunter/scp049_1/servant_ai = S.ai_controller
-		servant_ai.master = src
-		servant_ai.order = choice
-		servant_ai.order_point = get_turf(src)
-	to_chat(src, SPAN_NOTICE("You command your servants to [choice]."))
-	visible_message(SPAN_WARNING(SPAN_ITALIC("[src] issues a command to its servants.")))
+	command_servants(choice)
 
-/mob/living/carbon/human/scp049/verb/ForceBreach()
-	set category = "SCP-049"
-	set name = "Force breach"
+/mob/living/carbon/human/scp049/proc/force_breach()
 	if(world.time < breach_cooldown_track)
 		to_chat(src, SPAN_WARNING("You need a moment before forcing the doors again."))
-		return
+		return FALSE
 	breach_cooldown_track = world.time + breach_cooldown
 	containment_breaches++
 	visible_message(SPAN_DANGER(SPAN_ITALIC("[src] slams a hand against the wall; bolts shear and doors grind open!")))
@@ -586,6 +593,12 @@
 		opened++
 	if(opened)
 		to_chat(src, SPAN_NOTICE("You force [opened] door(s) open."))
+	return TRUE
+
+/mob/living/carbon/human/scp049/verb/ForceBreach()
+	set category = "SCP-049"
+	set name = "Force breach"
+	force_breach()
 
 /mob/living/carbon/human/scp049/verb/WriteJournalEntry()
 	set category = "SCP-049"
@@ -605,3 +618,355 @@
 	var/minutes = round((world.time - session_start_time) / 600)
 	var/list/servants = get_servants()
 	to_chat(src, SPAN_NOTICE("Session report: [cures_successful] cured ([cures_attempted] attempts), [containment_breaches] breaches, [length(servants)] servants. Active for [minutes] minutes."))
+
+// ---------------------------------------------------------------------------
+// SCP-049 AI
+// ---------------------------------------------------------------------------
+
+/mob/living/carbon/human/scp049/is_valid_ai_target(mob/living/target)
+	return scp049_is_valid_cure_target(target)
+
+/mob/living/carbon/human/scp049/proc/scp049_is_abandoned()
+	return world.time > last_interaction_time + patience_limit
+
+/mob/living/carbon/human/scp049/proc/scp049_is_valid_cure_target(mob/living/carbon/human/target)
+	if(world.time < compulsion_suppressed_until)
+		return FALSE
+	if(!istype(target) || target == src)
+		return FALSE
+	if(target.SCP || isspecies(target, SPECIES_SCP049_1) || isspecies(target, SPECIES_DIONA) || target.isSynthetic())
+		return FALSE
+	if(!(target.species.name in GLOB.zombie_species))
+		return FALSE
+	if(!target.humanStageHandler || !target.humanStageHandler.getStage("Pestilence"))
+		return FALSE
+	return TRUE
+
+/mob/living/carbon/human/scp049/proc/scp049_can_open_door(obj/machinery/door/door)
+	if(!istype(door) || !door.density || !door.Adjacent(src))
+		return FALSE
+	if((world.time - door_cooldown_track) < door_cooldown)
+		return FALSE
+	if(istype(door, /obj/machinery/door/blast) && get_area(src) == home_area && world.time <= last_interaction_time + patience_limit && anger_timer < 5)
+		return FALSE
+	return TRUE
+
+/mob/living/carbon/human/scp049/proc/scp049_open_door(obj/machinery/door/door)
+	if(!scp049_can_open_door(door))
+		return FALSE
+	INVOKE_ASYNC(src, TYPE_PROC_REF(/mob/living/carbon/human/scp049, OpenDoor), door)
+	return TRUE
+
+/mob/living/carbon/human/scp049/proc/scp049_get_blocking_door_toward(atom/target)
+	if(!target)
+		return null
+	var/direction = get_dir(src, target)
+	if(!direction)
+		return null
+	var/turf/next = get_step(src, direction)
+	if(!next)
+		return null
+	var/obj/machinery/door/door = locate() in next
+	if(door && scp049_can_open_door(door))
+		return door
+	return null
+
+/mob/living/carbon/human/scp049/proc/scp049_find_adjacent_pryable_door()
+	for(var/direction in GLOB.cardinal)
+		var/turf/T = get_step(src, direction)
+		if(!T)
+			continue
+		var/obj/machinery/door/door = locate() in T
+		if(door && scp049_can_open_door(door))
+			return door
+	return null
+
+/mob/living/carbon/human/scp049/proc/scp049_find_cure_target(max_range = 15)
+	var/mob/living/carbon/human/best
+	var/best_score = -999
+	for(var/mob/living/carbon/human/H in range(max_range, src))
+		if(!scp049_is_valid_cure_target(H))
+			continue
+		var/score = max_range - get_dist(src, H)
+		if(H.stat != DEAD)
+			score += 10
+		if(can_touch_bare_skin(H))
+			score += 15
+		if(H.health && H.maxHealth && H.health <= H.maxHealth * 0.5)
+			score += 5
+		if(score > best_score)
+			best_score = score
+			best = H
+	return best
+
+/mob/living/carbon/human/scp049/proc/scp049_choose_bare_zone(mob/living/carbon/human/target)
+	if(!zone_sel)
+		zone_sel = new /atom/movable/screen/zone_sel(null)
+	for(var/zone in list(BP_HEAD, BP_CHEST, BP_GROIN, BP_R_ARM, BP_L_ARM, BP_R_LEG, BP_L_LEG, BP_R_HAND, BP_L_HAND, BP_R_FOOT, BP_L_FOOT))
+		zone_sel.selecting = zone
+		if(can_touch_bare_skin(target))
+			return zone
+	return null
+
+/mob/living/carbon/human/scp049/proc/scp049_kill_for_cure(mob/living/carbon/human/target)
+	if(!scp049_is_valid_cure_target(target) || target.stat == DEAD || !Adjacent(target))
+		return FALSE
+	if(!scp049_choose_bare_zone(target))
+		return FALSE
+	var/old_intent = a_intent
+	a_intent = I_HURT
+	UnarmedAttack(target)
+	a_intent = old_intent
+	return target.stat == DEAD
+
+/mob/living/carbon/human/scp049/proc/scp049_prepare_cure_grab(mob/living/carbon/human/target)
+	if(!scp049_is_valid_cure_target(target) || target.stat != DEAD || !Adjacent(target))
+		return null
+	if(scp049_ai_cure_target && !QDELETED(scp049_ai_cure_target) && scp049_ai_cure_target != target)
+		return null
+	var/obj/item/grab/G = get_active_hand()
+	if(G && (!istype(G) || G.affecting != target))
+		return null
+	if(!G)
+		if(!zone_sel)
+			zone_sel = new /atom/movable/screen/zone_sel(null)
+		zone_sel.selecting = BP_CHEST
+		if(!make_grab(src, target, GRAB_PLAGUE_DOCTOR))
+			return null
+		G = get_active_hand()
+		if(!istype(G) || G.affecting != target)
+			return null
+	if(!istype(G.current_grab, /datum/grab/plague_doctor/aggressive) && istype(G.current_grab, /datum/grab/plague_doctor))
+		var/old_intent = a_intent
+		a_intent = I_HURT
+		G.attack_self(src)
+		a_intent = old_intent
+	if(!istype(G.current_grab, /datum/grab/plague_doctor/aggressive))
+		return null
+	return G
+
+/mob/living/carbon/human/scp049/proc/scp049_try_cure(mob/living/carbon/human/target)
+	if(!scp049_is_valid_cure_target(target))
+		return FALSE
+	if(scp049_ai_cure_target)
+		return scp049_ai_cure_target == target
+	if(target.stat != DEAD)
+		return scp049_kill_for_cure(target)
+	var/obj/item/grab/G = scp049_prepare_cure_grab(target)
+	if(!G)
+		return FALSE
+	if(!G.check_action_cooldown())
+		return TRUE
+	scp049_ai_cure_target = target
+	INVOKE_ASYNC(src, TYPE_PROC_REF(/mob/living/carbon/human/scp049, scp049_ai_run_cure), G, target)
+	return TRUE
+
+/mob/living/carbon/human/scp049/proc/scp049_ai_run_cure(obj/item/grab/G, mob/living/carbon/human/target)
+	if(!QDELETED(G) && !QDELETED(src) && !QDELETED(target))
+		var/old_intent = a_intent
+		a_intent = I_HURT
+		G.attack(target, src)
+		a_intent = old_intent
+	if(scp049_ai_cure_target == target)
+		scp049_ai_cure_target = null
+
+/datum/bt_node/action/scp049_acquire_patient
+	var/scan_interval = 4
+	var/next_scan = 0
+
+/datum/bt_node/action/scp049_acquire_patient/tick(datum/ai_controller/controller)
+	var/mob/living/carbon/human/scp049/doctor = controller.get_pawn()
+	if(!istype(doctor))
+		return BT_FAILURE
+	var/mob/living/carbon/human/target = controller.get_blackboard_value(AI_BB_TARGET)
+	if(istype(target) && !QDELETED(target) && target.z == doctor.z && get_dist(doctor, target) <= 18 && doctor.scp049_is_valid_cure_target(target))
+		controller.set_blackboard_key(AI_BB_LAST_SEEN, get_turf(target))
+		return BT_SUCCESS
+	if(target && (QDELETED(target) || !doctor.scp049_is_valid_cure_target(target)))
+		controller.clear_blackboard_key(AI_BB_TARGET)
+	if(world.time < next_scan)
+		return BT_FAILURE
+	next_scan = world.time + scan_interval
+	var/mob/living/carbon/human/previous_target = controller.get_blackboard_value(AI_BB_TARGET)
+	target = doctor.scp049_find_cure_target(15)
+	if(!target)
+		var/mob/living/heard = controller.find_heard_target(15)
+		if(ishuman(heard))
+			target = heard
+	if(target)
+		controller.set_blackboard_key(AI_BB_TARGET, target)
+		controller.set_blackboard_key(AI_BB_LAST_SEEN, get_turf(target))
+		if(previous_target != target)
+			controller.alert_allies(target)
+		return BT_SUCCESS
+	controller.clear_blackboard_key(AI_BB_TARGET)
+	return BT_FAILURE
+
+/datum/bt_node/action/scp049_skill_think
+/datum/bt_node/action/scp049_skill_think/tick(datum/ai_controller/controller)
+	var/mob/living/carbon/human/scp049/doctor = controller.get_pawn()
+	var/datum/ai_controller/scp049/doctor_ai = controller
+	if(!istype(doctor) || !istype(doctor_ai))
+		return BT_FAILURE
+	if(world.time < doctor_ai.next_skill_time)
+		return BT_FAILURE
+	doctor_ai.next_skill_time = world.time + 10
+	if(doctor_ai.execute_best_skill(doctor))
+		return BT_SUCCESS
+	return BT_FAILURE
+
+/datum/bt_node/action/scp049_move_to_patient
+/datum/bt_node/action/scp049_move_to_patient/tick(datum/ai_controller/controller)
+	var/mob/living/carbon/human/scp049/doctor = controller.get_pawn()
+	if(!istype(doctor))
+		return BT_FAILURE
+	if(doctor.scp049_ai_cure_target)
+		return BT_RUNNING
+	var/mob/living/carbon/human/target = controller.get_blackboard_value(AI_BB_TARGET)
+	if(!istype(target) || QDELETED(target) || target.z != doctor.z || !doctor.scp049_is_valid_cure_target(target))
+		return BT_FAILURE
+	if(doctor.Adjacent(target))
+		return BT_RUNNING
+	var/obj/machinery/door/door = doctor.scp049_get_blocking_door_toward(target)
+	if(door && doctor.scp049_open_door(door))
+		return BT_RUNNING
+	if(controller.follow_path(target))
+		return BT_RUNNING
+	if(controller.path_pending)
+		return BT_RUNNING
+	if(controller.last_blocked_turf)
+		for(var/obj/machinery/door/blocked_door in controller.last_blocked_turf)
+			if(blocked_door.density && doctor.scp049_open_door(blocked_door))
+				return BT_RUNNING
+		if(controller.clear_obstacle(doctor, controller.last_blocked_turf))
+			return BT_RUNNING
+	var/turf/next = get_step_towards(doctor, target)
+	if(next)
+		var/obj/machinery/door/next_door = locate() in next
+		if(next_door && next_door.density && doctor.scp049_open_door(next_door))
+			return BT_RUNNING
+		var/move_result = controller.move_to_turf(next)
+		if(move_result == MOVEMENT_SUCCESSFUL || move_result == MOVEMENT_ON_COOLDOWN)
+			return BT_RUNNING
+		if(controller.clear_obstacle(doctor, next))
+			return BT_RUNNING
+	return BT_RUNNING
+
+/datum/bt_node/action/scp049_abandoned
+/datum/bt_node/action/scp049_abandoned/tick(datum/ai_controller/controller)
+	var/mob/living/carbon/human/scp049/doctor = controller.get_pawn()
+	if(istype(doctor) && doctor.scp049_is_abandoned())
+		return BT_SUCCESS
+	return BT_FAILURE
+
+/datum/bt_node/action/scp049_roam
+	var/next_step = 0
+
+/datum/bt_node/action/scp049_roam/tick(datum/ai_controller/controller)
+	var/mob/living/carbon/human/scp049/doctor = controller.get_pawn()
+	if(!istype(doctor) || !doctor.scp049_is_abandoned())
+		return BT_FAILURE
+	var/obj/machinery/door/door = doctor.scp049_find_adjacent_pryable_door()
+	if(door && doctor.scp049_open_door(door))
+		return BT_RUNNING
+	if(world.time < next_step)
+		return BT_RUNNING
+	next_step = world.time + 20
+	var/turf/roam_step = get_step(doctor, pick(GLOB.cardinal))
+	if(roam_step)
+		controller.move_to_turf(roam_step)
+	return BT_RUNNING
+
+/datum/ai_controller/scp049
+	var/target_range = 15
+	var/list/last_skill_scores = list()
+	var/last_skill_used = null
+	var/next_skill_time = 0
+
+/datum/ai_controller/scp049/proc/score_skills(mob/living/carbon/human/scp049/doctor)
+	var/list/scores = list()
+	if(!istype(doctor) || doctor.scp049_ai_cure_target)
+		last_skill_scores = scores
+		return scores
+	var/mob/living/carbon/human/target = get_blackboard_value(AI_BB_TARGET)
+	if(!istype(target) || QDELETED(target) || target.z != doctor.z || !doctor.scp049_is_valid_cure_target(target))
+		target = null
+	if(target)
+		if(doctor.Adjacent(target))
+			scores["cure"] = 100
+		var/obj/machinery/door/door = doctor.scp049_get_blocking_door_toward(target)
+		if(door)
+			scores["open_door"] = 60
+	if((doctor.scp049_is_abandoned() || doctor.anger_timer >= doctor.anger_timer_max * 0.75) && world.time >= doctor.breach_cooldown_track)
+		scores["breach"] = (target && doctor.Adjacent(target)) ? 20 : 50
+	if(world.time >= doctor.next_servant_command)
+		var/num_servants = length(doctor.get_servants())
+		if(num_servants)
+			scores["command_servants"] = 30 + min(num_servants, 5) * 5
+	last_skill_scores = scores
+	return scores
+
+/datum/ai_controller/scp049/proc/execute_best_skill(mob/living/carbon/human/scp049/doctor)
+	if(!istype(doctor))
+		return FALSE
+	var/list/scores = score_skills(doctor)
+	var/best_key = null
+	var/best_score = 0
+	for(var/key in scores)
+		if(scores[key] > best_score)
+			best_score = scores[key]
+			best_key = key
+	if(!best_key)
+		return FALSE
+	var/mob/living/carbon/human/target = get_blackboard_value(AI_BB_TARGET)
+	if(!istype(target) || QDELETED(target) || target.z != doctor.z || !doctor.scp049_is_valid_cure_target(target))
+		target = null
+	switch(best_key)
+		if("cure")
+			if(target && doctor.scp049_try_cure(target))
+				last_skill_used = best_key
+				return TRUE
+		if("open_door")
+			var/obj/machinery/door/door = target ? doctor.scp049_get_blocking_door_toward(target) : doctor.scp049_find_adjacent_pryable_door()
+			if(door && doctor.scp049_open_door(door))
+				last_skill_used = best_key
+				return TRUE
+		if("breach")
+			if(doctor.force_breach())
+				last_skill_used = best_key
+				return TRUE
+		if("command_servants")
+			var/order
+			if(doctor.scp049_is_abandoned() || doctor.anger_timer >= doctor.anger_timer_max * 0.5)
+				order = "spread"
+			else if(target && doctor.Adjacent(target))
+				order = "guard"
+			else
+				order = "follow"
+			if(doctor.command_servants(order))
+				doctor.next_servant_command = world.time + 20 SECONDS
+				last_skill_used = best_key
+				return TRUE
+	return FALSE
+
+/datum/ai_controller/scp049/setup_behavior()
+	var/datum/bt_node/selector/root = new
+	var/datum/bt_node/sequence/hunt_sequence = new
+	hunt_sequence.add_child(new /datum/bt_node/action/scp049_acquire_patient)
+	var/datum/bt_node/selector/hunt_action = new
+	hunt_action.add_child(new /datum/bt_node/action/scp049_skill_think)
+	hunt_action.add_child(new /datum/bt_node/action/scp049_move_to_patient)
+	hunt_sequence.add_child(hunt_action)
+	root.add_child(hunt_sequence)
+	var/datum/bt_node/sequence/abandoned_sequence = new
+	abandoned_sequence.add_child(new /datum/bt_node/action/scp049_abandoned)
+	var/datum/bt_node/selector/abandoned_action = new
+	abandoned_action.add_child(new /datum/bt_node/action/scp049_skill_think)
+	abandoned_action.add_child(new /datum/bt_node/action/scp049_roam)
+	abandoned_sequence.add_child(abandoned_action)
+	root.add_child(abandoned_sequence)
+	var/datum/bt_node/selector/idle = new
+	idle.add_child(new /datum/bt_node/action/scp049_skill_think)
+	idle.add_child(new /datum/bt_node/action/wander)
+	root.add_child(idle)
+	behavior = root

@@ -57,6 +57,10 @@ var/list/sounds_cache = list()
 
 	var/list/sounds = list("sounds/items/bikehorn.ogg","sounds/effects/siren.ogg")
 	sounds += sounds_cache
+	for(var/sound_path in GLOB.server_sound_cache)
+		if(sound_path == "NONE")
+			continue
+		sounds += sound_path
 
 	var/melody = input("Select a sound from the server to play", "Server sound list") as null|anything in sounds
 

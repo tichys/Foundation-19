@@ -1,4 +1,6 @@
 /mob/living/carbon/handle_diseases()
+	if(!diseases)
+		return
 	for(var/datum/disease/D in diseases.Copy())
 		D.Spread()
 

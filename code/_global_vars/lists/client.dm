@@ -14,6 +14,16 @@ GLOBAL_LIST_INIT(_kbMap, list(
 	"ALT" = "Alt",
 	"SHIFT" = "Shift",
 	"CONTROL" = "Ctrl",
+	"ENTER" = "Return",
+	"TAB" = "Tab",
+	"BACKSPACE" = "Back",
+	"ESCAPE" = "Escape",
+	"ARROWUP" = "North",
+	"ARROWRIGHT" = "East",
+	"ARROWDOWN" = "South",
+	"ARROWLEFT" = "West",
+	"DELETE" = "Delete",
+	" " = "Space",
 ))
 
 // Without alt, shift, ctrl and etc because its not necessary

@@ -1,15 +1,13 @@
-#define MENTOR_MEMO_FILE "data/mentor_memo.sav"	//where the memos are saved
-
 /client/proc/mentor_memo()
 	set name = "Mentor Memo"
-	set category = "Admin"
+	set category = "Staff Help"
 
 	if(config.enable_memos)
-		if(!check_rights(0))
+		if(!is_mentor(src) && !check_rights(R_ADMIN, FALSE, src))
 			return
 
-		if(holder.rights == R_MENTOR) //If we are only a mentor, we cannot change the memo
-			mentor_memo_show()
+		mentor_memo_show()
+		if(!has_mentor_perm(src, MENTOR_PERM_EDIT_MEMO))
 			return
 		switch(input(usr) in list("write", "show", "delete"))
 			if("write")		mentor_memo_write()
@@ -47,14 +45,12 @@
 /client/proc/mentor_memo_delete()
 	var/savefile/F = new(MENTOR_MEMO_FILE)
 	if(F)
-		var/ckey
-		if(check_rights(R_SERVER,0))	//high ranking admins can delete other admin's memos
-			ckey = input(src,"Whose memo shall we remove?","Remove Memo",null) as null|anything in F.dir
+		var/memo_ckey
+		if(check_rights(R_SERVER,0) || has_mentor_perm(src, MENTOR_PERM_EDIT_MEMO))
+			memo_ckey = input(src,"Whose memo shall we remove?","Remove Memo",null) as null|anything in F.dir
 		else
-			ckey = src.ckey
-		if(ckey)
-			F.dir.Remove(ckey)
-			to_chat(src, "<b>Removed memo created by [ckey].</b>")
-			message_staff("[src] removed a mentor memo created by [ckey].")
-
-#undef MENTOR_MEMO_FILE
+			memo_ckey = src.ckey
+		if(memo_ckey)
+			F.dir.Remove(memo_ckey)
+			to_chat(src, "<b>Removed memo created by [memo_ckey].</b>")
+			message_staff("[src] removed a mentor memo created by [memo_ckey].")

@@ -85,7 +85,7 @@
 	force = 36
 
 /mob/living/proc/is_valid_ai_target(mob/living/target)
-	if(!istype(target))
+	if(!istype(target) || target.SCP)
 		return FALSE
 	if(istype(src, /mob/living/simple_animal/hostile/scp2427_3))
 		var/mob/living/simple_animal/hostile/scp2427_3/O = src

@@ -4,6 +4,7 @@
 
 #define AI_BB_TARGET "target"
 #define AI_BB_TARGET_FORGET "target_forget"
+#define AI_BB_LAST_SEEN "last_seen"
 #define AI_BB_LAST_ATTACK "last_attack"
 #define AI_BB_HOME "home"
 #define AI_BB_LEADER "leader"
@@ -107,25 +108,45 @@
 	next_step = world.time + step_delay
 	if(prob(25))
 		return BT_SUCCESS
-	step(pawn, pick(wander_dirs))
+	var/turf/next = get_step(pawn, pick(wander_dirs))
+	if(next)
+		controller.move_to_turf(next)
 	return BT_SUCCESS
 
 /datum/bt_node/action/acquire_target
 	var/range = 7
 	var/key = AI_BB_TARGET
 	var/forget_key = AI_BB_TARGET_FORGET
+	var/last_seen_key = AI_BB_LAST_SEEN
 	var/retention = 4 SECONDS
 	var/require_los = FALSE
 	var/require_dark_target = FALSE
+	var/hearing_range = 12
+	var/can_alert_allies = TRUE
+	var/scan_interval = 2
+	var/next_scan = 0
 
 /datum/bt_node/action/acquire_target/tick(datum/ai_controller/controller)
 	var/mob/living/pawn = controller.get_pawn()
 	if(!pawn)
 		return BT_FAILURE
 	var/mob/living/existing = controller.get_blackboard_value(key)
-	if(existing && !QDELETED(existing) && existing.stat != DEAD && get_dist(pawn, existing) <= range && (!require_dark_target || is_dark(get_turf(existing))) && pawn.is_valid_ai_target(existing))
-		controller.set_blackboard_key(forget_key, world.time + retention)
-		return BT_SUCCESS
+	var/turf/last_seen = controller.get_blackboard_value(last_seen_key)
+	var/forget_at = controller.get_blackboard_value(forget_key, 0)
+	if(existing && !QDELETED(existing) && existing.stat != DEAD && pawn.is_valid_ai_target(existing))
+		var/existing_turf = get_turf(existing)
+		var/visible = existing_turf && (!require_los || pawn.can_see(existing))
+		var/in_dark = !require_dark_target || is_dark(existing_turf)
+		if(visible && in_dark && get_dist(pawn, existing) <= range)
+			controller.set_blackboard_key(forget_key, world.time + retention)
+			controller.set_blackboard_key(last_seen_key, existing_turf)
+			return BT_SUCCESS
+		if(last_seen && !QDELETED(last_seen) && world.time <= forget_at)
+			if(!require_dark_target || is_dark(last_seen))
+				return BT_SUCCESS
+	if(world.time < next_scan)
+		return BT_FAILURE
+	next_scan = world.time + scan_interval
 	var/list/friends = list()
 	if(istype(pawn, /mob/living/simple_animal))
 		var/mob/living/simple_animal/animal = pawn
@@ -135,7 +156,7 @@
 		var/mob/living/simple_animal/hostile/hostile_pawn = pawn
 		attack_same = hostile_pawn.attack_same
 	var/mob/living/best
-	var/best_dist = range + 1
+	var/best_score = -INFINITY
 	for(var/mob/living/potential in view(range, pawn))
 		if(potential == pawn || potential.stat == DEAD)
 			continue
@@ -150,19 +171,37 @@
 		if(!pawn.is_valid_ai_target(potential))
 			continue
 		var/distance = get_dist(pawn, potential)
-		if(distance < best_dist)
-			best_dist = distance
+		var/score = max(0, range - distance) * 4
+		if(pawn.can_see(potential))
+			score += 15
+		if(controller.last_attacker == potential && (world.time - controller.last_attacked_at) <= 15 SECONDS)
+			score += 35
+		if(ishuman(potential))
+			var/mob/living/carbon/human/potential_human = potential
+			if(potential_human.get_active_hand())
+				score += 8
+			if(potential_human.health && potential_human.maxHealth && potential_human.health <= potential_human.maxHealth * 0.5)
+				score += 6
+		if(score > best_score)
+			best_score = score
 			best = potential
+	if(!best && hearing_range > 0)
+		best = controller.find_heard_target(hearing_range)
 	if(best)
 		controller.set_blackboard_key(key, best)
 		controller.set_blackboard_key(forget_key, world.time + retention)
-		if(best != existing && pawn.say_list && length(pawn.say_list.say_got_target))
-			pawn.ISay(pick(pawn.say_list.say_got_target))
+		controller.set_blackboard_key(last_seen_key, get_turf(best))
+		if(best != existing)
+			if(can_alert_allies)
+				controller.alert_allies(best)
+			if(pawn.say_list && length(pawn.say_list.say_got_target))
+				pawn.ISay(pick(pawn.say_list.say_got_target))
 		return BT_SUCCESS
 	if(existing && pawn.say_list && length(pawn.say_list.say_stand_down))
 		pawn.ISay(pick(pawn.say_list.say_stand_down))
 	controller.clear_blackboard_key(key)
 	controller.clear_blackboard_key(forget_key)
+	controller.clear_blackboard_key(last_seen_key)
 	return BT_FAILURE
 
 /datum/bt_node/action/move_to_key
@@ -171,22 +210,32 @@
 	var/atom/last_target
 	var/stop_distance = 1
 
+/datum/bt_node/action/move_to_key/proc/attack_obstacle(mob/living/pawn, atom/A)
+	if(!pawn || !A)
+		return
+	if(istype(pawn, /mob/living/simple_animal))
+		var/mob/living/simple_animal/animal = pawn
+		animal.attack_target(A)
+		return
+	pawn.UnarmedAttack(A)
+	if(!QDELETED(A) && A.density)
+		A.attack_generic(pawn, 25, "strikes")
+
 /datum/bt_node/action/move_to_key/proc/clear_obstacle(mob/living/pawn, turf/next)
-	if(!next || !istype(pawn, /mob/living/simple_animal))
+	if(!next || !istype(pawn, /mob/living))
 		return FALSE
-	var/mob/living/simple_animal/animal = pawn
 	for(var/obj/machinery/door/D in next)
 		if(!D.density)
 			continue
 		if(D.allowed(pawn) && D.operable())
 			D.Bumped(pawn)
 		else
-			animal.attack_target(D)
+			attack_obstacle(pawn, D)
 		return TRUE
 	for(var/obj/structure/window/W in next)
 		if(!W.density)
 			continue
-		animal.attack_target(W)
+		attack_obstacle(pawn, W)
 		return TRUE
 	return FALSE
 
@@ -202,22 +251,43 @@
 	if(target != last_target)
 		last_target = target
 		stuck_steps = 0
-	if(pawn.loc == target.loc || get_dist(pawn, target) <= stop_distance)
+		controller.last_blocked_turf = null
+	var/atom/movable/destination = target
+	var/turf/last_seen = controller.get_blackboard_value(AI_BB_LAST_SEEN)
+	if(last_seen && isliving(target) && !pawn.can_see(target))
+		if(get_dist(pawn, last_seen) <= 1)
+			controller.clear_blackboard_key(key)
+			controller.clear_blackboard_key(AI_BB_TARGET_FORGET)
+			controller.clear_blackboard_key(AI_BB_LAST_SEEN)
+			return BT_FAILURE
+		destination = last_seen
+	if(pawn.loc == destination.loc || get_dist(pawn, destination) <= stop_distance)
 		return BT_SUCCESS
-	if(controller.follow_path(target))
+	if(controller.follow_path(destination))
 		stuck_steps = 0
 		return BT_RUNNING
 	if(controller.path_pending)
 		return BT_RUNNING
-	if(step_towards(pawn, target))
+	if(controller.last_blocked_turf && controller.clear_obstacle(pawn, controller.last_blocked_turf))
 		stuck_steps = 0
 		return BT_RUNNING
+	var/turf/direct = get_step_towards(pawn, destination)
+	if(direct)
+		var/move_result = controller.move_to_turf(direct)
+		if(move_result == MOVEMENT_SUCCESSFUL)
+			stuck_steps = 0
+			return BT_RUNNING
+		if(move_result == MOVEMENT_ON_COOLDOWN)
+			return BT_RUNNING
+		if(controller.clear_obstacle(pawn, direct))
+			stuck_steps = 0
+			return BT_RUNNING
 	stuck_steps++
-	if(clear_obstacle(pawn, get_step(pawn, get_dir(pawn, target))))
-		return BT_RUNNING
 	if(stuck_steps >= 2)
-		var/direction = get_dir(pawn, target)
-		step(pawn, pick(turn(direction, 90), turn(direction, -90)))
+		var/direction = get_dir(pawn, destination)
+		var/turf/side = get_step(pawn, pick(turn(direction, 90), turn(direction, -90)))
+		if(side)
+			controller.move_to_turf(side)
 	if(stuck_steps >= 6)
 		stuck_steps = 0
 		return BT_FAILURE
@@ -234,11 +304,13 @@
 	if(!target || QDELETED(target))
 		return BT_FAILURE
 	var/mob/living/pawn = controller.get_pawn()
-	if(!pawn)
+	if(!pawn || pawn.incapacitated())
 		return BT_FAILURE
 	if(!isliving(target))
 		return BT_FAILURE
 	var/distance = get_dist(pawn, target)
+	if(distance <= 1)
+		pawn.face_atom(target)
 	if(world.time < controller.get_blackboard_value(cooldown_key, 0) + cooldown)
 		return BT_RUNNING
 	if(istype(pawn, /mob/living/simple_animal/hostile))
@@ -390,7 +462,13 @@
 		return BT_FAILURE
 	if(get_dist(pawn, home) <= leash)
 		return BT_FAILURE
-	step_towards(pawn, home)
+	if(controller.follow_path(home))
+		return BT_RUNNING
+	if(controller.path_pending)
+		return BT_RUNNING
+	var/turf/direct = get_step_towards(pawn, home)
+	if(direct)
+		controller.move_to_turf(direct)
 	return BT_RUNNING
 
 /datum/bt_node/action/move_away_from_key
@@ -406,7 +484,7 @@
 		return BT_FAILURE
 	if(get_dist(pawn, target) >= safe_distance)
 		return BT_SUCCESS
-	step_away(pawn, target)
+	controller.move_away(target)
 	return BT_RUNNING
 
 /datum/bt_node/action/follow_leader
@@ -422,7 +500,13 @@
 		return BT_FAILURE
 	if(get_dist(pawn, leader) <= follow_distance)
 		return BT_FAILURE
-	step_towards(pawn, leader)
+	if(controller.follow_path(leader))
+		return BT_RUNNING
+	if(controller.path_pending)
+		return BT_RUNNING
+	var/turf/direct = get_step_towards(pawn, leader)
+	if(direct)
+		controller.move_to_turf(direct)
 	return BT_RUNNING
 
 /datum/bt_node/action/flee_from_scp
@@ -451,13 +535,14 @@
 		break
 	if(!threat)
 		return BT_FAILURE
-	step_away(pawn, threat)
+	controller.move_away(threat)
 	if(prob(15))
 		pawn.visible_message(SPAN_WARNING("[pawn] babbles rapidly in a panicked tone!"))
 	return BT_RUNNING
 
 /datum/bt_node/action/flee_to_darkness
 	var/range = 14
+	var/turf/destination
 
 /datum/bt_node/action/flee_to_darkness/tick(datum/ai_controller/controller)
 	var/mob/living/pawn = controller.get_pawn()
@@ -465,11 +550,28 @@
 		return BT_FAILURE
 	var/turf/our_turf = get_turf(pawn)
 	if(!our_turf || is_dark(our_turf))
+		destination = null
 		return BT_FAILURE
-	var/turf/dark_turf = pick_turf_in_range(our_turf, range, list(GLOBAL_PROC_REF(is_dark)))
-	if(!dark_turf)
+	if(!destination || QDELETED(destination) || !is_dark(destination) || get_dist(pawn, destination) <= 1)
+		destination = null
+		for(var/d in GLOB.alldirs)
+			var/turf/adjacent = get_step(our_turf, d)
+			if(adjacent && !adjacent.density && is_dark(adjacent))
+				destination = adjacent
+				break
+		if(!destination)
+			destination = pick_turf_in_range(our_turf, range, list(GLOBAL_PROC_REF(is_dark)))
+	if(!destination)
 		return BT_FAILURE
-	step_towards(pawn, dark_turf)
+	if(controller.follow_path(destination))
+		return BT_RUNNING
+	if(controller.path_pending)
+		return BT_RUNNING
+	var/turf/direct = get_step_towards(pawn, destination)
+	if(direct)
+		var/move_result = controller.move_to_turf(direct)
+		if(move_result == MOVEMENT_FAILED)
+			destination = null
 	return BT_RUNNING
 
 /datum/bt_node/action/flee_unless_cloaked
@@ -488,7 +590,7 @@
 		var/mob/living/living_target = target
 		if(living_target.incapacitated(INCAPACITATION_DISABLED))
 			return BT_FAILURE
-	step_away(pawn, target)
+	controller.move_away(target)
 	return BT_RUNNING
 
 /datum/bt_node/decorator

@@ -29,6 +29,7 @@
 	//game-preferences
 	var/lastchangelog = ""				//Saved changlog filesize to detect if there was a change
 
+	/// TRUE in Hotkey mode and FALSE in Focus Chat; mirrors the saved HOTKEY_MODE setting
 	var/hotkeys = TRUE
 	var/list/key_bindings = list()
 

@@ -184,8 +184,45 @@
 /mob/living/exosuit/fall_damage()
 	return 175 //Exosuits are big and heavy
 
-/mob/living/exosuit/handle_fall_effect(turf/landing)
-	// Return here if for any reason you shouldn´t take damage
-	..()
-	if(legs)
-		legs.handle_vehicle_fall()
+/mob/living/exosuit/handle_fall(turf/landing)
+	var/obj/structure/lattice/lattice = locate(/obj/structure/lattice, loc)
+	if(lattice)
+		lattice.visible_message(SPAN_DANGER("\The [lattice] collapses under the weight of \the [src]!"))
+		qdel(lattice)
+	return ..()
+
+/mob/living/exosuit/fall_impact(atom/hit_atom, damage_min = 15, damage_max = 30, silent = FALSE, planetary = FALSE)
+	for(var/mob/living/L in hit_atom.contents)
+		if(L == src)
+			continue
+		L.visible_message(SPAN_DANGER("\The [src] crushes \the [L] as it lands on them!"))
+		L.adjustBruteLoss(rand(70, 100))
+		L.Weaken(8)
+	var/turf/landing = get_turf(hit_atom)
+	if(planetary && src.CanParachute())
+		if(!silent)
+			visible_message(SPAN_WARNING("\The [src] glides in from above and lands on \the [landing]!"), SPAN_DANGER("You land on \the [landing]!"), "You hear something land \the [landing].")
+		return
+	else if(!planetary && src.softfall)
+		if(!silent)
+			visible_message(SPAN_WARNING("\The [src] falls from above and lands on \the [landing]!"), SPAN_DANGER("You land on \the [landing]!"), "You hear something land \the [landing].")
+		return
+	if(!silent)
+		if(planetary)
+			visible_message(SPAN_DANGER("<font size='3'>\A [src] falls out of the sky and crashes into \the [landing]!</font>"), SPAN_DANGER("<font size='3'>You fall out of the sky and crash into \the [landing]!</font>"), "You hear something slam into \the [landing].")
+			explosion(landing, 0, 1, 2)
+		else
+			visible_message(SPAN_WARNING("\The [src] falls from above and slams into \the [landing]!"), SPAN_DANGER("You fall off and hit \the [landing]!"), "You hear something slam into \the [landing].")
+		playsound(src, 'sounds/effects/thud.ogg', 25, 1, -1)
+	if(!planetary)
+		if(legs)
+			legs.handle_vehicle_fall()
+		else
+			apply_damage(rand(damage_min, damage_max), BRUTE, BP_R_LEG)
+	else
+		for(var/atom/movable/A in src.contents)
+			A.fall_impact(hit_atom, damage_min, damage_max, silent = TRUE)
+		qdel(src)
+	if(istype(hit_atom, /turf/simulated/floor))
+		var/turf/simulated/floor/ground = hit_atom
+		ground.break_tile()

@@ -160,6 +160,8 @@
 /mob/living/silicon/robot/emp_act(severity)
 	if(status_flags & GODMODE)
 		return
+	if(shell && deployed)
+		undeploy("EMP detected; remote connection lost.")
 
 	uneq_all()
 	..() //Damage is handled at /silicon/ level.

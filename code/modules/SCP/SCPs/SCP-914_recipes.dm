@@ -52,6 +52,13 @@ GLOBAL_LIST_INIT(scp914_recipes, init_scp914_recipes())
 	recipes += new /datum/scp914_recipe(/obj/item/pen, "pen", null, null, /obj/item/pen, /obj/item/pen, /obj/item/pen)
 	recipes += new /datum/scp914_recipe(/obj/item/book, "book", null, null, /obj/item/book, /obj/item/book, /obj/item/book)
 
+	recipes += new /datum/scp914_recipe(/obj/item/reagent_containers/syringe, "syringe", null, /obj/item/stack/material/rods, /obj/item/reagent_containers/pill, /obj/item/reagent_containers/pill, /obj/item/reagent_containers/pill)
+	recipes += new /datum/scp914_recipe(/obj/item/reagent_containers/pill, "pill", null, /obj/item/stack/material/rods, /obj/item/reagent_containers/syringe, /obj/item/reagent_containers/syringe, /obj/item/reagent_containers/syringe)
+	recipes += new /datum/scp914_recipe(/obj/item/device/flashlight, "flashlight", /obj/item/stack/cable_coil, /obj/item/stack/cable_coil, /obj/item/device/flashlight, /obj/item/device/flashlight, /obj/item/device/flashlight)
+	recipes += new /datum/scp914_recipe(/obj/item/clothing/head/helmet, "helmet", /obj/item/stack/material/iron, /obj/item/stack/material/iron, /obj/item/clothing/head/helmet, /obj/item/clothing/head/helmet, /obj/item/clothing/head/helmet)
+	recipes += new /datum/scp914_recipe(/obj/item/clothing/suit/armor/vest, "armor vest", /obj/item/stack/material/iron, /obj/item/stack/material/iron, /obj/item/clothing/suit/armor/vest, /obj/item/clothing/suit/armor/vest, /obj/item/clothing/suit/armor/vest)
+	recipes += new /datum/scp914_recipe(/obj/item/storage/toolbox, "toolbox", /obj/item/stack/material/iron, /obj/item/stack/material/iron, /obj/item/storage/toolbox, /obj/item/storage/toolbox, /obj/item/storage/toolbox)
+
 	return recipes
 
 /proc/scp914_find_recipe(obj/item/input)

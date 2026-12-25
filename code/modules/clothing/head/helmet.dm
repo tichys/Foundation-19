@@ -26,6 +26,7 @@
 	w_class = ITEM_SIZE_NORMAL
 	species_restricted = list("exclude", SPECIES_NABBER, SPECIES_ADHERENT)
 	hidden_from_codex = FALSE
+	armor_integrity = ARMOR_INTEGRITY_GUARD
 
 /obj/item/clothing/head/helmet/nt
 	name = "\improper corporate security helmet"

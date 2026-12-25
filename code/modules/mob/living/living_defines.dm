@@ -8,6 +8,7 @@
 	//Health and life related vars
 	var/maxHealth = 100 //Maximum health that should be possible.
 	var/health = 100 	//A mob's health
+	var/being_staunched = FALSE //Whether someone is currently applying pressure to this mob's wounds
 
 	var/mob_class =  null	// A mob's "class", e.g. human, mechanical, animal, etc. Used for certain projectile effects. See __defines/mob.dm for available classes.
 

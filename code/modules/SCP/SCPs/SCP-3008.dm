@@ -5,6 +5,7 @@ GLOBAL_LIST_EMPTY(scp3008_entrances)
 	requires_power = FALSE
 	has_gravity = TRUE
 	dynamic_lighting = TRUE
+	area_flags = AREA_FLAG_NO_MODIFY
 
 /obj/structure/scp3008
 	name = "SCP-3008 (The Infinite IKEA)"
@@ -183,6 +184,7 @@ GLOBAL_LIST_EMPTY(scp3008_entrances)
 	status_flags = 0
 	dextrous = FALSE
 	ai_enabled = TRUE
+	ai_controller_type = /datum/ai_controller/scp3008_staff
 	scp_designation = "3008"
 	scp_class = SCP_EUCLID
 	persistence_id = "scp3008_staff"
@@ -197,29 +199,64 @@ GLOBAL_LIST_EMPTY(scp3008_entrances)
 		ai_home_turf = get_turf(src)
 
 /mob/living/scp/scp3008_staff/Life()
-	. = ..()
-	if(stat == DEAD || QDELETED(src))
-		return
-	var/mob/living/carbon/human/target = acquire_target()
-	if(target)
-		if(get_dist(src, target) > 1)
-			step_to(src, target)
-		else
-			strike(target)
-	else if(prob(8))
-		step_rand(src)
+	return ..()
 
 /mob/living/scp/scp3008_staff/proc/acquire_target()
 	var/mob/living/carbon/human/best
 	var/best_dist = 8
 	for(var/mob/living/carbon/human/H in view(7, src))
-		if(H.stat == DEAD)
+		if(H.stat == DEAD || H.SCP)
 			continue
 		var/d = get_dist(src, H)
 		if(d < best_dist)
 			best_dist = d
 			best = H
 	return best
+
+/datum/ai_controller/scp3008_staff
+	process_interval = 1
+	idle_process_interval = 3
+	var/next_scan = 0
+	var/next_attack = 0
+	var/next_wander = 0
+	var/mob/living/carbon/human/target
+
+/datum/ai_controller/scp3008_staff/setup_behavior()
+	behavior = new /datum/bt_node/action/scp3008_think
+
+/datum/bt_node/action/scp3008_think/tick(datum/ai_controller/controller)
+	var/mob/living/scp/scp3008_staff/staff = controller.get_pawn()
+	var/datum/ai_controller/scp3008_staff/AI = controller
+	if(!istype(staff) || !istype(AI))
+		return BT_FAILURE
+	if(world.time >= AI.next_scan)
+		AI.next_scan = world.time + 5
+		AI.target = staff.acquire_target()
+	var/mob/living/carbon/human/target = AI.target
+	if(!target || QDELETED(target) || target.stat == DEAD || get_dist(staff, target) > 10)
+		AI.target = null
+		controller.clear_blackboard_key(AI_BB_TARGET)
+		if(world.time >= AI.next_wander)
+			AI.next_wander = world.time + 20
+			var/turf/next = get_step(staff, pick(GLOB.cardinal))
+			if(next)
+				controller.move_to_turf(next)
+		return BT_RUNNING
+	controller.set_blackboard_key(AI_BB_TARGET, target)
+	if(get_dist(staff, target) <= 1)
+		if(world.time >= AI.next_attack)
+			AI.next_attack = world.time + 10
+			staff.face_atom(target)
+			staff.strike(target)
+		return BT_RUNNING
+	if(controller.follow_path(target))
+		return BT_RUNNING
+	if(controller.path_pending)
+		return BT_RUNNING
+	var/turf/next = get_step_towards(staff, target)
+	if(next)
+		controller.move_to_turf(next)
+	return BT_RUNNING
 
 /mob/living/scp/scp3008_staff/proc/strike(mob/living/carbon/human/H)
 	if(!H || H.stat == DEAD)

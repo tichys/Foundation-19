@@ -1503,7 +1503,7 @@
 		src.access_news_network()
 
 	else if(href_list["ac_submit_new_channel"])
-		var/datum/feed_network/torch_network = news_network[1]
+		var/datum/feed_network/torch_network = get_news_network()
 		var/check = 0
 		for(var/datum/feed_channel/FC in torch_network.network_channels)
 			if(FC.channel_name == src.admincaster_feed_channel.channel_name)
@@ -1521,7 +1521,7 @@
 		src.access_news_network()
 
 	else if(href_list["ac_set_channel_receiving"])
-		var/datum/feed_network/torch_network = news_network[1]
+		var/datum/feed_network/torch_network = get_news_network()
 		var/list/available_channels = list()
 		for(var/datum/feed_channel/F in torch_network.network_channels)
 			available_channels += F.channel_name
@@ -1533,7 +1533,7 @@
 		src.access_news_network()
 
 	else if(href_list["ac_submit_new_message"])
-		var/datum/feed_network/torch_network = news_network[1]
+		var/datum/feed_network/torch_network = get_news_network()
 		if(src.admincaster_feed_message.body =="" || src.admincaster_feed_message.body =="\[REDACTED\]" || src.admincaster_feed_channel.channel_name == "" )
 			src.admincaster_screen = 6
 		else
@@ -1561,7 +1561,7 @@
 		src.access_news_network()
 
 	else if(href_list["ac_menu_wanted"])
-		var/datum/feed_network/torch_network = news_network[1]
+		var/datum/feed_network/torch_network = get_news_network()
 		var/already_wanted = 0
 		if(torch_network.wanted_issue)
 			already_wanted = 1
@@ -1581,7 +1581,7 @@
 		src.access_news_network()
 
 	else if(href_list["ac_submit_wanted"])
-		var/datum/feed_network/torch_network = news_network[1]
+		var/datum/feed_network/torch_network = get_news_network()
 		var/input_param = text2num(href_list["ac_submit_wanted"])
 		if(src.admincaster_feed_message.author == "" || src.admincaster_feed_message.body == "")
 			src.admincaster_screen = 16
@@ -1609,7 +1609,7 @@
 		src.access_news_network()
 
 	else if(href_list["ac_cancel_wanted"])
-		var/datum/feed_network/torch_network = news_network[1]
+		var/datum/feed_network/torch_network = get_news_network()
 		var/choice = alert("Please confirm Wanted Issue removal","Network Security Handler","Confirm","Cancel")
 		if(choice=="Confirm")
 			torch_network.wanted_issue = null

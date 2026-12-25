@@ -5,47 +5,58 @@
 /client
 	var/list/GPS_Path
 	var/list/GPS_Images
+	var/gps_menu_open = FALSE
 
-/proc/build_gps_waypoints()
+/proc/build_gps_waypoints(z_level = null)
 	var/list/waypoints = list()
 	for(var/obj/effect/landmark/L in landmarks_list)
 		if(istype(L, /obj/effect/landmark/gps_waypoint))
 			var/turf/T = get_turf(L)
-			if(T)
+			if(T && (!z_level || T.z == z_level))
 				waypoints[T] = L.name
 	if(!length(waypoints))
 		for(var/obj/effect/landmark/L in landmarks_list)
 			if(istype(L, /obj/effect/landmark/start))
 				var/turf/T = get_turf(L)
-				if(T)
+				if(T && (!z_level || T.z == z_level))
 					var/area/A = get_area(T)
 					if(A)
 						waypoints[T] = A.name
 	return waypoints
 
 /mob/proc/DoGPS(id)
-	if(!client)
+	var/client/C = client
+	if(!C)
 		return
-	removeGpsPath(0)
-	var/list/waypoints = build_gps_waypoints()
-	var/list/reachable = list()
-	var/list/choices = list()
+	if(removeGpsPath(1))
+		return
+	if(C.gps_menu_open)
+		return
+	var/turf/start = get_turf(src)
+	if(!start)
+		return
+	var/list/waypoints = build_gps_waypoints(start.z)
+	var/list/choices_by_name = list()
 	for(var/turf/wp in waypoints)
 		var/nm = waypoints[wp]
-		if(reachable[nm])
-			continue
-		var/list/path = get_path_to(src, wp, max_distance = 200, min_target_dist = 2, id = id, skip_first = FALSE)
-		if(path && length(path))
-			reachable[nm] = wp
-			choices += nm
-	if(!length(choices))
-		to_chat(src, SPAN_WARNING("No reachable GPS waypoints from here."))
+		if(!nm)
+			var/area/A = get_area(wp)
+			nm = A ? A.name : "Unknown"
+		if(!choices_by_name[nm] || get_dist(start, wp) < get_dist(start, choices_by_name[nm]))
+			choices_by_name[nm] = wp
+	if(!length(choices_by_name))
+		to_chat(src, SPAN_WARNING("No GPS waypoints found on this z-level."))
 		return
+	var/list/choices = list()
+	for(var/nm in choices_by_name)
+		choices += nm
 	sortList(choices, GLOBAL_PROC_REF(cmp_text_asc))
+	C.gps_menu_open = TRUE
 	var/target = tgui_input_list(src, "Choose a destination!", "GPS Destination", choices)
-	if(!target || !reachable[target])
+	C.gps_menu_open = FALSE
+	if(QDELETED(C) || !target || !choices_by_name[target])
 		return
-	gpsToTurf(reachable[target], 1, id)
+	gpsToTurf(choices_by_name[target], 1, id)
 
 /mob/proc/gpsToTurf(turf/dest, doText = 1, id = null)
 	removeGpsPath(0)
@@ -59,13 +70,16 @@
 		if(doText)
 			to_chat(src, SPAN_WARNING("Could not locate a path! Try moving around, or get more access."))
 		return
-	client.GPS_Path = path
+	var/client/C = client
+	if(!C)
+		return
+	C.GPS_Path = path
 	if(doText)
 		to_chat(src, SPAN_NOTICE("Path located! Use the GPS verb again to clear it."))
-	client.GPS_Images = list()
+	C.GPS_Images = list()
 	spawn(0)
 		for(var/i = 2; i < path.len; i++)
-			if(!client || !client.GPS_Path)
+			if(QDELETED(C) || !C.GPS_Path)
 				break
 			var/turf/prev = path[i - 1]
 			var/turf/t = path[i]
@@ -82,13 +96,14 @@
 				D1 = D2
 				D2 = td
 			img.icon_state = "[D1]-[D2]"
-			client.images += img
-			client.GPS_Images += img
+			C.images += img
+			C.GPS_Images += img
 			img.alpha = 0
 			var/matrix/xf = matrix()
 			img.transform = xf / 2
 			animate(img, alpha = 255, transform = xf, time = 2)
-			sleep(1)
+			if(i % 8 == 0)
+				sleep(0)
 
 /mob/proc/removeGpsPath(doText = 1)
 	if(client?.GPS_Path)
@@ -105,7 +120,7 @@
 	set name = "GPS"
 	set category = "Commands"
 	set desc = "Find your way around with ease!"
-	if(on_cooldown_simple(src, "gps", 10 SECONDS) && !client?.GPS_Path)
+	if(!client?.GPS_Path && on_cooldown_simple(src, "gps", 10 SECONDS))
 		to_chat(src, SPAN_WARNING("GPS is on cooldown."))
 		return
 	DoGPS(src.GetIdCard())
@@ -114,7 +129,7 @@
 	set name = "GPS"
 	set category = "Commands"
 	set desc = "Find your way around with ease!"
-	if(on_cooldown_simple(src, "gps", 10 SECONDS) && !client?.GPS_Path)
+	if(!client?.GPS_Path && on_cooldown_simple(src, "gps", 10 SECONDS))
 		to_chat(src, SPAN_WARNING("GPS is on cooldown."))
 		return
 	DoGPS(src.GetIdCard())

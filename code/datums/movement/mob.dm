@@ -59,6 +59,17 @@
 /mob/proc/PostIncorporealMovement()
 	return
 
+// Remote machine movement
+/datum/movement_handler/mob/machine/DoMove(direction, mob/mover)
+	if(IS_NOT_SELF(mover))
+		return
+	if(!mob.machine)
+		return
+	if(mob.machine.check_eye(mob) < 0)
+		return
+	if(mob.machine.relaymove(mob, direction))
+		return MOVEMENT_HANDLED
+
 // Eye movement
 /datum/movement_handler/mob/eye/DoMove(direction, mob/mover)
 	if(IS_NOT_SELF(mover)) // We only care about direct movement

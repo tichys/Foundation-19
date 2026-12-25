@@ -357,10 +357,19 @@
 /datum/topic_manager/program/Topic(href, href_list)
 	return program && program.Topic(href, href_list)
 
+/datum/computer_file/program/proc/relaymove(mob/M, direction)
+	if(TM)
+		return TM.relaymove(M, direction)
+	return FALSE
+
 /datum/computer_file/program/apply_visual(mob/M)
 	if(NM)
 		NM.apply_visual(M)
+	if(TM)
+		TM.apply_visual(M)
 
 /datum/computer_file/program/remove_visual(mob/M)
 	if(NM)
 		NM.remove_visual(M)
+	if(TM)
+		TM.remove_visual(M)

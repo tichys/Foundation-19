@@ -2,6 +2,8 @@
 
 	if(stat == DEAD)
 		return
+	if(deployed_shell)
+		disconnect_shell("Primary control loop failure.")
 
 	if(src.eyeobj)
 		src.eyeobj.setLoc(get_turf(src))

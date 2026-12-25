@@ -14,10 +14,18 @@
 	density = TRUE
 	anchored = TRUE
 	var/on = 0
-	var/busy = 0
+	/// Whoever is switching the box right now
+	var/mob/switching_user
+	/// Set when switching_user clicks the box again; stops the switch
+	var/switch_cancelled = FALSE
+	/// How long after starting a switch before another click can cancel it, so a double-click doesn't
+	var/cancel_delay_time = 3 SECONDS
+	COOLDOWN_DECLARE(cancel_delay)
 	var/directions = list(1,2,4,8,5,6,9,10)
 	var/RCon_tag = "NO_TAG"
-	var/update_locked = 0
+	/// How long the box stays locked after being switched
+	var/update_lock_time = 15 SECONDS
+	COOLDOWN_DECLARE(update_lock)
 
 /obj/machinery/power/breakerbox/Destroy()
 	..()
@@ -41,48 +49,62 @@
 		to_chat(user, SPAN_WARNING("It seems to be offline."))
 
 /obj/machinery/power/breakerbox/attack_ai(mob/user)
-	if(update_locked)
+	if(!COOLDOWN_FINISHED(src, update_lock))
 		to_chat(user, SPAN_WARNING("System locked. Please try again later."))
 		return
 
-	if(busy)
-		to_chat(user, SPAN_WARNING("System is busy. Please wait until current operation is finished before changing power settings."))
+	if(check_busy(user))
 		return
 
-	busy = 1
+	switching_user = user
+	switch_cancelled = FALSE
+	COOLDOWN_START(src, cancel_delay, cancel_delay_time)
 	to_chat(user, SPAN_GOOD("Updating power settings.."))
-	if(do_after(user, 6 SECONDS, src, bonus_percentage = 25))
+	if(do_after(user, 6 SECONDS, src, extra_checks = CALLBACK(src, PROC_REF(can_keep_switching)), bonus_percentage = 25))
 		set_state(!on)
 		to_chat(user, SPAN_GOOD("Update Completed. New setting:[on ? "on": "off"]"))
-		update_locked = 1
-		spawn(600)
-			update_locked = 0
-	busy = 0
+		COOLDOWN_START(src, update_lock, update_lock_time)
+	switching_user = null
 
 
 /obj/machinery/power/breakerbox/physical_attack_hand(mob/user)
-	if(update_locked)
+	if(!COOLDOWN_FINISHED(src, update_lock))
 		to_chat(user, SPAN_WARNING("System locked. Please try again later."))
 		return TRUE
 
-	if(busy)
-		to_chat(user, SPAN_WARNING("System is busy. Please wait until current operation is finished before changing power settings."))
+	if(check_busy(user))
 		return TRUE
 
-	busy = 1
+	switching_user = user
+	switch_cancelled = FALSE
+	COOLDOWN_START(src, cancel_delay, cancel_delay_time)
 	for(var/mob/O in viewers(user))
 		O.show_message(text(SPAN_WARNING("\The [user] started reprogramming \the [src]!")), 1)
 
-	if(do_after(user, 6 SECONDS, src, bonus_percentage = 25))
+	if(do_after(user, 6 SECONDS, src, extra_checks = CALLBACK(src, PROC_REF(can_keep_switching)), bonus_percentage = 25))
 		set_state(!on)
 		user.visible_message(\
 		SPAN_NOTICE("[user.name] [on ? "enabled" : "disabled"] the breaker box!"),\
 		SPAN_NOTICE("You [on ? "enabled" : "disabled"] the breaker box!"))
-		update_locked = 1
-		spawn(600)
-			update_locked = 0
-	busy = 0
+		COOLDOWN_START(src, update_lock, update_lock_time)
+	switching_user = null
 	return TRUE
+
+// Returns TRUE if the box is already being switched. A second click from the same user cancels it, since an AI can't walk away to stop.
+/obj/machinery/power/breakerbox/proc/check_busy(mob/user)
+	if(!switching_user)
+		return FALSE
+	if(user != switching_user)
+		to_chat(user, SPAN_WARNING("System is busy. Please wait until current operation is finished before changing power settings."))
+	else if(!COOLDOWN_FINISHED(src, cancel_delay))
+		to_chat(user, SPAN_WARNING("Wait a minute."))
+	else if(!switch_cancelled)
+		switch_cancelled = TRUE
+		to_chat(user, SPAN_NOTICE("You cancel the switching of \the [src]."))
+	return TRUE
+
+/obj/machinery/power/breakerbox/proc/can_keep_switching()
+	return !switch_cancelled
 
 /obj/machinery/power/breakerbox/attackby(obj/item/W as obj, mob/user as mob)
 	if(isMultitool(W))
@@ -129,8 +151,6 @@
 
 // Used by RCON to toggle the breaker box.
 /obj/machinery/power/breakerbox/proc/auto_toggle()
-	if(!update_locked)
+	if(COOLDOWN_FINISHED(src, update_lock))
 		set_state(!on)
-		update_locked = 1
-		spawn(600)
-			update_locked = 0
+		COOLDOWN_START(src, update_lock, update_lock_time)

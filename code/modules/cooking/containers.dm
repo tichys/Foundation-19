@@ -266,7 +266,7 @@
 	var/datum/cooking_recipe/recipe = select_cooking_recipe(src, appliance = appliancetype)
 	if (!recipe)
 		return ..()
-	var/list/results = recipe.make_food(src)
+	var/list/results = recipe.make_food(src, appliancetype)
 	var/obj/temp = new /obj(src) //To prevent infinite loops, all results will be moved into a temporary location so they're not considered as inputs for other recipes
 	for (var/result in results)
 		var/atom/movable/AM = result
@@ -275,7 +275,7 @@
 	//making multiple copies of a recipe from one container. For example, tons of fries
 	while (select_cooking_recipe(src, appliance = appliancetype) == recipe)
 		var/list/TR = list()
-		TR += recipe.make_food(src)
+		TR += recipe.make_food(src, appliancetype)
 		for (var/result in TR) //Move results to buffer
 			var/atom/movable/AM = result
 			AM.forceMove(temp)

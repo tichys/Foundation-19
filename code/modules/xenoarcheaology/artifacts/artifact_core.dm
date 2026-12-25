@@ -6,11 +6,48 @@ GLOBAL_LIST_INIT(artifact_core_origins, list(
 	"precursor" = /datum/artifact_core_origin/precursor
 ))
 
+GLOBAL_LIST_EMPTY(anomalous_artifacts)
+
 /proc/get_artifact_core_origin(origin_name)
 	var/origin_path = GLOB.artifact_core_origins[origin_name]
 	if(!ispath(origin_path, /datum/artifact_core_origin))
 		return null
 	return new origin_path()
+
+/proc/get_artifact_core_origin_names()
+	var/list/names = list()
+	for(var/origin_type in subtypesof(/datum/artifact_core_origin))
+		names += initial(origin_type:type_name)
+	return names
+
+/proc/get_artifact_core_type_names()
+	var/list/names = list()
+	for(var/core_type in subtypesof(/datum/artifact_core))
+		names += initial(core_type:type_name)
+	return names
+
+/proc/get_artifact_core_trigger_names()
+	var/list/names = list()
+	for(var/trigger_type in subtypesof(/datum/artifact_core_trigger))
+		names += initial(trigger_type:type_name)
+	return names
+
+/proc/get_artifact_core_fault_names()
+	var/list/names = list()
+	for(var/fault_type in subtypesof(/datum/artifact_core_fault))
+		names += initial(fault_type:type_name)
+	return names
+
+/proc/get_artifact_core_spawnpool()
+	var/static/list/pool = null
+	if(pool)
+		return pool
+	pool = list()
+	for(var/core_type in subtypesof(/datum/artifact_core))
+		var/weight = initial(core_type:rarity_weight)
+		if(weight > 0)
+			pool[core_type] = weight
+	return pool
 
 /datum/artifact_core_origin
 	var/name = "unknown"
@@ -749,12 +786,19 @@ GLOBAL_LIST_INIT(artifact_core_origins, list(
 	var/associated_datum = /datum/artifact_core/art
 	var/datum/artifact_core/artifact_core
 	var/being_used = FALSE
+	var/weakref/attached_form
 
 /obj/machinery/anomalous_artifact/Initialize()
 	. = ..()
+	GLOB.anomalous_artifacts += src
 	setup_artifact()
 
 /obj/machinery/anomalous_artifact/Destroy()
+	GLOB.anomalous_artifacts -= src
+	var/obj/item/paper/artifact_form/F = resolve_form()
+	if(F)
+		F.detach_from_artifact()
+	attached_form = null
 	artifact_deactivate()
 	if(artifact_core)
 		cut_overlay(artifact_core.fx_image)
@@ -762,10 +806,22 @@ GLOBAL_LIST_INIT(artifact_core_origins, list(
 		artifact_core = null
 	return ..()
 
+/obj/machinery/anomalous_artifact/proc/resolve_form()
+	if(!attached_form)
+		return null
+	var/obj/item/paper/artifact_form/F = attached_form.resolve()
+	if(!istype(F))
+		attached_form = null
+		return null
+	return F
+
 /obj/machinery/anomalous_artifact/examine(mob/user)
 	. = ..()
 	if(artifact_core && artifact_core.examine_hint && isobserver(user))
 		. += SPAN_NOTICE(artifact_core.examine_hint)
+	var/obj/item/paper/artifact_form/F = resolve_form()
+	if(F)
+		. += SPAN_NOTICE("An artifact analysis form is attached to it.")
 
 /obj/machinery/anomalous_artifact/proc/setup_artifact(force_origin = null, force_type = null)
 	if(artifact_core)
@@ -840,6 +896,10 @@ GLOBAL_LIST_INIT(artifact_core_origins, list(
 /obj/machinery/anomalous_artifact/attackby(obj/item/W, mob/user)
 	if(!user || !W)
 		return ..()
+	if(istype(W, /obj/item/paper/artifact_form))
+		var/obj/item/paper/artifact_form/F = W
+		F.attach_to_artifact(src, user)
+		return TRUE
 	if(isMultitool(W))
 		user.visible_message(SPAN_NOTICE("\The [user] passes \the [W] over \the [src]."))
 		artifact_stimulus("elec", 1000)
@@ -854,8 +914,17 @@ GLOBAL_LIST_INIT(artifact_core_origins, list(
 
 /obj/machinery/anomalous_artifact/bullet_act(obj/item/projectile/P)
 	if(P)
-		artifact_stimulus("force", P.damage ? P.damage : 10)
+		var/impact = P.damage ? P.damage : 10
+		artifact_stimulus("force", impact)
+		sense_impact_pads(impact)
 	return 0
+
+/obj/machinery/anomalous_artifact/proc/sense_impact_pads(damage)
+	var/turf/T = get_turf(src)
+	if(!T)
+		return
+	for(var/obj/machinery/artifact_test_apparatus/impact_pad/P in T)
+		P.sense_impact(src, damage)
 
 /obj/machinery/anomalous_artifact/emp_act()
 	artifact_stimulus("elec", 800)
@@ -1038,13 +1107,1094 @@ GLOBAL_LIST_INIT(artifact_core_origins, list(
 		return
 	var/datum/artifact_core/picked = force_type
 	if(!ispath(picked, /datum/artifact_core))
-		picked = pickweight(list(
-			/datum/artifact_core/art = 500,
-			/datum/artifact_core/healer_bio = 350,
-			/datum/artifact_core/forcefield_gen = 450,
-			/datum/artifact_core/teleporter = 300
-		))
+		picked = pickweight(get_artifact_core_spawnpool())
+	if(!ispath(picked, /datum/artifact_core))
+		picked = /datum/artifact_core/art
 	var/obj_type = initial(picked.associated_object)
 	var/obj/machinery/anomalous_artifact/A = new obj_type(location)
 	A.setup_artifact(force_origin, picked)
 	return A
+
+
+/datum/artifact_core/heatwave
+	type_name = "Heat Surge"
+	rarity_weight = 365
+	valid_origins = list("ancient", "eldritch", "precursor")
+	valid_triggers = list(
+		/datum/artifact_core_trigger/force,
+		/datum/artifact_core_trigger/radiation,
+		/datum/artifact_core_trigger/carbon_touch,
+		/datum/artifact_core_trigger/silicon_touch,
+		/datum/artifact_core_trigger/heat
+	)
+	activ_text = "erupts into a column of roaring flame!"
+	deact_text = "smothers its flames."
+	react_xray = list(12, 35, 85, 5, "POROUS")
+	examine_hint = "It is covered in very conspicuous scorched markings."
+	var/fire_range = 4
+	var/temperature = 7000
+	var/recharge_time = 20 SECONDS
+	var/next_burst = 0
+
+/datum/artifact_core/heatwave/New()
+	..()
+	fire_range = rand(2, 6)
+	temperature = rand(4000, 8900)
+	if(prob(25))
+		fire_range = rand(2, 10)
+		temperature = rand(1000, 10000)
+	recharge_time = rand(10, 30) SECONDS
+
+/datum/artifact_core/heatwave/may_activate(obj/machinery/anomalous_artifact/O)
+	if(!..())
+		return FALSE
+	if(world.time < next_burst)
+		if(O)
+			O.visible_message(SPAN_WARNING("\The [O] shudders but nothing happens!"))
+		return FALSE
+	return TRUE
+
+/datum/artifact_core/heatwave/effect_activate(obj/machinery/anomalous_artifact/O)
+	if(..())
+		return
+	var/turf/T = get_turf(O)
+	if(!T)
+		return
+	O.visible_message(SPAN_DANGER("<b>\The [O] erupts into a huge column of flames!</b>"))
+	playsound(T, 'sounds/effects/Explosion1.ogg', 60, 1)
+	for(var/turf/affected in range(fire_range, T))
+		affected.hotspot_expose(max(temperature, 700), 200)
+	for(var/mob/living/L in range(fire_range, T))
+		L.adjust_fire_stacks(3)
+		L.IgniteMob()
+		shake_camera(L, 5, 4)
+	next_burst = world.time + recharge_time
+	addtimer(CALLBACK(src, PROC_REF(finish_burst), O), 3 SECONDS)
+
+/datum/artifact_core/heatwave/proc/finish_burst(obj/machinery/anomalous_artifact/O)
+	if(!QDELETED(O))
+		O.artifact_deactivate()
+
+/datum/artifact_core/lamp
+	type_name = "Light Emitter"
+	rarity_weight = 450
+	valid_origins = list("martian", "wizard", "precursor")
+	valid_triggers = list(
+		/datum/artifact_core_trigger/force,
+		/datum/artifact_core_trigger/electric,
+		/datum/artifact_core_trigger/heat,
+		/datum/artifact_core_trigger/radiation,
+		/datum/artifact_core_trigger/carbon_touch,
+		/datum/artifact_core_trigger/silicon_touch
+	)
+	activ_text = "begins to emit a steady light!"
+	deact_text = "goes dark and quiet."
+	react_xray = list(10, 90, 90, 11, "NONE")
+	var/light_brightness = 1
+	var/light_range = 6
+	var/light_color = "#ffffff"
+
+/datum/artifact_core/lamp/New()
+	..()
+	light_brightness = max(0.5, rand(5, 10) / 10)
+	light_range = rand(4, 9)
+	light_color = rgb(rand(80, 255), rand(80, 255), rand(80, 255))
+
+/datum/artifact_core/lamp/effect_activate(obj/machinery/anomalous_artifact/O)
+	if(..())
+		return
+	if(!O)
+		return
+	O.anchored = TRUE
+	O.set_light(light_brightness, 1, light_range, l_color = light_color)
+	playsound(O, 'sounds/machines/chime.ogg', 40, 1)
+
+/datum/artifact_core/lamp/effect_deactivate(obj/machinery/anomalous_artifact/O)
+	if(..())
+		return
+	if(!O)
+		return
+	O.anchored = FALSE
+	O.set_light(0)
+	playsound(O, 'sounds/machines/buzz-two.ogg', 40, 1)
+
+/datum/artifact_core/injector
+	type_name = "Reagent Injector"
+	rarity_weight = 350
+	valid_origins = list("ancient", "martian", "eldritch", "precursor")
+	valid_triggers = list(
+		/datum/artifact_core_trigger/force,
+		/datum/artifact_core_trigger/electric,
+		/datum/artifact_core_trigger/heat,
+		/datum/artifact_core_trigger/radiation,
+		/datum/artifact_core_trigger/carbon_touch,
+		/datum/artifact_core_trigger/silicon_touch
+	)
+	activ_text = "opens up, revealing an array of strange needles!"
+	deact_text = "closes itself up."
+	react_xray = list(8, 60, 75, 11, "SEGMENTED")
+	var/list/reagent_types = list()
+	var/injection_amount = 10
+	var/recharge_time = 0
+	var/recharging = FALSE
+
+/datum/artifact_core/injector/New()
+	..()
+	injection_amount = rand(3, 25)
+	recharge_time = rand(10, 60) SECONDS
+	if(prob(10))
+		recharge_time = 0
+
+/datum/artifact_core/injector/post_setup()
+	..()
+	var/list/medicine_pool = list(
+		/datum/reagent/medicine/bicaridine,
+		/datum/reagent/medicine/kelotane,
+		/datum/reagent/medicine/dylovene,
+		/datum/reagent/medicine/dexalin,
+		/datum/reagent/medicine/inaprovaline,
+		/datum/reagent/medicine/tricordrazine,
+		/datum/reagent/medicine/stimulant
+	)
+	var/list/toxin_pool = list(
+		/datum/reagent/toxin,
+		/datum/reagent/toxin/chlorine,
+		/datum/reagent/toxin/phoron,
+		/datum/reagent/toxin/plasticide,
+		/datum/reagent/medicine/painkiller/tramadol,
+		/datum/reagent/medicine/antidepressant/paroxetine,
+		/datum/reagent/ethanol/vodka
+	)
+	var/list/ancient_pool = list(
+		/datum/reagent/medicine/hyronalin,
+		/datum/reagent/medicine/dexalin,
+		/datum/reagent/medicine/alkysine,
+		/datum/reagent/medicine/stimulant,
+		/datum/reagent/toxin/plasticide,
+		/datum/reagent/toxin/chlorine
+	)
+	var/list/pool = medicine_pool + toxin_pool
+	if(origin)
+		switch(origin.name)
+			if("martian")
+				pool = medicine_pool
+			if("eldritch")
+				pool = toxin_pool
+			if("ancient")
+				pool = ancient_pool
+	reagent_types = list()
+	var/loops = rand(1, 3)
+	while(loops > 0)
+		loops--
+		reagent_types += pick(pool)
+
+/datum/artifact_core/injector/effect_touch(obj/machinery/anomalous_artifact/O, mob/living/user)
+	if(..())
+		return
+	if(!user || !iscarbon(user))
+		return
+	var/mob/living/carbon/C = user
+	if(!C.reagents || !length(reagent_types))
+		return
+	if(recharging)
+		to_chat(C, SPAN_WARNING("\The [O] clicks but nothing happens."))
+		return
+	var/turf/T = get_turf(O)
+	if(T)
+		T.visible_message(SPAN_ALERT("\The [O] jabs [user] with a needle and injects something!"))
+	playsound(T || O, 'sounds/effects/fastbeep.ogg', 40, 1)
+	for(var/reagent_type in reagent_types)
+		if(QDELETED(C) || !C.reagents)
+			break
+		C.reagents.add_reagent(reagent_type, injection_amount)
+	O.artifact_fault_used(C)
+	if(recharge_time > 0)
+		recharging = TRUE
+		addtimer(CALLBACK(src, PROC_REF(finish_recharge), O), recharge_time)
+
+/datum/artifact_core/injector/proc/finish_recharge(obj/machinery/anomalous_artifact/O)
+	recharging = FALSE
+	if(!QDELETED(O))
+		var/turf/T = get_turf(O)
+		if(T)
+			T.visible_message(SPAN_NOTICE("<b>\The [O]</b> fills its needles again."))
+
+/datum/artifact_core/flinger
+	type_name = "Launcher"
+	rarity_weight = 350
+	valid_origins = list("martian", "precursor", "wizard", "eldritch", "ancient")
+	valid_triggers = list(
+		/datum/artifact_core_trigger/force,
+		/datum/artifact_core_trigger/electric,
+		/datum/artifact_core_trigger/heat,
+		/datum/artifact_core_trigger/radiation,
+		/datum/artifact_core_trigger/carbon_touch
+	)
+	activ_text = "begins to build tension."
+	deact_text = "relaxes."
+	react_xray = list(11, 70, 90, 9, "FIBROUS")
+	var/fling_range = 1
+	var/throw_speed = 3
+	var/recharge_time = 10 SECONDS
+	var/recharging = FALSE
+	var/random_dir_every_time = TRUE
+
+/datum/artifact_core/flinger/New()
+	..()
+	fling_range = rand(1, 15)
+	if(prob(25))
+		random_dir_every_time = FALSE
+	recharge_time = rand(1, 10) SECONDS
+	if(prob(5))
+		recharge_time = 0
+
+/datum/artifact_core/flinger/effect_touch(obj/machinery/anomalous_artifact/O, mob/living/user)
+	if(..())
+		return
+	if(!user || !isturf(user.loc))
+		return
+	if(recharging)
+		to_chat(user, SPAN_NOTICE("\The [O] twitches, but nothing else happens."))
+		return
+	var/turf/T = get_turf(O)
+	if(T)
+		T.visible_message(SPAN_NOTICE("<b>\The [O]</b> lunges!"))
+	playsound(T || O, 'sounds/effects/fastbeep.ogg', 50, 1)
+	var/throw_dir = get_dir(O, user)
+	if(random_dir_every_time || !throw_dir)
+		throw_dir = pick(GLOB.cardinal)
+	var/turf/target = get_edge_target_turf(user, throw_dir)
+	if(target)
+		user.throw_at(target, fling_range, throw_speed)
+	O.artifact_fault_used(user)
+	if(recharge_time > 0)
+		recharging = TRUE
+		addtimer(CALLBACK(src, PROC_REF(tension_again), O), recharge_time)
+
+/datum/artifact_core/flinger/proc/tension_again(obj/machinery/anomalous_artifact/O)
+	recharging = FALSE
+	if(!QDELETED(O))
+		var/turf/T = get_turf(O)
+		if(T)
+			T.visible_message(SPAN_NOTICE("<b>\The [O]</b> tenses up again!"))
+
+/datum/artifact_core/recaller
+	type_name = "Recaller"
+	rarity_weight = 450
+	valid_origins = list("wizard", "eldritch", "precursor")
+	valid_triggers = list(
+		/datum/artifact_core_trigger/force,
+		/datum/artifact_core_trigger/electric,
+		/datum/artifact_core_trigger/heat,
+		/datum/artifact_core_trigger/radiation,
+		/datum/artifact_core_trigger/carbon_touch,
+		/datum/artifact_core_trigger/silicon_touch
+	)
+	react_xray = list(15, 75, 90, 3, "ANOMALOUS")
+	var/recall_delay = 10 SECONDS
+	var/list/pending_recalls = list()
+
+/datum/artifact_core/recaller/New()
+	..()
+	recall_delay = rand(5, 60) SECONDS
+
+/datum/artifact_core/recaller/effect_touch(obj/machinery/anomalous_artifact/O, mob/living/user)
+	if(..())
+		return
+	if(!user || !ismob(user))
+		return
+	var/weakref/user_ref = weakref(user)
+	if(!user_ref || (user_ref in pending_recalls))
+		return
+	pending_recalls += user_ref
+	to_chat(user, SPAN_WARNING("You feel a strange pull at your core."))
+	var/turf/T = get_turf(O)
+	playsound(T || O, 'sounds/effects/fastbeep.ogg', 40, 1)
+	O.artifact_fault_used(user)
+	addtimer(CALLBACK(src, PROC_REF(recall_mob), user_ref, weakref(O)), recall_delay)
+
+/datum/artifact_core/recaller/proc/recall_mob(weakref/user_ref, weakref/artifact_ref)
+	pending_recalls -= user_ref
+	if(QDELETED(src) || !user_ref)
+		return
+	var/mob/living/M = user_ref.resolve()
+	var/obj/machinery/anomalous_artifact/O = artifact_ref ? artifact_ref.resolve() : null
+	if(!istype(M) || !istype(O) || !activated || QDELETED(O) || O.artifact_core != src)
+		return
+	var/turf/T = get_turf(O)
+	if(!T)
+		return
+	M.visible_message(SPAN_ALERT("<b>\The [M]</b> is suddenly pulled through space!"))
+	playsound(M, 'sounds/effects/fastbeep.ogg', 50, 1)
+	M.forceMove(T)
+	O.artifact_fault_used(M)
+
+/datum/artifact_core/mutator
+	type_name = "Mutagenic Field"
+	rarity_weight = 200
+	valid_origins = list("martian", "wizard", "eldritch", "precursor")
+	valid_triggers = list(
+		/datum/artifact_core_trigger/force,
+		/datum/artifact_core_trigger/electric,
+		/datum/artifact_core_trigger/heat,
+		/datum/artifact_core_trigger/radiation,
+		/datum/artifact_core_trigger/carbon_touch,
+		/datum/artifact_core_trigger/silicon_touch
+	)
+	activ_text = "begins glowing with an eerie light!"
+	deact_text = "falls dark and quiet."
+	react_xray = list(10, 90, 80, 10, "NONE")
+	var/mutation_granted = null
+	var/mutation_time = 0
+	var/recharge_time = 30 SECONDS
+	var/ready = TRUE
+	var/list/mutation_pool = list(
+		MUTATION_XRAY,
+		MUTATION_COLD_RESISTANCE,
+		MUTATION_LASER,
+		MUTATION_HEAL,
+		MUTATION_SPACERES,
+		MUTATION_CLUMSY,
+		MUTATION_HULK
+	)
+
+/datum/artifact_core/mutator/New()
+	..()
+	mutation_granted = pick(mutation_pool)
+	mutation_time = rand(30, 180) SECONDS
+	if(prob(5))
+		mutation_time = 0
+	recharge_time = rand(30, 120) SECONDS
+	if(prob(5))
+		recharge_time = 0
+
+/datum/artifact_core/mutator/effect_touch(obj/machinery/anomalous_artifact/O, mob/living/user)
+	if(..())
+		return
+	if(!user || !ishuman(user) || !ready || !mutation_granted)
+		return
+	if(mutation_granted in user.mutations)
+		to_chat(user, SPAN_NOTICE("You already feel altered by \the [O]."))
+		return
+	var/turf/T = get_turf(O)
+	if(T)
+		T.visible_message(SPAN_ALERT("<b>\The [O]</b> envelops [user] in a strange light!"))
+	playsound(T || O, 'sounds/effects/fastbeep.ogg', 50, 1)
+	user.mutations.Add(mutation_granted)
+	user.update_mutations()
+	O.artifact_fault_used(user)
+	ready = FALSE
+	var/weakref/user_ref = weakref(user)
+	var/this_mutation = mutation_granted
+	var/effect_time = mutation_time > 0 ? mutation_time : rand(60, 300) SECONDS
+	addtimer(CALLBACK(src, PROC_REF(remove_mutation), user_ref, this_mutation), effect_time)
+	if(recharge_time > 0)
+		addtimer(CALLBACK(src, PROC_REF(glow_again), O), recharge_time)
+
+/datum/artifact_core/mutator/proc/remove_mutation(weakref/user_ref, mutation_id)
+	var/mob/living/M = user_ref ? user_ref.resolve() : null
+	if(!istype(M))
+		return
+	M.mutations.Remove(mutation_id)
+	M.update_mutations()
+	if(M.client)
+		to_chat(M, SPAN_NOTICE("The strange alteration fades from your body."))
+
+/datum/artifact_core/mutator/proc/glow_again(obj/machinery/anomalous_artifact/O)
+	ready = TRUE
+	if(!QDELETED(O) && activated)
+		var/turf/T = get_turf(O)
+		if(T)
+			T.visible_message(SPAN_NOTICE("<b>\The [O]</b> begins to glow again."))
+
+
+/obj/item/paper/artifact_form
+	name = "artifact analysis form"
+	desc = "A standardized form for classifying anomalous artifacts, with a strip of adhesive on the back."
+	show_title = FALSE
+	var/artifact_origin = ""
+	var/artifact_type = ""
+	var/artifact_triggers = ""
+	var/artifact_faults = ""
+	var/artifact_details = ""
+	var/list/crossed = list()
+	var/last_analysis = 0
+	var/last_analysis_errors = ""
+	var/weakref/attached_artifact
+
+/obj/item/paper/artifact_form/Destroy()
+	detach_from_artifact()
+	return ..()
+
+/obj/item/paper/artifact_form/attackby(obj/item/W, mob/user)
+	if(istype(W, /obj/item/pen))
+		add_fingerprint(user)
+		tgui_interact(user)
+		return TRUE
+	return ..()
+
+/obj/item/paper/artifact_form/attack_self(mob/living/user)
+	if(user.a_intent == I_HURT)
+		return ..()
+	tgui_interact(user)
+	return TRUE
+
+/obj/item/paper/artifact_form/proc/resolve_artifact()
+	if(!attached_artifact)
+		return null
+	var/obj/machinery/anomalous_artifact/O = attached_artifact.resolve()
+	if(!istype(O))
+		attached_artifact = null
+		return null
+	return O
+
+/obj/item/paper/artifact_form/proc/attach_to_artifact(obj/machinery/anomalous_artifact/O, mob/user)
+	if(!O || !user)
+		return FALSE
+	if(resolve_artifact() == O)
+		to_chat(user, SPAN_NOTICE("\The [src] is already attached to \the [O]."))
+		return FALSE
+	if(resolve_artifact())
+		detach_from_artifact()
+	attached_artifact = weakref(O)
+	O.attached_form = weakref(src)
+	user.visible_message(
+		SPAN_NOTICE("\The [user] sticks \the [src] onto \the [O]."),
+		SPAN_NOTICE("You stick \the [src] onto \the [O]."))
+	check_artifact_vars()
+	return TRUE
+
+/obj/item/paper/artifact_form/proc/detach_from_artifact()
+	var/obj/machinery/anomalous_artifact/O = resolve_artifact()
+	if(O)
+		O.attached_form = null
+	attached_artifact = null
+
+/obj/item/paper/artifact_form/proc/trigger_required(datum/artifact_core/A)
+	if(!A || A.automatic_activation)
+		return FALSE
+	if(length(A.triggers))
+		return TRUE
+	return A.max_triggers > 0
+
+/obj/item/paper/artifact_form/proc/check_artifact_vars()
+	var/obj/machinery/anomalous_artifact/O = resolve_artifact()
+	last_analysis = 0
+	last_analysis_errors = ""
+	if(!O || !O.artifact_core)
+		return FALSE
+	var/datum/artifact_core/A = O.artifact_core
+	var/list/errors = list()
+	if(A.origin && A.origin.type_name == artifact_origin)
+		last_analysis++
+	else
+		errors += "origin"
+	if(A.type_name == artifact_type)
+		last_analysis++
+	else
+		errors += "type"
+	if(trigger_required(A))
+		var/matched_trigger = FALSE
+		for(var/datum/artifact_core_trigger/T in A.triggers)
+			if(T.type_name == artifact_triggers)
+				matched_trigger = TRUE
+				break
+		if(matched_trigger)
+			last_analysis++
+		else
+			errors += "trigger"
+	else
+		last_analysis++
+	last_analysis_errors = errors.Join(", ")
+	if(artifact_origin)
+		for(var/origin_key in GLOB.artifact_core_origins)
+			var/datum/artifact_core_origin/OR = get_artifact_core_origin(origin_key)
+			if(!OR || OR.type_name != artifact_origin)
+				continue
+			if(!A.used_names[artifact_origin])
+				A.used_names[artifact_origin] = OR.generate_name()
+			O.SetName(A.used_names[artifact_origin])
+			break
+	return last_analysis
+
+/obj/item/paper/artifact_form/tgui_interact(mob/user, datum/tgui/ui)
+	if(isclient(user))
+		var/client/C = user
+		user = C.mob
+	if(!user)
+		return
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "ArtifactForm", name)
+		ui.open()
+
+/obj/item/paper/artifact_form/tgui_data(mob/user)
+	var/list/data = list()
+	var/obj/machinery/anomalous_artifact/O = resolve_artifact()
+	var/obj/item/active = user ? user.get_active_hand() : null
+	data["origins"] = get_artifact_core_origin_names()
+	data["types"] = get_artifact_core_type_names()
+	data["triggers"] = get_artifact_core_trigger_names()
+	data["artifact_origin"] = artifact_origin
+	data["artifact_type"] = artifact_type
+	data["artifact_triggers"] = artifact_triggers
+	data["artifact_faults"] = artifact_faults
+	data["artifact_details"] = artifact_details
+	data["crossed"] = crossed
+	data["has_pen"] = isghost(user) || istype(active, /obj/item/pen)
+	data["attached"] = O ? TRUE : FALSE
+	data["attached_name"] = O ? O.name : ""
+	data["last_analysis"] = last_analysis
+	data["last_analysis_errors"] = last_analysis_errors
+	return data
+
+/obj/item/paper/artifact_form/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
+	var/mob/user = usr
+	if(!user)
+		return TRUE
+	var/obj/item/active = user.get_active_hand()
+	if(!isghost(user) && !istype(active, /obj/item/pen))
+		to_chat(user, SPAN_WARNING("You need a pen to write on \the [src]."))
+		return TRUE
+	switch(action)
+		if("origin")
+			var/new_origin = params["value"]
+			if(!(new_origin in get_artifact_core_origin_names()))
+				return TRUE
+			if(artifact_origin == new_origin)
+				artifact_origin = ""
+				crossed += new_origin
+			else
+				crossed -= new_origin
+				artifact_origin = new_origin
+		if("type")
+			var/new_type = params["value"]
+			if(!(new_type in get_artifact_core_type_names()))
+				return TRUE
+			if(artifact_type == new_type)
+				artifact_type = ""
+				crossed += new_type
+			else
+				crossed -= new_type
+				artifact_type = new_type
+		if("trigger")
+			var/new_trigger = params["value"]
+			if(!(new_trigger in get_artifact_core_trigger_names()))
+				return TRUE
+			if(artifact_triggers == new_trigger)
+				artifact_triggers = ""
+				crossed += new_trigger
+			else
+				crossed -= new_trigger
+				artifact_triggers = new_trigger
+		if("fault")
+			artifact_faults = sanitize(params["value"], MAX_PAPER_MESSAGE_LEN)
+		if("detail")
+			artifact_details = sanitize(params["value"], MAX_PAPER_MESSAGE_LEN)
+		if("detach")
+			detach_from_artifact()
+		else
+			return FALSE
+	add_fingerprint(user)
+	check_artifact_vars()
+	return TRUE
+
+
+/client/proc/spawn_artifact()
+	set name = "Spawn Anomalous Artifact"
+	set category = "Admin"
+	set desc = "Spawn a new anomalous artifact at your location."
+	if(!check_rights(R_ADMIN) || !mob)
+		return
+	var/turf/T = get_turf(mob)
+	if(!T)
+		return
+	var/type_choice = tgui_input_list(mob, "Choose an artifact type:", "Spawn Anomalous Artifact", list("Random") + get_artifact_core_type_names())
+	if(!type_choice)
+		return
+	var/origin_choice = tgui_input_list(mob, "Choose an artifact origin:", "Spawn Anomalous Artifact", list("Random") + get_artifact_core_origin_names())
+	if(!origin_choice)
+		return
+	var/force_type = null
+	if(type_choice != "Random")
+		for(var/core_type in subtypesof(/datum/artifact_core))
+			if(initial(core_type:type_name) == type_choice)
+				force_type = core_type
+				break
+	var/force_origin = null
+	if(origin_choice != "Random")
+		for(var/origin_key in GLOB.artifact_core_origins)
+			var/datum/artifact_core_origin/OR = get_artifact_core_origin(origin_key)
+			if(OR && OR.type_name == origin_choice)
+				force_origin = origin_key
+				break
+	var/obj/machinery/anomalous_artifact/A = spawn_anomalous_artifact(T, force_origin, force_type)
+	if(!A)
+		to_chat(mob, SPAN_WARNING("Failed to spawn an artifact."))
+		return
+	var/datum/artifact_core/AC = A.artifact_core
+	var/type_label = AC ? AC.type_name : "unknown"
+	log_and_message_staff("ARTIFACT: [ckey] spawned [type_label] at [A.x],[A.y],[A.z] ([origin_choice]).")
+	to_chat(mob, SPAN_NOTICE("Spawned [A.name] ([type_label], origin [origin_choice] at [A.x],[A.y],[A.z])."))
+
+/client/proc/artifact_controller()
+	set name = "Artifact Controller"
+	set category = "Admin"
+	set desc = "Inspect and manipulate anomalous artifacts in the world."
+	if(!check_rights(R_ADMIN) || !mob)
+		return
+	while(TRUE)
+		var/list/entries = list()
+		var/list/artifact_map = list()
+		for(var/obj/machinery/anomalous_artifact/A in GLOB.anomalous_artifacts)
+			if(QDELETED(A))
+				continue
+			var/datum/artifact_core/AC = A.artifact_core
+			var/type_part = ""
+			if(AC)
+				type_part = " ([AC.type_name])"
+			var/active_part = ""
+			if(AC && AC.activated)
+				active_part = " - ACTIVE"
+			var/label = "[A.name][type_part] at [A.x],[A.y],[A.z][active_part]"
+			if(artifact_map[label])
+				label = "[label] ([REF(A)])"
+			entries += label
+			artifact_map[label] = A
+		if(!length(entries))
+			to_chat(mob, SPAN_NOTICE("No anomalous artifacts exist."))
+			return
+		entries += "Cancel"
+		var/choice = tgui_input_list(mob, "Select an artifact:", "Artifact Controller", entries)
+		if(!choice || choice == "Cancel")
+			return
+		var/obj/machinery/anomalous_artifact/A = artifact_map[choice]
+		if(!A || QDELETED(A))
+			continue
+		handle_artifact_action(A)
+
+/client/proc/handle_artifact_action(obj/machinery/anomalous_artifact/A)
+	var/list/actions = list("View Details", "Activate", "Deactivate", "Damage 25", "Destroy", "Teleport To Me", "Spawn Analysis Form", "Cancel")
+	var/action = tgui_input_list(mob, "Action on [A.name]:", "Artifact Controller", actions)
+	if(!action || action == "Cancel")
+		return
+	log_and_message_staff("ARTIFACT: [ckey] used Artifact Controller action '[action]' on [A.name] at [A.x],[A.y],[A.z].")
+	switch(action)
+		if("View Details")
+			var/datum/artifact_core/AC = A.artifact_core
+			if(!AC)
+				to_chat(mob, SPAN_NOTICE("\The [A] has no artifact datum."))
+				return
+			var/catalogued = AC.internal_name ? AC.internal_name : "uncatalogued"
+			var/origin_label = AC.origin ? AC.origin.type_name : "unknown"
+			var/origin_key_label = AC.origin ? AC.origin.name : "?"
+			var/apparent_label = AC.apparent_origin ? AC.apparent_origin.type_name : "unknown"
+			var/active_label = AC.activated ? "yes" : "no"
+			var/auto_label = AC.automatic_activation ? "yes" : "no"
+			var/out = "<b>Artifact details:</b> [AC.type_name] ([catalogued])<br>"
+			out += "True origin: [origin_label] ([origin_key_label]); apparent: [apparent_label]<br>"
+			out += "Health: [AC.health]/[AC.max_health]; activated: [active_label]; automatic: [auto_label]<br>"
+			out += "Triggers: "
+			if(length(AC.triggers))
+				var/list/trigger_names = list()
+				for(var/datum/artifact_core_trigger/T in AC.triggers)
+					var/amount_label = T.do_amount_check ? " [T.stimulus_amount]" : ""
+					trigger_names += "[T.type_name] ([T.stimulus_required], [T.stimulus_type][amount_label])"
+				out += trigger_names.Join("; ")
+			else
+				out += "none"
+			out += "<br>Faults: "
+			if(length(AC.faults))
+				var/list/fault_names = list()
+				for(var/datum/artifact_core_fault/F in AC.faults)
+					fault_names += F.type_name
+				out += fault_names.Join("; ")
+			else
+				out += "none"
+			to_chat(mob, SPAN_NOTICE(out))
+		if("Activate")
+			var/was_active = A.artifact_core && A.artifact_core.activated
+			A.artifact_activate()
+			if(A.artifact_core && A.artifact_core.activated && !was_active)
+				to_chat(mob, SPAN_NOTICE("\The [A] is now active."))
+			else if(!was_active)
+				to_chat(mob, SPAN_WARNING("\The [A] refused to activate (no trigger, on cooldown, or already active)."))
+		if("Deactivate")
+			A.artifact_deactivate()
+			to_chat(mob, SPAN_NOTICE("\The [A] has been deactivated."))
+		if("Damage 25")
+			A.artifact_take_damage(25)
+			if(!QDELETED(A))
+				to_chat(mob, SPAN_NOTICE("\The [A] has been damaged. Remaining integrity: [A.artifact_core ? A.artifact_core.health : 0]."))
+		if("Destroy")
+			if(!QDELETED(A))
+				A.artifact_destroyed()
+			to_chat(mob, SPAN_NOTICE("\The [A] has been destroyed."))
+		if("Teleport To Me")
+			var/turf/T = get_turf(mob)
+			if(T && !QDELETED(A))
+				A.anchored = FALSE
+				A.forceMove(T)
+				to_chat(mob, SPAN_NOTICE("\The [A] has been moved to your location."))
+		if("Spawn Analysis Form")
+			var/turf/T = get_turf(A)
+			if(T)
+				new /obj/item/paper/artifact_form(T)
+				to_chat(mob, SPAN_NOTICE("Spawned an artifact analysis form at [A.x],[A.y],[A.z]."))
+
+
+/obj/machinery/artifact_test_apparatus
+	name = "artifact test apparatus"
+	desc = "A device designed to expose anomalous artifacts to controlled stimuli."
+	icon = 'icons/obj/xenoarchaeology.dmi'
+	icon_state = "xenoarch_scanner"
+	anchored = TRUE
+	density = FALSE
+	use_power = POWER_USE_OFF
+	uncreated_component_parts = null
+	interact_offline = TRUE
+	var/last_reading = ""
+	var/last_strength = null
+
+/obj/machinery/artifact_test_apparatus/proc/get_targets()
+	var/list/targets = list()
+	var/turf/T = get_turf(src)
+	if(!T)
+		return targets
+	for(var/obj/machinery/anomalous_artifact/A in T)
+		if(!QDELETED(A) && A.artifact_core)
+			targets += A
+	return targets
+
+/obj/machinery/artifact_test_apparatus/proc/has_targets(mob/user)
+	if(length(get_targets()))
+		return TRUE
+	if(user)
+		to_chat(user, SPAN_WARNING("No anomalous artifact is placed on \the [src]."))
+	return FALSE
+
+/obj/machinery/artifact_test_apparatus/interface_interact(mob/user)
+	interact_with(user)
+	return TRUE
+
+/obj/machinery/artifact_test_apparatus/proc/interact_with(mob/user)
+	return
+
+/obj/machinery/artifact_test_apparatus/examine(mob/user)
+	. = ..()
+	if(!isnull(last_strength))
+		. += SPAN_NOTICE("Last test strength: [last_strength].")
+	if(last_reading)
+		. += SPAN_NOTICE("Last reading: [last_reading]")
+
+/obj/machinery/artifact_test_apparatus/impact_pad
+	name = "impact sensor pad"
+	desc = "A floor pad that measures the physical reactions of artifacts placed on it and can deliver a calibrated strike."
+	color = "#cc9966"
+	var/last_impact = 0
+
+/obj/machinery/artifact_test_apparatus/impact_pad/interact_with(mob/user)
+	if(!has_targets(user))
+		return
+	var/list/options = list("Measure impact response", "Strike (5)", "Strike (20)", "Strike (50)", "Strike (100)", "Cancel")
+	var/choice = tgui_input_list(user, "Select an action:", "Impact Pad", options)
+	if(!choice || choice == "Cancel")
+		return
+	if(choice == "Measure impact response")
+		measure(user)
+		return
+	var/strength = 0
+	switch(choice)
+		if("Strike (5)")
+			strength = 5
+		if("Strike (20)")
+			strength = 20
+		if("Strike (50)")
+			strength = 50
+		if("Strike (100)")
+			strength = 100
+	if(strength <= 0)
+		return
+	apply_strike(user, strength)
+
+/obj/machinery/artifact_test_apparatus/impact_pad/proc/apply_strike(mob/user, strength)
+	if(!has_targets(user))
+		return
+	var/turf/T = get_turf(src)
+	if(T)
+		T.visible_message(SPAN_NOTICE("\The [src] delivers a sharp mechanical blow!"))
+	playsound(T || src, 'sounds/items/Deconstruct.ogg', 50, 1)
+	last_strength = strength
+	last_impact = strength
+	for(var/obj/machinery/anomalous_artifact/A in get_targets())
+		A.artifact_stimulus("force", strength)
+	measure(user)
+
+/obj/machinery/artifact_test_apparatus/impact_pad/proc/get_impact_reading(datum/artifact_core/AC, force)
+	var/amplitude = force * AC.react_mpct[1]
+	var/frequency = force * AC.react_mpct[2]
+	if(frequency != 0 && length(AC.faults))
+		var/fault_pad = max(1, round(length(AC.faults) / 2))
+		frequency += rand(fault_pad, length(AC.faults) * 2)
+	if(AC.origin && AC.origin.name == "eldritch" && prob(25))
+		amplitude *= 5
+		frequency *= 5
+	return "vibration amplitude [amplitude], frequency [frequency]"
+
+/obj/machinery/artifact_test_apparatus/impact_pad/proc/measure(mob/user)
+	var/list/targets = get_targets()
+	if(!length(targets))
+		return
+	var/obj/machinery/anomalous_artifact/A = targets[1]
+	if(!A || !A.artifact_core)
+		return
+	var/datum/artifact_core/AC = A.artifact_core
+	var/strength = last_strength ? last_strength : 10
+	last_reading = get_impact_reading(AC, strength)
+	to_chat(user, SPAN_NOTICE("\The [src] reports: [last_reading]"))
+
+/obj/machinery/artifact_test_apparatus/impact_pad/proc/sense_impact(obj/machinery/anomalous_artifact/A, damage)
+	if(!A || !A.artifact_core)
+		return
+	last_impact = damage
+	last_strength = damage
+	var/datum/artifact_core/AC = A.artifact_core
+	last_reading = get_impact_reading(AC, damage)
+	var/turf/T = get_turf(src)
+	if(T)
+		T.visible_message(SPAN_NOTICE("\The [src] reports: [last_reading]"))
+
+/obj/machinery/artifact_test_apparatus/electrobox
+	name = "electrobox"
+	desc = "A grounded cage that exposes artifacts to a controlled electrical discharge and measures their reaction."
+	color = "#99ccff"
+	var/list/strengths = list(5, 50, 250, 1000, 2500, 5000)
+
+/obj/machinery/artifact_test_apparatus/electrobox/interact_with(mob/user)
+	if(!has_targets(user))
+		return
+	var/choice = tgui_input_list(user, "Select discharge strength:", "Electrobox", strengths)
+	if(!choice)
+		return
+	var/turf/T = get_turf(src)
+	if(T)
+		T.visible_message(SPAN_ALERT("\The [src] crackles and discharges [choice] watts!"))
+	var/datum/effect/effect/system/spark_spread/sparks = new /datum/effect/effect/system/spark_spread()
+	sparks.set_up(4, 1, T || get_turf(src))
+	sparks.start()
+	playsound(T || src, 'sounds/effects/sparks1.ogg', 60, 1)
+	last_strength = choice
+	var/list/targets = get_targets()
+	for(var/obj/machinery/anomalous_artifact/A in targets)
+		A.artifact_stimulus("elec", choice)
+	var/obj/machinery/anomalous_artifact/A = length(targets) ? targets[1] : null
+	if(A && A.artifact_core)
+		var/datum/artifact_core/AC = A.artifact_core
+		var/current = choice * AC.react_elec[1]
+		var/capacity = AC.react_elec[2]
+		var/interference = AC.react_elec[3]
+		if(AC.origin && AC.origin.name == "eldritch" && prob(25))
+			interference += rand(-7, 7)
+		last_reading = "current [current], capacity [capacity], interference [interference]"
+		to_chat(user, SPAN_NOTICE("\The [src] reports: [last_reading]"))
+
+/obj/machinery/artifact_test_apparatus/xray
+	name = "x-ray scanner"
+	desc = "Performs radiography on an artifact placed on it, revealing its internal structure, while exposing it to a low dose of radiation."
+	color = "#99ff99"
+
+/obj/machinery/artifact_test_apparatus/xray/interact_with(mob/user)
+	if(!has_targets(user))
+		return
+	var/strength = tgui_input_number(user, "Select radiation strength (1-10):", "X-Ray Scanner", 1, 10, 1)
+	if(!strength)
+		return
+	strength = clamp(round(strength), 1, 10)
+	last_strength = strength * 10
+	scan(user, strength)
+
+/obj/machinery/artifact_test_apparatus/xray/proc/scan(mob/user, rad_strength)
+	var/list/targets = get_targets()
+	if(!length(targets))
+		return
+	var/obj/machinery/anomalous_artifact/A = targets[1]
+	var/datum/artifact_core/AC = A.artifact_core
+	if(!AC)
+		return
+	var/turf/T = get_turf(src)
+	if(T)
+		T.visible_message(SPAN_NOTICE("\The [src] hums as it scans \the [A]."))
+	playsound(T || src, 'sounds/machines/chime.ogg', 50, 1)
+	var/density = AC.react_xray[1]
+	var/consistency = AC.react_xray[2]
+	var/integrity = AC.react_xray[3]
+	var/responsive = AC.react_xray[4]
+	var/features = AC.react_xray[5]
+	if(AC.origin)
+		switch(AC.origin.name)
+			if("eldritch")
+				if(prob(33))
+					var/rv = rand(2, 6)
+					if(prob(50))
+						density *= rv
+					else
+						density /= rv
+				if(prob(6))
+					density = TRUE
+				if(prob(20))
+					consistency *= rand(2, 6)
+				if(prob(33))
+					var/iv = rand(2, 4)
+					if(prob(50))
+						integrity *= iv
+					else
+						integrity /= iv
+				if(prob(33))
+					responsive += rand(-2, 2)
+				if(prob(6))
+					features = "ERROR"
+			if("martian")
+				consistency = min(consistency, 85)
+				integrity = min(integrity, 80)
+				responsive -= 3
+				features += ", ORGANIC"
+	integrity -= 7 * length(AC.faults)
+	var/response_label = "NO RESPONSE"
+	if(responsive <= rad_strength)
+		response_label = "WEAK RESPONSE"
+	if(AC.get_trigger_by_string("radiate"))
+		if(response_label == "WEAK RESPONSE")
+			response_label = "POWERFUL RESPONSE"
+		else
+			response_label = "STRONG RESPONSE"
+	var/integrity_label = "[integrity]"
+	if(integrity < 0)
+		integrity_label = "< 1"
+	last_reading = "density [density], consistency [consistency], integrity [integrity_label], response [response_label], traits [features]"
+	to_chat(user, SPAN_NOTICE("\The [src] reports: [last_reading]"))
+	A.artifact_stimulus("radiate", rad_strength)
+
+/obj/machinery/artifact_test_apparatus/heater
+	name = "heater plate"
+	desc = "A heated plate that exposes artifacts to controlled temperatures and measures their thermal response."
+	color = "#ff9966"
+	var/min_temp = 200
+	var/max_temp = 1000
+
+/obj/machinery/artifact_test_apparatus/heater/interact_with(mob/user)
+	if(!has_targets(user))
+		return
+	var/temp = tgui_input_number(user, "Select target temperature in Kelvin ([min_temp] - [max_temp]):", "Heater Plate", 310, max_temp, min_temp)
+	if(!temp)
+		return
+	temp = clamp(round(temp), min_temp, max_temp)
+	last_strength = temp
+	var/turf/T = get_turf(src)
+	if(T)
+		T.visible_message(SPAN_NOTICE("\The [src] glows cherry-red as it heats to [temp] K."))
+	playsound(T || src, 'sounds/effects/fastbeep.ogg', 35, 1)
+	var/list/targets = get_targets()
+	for(var/obj/machinery/anomalous_artifact/A in targets)
+		A.artifact_stimulus("heat", temp)
+	var/obj/machinery/anomalous_artifact/A = length(targets) ? targets[1] : null
+	if(A && A.artifact_core)
+		var/datum/artifact_core/AC = A.artifact_core
+		var/resonance = "none detected"
+		for(var/datum/artifact_core_trigger/AT in AC.triggers)
+			if(AT.stimulus_required == "heat" && AT.check_hint(temp))
+				resonance = "faint resonance"
+				break
+		last_reading = "thermal response [AC.react_heat[1]] ([AC.react_heat[2]]), [resonance]"
+		to_chat(user, SPAN_NOTICE("\The [src] reports: [last_reading]"))
+
+/obj/machinery/artifact_test_apparatus/gas_sensor
+	name = "gas sensor"
+	desc = "A floor sensor that reports the composition and temperature of the air around an artifact."
+	color = "#9999ff"
+
+/obj/machinery/artifact_test_apparatus/gas_sensor/interact_with(mob/user)
+	var/turf/T = get_turf(src)
+	if(!T)
+		return
+	var/datum/gas_mixture/air = T.return_air()
+	if(!air)
+		to_chat(user, SPAN_WARNING("\The [src] cannot read the atmosphere here."))
+		return
+	var/total_moles = max(air.total_moles, 1)
+	var/list/parts = list()
+	for(var/gas_id in list(GAS_OXYGEN, GAS_NITROGEN, GAS_CO2, GAS_PHORON))
+		var/amount = air.gas[gas_id]
+		if(isnum(amount) && amount > 0)
+			parts += "[gas_id] [round(100 * amount / total_moles, 0.1)]%"
+	var/out = "pressure [round(air.return_pressure(), 0.1)] kPa, temperature [round(air.temperature, 0.1)] K"
+	if(length(parts))
+		out += ", composition [parts.Join(", ")]"
+	last_reading = out
+	to_chat(user, SPAN_NOTICE("\The [src] reports: [last_reading]"))
+
+/obj/machinery/artifact_test_apparatus/laser_emitter
+	name = "laser emitter"
+	desc = "Emits a calibrated laser beam for testing artifact responses. Point it at an artifact or a laser receiver."
+	color = "#ff6666"
+	var/max_strength = 5
+
+/obj/machinery/artifact_test_apparatus/laser_emitter/interact_with(mob/user)
+	var/strength = tgui_input_number(user, "Select laser strength (1-[max_strength]):", "Laser Emitter", 1, max_strength, 1)
+	if(!strength)
+		return
+	strength = clamp(round(strength), 1, max_strength)
+	fire_laser(user, strength)
+
+/obj/machinery/artifact_test_apparatus/laser_emitter/proc/fire_laser(mob/user, strength)
+	last_strength = strength
+	var/turf/current = get_turf(src)
+	if(!current)
+		return
+	var/turf/T = get_step(current, dir)
+	if(!T)
+		to_chat(user, SPAN_WARNING("\The [src] has nothing to aim at."))
+		return
+	to_chat(user, SPAN_NOTICE("\The [src] fires a laser beam at strength [strength]."))
+	playsound(current, 'sounds/effects/sparks1.ogg', 45, 1)
+	var/turf/T_hit = T
+	var/tiles = 0
+	var/attenuated = FALSE
+	while(T_hit && tiles < 12)
+		tiles++
+		var/hit_something = FALSE
+		for(var/obj/machinery/anomalous_artifact/A in T_hit)
+			if(!A.artifact_core)
+				continue
+			hit_something = TRUE
+			var/heat_strength = 310 + (strength * 200)
+			A.artifact_stimulus("heat", heat_strength)
+			attenuated = TRUE
+		for(var/obj/machinery/artifact_test_apparatus/laser_receiver/R in T_hit)
+			R.receive_beam(user, strength, attenuated)
+			return
+		if(T_hit.density && !hit_something)
+			break
+		if(hit_something && prob(50 + strength * 10))
+			break
+		T_hit = get_step(T_hit, dir)
+	if(!attenuated && T_hit)
+		to_chat(user, SPAN_NOTICE("The beam hits \the [T_hit] and dissipates."))
+
+/obj/machinery/artifact_test_apparatus/laser_receiver
+	name = "laser receiver"
+	desc = "Catches a laser beam and analyses how it was changed since emission."
+	color = "#ff99ff"
+
+/obj/machinery/artifact_test_apparatus/laser_receiver/proc/receive_beam(mob/user, strength, attenuated)
+	last_strength = strength
+	if(attenuated)
+		last_reading = "beam strength [strength], detected obstruction along the beam path"
+	else
+		last_reading = "beam strength [strength], clean signal"
+	var/turf/T = get_turf(src)
+	if(T)
+		T.visible_message(SPAN_NOTICE("\The [src] reports: [last_reading]"))
+	if(user)
+		to_chat(user, SPAN_NOTICE("\The [src] reports: [last_reading]"))

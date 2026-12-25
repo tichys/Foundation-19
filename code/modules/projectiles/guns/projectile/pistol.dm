@@ -18,14 +18,14 @@
 /obj/item/gun/projectile/pistol/on_update_icon()
 	..()
 	if(empty_icon)
-		if(ammo_magazine && ammo_magazine.stored_ammo.len)
+		if(ammo_magazine && ammo_magazine.get_stored_ammo_count())
 			icon_state = initial(icon_state)
 		else
 			icon_state = "[initial(icon_state)]-e"
 	if(ammo_indicator)
-		if(!ammo_magazine || !LAZYLEN(ammo_magazine.stored_ammo))
+		if(!ammo_magazine || !ammo_magazine.get_stored_ammo_count())
 			add_overlay(image(icon, "ammo_bad"))
-		else if(LAZYLEN(ammo_magazine.stored_ammo) <= 0.5 * ammo_magazine.max_ammo)
+		else if(ammo_magazine.get_stored_ammo_count() <= 0.5 * ammo_magazine.max_ammo)
 			add_overlay(image(icon, "ammo_warn"))
 			return
 		else
@@ -110,7 +110,7 @@
 
 /obj/item/gun/projectile/pistol/throwback/on_update_icon()
 	..()
-	if(ammo_magazine && ammo_magazine.stored_ammo.len)
+	if(ammo_magazine && ammo_magazine.get_stored_ammo_count())
 		icon_state = base_icon
 	else
 		icon_state = "[base_icon]-e"
@@ -195,7 +195,7 @@
 		icon_state = "pistol-silencer"
 	else
 		icon_state = "pistol"
-	if(!(ammo_magazine && ammo_magazine.stored_ammo.len))
+	if(!(ammo_magazine && ammo_magazine.get_stored_ammo_count()))
 		icon_state = "[icon_state]-e"
 
 /obj/item/silencer

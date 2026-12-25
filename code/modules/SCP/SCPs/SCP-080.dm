@@ -74,6 +74,8 @@
 	. = ..()
 	if(stat == DEAD)
 		return
+	if(!client && !scp_can_run_autonomous_ai(src))
+		return
 	process_light_weakness()
 	process_cold_aura()
 	process_shadow_strength()

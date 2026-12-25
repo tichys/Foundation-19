@@ -36,6 +36,7 @@
 	scan["pulse"] = text2num(pulse_result)
 
 	scan["blood_pressure"] = H.get_blood_pressure()
+	scan["blood_pressure_status"] = H.get_blood_pressure_status()
 	scan["blood_o2"] = H.get_blood_oxygenation()
 	scan["blood_volume"] = H.vessel.get_reagent_amount(/datum/reagent/blood)
 	scan["blood_volume_max"] = H.species.blood_volume
@@ -205,7 +206,10 @@
 
 
 	var/ratio = scan["blood_volume"]/scan["blood_volume_max"]
-	dat += "<tr><td><strong>Blood pressure:</strong></td><td>[scan["blood_pressure"]] "
+	var/bp_text = "[scan["blood_pressure"]] ([scan["blood_pressure_status"]])"
+	if(scan["blood_pressure_status"] != "NORMAL")
+		bp_text = "<span class='average'>[bp_text]</span>"
+	dat += "<tr><td><strong>Blood pressure:</strong></td><td>[bp_text] "
 	if(scan["blood_o2"] <= 70)
 		dat += "(<span class='bad'>[scan["blood_o2"]]% blood oxygenation</span>)</td></tr>"
 	else if(scan["blood_o2"] <= 85)

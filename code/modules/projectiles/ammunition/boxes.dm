@@ -77,7 +77,8 @@
 	multiple_sprites = 1
 
 /obj/item/ammo_magazine/shotholder/attack_hand(mob/user)
-	if((user.a_intent == I_HURT) && (stored_ammo.len))
+	if((user.a_intent == I_HURT) && get_stored_ammo_count())
+		create_stored_ammo()
 		var/obj/item/ammo_casing/C = stored_ammo[stored_ammo.len]
 		stored_ammo-=C
 		user.put_in_hands(C)

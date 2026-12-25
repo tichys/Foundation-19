@@ -47,6 +47,27 @@
 		else
 			return POWERCHAN_OFF
 
+/obj/machinery/apc/proc/cycle_subsystem(state)
+	switch(state)
+		if(POWERCHAN_OFF)
+			return setsubsystem(1)
+		if(POWERCHAN_OFF_TEMP, POWERCHAN_ON)
+			return setsubsystem(2)
+	return setsubsystem(0)
+
+/obj/machinery/apc/proc/cycle_power_channel(channel)
+	switch(channel)
+		if("eqp")
+			equipment = cycle_subsystem(equipment)
+		if("lgt")
+			lighting = cycle_subsystem(lighting)
+		if("env")
+			environ = cycle_subsystem(environ)
+		else
+			return FALSE
+	force_update_channels()
+	return TRUE
+
 /obj/machinery/apc/proc/set_chargemode(new_mode)
 	chargemode = new_mode
 	var/obj/item/stock_parts/power/battery/power = get_component_of_type(/obj/item/stock_parts/power/battery)

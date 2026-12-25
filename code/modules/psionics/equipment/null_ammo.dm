@@ -19,4 +19,8 @@
 /obj/item/ammo_magazine/speedloader/medium/nullglass
 	ammo_type = /obj/item/ammo_casing/revolver/medium/nullglass
 
+/obj/item/ammo_magazine/speedloader/medium/nullglass/disrupts_psionics()
+	create_stored_ammo() // the rounds do the disrupting, so they have to exist
+	return ..()
+
 

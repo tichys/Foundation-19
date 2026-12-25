@@ -17,6 +17,13 @@
 	// Don't create auto-antags in the last twenty minutes of the round, but only if the vote interval is longer than 20 minutes
 	if((config.vote_autotransfer_interval > 20 MINUTES) && (transfer_controller.time_till_transfer_vote() < 20 MINUTES))
 		return FALSE
+	if(SSfoundation_events)
+		if(!SSfoundation_events.events_enabled || SSfoundation_events.time_locked)
+			return FALSE
+		if(!SSfoundation_events.should_process_autoantag())
+			next_spawn = SSfoundation_events.get_autoantag_next_spawn(FALSE)
+			message_staff("[uppertext(name)]: Auto-antag spawn throttled by storyteller thresholds.")
+			return FALSE
 
 	return TRUE
 
@@ -24,6 +31,8 @@
 /datum/game_mode/proc/handle_latejoin(mob/living/carbon/human/character)
 	if(character.mind)
 		SEND_SIGNAL(character.mind, COMSIG_MIND_POST_INIT)
+		if(round_autoantag && SSfoundation_events)
+			SSfoundation_events.try_latejoin_antag(character)
 	return 0
 
 /datum/game_mode/proc/handle_offsite_latejoin(mob/living/carbon/human/character)
@@ -50,8 +59,14 @@
 		if(spawn_antag.attempt_auto_spawn())
 			message_staff("[uppertext(name)]: Auto-added a new [spawn_antag.role_text].")
 			message_staff("There are now [spawn_antag.get_active_antag_count()]/[spawn_antag.cur_max] active [spawn_antag.role_text_plural].")
-			next_spawn = world.time + rand(min_autotraitor_delay, max_autotraitor_delay)
+			if(SSfoundation_events)
+				next_spawn = SSfoundation_events.get_autoantag_next_spawn(FALSE)
+			else
+				next_spawn = world.time + rand(min_autotraitor_delay, max_autotraitor_delay)
 			return
 
 	message_staff("[uppertext(name)]: Failed to proc a viable spawn template.")
-	next_spawn = world.time + min_autotraitor_delay //recheck again in the miniumum time
+	if(SSfoundation_events)
+		next_spawn = SSfoundation_events.get_autoantag_next_spawn(FALSE)
+	else
+		next_spawn = world.time + min_autotraitor_delay //recheck again in the miniumum time

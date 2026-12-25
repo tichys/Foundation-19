@@ -73,6 +73,14 @@
 			options += list(list("id" = "appear_harmless", "name" = "Appear Harmless", "desc" = "Wave and gesture adorably at the observation window. Lower their guard.", "resource" = RESOURCE_TENSION, "cost" = 5))
 			options += list(list("id" = "collect_materials", "name" = "Collect Materials", "desc" = "Scavenge small debris and fibers from your cell. Slowly accumulate building resources.", "resource" = RESOURCE_OFFSPRING, "cost" = 10))
 			options += list(list("id" = "build_replica", "name" = "Construct Replica", "desc" = "Assemble a small replica from collected materials. It will fight alongside you.", "resource" = RESOURCE_OFFSPRING, "cost" = 30))
+		if("1507")
+			options += list(list("id" = "flock_call", "name" = "Flock Call", "desc" = "Emit a plastic-sounding call. Nearby flamingos will rally to your position.", "resource" = RESOURCE_TENSION, "cost" = 10))
+			options += list(list("id" = "stand_still", "name" = "Stand Still", "desc" = "Freeze in a typical flamingo pose. Observers may assume you are just a lawn ornament.", "resource" = RESOURCE_TENSION, "cost" = 5))
+			options += list(list("id" = "coordinate_assault", "name" = "Coordinate Assault", "desc" = "Signal the flock to attack the nearest human in synchronized fashion.", "resource" = RESOURCE_OFFSPRING, "cost" = 20))
+		if("2427-3")
+			options += list(list("id" = "scan_networks", "name" = "Scan Networks", "desc" = "Probe nearby electronic systems for vulnerabilities to exploit.", "resource" = RESOURCE_HACK_PROGRESS, "cost" = 10))
+			options += list(list("id" = "corrupt_data", "name" = "Corrupt Data", "desc" = "Inject corrupted data into facility systems. Causes sensor malfunctions.", "resource" = RESOURCE_HACK_PROGRESS, "cost" = 20))
+			options += list(list("id" = "manifest_glitch", "name" = "Manifest Glitch", "desc" = "Create a brief visual glitch in nearby displays. Tests your influence over electronic systems.", "resource" = RESOURCE_TENSION, "cost" = 15))
 	return options
 
 /datum/scp_containment_system/proc/perform_interaction(interaction_id)
@@ -312,6 +320,44 @@
 			to_chat(owner, SPAN_NOTICE("You carefully gather loose fibers and small debris from around your cell."))
 		if("build_replica")
 			to_chat(owner, SPAN_NOTICE("You assemble a small replica from your collected materials. It twitches to life!"))
+		if("flock_call")
+			to_chat(owner, SPAN_NOTICE("You emit a harsh plastic clattering. The flock will rally."))
+			var/flock_count = 0
+			for(var/mob/living/simple_animal/hostile/retaliate/scp1507/F in range(10, owner))
+				if(F != owner)
+					flock_count++
+			if(flock_count > 0)
+				to_chat(owner, SPAN_NOTICE("[flock_count] flamingo[flock_count > 1 ? "s" : ""] respond to your call."))
+			else
+				to_chat(owner, SPAN_WARNING("No flock members detected nearby."))
+			if(istype(owner, /mob/living/simple_animal/hostile/retaliate/scp1507))
+				var/mob/living/simple_animal/hostile/retaliate/scp1507/flamingo = owner
+				flamingo.FlockCall()
+		if("stand_still")
+			to_chat(owner, SPAN_NOTICE("You freeze perfectly still in a classic flamingo pose. Just a lawn ornament."))
+			resources[RESOURCE_TENSION] = max(0, resources[RESOURCE_TENSION] - 5)
+		if("coordinate_assault")
+			to_chat(owner, SPAN_NOTICE("You signal the flock to attack!"))
+			owner.visible_message(SPAN_DANGER("[owner] clatters its plastic wings in a sharp, staccato rhythm!"), SPAN_NOTICE("You command the flock to strike!"))
+			var/mob/living/carbon/human/target
+			for(var/mob/living/carbon/human/H in range(7, owner))
+				if(H.stat != DEAD)
+					target = H
+					break
+			if(target)
+				for(var/mob/living/simple_animal/hostile/retaliate/scp1507/F in range(10, owner))
+					if(F != owner && F.ai_controller)
+						F.ai_controller.set_blackboard_key(AI_BB_TARGET, target)
+		if("scan_networks")
+			var/found_systems = 0
+			for(var/obj/machinery/M in range(15, owner))
+				if(!(M.stat & (NOPOWER|BROKEN)))
+					found_systems++
+			to_chat(owner, SPAN_NOTICE("You scan the facility network. [found_systems] active systems detected."))
+		if("corrupt_data")
+			to_chat(owner, SPAN_NOTICE("You inject corrupted data into nearby systems. Sensors may glitch."))
+		if("manifest_glitch")
+			owner.visible_message(SPAN_WARNING("The lights flicker strangely near [owner]!"), SPAN_NOTICE("You cause a brief visual glitch in nearby displays."))
 	return TRUE
 
 /datum/scp_containment_system/proc/get_data()

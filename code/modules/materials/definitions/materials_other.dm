@@ -26,3 +26,22 @@
 /material/cult/reinf
 	name = MATERIAL_REINFORCED_CULT
 	display_name = "runic inscriptions"
+
+/material/telekill
+	name = MATERIAL_TELEKILL
+	display_name = "telekill alloy"
+	stack_type = /obj/item/stack/material/telekill
+	icon_base = "solid"
+	icon_reinf = "reinf_over"
+	icon_colour = "#6c6f7a"
+	integrity = 400
+	melting_point = 2500
+	brute_armor = 40
+	burn_armor = 20
+	hardness = MATERIAL_VERY_HARD
+	weight = 20
+	explosion_resistance = 15
+	stack_origin_tech = list(TECH_MATERIAL = 4)
+	construction_difficulty = MATERIAL_HARD_DIY
+	chem_products = list(/datum/reagent/telekill_dust = 15)
+	value = 25

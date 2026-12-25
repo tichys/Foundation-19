@@ -20,18 +20,21 @@
 	set desc = "Chat with other mentors."
 	set category = "Staff Help"
 
-	if(!check_rights(R_ADMIN|R_MOD|R_MENTOR))
+	if(!is_mentor(src) && !check_rights(R_ADMIN|R_MOD, FALSE, src))
 		return
 
 	msg = sanitize(msg)
 	log_admin("MENTOR: [key_name(src)] : [msg]")
+	log_mentor("MSAY: [key_name_mentor(src)]: [msg]")
 
 	if (!msg)
 		return
 
 	if(check_rights(R_ADMIN, 0))
 		usr = SPAN_CLASS("admin","[usr]")
-	for(var/client/C in GLOB.admins)
-		to_chat(C, SPAN_CLASS("mentor_channel","" + create_text_tag("msay", "MSAY:", C) + " " + SPAN_BOLD(key_name_mentor(src)) + ": <span class='message'>[msg]</span>"))
+	var/list/recipients = SSmentor ? SSmentor.get_msay_recipients() : GLOB.admins
+	for(var/client/C in recipients)
+		if(C)
+			to_chat(C, SPAN_CLASS("mentor_channel","" + create_text_tag("msay", "MSAY:", C) + " " + SPAN_BOLD(key_name_mentor(src)) + ": <span class='message'>[msg]</span>"))
 
 	SSstatistics.add_field_details("admin_verb","MS") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!

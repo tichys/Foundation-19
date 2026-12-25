@@ -42,6 +42,11 @@
 	var/atom/movable/screen/fov/fov_mask/fov_mask
 	var/usefov = 1
 
+/mob/living/carbon/human/ssd_check()
+	if(SCP)
+		return FALSE
+	return ..()
+
 /mob/living/carbon/human/Life()
 	set invisibility = 0
 	set background = BACKGROUND_ENABLED
@@ -1267,8 +1272,12 @@
 			var/atom/movable/screen/fullscreen/full_overlay = overlay
 			clear_fullscreen("hud_[initial(full_overlay.icon_state)]", animated = FALSE)
 	if(machine)
-		var/viewflags = machine.check_eye(src)
-		machine.apply_visual(src)
+		var/obj/machinery/current_machine = machine
+		var/viewflags = current_machine.check_eye(src)
+		if(machine == current_machine)
+			current_machine.apply_visual(src)
+		else
+			current_machine.remove_visual(src)
 		if(viewflags < 0)
 			reset_view(null, 0)
 		else if(viewflags)

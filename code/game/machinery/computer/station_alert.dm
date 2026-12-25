@@ -24,8 +24,6 @@
 	alarm_monitor = new monitor_type(src)
 	alarm_monitor.register_alarm(src, TYPE_PROC_REF(/atom, update_icon))
 	. = ..()
-	if(monitor_type)
-		register_monitor(new monitor_type(src))
 
 /obj/machinery/computer/station_alert/Destroy()
 	. = ..()
@@ -56,6 +54,6 @@
 	icon_screen = initial(icon_screen)
 	if(!(stat & (BROKEN|NOPOWER)))
 		if(alarm_monitor)
-			if(alarm_monitor.has_major_alarms(get_z(src)))
+			if(alarm_monitor.has_major_alarms())
 				icon_screen = "alert:2"
 	..()

@@ -86,6 +86,14 @@ meteor_act
 	// Add inherent armor to the end of list so that protective equipment is checked first
 	. += ..()
 
+// the outermost layer that still holds takes all of the wear
+/mob/living/carbon/human/wear_armor(def_zone, amount)
+	for(var/armor in get_armors_by_zone(def_zone))
+		var/datum/extension/armor/ablative/integrity/armor_datum = armor
+		if(istype(armor_datum) && armor_datum.integrity > 0)
+			armor_datum.wear_down(amount, src)
+			return
+
 //this proc returns the Siemens coefficient of electrical resistivity for a particular external organ.
 /mob/living/carbon/human/proc/get_siemens_coefficient_organ(obj/item/organ/external/def_zone)
 	if (!def_zone)

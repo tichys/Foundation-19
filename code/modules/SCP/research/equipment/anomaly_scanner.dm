@@ -12,6 +12,7 @@
 	var/points_per_scan = 1
 	var/accumulated_points = 0
 	var/points_to_award = 10
+	var/scan_progress = 1
 
 /obj/item/device/scp_anomaly_scanner/afterattack(atom/target, mob/user, proximity)
 	if(!proximity)
@@ -30,8 +31,11 @@
 		return
 	accumulated_points += points_per_scan
 	if(accumulated_points >= points_to_award)
-		research.add_research_points(accumulated_points, "scanner_observation")
+		research.add_research_points(accumulated_points, "scanner_observation", user)
 		accumulated_points = 0
+	research.scanner_observation_count += scan_progress
+	if(GLOB.scp_research_director)
+		GLOB.scp_research_director.observe_progress("anomaly_residual_charge", research.scanner_observation_count, 15, scp_datum.designation, user)
 	// Cross-SCP interactions: sustained observation may discover a hidden pairing.
 	if(SSscp_cross_interactions && SSscp_cross_interactions.setup_complete && user)
 		SSscp_cross_interactions.try_discover_interaction(scp_datum.designation, user.ckey)
@@ -71,3 +75,12 @@
 			breach_prob += 5
 	breach_prob += research.times_breached * 10
 	return min(breach_prob, 100)
+
+/obj/item/device/scp_anomaly_scanner/advanced
+	name = "advanced anomalous object scanner"
+	desc = "A next-generation anomaly scanner with wider spectral sensitivity. Scans faster and extracts more data per observation."
+	icon_state = "scanner"
+	scan_cooldown = 5 SECONDS
+	points_per_scan = 2
+	points_to_award = 12
+	scan_progress = 2

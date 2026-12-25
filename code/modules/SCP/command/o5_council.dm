@@ -63,6 +63,8 @@ GLOBAL_DATUM_INIT(o5_council, /datum/o5_council, new)
 	set name = "O5: Emergency Announcement"
 	set category = "O5 Command"
 	set desc = "Broadcast a site-wide message under O5 authority."
+	if(!check_rights(R_ADMIN))
+		return
 	if(!GLOB.o5_council || !GLOB.o5_council.is_o5(mob))
 		to_chat(mob, SPAN_WARNING("You do not hold O5 command authority."))
 		return
@@ -75,6 +77,8 @@ GLOBAL_DATUM_INIT(o5_council, /datum/o5_council, new)
 	set name = "O5: Initiate Lockdown"
 	set category = "O5 Command"
 	set desc = "Authorize a facility-wide lockdown."
+	if(!check_rights(R_ADMIN))
+		return
 	if(!GLOB.o5_council || !GLOB.o5_council.is_o5(mob))
 		to_chat(mob, SPAN_WARNING("You do not hold O5 command authority."))
 		return
@@ -88,6 +92,8 @@ GLOBAL_DATUM_INIT(o5_council, /datum/o5_council, new)
 	set name = "O5: Lift Lockdown"
 	set category = "O5 Command"
 	set desc = "Rescind a facility-wide lockdown."
+	if(!check_rights(R_ADMIN))
+		return
 	if(!GLOB.o5_council || !GLOB.o5_council.is_o5(mob))
 		to_chat(mob, SPAN_WARNING("You do not hold O5 command authority."))
 		return
@@ -100,6 +106,8 @@ GLOBAL_DATUM_INIT(o5_council, /datum/o5_council, new)
 	set name = "O5: Emergency Redeployment"
 	set category = "O5 Command"
 	set desc = "Lift lockdown, stand down to green alert, and recall all personnel."
+	if(!check_rights(R_ADMIN))
+		return
 	if(!GLOB.o5_council || !GLOB.o5_council.is_o5(mob))
 		to_chat(mob, SPAN_WARNING("You do not hold O5 command authority."))
 		return
@@ -115,7 +123,7 @@ GLOBAL_DATUM_INIT(o5_council, /datum/o5_council, new)
 		/client/proc/o5_lift_lockdown,
 		/client/proc/o5_emergency_redeployment,
 	)
-	if(mob && GLOB.o5_council && GLOB.o5_council.is_o5(mob))
+	if(mob && check_rights(R_ADMIN, FALSE, src) && GLOB.o5_council && GLOB.o5_council.is_o5(mob))
 		add_verb(src, o5_verbs)
 	else
 		remove_verb(src, o5_verbs)

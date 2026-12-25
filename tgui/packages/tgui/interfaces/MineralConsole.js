@@ -37,6 +37,9 @@ export const MineralConsole = (props, context) => {
     kind,
     active,
     report_all,
+    points = 0,
+    has_id,
+    id_points = 0,
     ores = [],
     stack_amt = 0,
     stacks = [],
@@ -67,6 +70,27 @@ export const MineralConsole = (props, context) => {
                   <Button icon="cog" content="Configure" onClick={() => act('configure_input_output')} />
                 </Box>
               </Section>
+
+              {kind === 'processor' ? (
+                <Section title="Mining Points" style={panelStyle}>
+                  <LabeledList>
+                    <LabeledList.Item label="Unclaimed Points">{points}</LabeledList.Item>
+                    <LabeledList.Item label="ID Card">
+                      {has_id ? id_points + ' mining points' : 'None inserted'}
+                    </LabeledList.Item>
+                  </LabeledList>
+                  <Box mt={1}>
+                    {!has_id ? (
+                      <Button icon="id-card" content="Insert ID" onClick={() => act('insert_id')} />
+                    ) : (
+                      <>
+                        <Button icon="coins" content="Claim Points" onClick={() => act('claim_points')} />
+                        <Button icon="eject" content="Eject ID" ml={0.5} onClick={() => act('eject_id')} />
+                      </>
+                    )}
+                  </Box>
+                </Section>
+              ) : null}
 
               {kind === 'processor' ? (
                 <Section title="Mineral Processing" style={panelStyle}>

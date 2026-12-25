@@ -20,7 +20,6 @@ I IS TYPIN'!'
 	var/mob/M = master
 	if(M)
 		M.typing_indicator = null
-	master = null
 	. = ..()
 
 /atom/movable/overlay/typing_indicator/SetInitLoc()
@@ -39,10 +38,12 @@ I IS TYPIN'!'
 		if(!typing_indicator)
 			typing_indicator = new(src)
 		typing_indicator.set_invisibility(0)
+		typing_indicator.update_above()
 
 /mob/proc/remove_typing_indicator() // A bit excessive, but goes with the creation of the indicator I suppose
 	if(typing_indicator)
 		typing_indicator.set_invisibility(INVISIBILITY_MAXIMUM)
+		typing_indicator.update_above()
 
 /mob/set_stat(new_stat)
 	. = ..()
@@ -58,7 +59,7 @@ I IS TYPIN'!'
 	set hidden = 1
 
 	create_typing_indicator()
-	var/message = tgui_input_text(src, "Enter a message to say out loud.", "Say")
+	var/message = input("","say (text)") as text|null
 	remove_typing_indicator()
 	if(message)
 		say_verb(message)

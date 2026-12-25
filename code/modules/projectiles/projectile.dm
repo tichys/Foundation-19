@@ -45,6 +45,8 @@
 
 	var/damage = 10
 	var/damage_type = BRUTE //BRUTE, BURN, TOX, OXY, CLONE, ELECTROCUTE are the only things that should be in here, Try not to use PAIN as it doesn't go through stun_effect_act
+	// wear this puts on the armor it hits, same as its damage when null
+	var/armor_damage
 	var/nodamage = FALSE //Determines if the projectile will skip any damage inflictions
 	var/damage_flags = DAM_BULLET
 	var/projectile_type = /obj/item/projectile
@@ -148,6 +150,10 @@
 
 	return TRUE
 
+// how much wear this round puts on armor
+/obj/item/projectile/proc/get_armor_wear()
+	return isnull(armor_damage) ? damage : armor_damage
+
 /// Stun, pain and blunt trauma from a physical round. Body armor decides how much gets through, as it does for the damage.
 /obj/item/projectile/proc/kinetic_hit_effects(mob/living/L, blocked, def_zone)
 	var/stun_through = stun * blocked_mult(blocked)
@@ -166,6 +172,10 @@
 	if(nodamage || !ishuman(L) || L.stat == DEAD)
 		return
 	var/mob/living/carbon/human/H = L
+	// a slug at arm's length staggers whoever it hits, armored or not, someone already stunned is not stunned again
+	if(point_blank && concussion >= 1 && damage >= 30 && !H.stunned)
+		H.Stun(1)
+		H.visible_message(SPAN_WARNING("\The [H] staggers from the blow!"), SPAN_DANGER("The blow staggers you!"))
 	var/dealt = damage * blocked_mult(blocked)
 	if(H.species.headshot_brain_mult && dealt > 0 && check_zone(def_zone) == BP_HEAD) // zombies and SCP-049-2: aim for the head
 		var/obj/item/organ/internal/brain/brain = H.internal_organs_by_name[BP_BRAIN]
@@ -430,6 +440,35 @@
 
 /obj/item/projectile/CanPass(atom/movable/mover, turf/target, height=0, air_group=0)
 	return TRUE
+
+/obj/item/projectile/can_fall(anchor_bypass = FALSE, turf/location_override = loc)
+	if(!fired || hitscan)
+		return FALSE
+	var/turf/below = location_override ? GetBelow(location_override) : GetBelow(src)
+	if(!below || isspaceturf(below))
+		return FALSE
+	return TRUE
+
+/obj/item/projectile/handle_fall(turf/landing)
+	forceMove(landing)
+	handle_fall_effect(landing)
+
+/obj/item/projectile/handle_fall_effect(turf/landing)
+	if(!isturf(landing))
+		return
+	if(istype(landing, /turf/simulated/open))
+		fall()
+		return
+	bumped = 0
+	for(var/mob/living/M in landing)
+		if(M == firer)
+			continue
+		if(Bump(M))
+			return
+	for(var/obj/O in landing)
+		if(O.density && !(O in permutated))
+			if(Bump(O))
+				return
 
 /obj/item/projectile/proc/before_move()
 	return

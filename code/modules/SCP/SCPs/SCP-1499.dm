@@ -48,6 +48,10 @@
 	trips_taken++
 	trip_duration = 0
 	hook_scp_interaction("1499", wearer, "exploration")
+	if(SSscp_cross_interactions && SSscp_cross_interactions.setup_complete)
+		var/atom/larry = find_scp_atom("106")
+		if(larry)
+			SSscp_cross_interactions.trigger_cross_interaction("106_1499", larry, src)
 	if(dimension_system)
 		dimension_system.transport_to_dimension(wearer)
 	to_chat(wearer, SPAN_WARNING("Reality shifts around you. You find yourself in an alien landscape!"))

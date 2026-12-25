@@ -5,6 +5,8 @@
 	..()
 
 /mob/living/silicon/robot/death(gibbed,deathmessage, show_dead_message)
+	if(shell && deployed)
+		undeploy("AI shell destroyed.")
 	if(camera)
 		camera.status = 0
 	if(module)

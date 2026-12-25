@@ -89,6 +89,7 @@
 
 	var/sel_mode = 1 //index of the currently selected mode
 	var/list/firemodes = list()
+	var/obj/item/dnalockingchip/attached_lock
 	var/selector_sound = 'sounds/weapons/guns/selector.ogg'
 
 	//aiming system stuff
@@ -272,6 +273,13 @@
 		return
 	if(target.z != user.z)
 		return
+	if(attached_lock && !authorized_user(user))
+		if(attached_lock.safety_level)
+			to_chat(user, SPAN_DANGER("\The [src] rejects your DNA and begins to self-destruct!"))
+			addtimer(CALLBACK(src, TYPE_PROC_REF(/obj/item/gun, dnalock_detonate)), 10 SECONDS)
+		else
+			to_chat(user, SPAN_WARNING("\The [src] buzzes and rejects your DNA."))
+		return
 
 	add_fingerprint(user)
 
@@ -305,7 +313,6 @@
 
 	//actually attempt to shoot
 	var/turf/targloc = get_turf(target) //cache this in case target gets deleted during shooting, e.g. if it was a securitron that got destroyed.
-	muzzle_flash_any(user, Get_Angle(user, target), "muzzle_flash", null)
 	for(var/i in 1 to burst)
 		var/obj/projectile = consume_next_projectile(user)
 		if(!projectile)
@@ -530,6 +537,9 @@
 	if(!ishuman(user))
 		return
 	var/mob/living/carbon/human/M = user
+	if(safety())
+		handle_click_safety(user)
+		return
 
 	mouthshoot = 1
 	admin_attacker_log(user, "is attempting to suicide with \a [src]")
@@ -549,6 +559,8 @@
 			playsound(user, shot_sound, 50, 1)
 		if(istype(in_chamber, /obj/item/projectile/beam/lastertag))
 			user.show_message("<span class = 'warning'>You feel rather silly, trying to commit suicide with a toy.</span>")
+			qdel(in_chamber)
+			handle_post_fire(user, M)
 			mouthshoot = 0
 			return
 
@@ -563,6 +575,7 @@
 			user.apply_damage(in_chamber.damage*2.5, in_chamber.damage_type, BP_HEAD, in_chamber.damage_flags(), used_weapon = "Point blank shot in the mouth with \a [in_chamber]")
 			user.death()
 		qdel(in_chamber)
+		handle_post_fire(user, M)
 		mouthshoot = 0
 		return
 	else
@@ -705,3 +718,194 @@
 			var/picked = pick(targets)
 			afterattack(picked, user)
 			return 1
+
+/obj/item/dnalockingchip
+	name = "DNA Chip Lock"
+	desc = "A state of the art technological chip that can be installed in a firearm. It allows the user to store their DNA and lock the gun's use from unwanted users."
+	icon = 'icons/obj/ammo.dmi'
+	icon_state = "dnalockchip"
+	w_class = ITEM_SIZE_TINY
+	origin_tech = list(TECH_COMBAT = 4, TECH_DATA = 4, TECH_BIO = 4)
+	var/list/stored_dna = list()
+	var/safety_level = 0
+	var/controller_dna = null
+	var/controller_lock = 0
+	var/exploding = 0
+
+/obj/item/gun/proc/dnalock_detonate()
+	if(attached_lock && attached_lock.safety_level && !QDELETED(src))
+		explosion(get_turf(src), 1, 2, 4)
+		qdel(src)
+
+/obj/item/gun/attackby(obj/item/I, mob/user, params)
+	if(istype(I, /obj/item/dnalockingchip))
+		if(attached_lock)
+			to_chat(user, SPAN_WARNING("\The [src] already has a DNA lock installed."))
+			return TRUE
+		if(user.unEquip(I))
+			I.forceMove(src)
+			attached_lock = I
+			to_chat(user, SPAN_NOTICE("You install \the [I] into \the [src]."))
+		return TRUE
+	return ..()
+
+/obj/item/gun/proc/authorized_user(mob/user)
+	if(!attached_lock || !attached_lock.stored_dna || !attached_lock.stored_dna.len)
+		return TRUE
+	if(!(user?.dna in attached_lock.stored_dna))
+		return FALSE
+	return TRUE
+
+/obj/item/gun/proc/get_dna(mob/user)
+	if(!attached_lock)
+		return FALSE
+	var/mob/living/M = user
+	if(!istype(M))
+		return FALSE
+	if(attached_lock.controller_lock)
+		to_chat(M, SPAN_WARNING("\The [src] buzzes and displays a locked symbol. It is not allowing DNA samples at this time."))
+		return FALSE
+	if(M.dna in attached_lock.stored_dna)
+		to_chat(M, SPAN_WARNING("\The [src] buzzes and displays a symbol showing the gun already contains your DNA."))
+		return FALSE
+	attached_lock.stored_dna += M.dna
+	to_chat(M, SPAN_NOTICE("\The [src] pings and a needle flicks out from the grip, taking a DNA sample from you."))
+	if(!attached_lock.controller_dna)
+		attached_lock.controller_dna = M.dna
+		to_chat(M, SPAN_NOTICE("\The [src] processes the dna sample and pings, acknowledging you as the primary controller."))
+	return TRUE
+
+/obj/item/gun/proc/clear_dna(mob/user)
+	if(!attached_lock)
+		return FALSE
+	var/mob/living/M = user
+	if(!istype(M))
+		return FALSE
+	if(attached_lock.controller_lock)
+		to_chat(M, SPAN_WARNING("\The [src] buzzes and displays a locked symbol. It is not allowing DNA modification at this time."))
+		return FALSE
+	if(!authorized_user(M))
+		to_chat(M, SPAN_WARNING("\The [src] buzzes and displays an invalid user symbol."))
+		return FALSE
+	attached_lock.stored_dna -= M.dna
+	to_chat(M, SPAN_NOTICE("\The [src] beeps and clears the DNA it has stored."))
+	if(M.dna == attached_lock.controller_dna)
+		attached_lock.controller_dna = null
+		attached_lock.controller_lock = 0
+		to_chat(M, SPAN_NOTICE("\The [src] beeps and removes you as the primary controller."))
+	return TRUE
+
+/obj/item/gun/proc/toggledna(mob/user)
+	if(!attached_lock)
+		return FALSE
+	var/mob/living/M = user
+	if(!istype(M) || !authorized_user(M) || M.dna != attached_lock.controller_dna)
+		to_chat(M, SPAN_WARNING("\The [src] buzzes and displays an invalid user symbol."))
+		return FALSE
+	attached_lock.controller_lock = !attached_lock.controller_lock
+	to_chat(M, SPAN_NOTICE("\The [src] beeps and displays a [attached_lock.controller_lock ? "locked" : "unlocked"] symbol."))
+	return TRUE
+
+/obj/item/gun/verb/give_dna()
+	set name = "Give DNA"
+	set category = "Object"
+	set src in usr
+	get_dna(usr)
+
+/obj/item/gun/verb/remove_dna()
+	set name = "Remove DNA"
+	set category = "Object"
+	set src in usr
+	clear_dna(usr)
+
+/obj/item/gun/verb/allow_dna()
+	set name = "Toggle DNA Samples Allowance"
+	set category = "Object"
+	set src in usr
+	toggledna(usr)
+
+
+/obj/item/broken_gun
+	name = "broken gun"
+	desc = "The remains of an unfortunate firearm."
+	icon = 'icons/obj/guns/energy.dmi'
+	icon_state = "energy"
+	w_class = ITEM_SIZE_NORMAL
+	var/obj/item/gun/my_guntype = null
+	var/list/material_needs = list()
+
+/obj/item/broken_gun/Initialize(ml, path)
+	. = ..()
+	if(path && setup_gun(path))
+		setup_repair_needs()
+
+/obj/item/broken_gun/proc/setup_gun(path)
+	if(!ispath(path, /obj/item/gun))
+		return FALSE
+	var/obj/item/gun/G = path
+	name = "[pick("busted", "broken", "shattered", "scrapped")] [initial(G.name)]"
+	icon = G.icon
+	icon_state = G.icon_state
+	my_guntype = path
+	w_class = G.w_class
+	return TRUE
+
+/obj/item/broken_gun/proc/setup_repair_needs()
+	material_needs = list()
+	if(prob(40))
+		material_needs[pick(/obj/item/stack/material/plastic, /obj/item/stack/material/plasteel, /obj/item/stack/material/glass)] = rand(1, 3)
+	if(prob(30))
+		material_needs[pick(/obj/item/stock_parts/manipulator, /obj/item/stock_parts/scanning_module, /obj/item/stock_parts/capacitor)] = rand(1, 3)
+	material_needs[/obj/item/stack/material/steel] = rand(1, 5)
+
+/obj/item/broken_gun/examine(mob/user, distance, infix, suffix)
+	. = ..()
+	for(var/resource in material_needs)
+		if(material_needs[resource] > 0)
+			. += SPAN_NOTICE("- x [material_needs[resource]] [resource]")
+
+/obj/item/broken_gun/attackby(obj/item/W, mob/user, params)
+	if(can_repair_with(W, user))
+		if(do_after(user, 5 SECONDS, target = src))
+			repair_with(W, user)
+		return TRUE
+	return ..()
+
+/obj/item/broken_gun/proc/can_repair_with(obj/item/I, mob/user)
+	for(var/path in material_needs)
+		if(!ispath(path) || !istype(I, path) || material_needs[path] <= 0)
+			continue
+		if(istype(I, /obj/item/stack))
+			var/obj/item/stack/S = I
+			if(S.can_use(material_needs[path]))
+				return TRUE
+			to_chat(user, SPAN_NOTICE("You do not have enough [path] to continue repairs."))
+		else
+			return TRUE
+	return FALSE
+
+/obj/item/broken_gun/proc/repair_with(obj/item/I, mob/user)
+	for(var/path in material_needs)
+		if(!ispath(path) || !istype(I, path) || material_needs[path] <= 0)
+			continue
+		if(istype(I, /obj/item/stack))
+			var/obj/item/stack/S = I
+			if(S.can_use(material_needs[path]))
+				S.use(material_needs[path])
+				material_needs[path] = 0
+		else
+			material_needs[path] = max(0, material_needs[path] - 1)
+			user.drop_from_inventory(I)
+			qdel(I)
+		to_chat(user, SPAN_NOTICE("You repair part of \the [src]."))
+	check_complete_repair(user)
+
+/obj/item/broken_gun/proc/check_complete_repair(mob/user)
+	for(var/resource in material_needs)
+		if(material_needs[resource] > 0)
+			return
+	if(my_guntype)
+		var/obj/item/gun/fixed = new my_guntype(get_turf(src))
+		fixed.name = "[pick("salvaged", "repaired", "old")] [initial(my_guntype.name)]"
+		to_chat(user, SPAN_NOTICE("You finish your repairs on \the [fixed]."))
+	qdel(src)

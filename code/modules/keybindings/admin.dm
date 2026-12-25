@@ -6,6 +6,7 @@
 
 /datum/keybinding/admin/admin_say
 	hotkey_keys = list("F5")
+	classic_keys = list("F5")
 	name = "admin_say"
 	full_name = "Admin Say"
 	description = "Talk with other admins."
@@ -16,6 +17,7 @@
 
 /datum/keybinding/admin/admin_ghost
 	hotkey_keys = list("F6")
+	classic_keys = list("F6")
 	name = "admin_ghost"
 	full_name = "Aghost"
 	description = "Go ghost"
@@ -26,6 +28,7 @@
 
 /datum/keybinding/admin/list_players
 	hotkey_keys = list("F7")
+	classic_keys = list("F7")
 	name = "list_players"
 	full_name = "List Players"
 	description = "Opens up the list players panel"
@@ -36,6 +39,7 @@
 
 /datum/keybinding/admin/admin_pm
 	hotkey_keys = list("F8")
+	classic_keys = list("F8")
 	name = "admin_pm"
 	full_name = "Admin PM"
 	description = "Sends Admin PM message"
@@ -46,6 +50,7 @@
 
 /datum/keybinding/admin/invisimin
 	hotkey_keys = list("F9")
+	classic_keys = list("F9")
 	name = "invisimin"
 	full_name = "Admin Invisibility"
 	description = "Toggles ghost-like invisibility (Don't abuse this)"
@@ -56,6 +61,7 @@
 
 /datum/keybinding/admin/dead_say
 	hotkey_keys = list("F10")
+	classic_keys = list("F10")
 	name = "dead_say"
 	full_name = "Dead Say"
 	description = "Allows you to send a message to dead chat"
@@ -66,6 +72,7 @@
 
 /datum/keybinding/admin/deadmin
 	hotkey_keys = list("None")
+	classic_keys = list("Unbound")
 	name = "deadmin"
 	full_name = "De-Admin"
 	description = "Shed your admin powers"
@@ -76,6 +83,7 @@
 
 /datum/keybinding/admin/readmin
 	hotkey_keys = list("None")
+	classic_keys = list("Unbound")
 	name = "readmin"
 	full_name = "Re-Admin"
 	description = "Regain your admin powers"

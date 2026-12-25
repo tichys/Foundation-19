@@ -159,7 +159,7 @@
 
 /// The P90's magazine sits on top of the gun, so its overlay shows roughly how many rounds are left
 /obj/item/gun/projectile/scp/automatic/p90/generate_mag_icon_state()
-	return "[ammo_magazine.gun_mag_icon]-[clamp(round(length(ammo_magazine.stored_ammo), 10), 0, 50)]"
+	return "[ammo_magazine.gun_mag_icon]-[clamp(round(ammo_magazine.get_stored_ammo_count(), 10), 0, 50)]"
 
 /obj/item/gun/projectile/scp/automatic/mp5
 	name = "\improper MP5 SMG"

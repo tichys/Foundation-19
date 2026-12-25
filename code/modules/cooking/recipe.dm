@@ -21,11 +21,18 @@
  *  /datum/cooking_recipe/proc/check_items(obj/container)
  */
 
+/datum/cooking_instruction
+	var/result = null
+	var/result_quantity = null
+	var/reagent_mix = null
+	var/note = null
+
 /datum/cooking_recipe
 	var/display_name
 	var/list/reagents // example: = list(/datum/reagent/drink/juice/berry = 5) // do not list same reagent twice
 	var/list/recipe_taste_override // example: = list("uncooked dough" = "crispy dough")
 	var/list/items    // example: = list(/obj/item/crowbar, /obj/item/welder) // place /foo/bar before /foo
+	var/list/tools    // typepaths of tools required by the recipe; these are not consumed when cooking
 	var/list/fruit    // example: = list("fruit" = 3)
 	var/coating = null//Required coating on all items in the recipe. The default value of null explicitly requires no coating
 	//A value of -1 is permissive and cares not for any coatings
@@ -34,6 +41,11 @@
 
 	var/result        // example: = /obj/item/reagent_containers/food/snacks/donut/normal
 	var/result_quantity = 1 //number of instances of result that are created.
+	var/list/variants // assoc list of special ingredient typepath = result typepath
+	var/variants_quantity = 1 // how many of the special ingredient are required for the variant
+	var/wildcard_quantity = 0 // how many extra non-recipe items are allowed when checking ingredients
+	var/list/recipe_instructions // assoc list of appliance flag = /datum/cooking_instruction path or datum
+	var/list/instruction_cache
 
 	var/reagent_mix = RECIPE_REAGENT_MAX	//How to handle reagent differences between the ingredients and the results
 
@@ -112,11 +124,51 @@
 				break
 	return .
 
+/datum/cooking_recipe/proc/get_recipe_result(obj/container)
+	if(LAZYLEN(variants))
+		for(var/special_type in variants)
+			var/needed = max(1, variants_quantity)
+			var/found = 0
+			for(var/obj/O in container)
+				if(istype(O, special_type))
+					found++
+					if(found >= needed)
+						return variants[special_type]
+	return result
+
+/datum/cooking_recipe/proc/get_recipe_instruction(appliance)
+	if(!appliance || isemptylist(recipe_instructions))
+		return null
+	if(!instruction_cache)
+		instruction_cache = list()
+	for(var/key in recipe_instructions)
+		if(!(appliance & key))
+			continue
+		var/instruction_type = recipe_instructions[key]
+		if(ispath(instruction_type, /datum/cooking_instruction))
+			if(!instruction_cache[key])
+				instruction_cache[key] = new instruction_type()
+			return instruction_cache[key]
+		if(istype(instruction_type, /datum/cooking_instruction))
+			return instruction_type
+	return null
+
 /datum/cooking_recipe/proc/check_items(obj/container)
-	if (isemptylist(items))
-		return length(container?.contents) ? COOK_CHECK_EXTRA : COOK_CHECK_EXACT
+	var/list/required = list()
+	if(LAZYLEN(items))
+		required += items
+	if(LAZYLEN(tools))
+		required += tools
+	if(isemptylist(required))
+		var/extra = length(container?.contents ? container.contents : list())
+		if(!extra)
+			return COOK_CHECK_EXACT
+		if(wildcard_quantity > 0 && extra <= wildcard_quantity)
+			return COOK_CHECK_EXACT
+		return COOK_CHECK_EXTRA
 	. = COOK_CHECK_EXACT
-	var/list/checklist = items.Copy()
+	var/list/checklist = required.Copy()
+	var/extras = 0
 	for (var/obj/O in container)
 		if (istype(O, /obj/item/reagent_containers/food/snacks/grown))
 			continue // Fruit is handled in check_fruit().
@@ -129,11 +181,15 @@
 					found = 1
 					break
 		if (!found)
-			. = COOK_CHECK_EXTRA
-		if (isemptylist(checklist) && . != COOK_CHECK_EXTRA)
-			return COOK_CHECK_EXTRA//No need to iterate through everything if we know there's at least one extraneous ingredient
+			extras++
 	if (length(checklist))
-		. = COOK_CHECK_FAIL
+		return COOK_CHECK_FAIL
+	if(extras > 0)
+		if(wildcard_quantity > 0)
+			if(extras <= wildcard_quantity)
+				return COOK_CHECK_EXACT
+			return COOK_CHECK_FAIL
+		. = COOK_CHECK_EXTRA
 	return .
 
 //This is called on individual items within the container.
@@ -158,9 +214,13 @@
 
 // food-related
 //This proc is called under the assumption that the container has already been checked and found to contain the necessary ingredients
-/datum/cooking_recipe/proc/make_food(obj/container)
-	if (!result)
+/datum/cooking_recipe/proc/make_food(obj/container, appliance = null)
+	var/datum/cooking_instruction/instruction = get_recipe_instruction(appliance)
+	var/chosen_result = instruction && instruction.result ? instruction.result : get_recipe_result(container)
+	if (!chosen_result)
 		return
+	var/chosen_quantity = (instruction && instruction.result_quantity != null) ? instruction.result_quantity : result_quantity
+	var/chosen_mix = (instruction && instruction.reagent_mix != null) ? instruction.reagent_mix : reagent_mix
 
 //We will subtract all the ingredients from the container, and transfer their reagents into a buffer
 //We will not touch things which are not required for this recipe. They will be left behind for the caller
@@ -228,22 +288,22 @@
 	holder_host.create_reagents(100000)
 	var/datum/reagents/holder = holder_host.reagents
 	var/list/results = list()
-	for (var/_ in 1 to result_quantity)
-		var/obj/result_obj = new result(container)
+	for (var/_ in 1 to chosen_quantity)
+		var/obj/result_obj = new chosen_result(container)
 		results.Add(result_obj)
 
 		if (!result_obj.reagents)//This shouldn't happen
 			//If the result somehow has no reagents defined, then create a new holder
 			result_obj.create_reagents(buffer.total_volume * 1.5)
 
-		if (result_quantity == 1)
+		if (chosen_quantity == 1)
 			holder = result_obj.reagents
 			qdel(holder_host)
 			holder_host = null
 		else
 			result_obj.reagents.trans_to_holder(holder, result_obj.reagents.total_volume)
 
-	switch (reagent_mix)
+	switch (chosen_mix)
 		if (RECIPE_REAGENT_SUM)
 			//Sum is easy, just shove the entire buffer into the result
 			buffer.trans_to_holder(holder, buffer.total_volume)
@@ -283,7 +343,7 @@
 	// in (extra water, etc.) must not linger in the container -- it makes
 	// check_contents() report CONTAINER_MANY and the eject menu hands the
 	// player the whole pot with the food stuck inside.
-	if (reagent_mix == RECIPE_REAGENT_REPLACE && container.reagents)
+	if (chosen_mix == RECIPE_REAGENT_REPLACE && container.reagents)
 		container.reagents.clear_reagents()
 
 	QDEL_NULL(buffer_host)
@@ -310,8 +370,8 @@
 	return possible_recipes[1]
 
 /proc/cmp_cooking_recipe_complexity_dsc(datum/cooking_recipe/a, datum/cooking_recipe/b)
-	var/a_complexity = LAZYLEN(a.items) + LAZYLEN(a.reagents) + LAZYLEN(a.fruit)
-	var/b_complexity = LAZYLEN(b.items) + LAZYLEN(b.reagents) + LAZYLEN(b.fruit)
+	var/a_complexity = LAZYLEN(a.items) + LAZYLEN(a.tools) + LAZYLEN(a.reagents) + LAZYLEN(a.fruit)
+	var/b_complexity = LAZYLEN(b.items) + LAZYLEN(b.tools) + LAZYLEN(b.reagents) + LAZYLEN(b.fruit)
 	if (a_complexity == b_complexity)
 		return 0
 	return (a_complexity > b_complexity) ? -1 : 1

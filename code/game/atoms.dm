@@ -427,6 +427,9 @@
 			M.show_message(message, VISIBLE_MESSAGE, blind_message, AUDIBLE_MESSAGE)
 		else if(blind_message)
 			M.show_message(blind_message, AUDIBLE_MESSAGE)
+	var/atom/movable/movable_src = src
+	if(istype(movable_src) && movable_src.bound_overlay)
+		movable_src.bound_overlay.visible_message(message, blind_message, range, checkghosts, exclude_objs, exclude_mobs)
 
 // Show a message to all mobs and objects in earshot of this atom
 // Use for objects performing audible actions
@@ -452,6 +455,8 @@
 			exclude_objs -= O
 			continue
 		O.show_message(message,2,deaf_message,1)
+	if(istype(src, /atom/movable))
+		broadcast_multiz_audible(src, message, deaf_message, hearing_distance, checkghosts, exclude_objs, exclude_mobs)
 
 /atom/movable/proc/dropInto(atom/destination)
 	while(istype(destination))

@@ -43,7 +43,7 @@
 	for(var/mob/M in GLOB.player_list)
 		if((get_z(M) in (zlevels | GLOB.using_map.admin_levels)) && !istype(M,/mob/new_player) && M.can_hear())
 			to_chat(M, msg)
-			if(message_sound && M.client.get_preference_value(/datum/client_preference/play_announcement_sfx) == GLOB.PREF_YES)
+			if(message_sound && M.client && M.client.get_preference_value(/datum/client_preference/play_announcement_sfx) == GLOB.PREF_YES)
 				sound_to(M, message_sound)
 
 	if(do_newscast)
@@ -188,7 +188,7 @@ GLOBAL_DATUM_INIT(centcom_announcer, /datum/centcom_announcer, new /datum/centco
 	for(var/mob/M in GLOB.player_list)
 		if((get_z(M) in zlevels) && !istype(M, /mob/new_player) && M.can_hear())
 			to_chat(M, announcement)
-			if(sound2use && M.client.get_preference_value(/datum/client_preference/play_announcement_sfx) == GLOB.PREF_YES)
+			if(sound2use && M.client && M.client.get_preference_value(/datum/client_preference/play_announcement_sfx) == GLOB.PREF_YES)
 				sound_to(M, sound2use)
 
 	if(send_to_newscaster)

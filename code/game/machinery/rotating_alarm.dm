@@ -46,12 +46,11 @@
 	var/construct_type = /obj/machinery/light_construct
 
 	var/obj/spinning_light/spin_effect = null
+	var/spin_color = COLOR_ORANGE
 
 	var/alarm_light_color = COLOR_ORANGE
 	/// This is an angle to rotate the colour of alarm and its light. Default is orange, so, a 45 degree angle clockwise will make it green
 	var/angle = 0
-
-	var/static/list/spinning_lights_cache = list()
 
 	/// Reference to the sound player looping sound instance.
 	var/sound_loop
@@ -74,6 +73,7 @@
 
 /obj/machinery/rotating_alarm/Destroy()
 	set_off()
+	QDEL_NULL(spin_effect)
 	return ..()
 
 
@@ -99,12 +99,16 @@
 			pixel_x = -20
 
 
+/obj/machinery/rotating_alarm/proc/ensure_spin_effect()
+	if (isnull(spin_effect))
+		spin_effect = new /obj/spinning_light()
+	return spin_effect
+
+
 /obj/machinery/rotating_alarm/set_color(new_color)
-	if (on)
+	if (on && spin_effect)
 		vis_contents -= spin_effect
-	if (isnull(spinning_lights_cache["[new_color]"]))
-		spinning_lights_cache["[new_color]"] = new /obj/spinning_light()
-	spin_effect = spinning_lights_cache["[new_color]"]
+	spin_color = new_color
 
 	if (angle) // only generic alarms rotate hue; security_alarm keeps angle = 0
 		var/HSV = RGBtoHSV(new_color)
@@ -112,17 +116,20 @@
 	else
 		alarm_light_color = new_color
 
-	spin_effect.set_color(new_color)
 	if (on)
-		vis_contents += spin_effect
+		var/obj/spinning_light/effect = ensure_spin_effect()
+		effect.set_color(spin_color)
+		vis_contents += effect
 		set_light(0.75, 0.5, 2, null, alarm_light_color) // refresh glow if already on
 
 
 /obj/machinery/rotating_alarm/proc/set_on()
 	if (on)
 		return
-	vis_contents += spin_effect
-	set_light(0.75, 0.5, 2, null, alarm_light_color)  
+	var/obj/spinning_light/effect = ensure_spin_effect()
+	effect.set_color(spin_color)
+	vis_contents += effect
+	set_light(0.75, 0.5, 2, null, alarm_light_color)
 	on = TRUE
 	low_alarm = FALSE
 	if (!sound_file)

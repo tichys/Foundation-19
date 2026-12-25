@@ -20,6 +20,7 @@
 		M.add_chemical_effect(CE_PAINKILLER, min(10 * volume, 20))
 	M.add_chemical_effect(CE_PULSE, 2)
 	M.add_chemical_effect(CE_STIMULANT, 2)
+	M.adjust_drowsiness(-5 SECONDS)
 	if (M.chem_doses[type] > 10)
 		M.adjust_jitter(5 SECONDS * removed)
 	if (volume >= 5 && M.is_asystole())

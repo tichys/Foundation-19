@@ -155,6 +155,7 @@ var/global/datum/mtf_task_force/dispatched_mtf
 	command_announcement.Announce("It would appear that [mtf.announce_text] was requested for [station_name()]. We will prepare and send one as soon as possible.[reason ? " Stated reason: \"[reason]\"." : ""]", "[GLOB.using_map.boss_name]")
 
 	GLOB.ert.reason = reason //Set it even if it's blank to clear a reason from a previous ERT
+	reset_mtf_squad(mtf, reason)
 
 	send_emergency_team = 1
 

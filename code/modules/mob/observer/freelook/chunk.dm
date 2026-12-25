@@ -114,7 +114,13 @@
 	seenby -= eye
 	eye.visibleChunks -= src
 	if(eye.owner && eye.owner.client)
-		eye.owner.client.images -= obscured
+		var/shared_owner = FALSE
+		for(var/mob/observer/eye/other_eye in seenby)
+			if(other_eye.owner == eye.owner)
+				shared_owner = TRUE
+				break
+		if(!shared_owner)
+			eye.owner.client.images -= obscured
 
 // Updates the chunk, makes sure that it doesn't update too much. If the chunk isn't being watched it will
 // instead be flagged to update the next time an AI Eye moves near it.

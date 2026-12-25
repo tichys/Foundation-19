@@ -11,6 +11,10 @@ SUBSYSTEM_DEF(scp_chain_breach)
 
 /datum/controller/subsystem/scp_chain_breach/Initialize()
 	initialize_chain_breaches()
+	round_active_since = 0
+	check_counter = 0
+	applied_effects = list()
+	next_announce = 0
 	return ..()
 
 /datum/controller/subsystem/scp_chain_breach/proc/announce_once(title, message)
@@ -56,13 +60,21 @@ SUBSYSTEM_DEF(scp_chain_breach)
 
 /datum/scp_chain_breach/proc/count_breached()
 	var/count = 0
-	if(SSscp_persistence && SSscp_persistence.manager && SSscp_persistence.manager.scp_instances)
-		for(var/scp_id in SSscp_persistence.manager.scp_instances)
-			if(findtext("[scp_id]", "-"))
-				continue
-			var/datum/scp_instance/SI = SSscp_persistence.manager.scp_instances[scp_id]
+	for(var/atom/A in GLOB.SCP_list)
+		if(QDELETED(A) || !A.SCP)
+			continue
+		var/designation = "[A.SCP.designation]"
+		if(findtext(designation, "-"))
+			continue
+		var/breached = FALSE
+		if(SSscp_persistence && SSscp_persistence.manager && SSscp_persistence.manager.scp_instances)
+			var/datum/scp_instance/SI = SSscp_persistence.manager.scp_instances[designation]
 			if(SI && SI.containment_status == SCP_STATUS_BREACHED)
-				count++
+				breached = TRUE
+		if(!breached && A.SCP.research && A.SCP.research.containment_status == SCP_BREACHED)
+			breached = TRUE
+		if(breached)
+			count++
 	return count
 
 /datum/scp_chain_breach/proc/count_unpowered_apcs()
@@ -82,12 +94,20 @@ SUBSYSTEM_DEF(scp_chain_breach)
 /datum/scp_chain_breach/proc/average_containment_integrity()
 	var/total = 0
 	var/count = 0
-	if(SSscp_persistence && SSscp_persistence.manager && SSscp_persistence.manager.scp_instances)
-		for(var/scp_id in SSscp_persistence.manager.scp_instances)
-			var/datum/scp_instance/SI = SSscp_persistence.manager.scp_instances[scp_id]
-			if(SI)
-				total += SI.containment_health
-				count++
+	for(var/atom/A in GLOB.SCP_list)
+		if(QDELETED(A) || !A.SCP)
+			continue
+		if(findtext("[A.SCP.designation]", "-"))
+			continue
+		var/integrity = 100
+		if(istype(A, /mob/living/scp))
+			var/mob/living/scp/S = A
+			integrity = S.containment_integrity
+		else if(ismob(A))
+			var/mob/living/L = A
+			integrity = L.maxHealth ? round((L.health / L.maxHealth) * 100) : 100
+		total += integrity
+		count++
 	if(!count)
 		return 100
 	return total / count
@@ -140,8 +160,7 @@ SUBSYSTEM_DEF(scp_chain_breach)
 						SI.containment_health = max(0, SI.containment_health - 15)
 			SS.announce_once("CRITICAL ALERT", "CASCADE CONTAINMENT FAILURE DETECTED. ALL SCP CONTAINMENT SYSTEMS COMPROMISED.")
 		if("facility_lockdown")
-			scp_set_security_level(SEC_LEVEL_RED)
-			SS.announce_once("LOCKDOWN ALERT", "FACILITY-WIDE LOCKDOWN ENGAGED. ALL PERSONNEL REMAIN AT CURRENT POSTS.")
+			SS.announce_once("LOCKDOWN ALERT", "FACILITY-WIDE LOCKDOWN RECOMMENDED. ALL PERSONNEL REMAIN AT CURRENT POSTS.")
 		if("power_cascade_effect")
 			var/count = 0
 			for(var/obj/machinery/apc/APC in SSmachines.machinery)
@@ -155,7 +174,7 @@ SUBSYSTEM_DEF(scp_chain_breach)
 					break
 			SS.announce_once("POWER ALERT", "POWER CASCADE DETECTED. APC SYSTEMS FAILING ACROSS [count] UNITS.")
 		if("security_level_escalation")
-			scp_set_security_level(SEC_LEVEL_RED)
+			SS.announce_once("SECURITY ADVISORY", "SECURITY PERSONNEL TO HEIGHTENED READINESS. AWAIT COMMAND AUTHORIZATION.")
 		if("scp_agitation_boost")
 			if(SSscp_persistence && SSscp_persistence.manager && SSscp_persistence.manager.scp_instances)
 				for(var/scp_id in SSscp_persistence.manager.scp_instances)
@@ -164,7 +183,6 @@ SUBSYSTEM_DEF(scp_chain_breach)
 						SI.containment_health = max(0, SI.containment_health - 5)
 			SS.announce_once("ANOMALY ALERT", "ANOMALOUS ENERGY SURGE DETECTED. BREACHED SCP ENTITIES SHOWING INCREASED AGITATION.")
 		if("emergency_broadcast")
-			scp_set_security_level(SEC_LEVEL_RED)
 			SS.announce_once("CASCADE WARNING", "CHAIN BREACH CASCADE WARNING. MULTIPLE CONTAINMENT FAILURES CONFIRMED. ALL PERSONNEL ACTIVATE EMERGENCY PROTOCOLS.")
 
 /proc/initialize_chain_breaches()

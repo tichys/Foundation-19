@@ -22,6 +22,7 @@
 	var/symbol_color = "none"
 
 /obj/structure/door_assembly/New()
+	..()
 	update_state()
 
 /obj/structure/door_assembly/door_assembly_hatch
@@ -60,6 +61,7 @@
 	glass_type = /obj/machinery/door/airlock/multi_tile/glass
 
 /obj/structure/door_assembly/multi_tile/New()
+	..()
 	if(dir in list(EAST, WEST))
 		bound_width = width * world.icon_size
 		bound_height = world.icon_size

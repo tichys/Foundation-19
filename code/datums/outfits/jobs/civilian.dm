@@ -64,7 +64,9 @@
 	l_hand = /obj/item/stamp/gocrep
 	l_pocket = /obj/item/device/radio
 	id_type = /obj/item/card/id/adminlvl3
+	pda_type = /obj/item/modular_computer/pda/heads
 	l_ear = /obj/item/device/radio/headset/heads/goc
+	r_pocket = /obj/item/device/goi_uplink
 	backpack_contents = list(/obj/item/ammo_magazine/scp/usp45 = 1)
 	belt = /obj/item/gun/projectile/scp/pistol/usp45tac
 
@@ -77,7 +79,9 @@
 	gloves = /obj/item/clothing/gloves/tactical/scp
 	l_pocket = /obj/item/device/radio
 	id_type = /obj/item/card/id/adminlvl3
+	pda_type = /obj/item/modular_computer/pda/heads
 	l_ear = /obj/item/device/radio/headset/heads/uiu
+	r_pocket = /obj/item/device/goi_uplink
 	backpack_contents = list(/obj/item/ammo_magazine/scp/mk9 = 1)
 	belt = /obj/item/gun/projectile/scp/pistol/glock
 
@@ -88,9 +92,11 @@
 	glasses = /obj/item/clothing/glasses/monocle
 	l_pocket = /obj/item/device/radio
 	id_type = /obj/item/card/id/adminlvl3
+	pda_type = /obj/item/modular_computer/pda/heads
 	r_hand = /obj/item/storage/secure/briefcase/money
 	l_hand = /obj/item/cane
 	l_ear = /obj/item/device/radio/headset/heads/mcd
+	r_pocket = /obj/item/device/goi_uplink
 	backpack_contents = list(/obj/item/ammo_magazine/c45m = 1)
 	belt = /obj/item/gun/projectile/scp/pistol/silenced
 
@@ -100,8 +106,10 @@
 	shoes = /obj/item/clothing/shoes/laceup
 	l_pocket = /obj/item/device/radio
 	id_type = /obj/item/card/id/adminlvl3
+	pda_type = /obj/item/modular_computer/pda/heads
 	r_hand = /obj/item/storage/secure/briefcase/money
 	l_ear = /obj/item/device/radio/headset/heads/grcl
+	r_pocket = /obj/item/device/goi_uplink
 	backpack_contents = list(/obj/item/ammo_magazine/scp/m1911 = 1)
 	belt = /obj/item/gun/projectile/scp/pistol/m1911
 
@@ -111,6 +119,7 @@
 	shoes = /obj/item/clothing/shoes/laceup
 	l_pocket = /obj/item/device/radio
 	id_type = /obj/item/card/id/adminlvl5
+	pda_type = /obj/item/modular_computer/pda/heads
 	l_ear = /obj/item/device/radio/headset/heads/hop
 	backpack_contents = list(/obj/item/ammo_magazine/scp/m1911 = 1)
 	belt = /obj/item/gun/projectile/scp/pistol/m1911/gold
@@ -122,6 +131,7 @@
 	shoes = /obj/item/clothing/shoes/laceup
 	l_pocket = /obj/item/device/radio
 	id_type = /obj/item/card/id/adminlvl5
+	pda_type = /obj/item/modular_computer/pda/heads
 	l_ear = /obj/item/device/radio/headset/heads/hop
 	backpack_contents = list(/obj/item/ammo_magazine/scp/m1911 = 1)
 	belt = /obj/item/gun/projectile/scp/pistol/m1911/gold

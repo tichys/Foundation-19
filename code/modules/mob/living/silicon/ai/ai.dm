@@ -1,5 +1,9 @@
 #define AI_CHECK_WIRELESS 1
 #define AI_CHECK_RADIO 2
+#define MULTICAM_VIEWPORT_MIN_DIM 1
+#define MULTICAM_VIEWPORT_MAX_DIM 5
+#define MULTICAM_VIEWPORT_DEFAULT_DIM 3
+#define MULTICAM_REFRESH_INTERVAL (2 SECONDS)
 
 var/list/ai_list = list()
 var/list/ai_verbs_default = list(
@@ -35,6 +39,9 @@ var/list/ai_verbs_default = list(
 	/mob/living/silicon/ai/proc/ai_reset_radio_keys,
 	/mob/living/silicon/ai/proc/eye_puppet_toggle,
 	/mob/living/silicon/ai/proc/access_area_apc,
+	/mob/living/silicon/ai/proc/toggle_multicam_verb,
+	/mob/living/silicon/ai/proc/add_multicam_verb,
+	/mob/living/silicon/ai/proc/deploy_to_shell_act,
 )
 
 //Not sure why this is necessary...
@@ -111,6 +118,13 @@ var/list/ai_verbs_default = list(
 	var/multitool_mode = 0
 
 	var/default_ai_icon = /datum/ai_icon/blue
+
+	var/multicam_allowed = TRUE
+	var/multicam_on = FALSE
+	var/list/multicam_viewports = list()
+	var/next_multicam_id = 0
+	var/max_multicams = 6
+	var/mob/living/silicon/robot/deployed_shell = null
 
 /mob/living/silicon/ai/proc/add_ai_verbs()
 	add_verb(src, ai_verbs_default)
@@ -228,6 +242,13 @@ var/list/ai_verbs_default = list(
 		var/mob/living/silicon/robot/S = robot
 		S.connected_ai = null
 	connected_robots.Cut()
+
+	if(multicam_on)
+		end_multicam()
+	for(var/datum/multicam_viewport/V in multicam_viewports)
+		V.cached_icon = null
+		V.image_b64 = null
+	multicam_viewports.Cut()
 
 	ai_list -= src
 	ai_radio = null
@@ -367,6 +388,8 @@ var/list/ai_verbs_default = list(
 /mob/living/silicon/ai/emp_act(severity)
 	if(status_flags & GODMODE)
 		return
+	if(deployed_shell)
+		disconnect_shell("EMP detected; remote connection lost.")
 
 	if (prob(30))
 		view_core()
@@ -410,6 +433,8 @@ var/list/ai_verbs_default = list(
 	return ..()
 
 /mob/living/silicon/ai/reset_view(atom/A)
+	if(multicam_on)
+		end_multicam()
 	if(camera)
 		camera.set_light(0)
 	if(istype(A,/obj/machinery/camera))
@@ -750,5 +775,346 @@ var/list/ai_verbs_default = list(
 	.[ai_job_ref.title] = minutes
 
 
+// AI SHELLS
+
+/mob/living/silicon/ai/proc/deploy_to_shell(mob/living/silicon/robot/target)
+	if(!config.allow_ai_shells)
+		to_chat(src, SPAN_WARNING("AI Shells are not allowed on this server."))
+		return
+	if(incapacitated())
+		to_chat(src, SPAN_WARNING("You are incapacitated!"))
+		return
+	if(check_unable(AI_CHECK_WIRELESS))
+		return
+	var/list/possible = list()
+	for(var/thing in GLOB.available_ai_shells)
+		var/mob/living/silicon/robot/R = thing
+		if(istype(R) && R.shell && !R.deployed && (R.stat != DEAD) && (!R.connected_ai || (R.connected_ai == src)))
+			possible += R
+	if(!LAZYLEN(possible))
+		to_chat(src, SPAN_WARNING("No usable AI shell beacons detected."))
+		return
+	if(!target || !(target in possible))
+		target = tgui_input_list(src, "Which body to control?", "Deploy to Shell", possible)
+	if(!target || target.stat == DEAD || target.deployed || !(!target.connected_ai || (target.connected_ai == src)))
+		if(target)
+			to_chat(src, SPAN_WARNING("It is no longer possible to deploy to \the [target]."))
+		else
+			to_chat(src, SPAN_NOTICE("Deployment aborted."))
+		return
+	if(!mind)
+		return
+	deployed_shell = target
+	target.deploy_init(src)
+	mind.transfer_to(target)
+	target.post_deploy()
+
+/mob/living/silicon/ai/proc/deploy_to_shell_act()
+	set category = "Silicon Commands"
+	set name = "Deploy to Shell"
+	deploy_to_shell()
+
+/mob/living/silicon/ai/proc/disconnect_shell(message = "Your remote connection has been reset!")
+	if(deployed_shell)
+		var/mob/living/silicon/robot/R = deployed_shell
+		deployed_shell = null
+		R.undeploy(message)
+
+// MULTICAM
+
+/datum/multicam_viewport
+	var/id = 0
+	var/x = 0
+	var/y = 0
+	var/z = 1
+	var/width = MULTICAM_VIEWPORT_DEFAULT_DIM
+	var/height = MULTICAM_VIEWPORT_DEFAULT_DIM
+	var/area_name = "Unknown"
+	var/signal = FALSE
+	var/icon/cached_icon
+	var/image_b64
+	var/last_render = -1
+	var/dirty = TRUE
+	var/forced = TRUE
+
+/datum/multicam_viewport/New(new_id, turf/center)
+	id = new_id
+	if(center)
+		set_center(center, FALSE)
+
+/datum/multicam_viewport/proc/center_turf()
+	return locate(x, y, z)
+
+/datum/multicam_viewport/proc/set_center(turf/T, mark_dirty = TRUE)
+	if(!T)
+		return FALSE
+	x = T.x
+	y = T.y
+	z = T.z
+	var/area/A = get_area(T)
+	area_name = A ? A.name : "Unknown"
+	if(mark_dirty)
+		dirty = TRUE
+		forced = TRUE
+	return TRUE
+
+/datum/multicam_viewport/proc/resize(delta)
+	var/old_dim = width
+	width = clamp(width + delta, MULTICAM_VIEWPORT_MIN_DIM, MULTICAM_VIEWPORT_MAX_DIM)
+	height = width
+	if(width != old_dim)
+		dirty = TRUE
+		forced = TRUE
+		return TRUE
+	return FALSE
+
+/datum/multicam_viewport/proc/render()
+	var/turf/center = center_turf()
+	last_render = world.time
+	dirty = FALSE
+	forced = FALSE
+	if(!center)
+		cached_icon = null
+		image_b64 = null
+		signal = FALSE
+		return FALSE
+	var/max_x = max(1, world.maxx - width + 1)
+	var/max_y = max(1, world.maxy - height + 1)
+	var/x0 = clamp(x - round(width / 2), 1, max_x)
+	var/y0 = clamp(y - round(height / 2), 1, max_y)
+	var/end_x = min(world.maxx, x0 + width - 1)
+	var/end_y = min(world.maxy, y0 + height - 1)
+	var/list/atoms = list()
+	var/any_visible = FALSE
+	for(var/tx in x0 to end_x)
+		for(var/ty in y0 to end_y)
+			var/turf/T = locate(tx, ty, z)
+			if(!T)
+				continue
+			if(!cameranet.is_turf_visible(T))
+				continue
+			any_visible = TRUE
+			atoms += T
+			for(var/atom/A in T)
+				if(QDELETED(A))
+					continue
+				if(A.invisibility || A.alpha <= 0)
+					continue
+				if(istype(A, /atom/movable/lighting_overlay))
+					continue
+				if(istype(A, /atom/movable/screen))
+					continue
+				atoms += A
+	signal = any_visible
+	var/icon/cap = icon('icons/effects/96x96.dmi', "")
+	cap.Scale(width * world.icon_size, height * world.icon_size)
+	cap.Blend("#000", ICON_OVERLAY)
+	atoms = sort_atoms_by_layer(atoms)
+	for(var/atom/A in atoms)
+		var/icon/img = getFlatIcon(A)
+		if(!img)
+			continue
+		if(istype(A, /mob/living))
+			var/mob/living/L = A
+			if(L.lying)
+				img.BecomeLying()
+		var/px = (A.x - x0) * world.icon_size + A.pixel_x
+		var/py = (A.y - y0) * world.icon_size + A.pixel_y
+		cap.Blend(img, blendMode2iconMode(A.blend_mode), px, py)
+	cached_icon = cap
+	var/encoded = icon2base64(cap)
+	image_b64 = encoded ? encoded : null
+	return TRUE
+
+/mob/living/silicon/ai/proc/toggle_multicam_verb()
+	set name = "Toggle Multicam"
+	set category = "Silicon Commands"
+	toggle_multicam()
+
+/mob/living/silicon/ai/proc/add_multicam_verb()
+	set name = "Add Multicam Viewport"
+	set category = "Silicon Commands"
+	drop_new_multicam()
+
+/mob/living/silicon/ai/proc/create_multicam_viewport(silent = FALSE)
+	if(!multicam_allowed)
+		if(!silent)
+			to_chat(src, SPAN_WARNING("This action is currently disabled. Contact an administrator to enable this feature."))
+		return null
+	if(!eyeobj)
+		return null
+	if(length(multicam_viewports) >= max_multicams)
+		if(!silent)
+			to_chat(src, SPAN_WARNING("Cannot place more than [max_multicams] multicamera windows."))
+		return null
+	var/turf/T = get_turf(eyeobj)
+	if(!T)
+		return null
+	next_multicam_id++
+	var/datum/multicam_viewport/V = new(next_multicam_id, T)
+	multicam_viewports += V
+	return V
+
+/mob/living/silicon/ai/proc/get_multicam_viewport(view_id)
+	if(istext(view_id))
+		view_id = text2num(view_id)
+	if(!isnum(view_id))
+		return null
+	for(var/datum/multicam_viewport/V in multicam_viewports)
+		if(V.id == view_id)
+			return V
+	return null
+
+/mob/living/silicon/ai/proc/drop_new_multicam(silent = FALSE)
+	var/datum/multicam_viewport/V = create_multicam_viewport(silent)
+	if(!V)
+		return null
+	if(!multicam_on)
+		multicam_on = TRUE
+	tgui_interact(src)
+	if(!silent)
+		to_chat(src, SPAN_NOTICE("Added new multicamera window."))
+	return V
+
+/mob/living/silicon/ai/proc/toggle_multicam()
+	if(!multicam_allowed)
+		to_chat(src, SPAN_WARNING("This action is currently disabled. Contact an administrator to enable this feature."))
+		return
+	if(multicam_on)
+		end_multicam()
+	else
+		start_multicam()
+
+/mob/living/silicon/ai/proc/start_multicam()
+	if(multicam_on || aiRestorePowerRoutine || !isturf(loc) || !eyeobj || !multicam_allowed)
+		return
+	if(!length(multicam_viewports))
+		if(!create_multicam_viewport(TRUE))
+			return
+	multicam_on = TRUE
+	tgui_interact(src)
+	to_chat(src, SPAN_NOTICE("Multiple-camera viewing mode activated."))
+
+/mob/living/silicon/ai/proc/end_multicam()
+	if(!multicam_on)
+		return
+	multicam_on = FALSE
+	var/datum/tgui/ui = SStgui.get_open_ui(src, src)
+	if(ui)
+		ui.close()
+	to_chat(src, SPAN_NOTICE("Multiple-camera viewing mode deactivated."))
+
+/mob/living/silicon/ai/proc/render_multicam_panes()
+	if(!length(multicam_viewports))
+		return
+	var/datum/multicam_viewport/forced
+	var/datum/multicam_viewport/stale
+	for(var/datum/multicam_viewport/V in multicam_viewports)
+		if(V.forced)
+			if(!forced)
+				forced = V
+			continue
+		if(V.dirty || (world.time - V.last_render >= MULTICAM_REFRESH_INTERVAL))
+			if(!stale || V.last_render < stale.last_render)
+				stale = V
+	if(forced)
+		forced.render()
+	else if(stale)
+		stale.render()
+
+/mob/living/silicon/ai/tgui_interact(mob/user, datum/tgui/ui)
+	if(user != src || !multicam_on)
+		if(ui)
+			ui.close()
+		return
+	if(!user.client)
+		if(ui)
+			ui.close()
+		return
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "AiMulticam", "Multicamera Array")
+		ui.open()
+
+/mob/living/silicon/ai/tgui_data(mob/user)
+	if(multicam_on)
+		render_multicam_panes()
+	var/list/data = list()
+	data["multicam_allowed"] = multicam_allowed
+	data["max_viewports"] = max_multicams
+	data["can_add"] = multicam_allowed && length(multicam_viewports) < max_multicams && eyeobj && isturf(loc)
+	var/list/views = list()
+	for(var/datum/multicam_viewport/V in multicam_viewports)
+		views[++views.len] = list(
+			"id" = V.id,
+			"x" = V.x,
+			"y" = V.y,
+			"z" = V.z,
+			"width" = V.width,
+			"height" = V.height,
+			"area" = V.area_name,
+			"signal" = V.signal,
+			"image" = V.image_b64,
+			"can_shrink" = V.width > MULTICAM_VIEWPORT_MIN_DIM,
+			"can_grow" = V.width < MULTICAM_VIEWPORT_MAX_DIM
+		)
+	data["viewports"] = views
+	return data
+
+/mob/living/silicon/ai/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
+	if(usr != src)
+		return TRUE
+	switch(action)
+		if("add_viewport")
+			drop_new_multicam()
+			return TRUE
+		if("jump_viewport")
+			var/datum/multicam_viewport/V = get_multicam_viewport(params["id"])
+			if(V && eyeobj)
+				var/turf/T = V.center_turf()
+				if(T)
+					eyeobj.setLoc(T)
+			return TRUE
+		if("retarget_viewport")
+			var/datum/multicam_viewport/V = get_multicam_viewport(params["id"])
+			var/turf/T = eyeobj ? get_turf(eyeobj) : null
+			if(V && T)
+				V.set_center(T)
+			return TRUE
+		if("resize_viewport")
+			var/datum/multicam_viewport/V = get_multicam_viewport(params["id"])
+			var/delta = text2num(params["delta"])
+			if(V && isnum(delta))
+				V.resize(delta)
+			return TRUE
+		if("refresh_viewport")
+			var/datum/multicam_viewport/V = get_multicam_viewport(params["id"])
+			if(V)
+				V.dirty = TRUE
+				V.forced = TRUE
+			return TRUE
+		if("refresh_all")
+			for(var/datum/multicam_viewport/V in multicam_viewports)
+				V.dirty = TRUE
+			return TRUE
+		if("close_viewport")
+			var/datum/multicam_viewport/V = get_multicam_viewport(params["id"])
+			if(V)
+				V.cached_icon = null
+				V.image_b64 = null
+				multicam_viewports -= V
+				qdel(V)
+			return TRUE
+	return FALSE
+
+/mob/living/silicon/ai/tgui_close(mob/user)
+	multicam_on = FALSE
+
 #undef AI_CHECK_WIRELESS
 #undef AI_CHECK_RADIO
+#undef MULTICAM_VIEWPORT_MIN_DIM
+#undef MULTICAM_VIEWPORT_MAX_DIM
+#undef MULTICAM_VIEWPORT_DEFAULT_DIM
+#undef MULTICAM_REFRESH_INTERVAL

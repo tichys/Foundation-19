@@ -68,6 +68,8 @@
 		P.info += "\icon[scanned_object] [results]"
 		P.stamped = list(/obj/item/stamp)
 		P.queue_icon_update()
+		if(scanned_object && (istype(scanned_object, /obj/machinery/artifact) || istype(scanned_object, /obj/machinery/anomalous_artifact)))
+			goi_notify("artifact_analysed", list("artifact_name" = scanned_object.name))
 
 		if(scanned_object && istype(scanned_object, /obj/machinery/artifact))
 			var/obj/machinery/artifact/A = scanned_object
@@ -123,6 +125,11 @@
 		if("halt_scan")
 			scan_in_progress = 0
 			src.visible_message("<b>[name]</b> states, \"Scanning halted.\"")
+			return TRUE
+		if("print_form")
+			if(src.loc)
+				new /obj/item/paper/artifact_form(src.loc)
+				src.visible_message("<b>[name]</b> prints an artifact analysis form.")
 			return TRUE
 	return FALSE
 

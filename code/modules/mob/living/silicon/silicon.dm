@@ -369,3 +369,17 @@
 
 /mob/living/silicon/get_bullet_impact_effect_type(def_zone)
 	return BULLET_IMPACT_METAL
+
+/mob/living/silicon/decoy
+	name = "AI"
+	icon = 'icons/mob/AI.dmi'
+	icon_state = "ai"
+	anchored = TRUE
+	density = TRUE
+
+/mob/living/silicon/decoy/Initialize()
+	. = ..()
+	icon = 'icons/mob/AI.dmi'
+	icon_state = "ai"
+	anchored = TRUE
+	density = TRUE

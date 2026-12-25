@@ -24,6 +24,7 @@ GLOBAL_DATUM_INIT(ert, /datum/antagonist/ert, new)
 	initial_spawn_target = 7
 	show_objectives_on_creation = 0 //we are not antagonists, we do not need the antagonist shpiel/objectives
 	var/reason = ""
+	var/datum/mtf_squad/squad = null
 
 /datum/antagonist/ert/create_default(mob/source)
 	var/mob/living/carbon/human/M = ..()
@@ -42,6 +43,8 @@ GLOBAL_DATUM_INIT(ert, /datum/antagonist/ert, new)
 	if(dispatched_mtf && dispatched_mtf.welcome_text)
 		to_chat(player.current, SPAN_CLASS("antagdesc", dispatched_mtf.welcome_text))
 	to_chat(player.current, "You should first gear up and discuss a plan with your team. More members may be joining, don't move out before you're ready.")
+	if(GLOB.ert.squad)
+		to_chat(player.current, "Open the MTF verb tab for squad status and directives; the squad leader can set formation, objective, engagement protocol and engage/extract orders.")
 
 /datum/antagonist/ert/equip(mob/living/carbon/human/player)
 
@@ -58,7 +61,7 @@ GLOBAL_DATUM_INIT(ert, /datum/antagonist/ert, new)
 	if(outfit)
 		dressup_human(player, outfit, TRUE)
 	else
-		dressup_human(player, outfits_decls_by_type_[/decl/hierarchy/outfit/mtf/epsilon_11/agent], TRUE)
+		dressup_human(player, outfit_by_type(/decl/hierarchy/outfit/mtf/epsilon_11/agent), TRUE)
 	// Match antag role text and ID assignment to the dispatched task force.
 	var/role = mtf.get_role(is_leader)
 	player.mind.assigned_role = role
@@ -69,4 +72,8 @@ GLOBAL_DATUM_INIT(ert, /datum/antagonist/ert, new)
 	if(W)
 		W.assignment = role
 		player.set_id_info(W)
+	if(!GLOB.ert.squad && dispatched_mtf)
+		reset_mtf_squad(dispatched_mtf, reason)
+	if(GLOB.ert.squad && player.mind)
+		GLOB.ert.squad.add_member(player.mind, is_leader)
 	return 1

@@ -208,14 +208,14 @@
 			var/lifetime_left = (FL.creation_time + FL.fire_duration) - world.time
 			if(lifetime_left <= volume * 4)
 				FL.visible_message(SPAN_DANGER("[FL] gutters and dies with a hiss!"))
-				playsound(FL, 'sounds/effects/extinguish.ogg', 50, 1)
+				playsound(FL, 'sounds/effects/extinguish.ogg', 50, 1, -6)
 				if(FL.owner)
 					FL.owner.ConsumeHeat(volume * 0.25)
 				qdel(FL)
 			else
 				FL.fire_duration -= volume * 4
 				FL.visible_message(SPAN_WARNING("Water hisses against [FL], weakening it!"))
-				playsound(FL, 'sounds/effects/extinguish.ogg', 50, 1)
+				playsound(FL, 'sounds/effects/extinguish.ogg', 50, 1, -6)
 				if(FL.owner)
 					FL.owner.ConsumeHeat(volume * 0.15)
 
@@ -249,7 +249,7 @@
 		var/lifetime_left = (FL.creation_time + FL.fire_duration) - world.time
 		if(lifetime_left <= volume * 2)
 			FL.visible_message(SPAN_DANGER("[FL] gutters and dies with a hiss!"))
-			playsound(FL, 'sounds/effects/extinguish.ogg', 50, 1)
+			playsound(FL, 'sounds/effects/extinguish.ogg', 50, 1, -6)
 			// Quenching his flames cools HIM -- his fires are his heat reserve.
 			if(FL.owner)
 				FL.owner.ConsumeHeat(volume * 0.25)
@@ -257,7 +257,7 @@
 		else
 			FL.fire_duration -= volume * 2
 			FL.visible_message(SPAN_WARNING("Water hisses against [FL], weakening it!"))
-			playsound(FL, 'sounds/effects/extinguish.ogg', 50, 1)
+			playsound(FL, 'sounds/effects/extinguish.ogg', 50, 1, -6)
 			if(FL.owner)
 				FL.owner.ConsumeHeat(volume * 0.1)
 		remove_self(volume)

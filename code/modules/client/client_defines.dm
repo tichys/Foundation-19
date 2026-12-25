@@ -62,6 +62,11 @@
 	///Are we locking our movement input?
 	var/movement_locked = FALSE
 
+	/// TRUE while set_macros() is rebuilding this client's macros
+	var/macro_update_running = FALSE
+	/// TRUE when set_macros() was called during a rebuild and has to run once more
+	var/macro_update_queued = FALSE
+
 	/// A buffer of currently held keys.
 	var/list/keys_held = list()
 	/// A buffer for combinations such of modifiers + keys (ex: CtrlD, AltE, ShiftT). Format: `"key"` -> `"combo"` (ex: `"D"` -> `"CtrlD"`)

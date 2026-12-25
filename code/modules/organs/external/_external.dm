@@ -334,6 +334,7 @@
 	..()
 
 	if(istype(owner))
+		owner.refresh_modular_limb_verbs()
 
 		if(limb_flags & ORGAN_FLAG_CAN_GRASP) owner.grasp_limbs[src] = TRUE
 		if(limb_flags & ORGAN_FLAG_CAN_STAND) owner.stance_limbs[src] = TRUE
@@ -1169,6 +1170,8 @@ Note that amputating the affected organ does in fact remove the infection from t
 
 	if(owner)
 
+		if(istype(owner, /mob/living/carbon/human))
+			owner.refresh_modular_limb_verbs()
 		if(!skip_prosthetics)
 			owner.full_prosthetic = null // Will be rechecked next isSynthetic() call.
 
@@ -1269,6 +1272,8 @@ Note that amputating the affected organ does in fact remove the infection from t
 	..()
 
 	victim.bad_external_organs -= src
+	if(istype(victim, /mob/living/carbon/human))
+		victim.refresh_modular_limb_verbs()
 
 	remove_splint()
 	for(var/atom/movable/implant in implants)

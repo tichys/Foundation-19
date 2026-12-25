@@ -35,6 +35,8 @@
 
 //Makes a blood drop, leaking amt units of blood from the mob
 /mob/living/carbon/human/proc/drip(amt, tar = src, ddir)
+	if(QDELETED(src) || !vessel || !bloodstr)
+		return 0
 	if(remove_blood(amt))
 		if(bloodstr.total_volume && vessel.total_volume)
 			var/chem_share = round(0.3 * amt * (bloodstr.total_volume/vessel.total_volume), 0.01)
@@ -52,6 +54,8 @@
 	var/bled = 0
 	spawn(0)
 		for(var/i = 1 to BLOOD_SPRAY_DISTANCE)
+			if(QDELETED(src) || !vessel)
+				break
 			sprayloc = get_step(sprayloc, spraydir)
 			if(!istype(sprayloc) || sprayloc.density)
 				break

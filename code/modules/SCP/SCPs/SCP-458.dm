@@ -14,6 +14,7 @@
 
 /obj/item/pizzabox/scp458/Initialize()
 	. = ..()
+	SCP = new /datum/scp(src, "The Never-Ending Pizza Box", SCP_SAFE, "458")
 	if(!pizza_preferences)
 		pizza_preferences = list()
 

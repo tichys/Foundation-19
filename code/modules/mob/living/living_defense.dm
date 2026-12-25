@@ -62,10 +62,18 @@
 	// Share of the hit that armor stopped, worked out even when armor soaked all of the damage so the hit's effects scale too.
 	// on_hit() takes it as a percentage (0 to 100), like every other caller of on_hit() and the melee code.
 	. = get_blocked_ratio(def_zone, P.damage_type, flags, P.armor_penetration, P.damage)
+	var/wear = P.nodamage ? 0 : P.get_armor_wear() // read before on_hit(), that can change or delete the round
 	P.on_hit(src, . * 100, def_zone)
+	// last on purpose, this hit's damage, stun and pain all met the armor in the same condition
+	if(wear)
+		wear_armor(def_zone, wear)
 
-	if(ai_holder && P.firer)
-		ai_holder.react_to_attack(P.firer)
+	if(P.firer)
+		ai_react_to_attack(P.firer)
+
+// wears down whatever protects the zone, only humans have gear that wears
+/mob/living/proc/wear_armor(def_zone, amount)
+	return
 
 // For visuals and blood splatters etc
 /mob/living/proc/bullet_impact_visuals(obj/item/projectile/P, def_zone, damage)
@@ -149,8 +157,7 @@
 		var/turf/simulated/location = get_turf(src)
 		if(istype(location)) location.add_blood_floor(src)
 
-	if (ai_holder)
-		ai_holder.react_to_attack(user)
+	ai_react_to_attack(user)
 
 ///returns false if the effects failed to apply for some reason, true otherwise.
 /mob/living/proc/standard_weapon_hit_effects(obj/item/I, mob/living/user, effective_force, hit_zone)
@@ -200,8 +207,7 @@
 			if(assailant)
 				admin_attack_log(TT.thrower, src, "Threw \an [O] at the victim.", "Had \an [O] thrown at them.", "threw \an [O] at")
 
-			if (ai_holder)
-				ai_holder.react_to_attack(TT.thrower)
+			ai_react_to_attack(TT.thrower)
 
 		// Begin BS12 momentum-transfer code.
 		var/mass = 1.5
@@ -269,8 +275,7 @@
 	user.do_attack_animation(src)
 	spawn(1) updatehealth()
 
-	if (ai_holder)
-		ai_holder.react_to_attack(user)
+	ai_react_to_attack(user)
 
 	return TRUE
 

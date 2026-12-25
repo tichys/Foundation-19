@@ -35,11 +35,14 @@
 
 /datum/spell/veil_of_shadows/proc/cancel_veil()
 	var/mob/living/carbon/human/H = holder
+	if(!istype(H))
+		return
 	H.RemoveMovementHandler(/datum/movement_handler/mob/incorporeal)
-	deltimer(timer_id)
-	timer_id = null
+	if(timer_id)
+		deltimer(timer_id)
+		timer_id = null
 	var/turf/T = get_turf(H)
-	if(T.get_lumcount() > 0.1) //If we're somewhere somewhat shadowy we can stay invis as long as we stand still
+	if(T && T.get_lumcount() > 0.1) //If we're somewhere somewhat shadowy we can stay invis as long as we stand still
 		drop_cloak()
 	else
 		UnregisterSignal(H, COMSIG_MOVED)
@@ -47,19 +50,25 @@
 
 /datum/spell/veil_of_shadows/proc/drop_cloak()
 	var/mob/living/carbon/human/H = holder
+	if(!istype(H))
+		return
 	if(H.remove_cloaking_source(src))
 		H.visible_message(SPAN_NOTICE("\The [H] appears from nowhere!"))
 	UnregisterSignal(H, COMSIG_MOVED)
 
 /datum/spell/veil_of_shadows/proc/check_light()
+	var/mob/living/carbon/human/H = holder
+	if(!istype(H))
+		return
 	if(light_steps)
 		light_steps--
 		return
 	light_steps = initial(light_steps)
-	for(var/obj/machinery/light/light in view(1,holder))
+	for(var/obj/machinery/light/light in view(1, H))
 		light.flicker(20)
 
 /datum/spell/veil_of_shadows/Destroy()
-	deltimer(timer_id)
+	if(timer_id)
+		deltimer(timer_id)
 	cancel_veil()
 	return ..()

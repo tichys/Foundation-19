@@ -250,8 +250,4 @@
 	eyeobj.release(src)
 
 /mob/observer/eye/wizard_eye/Destroy()
-	if(istype(eyeobj.owner, /mob/living))
-		var/mob/living/L = eyeobj.owner
-		L.release_eye()
-	qdel(eyeobj)
 	return ..()

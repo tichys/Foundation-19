@@ -13,6 +13,7 @@
 	var/under_armor_mult = 0.7
 	// [over_armor_mult] multiplies how strongly damage that is > armor value is blocked.
 	//  E.g. setting it to more than 1 will make mitigation drop off faster, effectively reducing the range of damage mitigation
+	// damage past the armor value moves towards this gradually and reaches it at the end of the range
 	var/over_armor_mult = 1
 
 /datum/extension/armor/New(atom/movable/holder, list/armor)
@@ -60,7 +61,9 @@
 	if(!armor)
 		return 0
 	var/efficiency = min(damage / (armor_range_mult * armor), 1)
-	var/coef = damage <= armor ? under_armor_mult : over_armor_mult
+	var/coef = under_armor_mult
+	if(damage > armor) // slides from one multiplier to the other, losing a little armor never costs a lot of protection at once
+		coef += (over_armor_mult - under_armor_mult) * min((damage / armor - 1) / (armor_range_mult - 1), 1)
 	return max(1 - coef * efficiency, 0)
 
 /datum/extension/armor/proc/get_value(key)

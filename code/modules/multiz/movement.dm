@@ -138,7 +138,7 @@
 	if(throwing)
 		return
 
-	if(can_fall())
+	if(can_fall() && can_fall_to(below))
 		begin_falling(lastloc, below)
 
 // We timer(0) here to let the current move operation complete before we start falling. fall() is normally called from
@@ -164,11 +164,10 @@
 
 	//Override will make checks from different location used for prediction
 	if(location_override)
-		for(var/obj/O in location_override)
-			if(O.obj_flags & OBJ_FLAG_NOFALL)
-				return FALSE
-
 		var/turf/below = GetBelow(location_override)
+		for(var/obj/O in location_override)
+			if(!O.CanFallThru(src, below))
+				return FALSE
 		for(var/atom/A in below)
 			if(!A.CanPass(src, location_override))
 				return FALSE
@@ -180,6 +179,79 @@
 			return !can_float()
 
 	return TRUE
+
+/atom/movable/proc/can_fall_to(turf/landing)
+	for(var/obj/O in loc)
+		if(!O.CanFallThru(src, landing))
+			return FALSE
+	return TRUE
+
+/obj/proc/CanFallThru(atom/movable/mover, turf/target)
+	if(obj_flags & OBJ_FLAG_NOFALL)
+		return FALSE
+	return TRUE
+
+/obj/structure/catwalk/CanFallThru(atom/movable/mover, turf/target)
+	if((target.z < z) && !hatch_open)
+		return FALSE
+	if(!isturf(mover.loc))
+		return FALSE
+	return TRUE
+
+/obj/structure/catwalk/CheckFall(atom/movable/falling_atom)
+	return falling_atom.fall_impact(src)
+
+/obj/structure/lattice/CanFallThru(atom/movable/mover, turf/target)
+	if(target.z >= z)
+		return TRUE
+	else if(istype(mover) && mover.checkpass(PASS_FLAG_GRILLE))
+		return TRUE
+	if(!isturf(mover.loc))
+		return FALSE
+	return FALSE
+
+/obj/structure/lattice/CheckFall(atom/movable/falling_atom)
+	if(istype(falling_atom) && falling_atom.checkpass(PASS_FLAG_GRILLE))
+		return FALSE
+	return falling_atom.fall_impact(src)
+
+/atom/proc/CheckFall(atom/movable/falling_atom)
+	if(density)
+		return TRUE
+
+/atom/proc/check_impact(atom/movable/falling_atom)
+	if(density)
+		return TRUE
+
+/turf/CheckFall(atom/movable/falling_atom)
+	return TRUE
+
+/turf/check_impact(atom/movable/falling_atom)
+	return TRUE
+
+/turf/simulated/open/CheckFall(atom/movable/falling_atom)
+	return FALSE
+
+/turf/simulated/open/check_impact(atom/movable/falling_atom)
+	return FALSE
+
+/turf/space/CheckFall(atom/movable/falling_atom)
+	return FALSE
+
+/turf/space/check_impact(atom/movable/falling_atom)
+	return FALSE
+
+/mob/observer/ghost/CheckFall(atom/movable/falling_atom)
+	return FALSE
+
+/mob/observer/ghost/check_impact(atom/movable/falling_atom)
+	return FALSE
+
+/atom/movable/openspace/CheckFall(atom/movable/falling_atom)
+	return FALSE
+
+/atom/movable/openspace/check_impact(atom/movable/falling_atom)
+	return FALSE
 
 /obj/can_fall(anchor_bypass = FALSE, turf/location_override = loc)
 	return ..(anchor_fall)
@@ -202,12 +274,19 @@
 	if((locate(/obj/structure/disposalpipe/up) in below) || locate(/obj/machinery/atmospherics/pipe/zpipe/up) in below)
 		return FALSE
 
+/mob/living/can_fall(anchor_bypass = FALSE, turf/location_override = loc)
+	if(hovering)
+		return FALSE
+	return ..()
+
 /mob/living/carbon/human/can_fall(anchor_bypass = FALSE, turf/location_override = loc)
 	if(..())
 		return species.can_fall(src)
 
 /atom/movable/proc/handle_fall(turf/landing)
-	forceMove(landing)
+	var/turf/oldloc = loc
+	if(!Move(landing))
+		return 1
 	if(locate(/obj/structure/stairs) in landing)
 		if(isliving(src))
 			var/mob/living/L = src
@@ -219,12 +298,31 @@
 				playsound(landing, 'sounds/effects/stairs_step.ogg', 50)
 				playsound(landing, 'sounds/effects/stairs_step.ogg', 50)
 		return 1
-	else if(landing.get_fluid_depth() >= FLUID_DEEP)
+	if(landing.get_fluid_depth() >= FLUID_DEEP)
 		visible_message(SPAN_NOTICE("\The [src] falls into the water!"), SPAN_NOTICE("What a splash!"))
 		playsound(src,  'sounds/effects/watersplash.ogg', 30, TRUE)
 		return 1
-	else
+	if(istype(src, /obj/item/projectile))
 		handle_fall_effect(landing)
+		return
+	var/atom/A = find_fall_target(oldloc, landing)
+	if(special_fall_handle(A) || !A || !A.check_impact(src))
+		return
+	fall_impact(A)
+
+/atom/movable/proc/special_fall_handle(atom/A)
+	return FALSE
+
+/atom/movable/proc/find_fall_target(turf/oldloc, turf/landing)
+	if(isopenspace(oldloc))
+		oldloc.visible_message(SPAN_NOTICE("\The [src] falls down through \the [oldloc]!"), SPAN_NOTICE("You hear something falling through the air."))
+	if(landing.density && landing.CheckFall(src))
+		return landing
+	for(var/atom/movable/A in landing)
+		if(A != src && A.CheckFall(src))
+			return A
+	if(landing.CheckFall(src))
+		return landing
 
 /atom/movable/proc/handle_fall_effect(turf/landing)
 	if(istype(landing, /turf/simulated/open))
@@ -248,34 +346,74 @@
 		return 150
 	return BASE_STORAGE_COST(w_class)
 
-/mob/living/carbon/human/handle_fall_effect(turf/landing)
-	if(species && species.handle_fall_special(src, landing))
-		return
+/atom/movable/proc/fall_impact(atom/hit_atom, damage_min = 0, damage_max = 10, silent = FALSE, planetary = FALSE)
+	if(!silent)
+		visible_message("\The [src] falls from above and slams into \the [hit_atom]!", "You hear something slam into \the [hit_atom].")
+	for(var/atom/movable/A in src.contents)
+		A.fall_impact(hit_atom, damage_min, damage_max, silent = TRUE)
 
-	..()
-	var/min_damage = 7
-	var/max_damage = 14
-	apply_damage(rand(min_damage, max_damage), BRUTE, BP_HEAD, armor_pen = 50)
-	apply_damage(rand(min_damage, max_damage), BRUTE, BP_CHEST, armor_pen = 50)
-	apply_damage(rand(min_damage, max_damage), BRUTE, BP_GROIN, armor_pen = 75)
-	apply_damage(rand(min_damage, max_damage), BRUTE, BP_L_LEG, armor_pen = 100)
-	apply_damage(rand(min_damage, max_damage), BRUTE, BP_R_LEG, armor_pen = 100)
-	apply_damage(rand(min_damage, max_damage), BRUTE, BP_L_FOOT, armor_pen = 100)
-	apply_damage(rand(min_damage, max_damage), BRUTE, BP_R_FOOT, armor_pen = 100)
-	apply_damage(rand(min_damage, max_damage), BRUTE, BP_L_ARM, armor_pen = 75)
-	apply_damage(rand(min_damage, max_damage), BRUTE, BP_R_ARM, armor_pen = 75)
-	weakened = max(weakened, 3)
-	if(prob(skill_fail_chance(SKILL_HAULING, 40, SKILL_EXPERIENCED, 2)))
-		var/list/victims = list()
-		for(var/tag in list(BP_L_FOOT, BP_R_FOOT, BP_L_ARM, BP_R_ARM))
-			var/obj/item/organ/external/E = get_organ(tag)
-			if(E && !E.is_stump() && !E.dislocated && !BP_IS_ROBOTIC(E))
-				victims += E
-		if(victims.len)
-			var/obj/item/organ/external/victim = pick(victims)
-			victim.dislocate()
-			to_chat(src, SPAN_WARNING("You feel a sickening pop as your [victim.joint] is wrenched out of the socket."))
+/mob/living/fall_impact(atom/hit_atom, damage_min = 0, damage_max = 5, silent = FALSE, planetary = FALSE)
+	var/turf/landing = get_turf(hit_atom)
+	if(planetary && src.CanParachute())
+		if(!silent)
+			visible_message(SPAN_WARNING("\The [src] glides in from above and lands on \the [landing]!"), SPAN_DANGER("You land on \the [landing]!"), "You hear something land \the [landing].")
+		return
+	else if(!planetary && src.softfall)
+		if(!silent)
+			visible_message(SPAN_WARNING("\The [src] falls from above and lands on \the [landing]!"), SPAN_DANGER("You land on \the [landing]!"), "You hear something land \the [landing].")
+		return
+	if(!silent)
+		if(planetary)
+			visible_message(SPAN_DANGER("<font size='3'>\A [src] falls out of the sky and crashes into \the [landing]!</font>"), SPAN_DANGER("<font size='3'>You fall out of the sky and crash into \the [landing]!</font>"), "You hear something slam into \the [landing].")
+			explosion(landing, 0, 1, 2)
+		else
+			visible_message(SPAN_WARNING("\The [src] falls from above and slams into \the [landing]!"), SPAN_DANGER("You fall off and hit \the [landing]!"), "You hear something slam into \the [landing].")
+		playsound(src, 'sounds/effects/thud.ogg', 25, 1, -1)
+	for(var/i = 1 to 10)
+		adjustBruteLoss(rand(damage_min, damage_max))
+	Weaken(4)
 	updatehealth()
+
+/mob/living/carbon/human/fall_impact(atom/hit_atom, damage_min = 0, damage_max = 5, silent = FALSE, planetary = FALSE)
+	if(species && species.handle_fall_special(src, get_turf(hit_atom)))
+		return
+	..()
+
+/mob/living/carbon/human/special_fall_handle(atom/A)
+	return FALSE
+
+/atom/movable
+	var/parachute = FALSE
+	var/hovering = FALSE
+	var/softfall = FALSE
+	var/parachuting = FALSE
+
+/atom/movable/proc/isParachute()
+	return parachute
+
+/atom/movable/proc/handleParachute()
+	return
+
+/atom/movable/proc/CanParachute()
+	return parachuting
+
+/mob/living/carbon/human/CanParachute()
+	if(back && back.isParachute())
+		back.handleParachute()
+		return TRUE
+	if(s_store && s_store.isParachute())
+		s_store.handleParachute()
+		return TRUE
+	if(belt && belt.isParachute())
+		belt.handleParachute()
+		return TRUE
+	if(wear_suit && wear_suit.isParachute())
+		wear_suit.handleParachute()
+		return TRUE
+	if(w_uniform && w_uniform.isParachute())
+		w_uniform.handleParachute()
+		return TRUE
+	return parachuting
 
 
 /mob/living/carbon/human/proc/climb_up(atom/A)

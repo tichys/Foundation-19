@@ -157,6 +157,8 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 #define TRAIT_SILENT_EQUIP "silent_equip"
 /// The mob's bones break easily - incoming brute damage multiplied.
 #define TRAIT_BRITTLE_BONES "brittle_bones"
+/// Surgical telekill mesh installed over the brain; grants full memetic and cognitohazard shielding.
+#define TRAIT_MEMETIC_SHIELDING "memetic_shielding"
 
 /**
  * Trait sources

@@ -30,6 +30,14 @@
 	They view the Foundation as too restrictive and secretive, hindering humanity's progress by suppressing the true potential\
 	of anomalous objects and entities."
 
+/decl/cultural_info/faction/mcd
+	name = FACTION_MC_D
+	description = "Marshall, Carter and Dark is a private auction house and brokerage dealing in anomalous goods, curios, and services for the wealthy and the curious. It maintains a public corporate face and a discreet network of buyers and sellers."
+
+/decl/cultural_info/faction/goldbaker_reinz
+	name = FACTION_GOLDBACKER_REINZ
+	description = "Goldbaker-Reinz is a multinational financial and logistics conglomerate with interests in supply chains, asset management, and discreet corporate services. It prefers ledgers and contracts to bullets, though it is not afraid to protect its investments."
+
 /decl/cultural_info/faction/uiu
 	name = FACTION_UIU
 	description = "The Unusual Incidents Unit (UIU) is a division of the Federal Bureau of Investigation (FBI) with a primary focus on\

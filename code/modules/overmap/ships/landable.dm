@@ -52,6 +52,9 @@
 	if(multiz)
 		new /obj/effect/landmark/map_data(center_loc, (multiz + 1))
 
+	if(LAZYLEN(extra_z_levels))
+		map_z |= extra_z_levels
+
 /obj/effect/overmap/visitable/ship/landable/get_areas()
 	var/datum/shuttle/shuttle_datum = SSshuttle.shuttles[shuttle]
 	if(!shuttle_datum)

@@ -5,7 +5,7 @@ import { Window } from '../layouts';
 // Shared frame for all simple recontainment devices.
 const RecontainmentWindow = (props, context) => {
   const { act, data } = useBackend(context);
-  const { title, subtitle, children, active, time_left, status_label, status } = props;
+  const { title, subtitle, children, active, time_left, status_label, status, hide_actions } = props;
 
   return (
     <Window theme="scp_terminal" width={420} height={480}>
@@ -32,7 +32,7 @@ const RecontainmentWindow = (props, context) => {
                 </Box>
               </LabeledList.Item>
             </LabeledList>
-            {!active ? (
+            {!active && !hide_actions ? (
               <Box mt={2}>
                 <Button icon="play" content="Activate Cycle" color="good" onClick={() => act('activate')} />
               </Box>
@@ -170,15 +170,15 @@ export const ScpSpeaker = (props, context) => {
   const { data } = useBackend(context);
   return (
     <RecontainmentWindow
-      title="SCP-1507 PACIFICATION SPEAKER"
-      subtitle="AVIAN HERDING PROTOCOL 1507-A"
+      title="SCP-1507 HANDLER LURE"
+      subtitle="POI-1507 VOICE LURE PROTOCOL 1507-A"
       active={data.active}
       time_left={data.time_left || 0}
       status="n/a"
     >
-      <Section title="Herding Call">
+      <Section title="Handler Call">
         <Box style={{ color: '#6a6a70' }}>
-          Territorial squawk broadcast. Scatters and herds instances toward their enclosure.
+          Recorded handler voice broadcast. Draws instances back toward their enclosure.
         </Box>
       </Section>
     </RecontainmentWindow>
@@ -217,6 +217,134 @@ export const ScpSterilizer = (props, context) => {
       <Section title="Sterilization Field">
         <Box style={{ color: '#6a6a70' }}>
           Burns flesh creep and structures in a radius and starves any SCP-610 core. Cores in range: {data.cores_in_range || 0}.
+        </Box>
+      </Section>
+    </RecontainmentWindow>
+  );
+};
+
+export const Scp017Chamber = (props, context) => {
+  const { act, data } = useBackend(context);
+  const {
+    light_level = 0,
+    target_light = 0,
+    emergency_lights = 0,
+    containment_integrity = 100,
+    breach_risk = 0,
+    scp017_status = 'unknown',
+  } = data;
+  return (
+    <Window theme="scp_terminal" width={460} height={520}>
+      <Window.Content scrollable>
+        <Box style={{ background: '#0a0a0c', minHeight: '100%', padding: '10px', fontFamily: '"Consolas", monospace', color: '#c8c8c8' }}>
+          <Box style={{ borderBottom: '2px solid #6b0000', paddingBottom: '6px', marginBottom: '10px' }}>
+            <Box style={{ color: '#d4a017', letterSpacing: '0.15em', fontWeight: 'bold' }}>SCP-017 LIGHT CONTAINMENT CHAMBER</Box>
+            <Box style={{ color: '#6a6a70', fontSize: '9px' }}>SHADOW CONTAINMENT PROTOCOL 017-A</Box>
+          </Box>
+          <Section title="Chamber Status">
+            <LabeledList>
+              <LabeledList.Item label="Light Level">{light_level} / 10</LabeledList.Item>
+              <LabeledList.Item label="Target Light">{target_light} / 10</LabeledList.Item>
+              <LabeledList.Item label="Emergency Lights">{emergency_lights ? 'ON' : 'OFF'}</LabeledList.Item>
+              <LabeledList.Item label="Containment Integrity">
+                <ProgressBar value={containment_integrity} minValue={0} maxValue={100} ranges={{ good: [60, 100], average: [30, 60], bad: [0, 30] }}>
+                  {Math.round(containment_integrity)}%
+                </ProgressBar>
+              </LabeledList.Item>
+              <LabeledList.Item label="Breach Risk">{breach_risk}%</LabeledList.Item>
+              <LabeledList.Item label="SCP-017">{String(scp017_status || 'unknown').toUpperCase()}</LabeledList.Item>
+            </LabeledList>
+          </Section>
+          <Section title="Light Controls">
+            <Box>
+              {[0, 2, 4, 6, 8, 10].map((level) => (
+                <Button
+                  key={level}
+                  content={'SET ' + level}
+                  selected={target_light === level}
+                  onClick={() => act('set_light', { level })}
+                />
+              ))}
+            </Box>
+            <Box mt={1}>
+              <Button
+                icon="lightbulb"
+                content={emergency_lights ? 'DISABLE EMERGENCY LIGHTS' : 'ENABLE EMERGENCY LIGHTS'}
+                color={emergency_lights ? 'bad' : 'default'}
+                onClick={() => act('toggle_emergency')}
+              />
+            </Box>
+            <Box mt={1} style={{ color: '#6a6a70', fontSize: '10px' }}>
+              Maintain total darkness (0) to keep SCP-017 contained. Light above 2 raises breach risk; emergency lighting adds +15% risk.
+            </Box>
+          </Section>
+        </Box>
+      </Window.Content>
+    </Window>
+  );
+};
+
+export const ScpRemoteShutoff = (props, context) => {
+  const { act, data } = useBackend(context);
+  const { cooldown = 0, last_result = 'Standby.', tv_found = false, tv_active = false } = data;
+  return (
+    <RecontainmentWindow
+      title="SCP-263 REMOTE SHUTOFF"
+      subtitle="BROADCAST TERMINATION PROTOCOL 263-A"
+      active={false}
+      time_left={0}
+      hide_actions
+      status={tv_found ? (tv_active ? 'broadcasting' : 'contained') : 'unknown'}
+      status_label="SCP-263 Status"
+    >
+      <Section title="Transmitter">
+        <Box style={{ color: '#6a6a70' }} mb={1}>
+          Sends a directed shutoff signal to terminate SCP-263's anomalous game show broadcast.
+        </Box>
+        <Button
+          icon="power-off"
+          content={cooldown > 0 ? `RECHARGING (${cooldown}s)` : 'TRANSMIT SHUTOFF'}
+          color="bad"
+          disabled={cooldown > 0 || !tv_found || !tv_active}
+          onClick={() => act('activate')}
+        />
+        <Box mt={1} style={{ color: '#6a6a70', fontSize: '10px' }}>{last_result}</Box>
+      </Section>
+    </RecontainmentWindow>
+  );
+};
+
+export const Scp076Sealing = (props, context) => {
+  const { act, data } = useBackend(context);
+  const { sarcophagus_found = false, scp_state = 'unknown', respawn_count = 0, last_result = 'Standby.' } = data;
+  const sealable = sarcophagus_found && (scp_state === 'dormant' || scp_state === 'deceased');
+  return (
+    <RecontainmentWindow
+      title="SCP-076 SEALING CONTROL"
+      subtitle="SARCOPHAGUS SEALING PROTOCOL 076-A"
+      active={false}
+      time_left={0}
+      hide_actions
+      status={scp_state}
+      status_label="SCP-076-2 State"
+    >
+      <Section title="SCP-076-1 Sarcophagus">
+        <LabeledList>
+          <LabeledList.Item label="Sarcophagus">{sarcophagus_found ? 'Detected' : 'Not found in range'}</LabeledList.Item>
+          <LabeledList.Item label="SCP-076-2 State">{String(scp_state || 'unknown').toUpperCase()}</LabeledList.Item>
+          <LabeledList.Item label="Respawns">{respawn_count}</LabeledList.Item>
+        </LabeledList>
+        <Box mt={1}>
+          <Button
+            icon="lock"
+            content="FORCE SEAL SARCOPHAGUS"
+            color="bad"
+            disabled={!sealable}
+            onClick={() => act('activate')}
+          />
+        </Box>
+        <Box mt={1} style={{ color: '#6a6a70', fontSize: '10px' }}>
+          Sealing is only possible while SCP-076-2 is dormant or deceased. {last_result}
         </Box>
       </Section>
     </RecontainmentWindow>

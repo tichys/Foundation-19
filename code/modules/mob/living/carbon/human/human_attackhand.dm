@@ -66,6 +66,7 @@
 			visible_message(SPAN_DANGER("[H] has punched \the [src]!"))
 
 			apply_damage(damage, PAIN, affecting)
+			ai_react_to_attack(H)
 			if(damage >= 9)
 				visible_message(SPAN_DANGER("[H] has weakened \the [src]!"))
 				var/armor_block = 100 * get_blocked_ratio(affecting, BRUTE, damage = damage)
@@ -99,62 +100,12 @@
 		if(I_HELP)
 			if(MUTATION_FERAL in M.mutations)
 				return 0
-			if(H != src && istype(H) && (is_asystole() || (status_flags & FAKEDEATH) || failed_last_breath) && !(H.zone_sel.selecting == BP_R_ARM || H.zone_sel.selecting == BP_L_ARM))
-				if (!cpr_time)
-					return 0
-
-				var/pumping_skill = max(M.get_skill_value(SKILL_MEDICAL),M.get_skill_value(SKILL_ANATOMY))
-				var/cpr_delay = 2 SECONDS * M.skill_delay_mult(SKILL_ANATOMY, 0.2)
-				cpr_time = 0
-
-				H.visible_message(SPAN_NOTICE("\The [H] is trying to perform CPR on \the [src]."))
-
-				if(!do_after(H, cpr_delay, src, bonus_percentage = 25))
-					cpr_time = 1
-					return
-				cpr_time = 1
-
-				H.visible_message(SPAN_NOTICE("\The [H] performs CPR on \the [src]!"))
-
-				if(is_asystole())
-					if(prob(5 + 5 * (SKILL_EXPERIENCED - pumping_skill)))
-						var/obj/item/organ/external/chest = get_organ(BP_CHEST)
-						if(chest)
-							chest.fracture()
-
-					var/obj/item/organ/internal/heart/heart = internal_organs_by_name[BP_HEART]
-					if(heart)
-						heart.external_pump = list(world.time, 0.4 + 0.1*pumping_skill + rand(-0.1,0.1))
-
-					if(stat != DEAD && prob(2 * pumping_skill))
-						resuscitate()
-
-				if(!H.check_has_mouth())
-					to_chat(H, SPAN_WARNING("You don't have a mouth, you cannot do mouth-to-mouth resuscitation!"))
-					return
-				if(!check_has_mouth())
-					to_chat(H, SPAN_WARNING("They don't have a mouth, you cannot do mouth-to-mouth resuscitation!"))
-					return
-				if((H.head && (H.head.body_parts_covered & FACE)) || (H.wear_mask && (H.wear_mask.body_parts_covered & FACE)))
-					to_chat(H, SPAN_WARNING("You need to remove your mouth covering for mouth-to-mouth resuscitation!"))
-					return 0
-				if((head && (head.body_parts_covered & FACE)) || (wear_mask && (wear_mask.body_parts_covered & FACE)))
-					to_chat(H, SPAN_WARNING("You need to remove \the [src]'s mouth covering for mouth-to-mouth resuscitation!"))
-					return 0
-				if (!H.internal_organs_by_name[H.species.breathing_organ])
-					to_chat(H, SPAN_DANGER("You need lungs for mouth-to-mouth resuscitation!"))
-					return
-				if(!need_breathe())
-					return
-				var/obj/item/organ/internal/lungs/L = internal_organs_by_name[species.breathing_organ]
-				if(L)
-					var/datum/gas_mixture/breath = H.get_breath_from_environment()
-					var/fail = L.handle_breath(breath, 1)
-					if(!fail)
-						if (!L.is_bruised())
-							losebreath = 0
-						to_chat(src, SPAN_NOTICE("You feel a breath of fresh air enter your lungs. It feels good."))
-
+			// a second click from whoever is giving CPR ends it, whatever zone they aim at
+			if(cpr_performer == H)
+				cpr_performer = null
+				return 1
+			if(H != src && istype(H) && needs_cpr() && !on_fire && !(H.zone_sel.selecting == BP_R_ARM || H.zone_sel.selecting == BP_L_ARM))
+				start_cpr(H)
 			else if(!(M == src && apply_pressure(M, M.zone_sel.selecting)))
 				help_shake_act(M)
 			return 1
@@ -278,6 +229,7 @@
 
 			// Finally, apply damage to target
 			apply_damage(real_damage, attack.get_damage_type(), hit_zone, damage_flags=attack.damage_flags())
+			ai_react_to_attack(H)
 
 		if(I_DISARM)
 			if(H.species)
@@ -285,6 +237,104 @@
 				H.species.disarm_attackhand(H, src)
 
 	return
+
+/mob/living/carbon/human/proc/needs_cpr()
+	return is_asystole() || (status_flags & FAKEDEATH) || failed_last_breath
+
+/mob/living/carbon/human/proc/start_cpr(mob/living/carbon/human/medic)
+	set waitfor = FALSE
+
+	if(DOING_INTERACTION(medic, "cpr"))
+		to_chat(medic, SPAN_WARNING("You are already performing CPR on someone else."))
+		return
+
+	var/cpr_mode
+	if(!cpr_performer)
+		var/list/options = list(
+			"Compressions" = image('icons/hud/radial/cpr.dmi', "cpr"),
+			"Mouth-to-Mouth" = image('icons/hud/radial/cpr.dmi', "cpr_o2")
+		)
+		cpr_mode = show_radial_menu(medic, src, options, require_near = TRUE)
+		if(!cpr_mode)
+			return
+	if(cpr_performer) // someone else may have started while the menu was open
+		to_chat(medic, SPAN_WARNING("\The [cpr_performer] is already performing CPR on \the [src]."))
+		return
+	var/give_breaths = (cpr_mode == "Mouth-to-Mouth")
+	if(give_breaths && !can_get_rescue_breath(medic))
+		return
+
+	cpr_performer = medic
+	medic.visible_message(SPAN_NOTICE("\The [medic] is trying to perform CPR on \the [src]."))
+
+	while(cpr_performer == medic && medic.Adjacent(src) && needs_cpr())
+		// the "cpr" key keeps one medic from looping on two patients at once
+		if(!do_after(medic, 2 SECONDS * medic.skill_delay_mult(SKILL_ANATOMY, 0.2), src, interaction_key = "cpr", bonus_percentage = 25))
+			break
+		if(cpr_performer != medic || !medic.Adjacent(src)) // do_after() lets the patient be dragged off
+			break
+		do_chest_compression(medic)
+		if(give_breaths)
+			if(!can_get_rescue_breath(medic)) // a mask went on since the last breath
+				break
+			get_rescue_breath(medic)
+
+	if(cpr_performer == medic)
+		cpr_performer = null
+	if(!QDELETED(medic))
+		to_chat(medic, SPAN_NOTICE("You stop performing CPR on \the [src]."))
+
+/mob/living/carbon/human/proc/do_chest_compression(mob/living/carbon/human/medic)
+	var/pumping_skill = max(medic.get_skill_value(SKILL_MEDICAL), medic.get_skill_value(SKILL_ANATOMY))
+
+	medic.visible_message(SPAN_NOTICE("\The [medic] performs CPR on \the [src]!"))
+	medic.do_attack_animation(src)
+	var/resting_pixel_y = pixel_y
+	animate(src, pixel_y = resting_pixel_y + 4, time = 2)
+	animate(pixel_y = resting_pixel_y, time = 2)
+
+	if(!is_asystole())
+		return
+
+	if(prob(5 + 5 * (SKILL_EXPERIENCED - pumping_skill)))
+		var/obj/item/organ/external/chest = get_organ(BP_CHEST)
+		if(chest)
+			chest.fracture()
+
+	var/obj/item/organ/internal/heart/heart = internal_organs_by_name[BP_HEART]
+	if(heart)
+		heart.external_pump = list(world.time, 0.4 + 0.1*pumping_skill + rand(-0.1,0.1))
+
+	if(stat != DEAD && prob(2 * pumping_skill))
+		resuscitate()
+
+/mob/living/carbon/human/proc/can_get_rescue_breath(mob/living/carbon/human/medic)
+	if(!medic.check_has_mouth())
+		to_chat(medic, SPAN_WARNING("You don't have a mouth, you cannot do mouth-to-mouth resuscitation!"))
+		return FALSE
+	if(!check_has_mouth())
+		to_chat(medic, SPAN_WARNING("They don't have a mouth, you cannot do mouth-to-mouth resuscitation!"))
+		return FALSE
+	if((medic.head && (medic.head.body_parts_covered & FACE)) || (medic.wear_mask && (medic.wear_mask.body_parts_covered & FACE)))
+		to_chat(medic, SPAN_WARNING("You need to remove your mouth covering for mouth-to-mouth resuscitation!"))
+		return FALSE
+	if((head && (head.body_parts_covered & FACE)) || (wear_mask && (wear_mask.body_parts_covered & FACE)))
+		to_chat(medic, SPAN_WARNING("You need to remove \the [src]'s mouth covering for mouth-to-mouth resuscitation!"))
+		return FALSE
+	if(!medic.internal_organs_by_name[medic.species.breathing_organ])
+		to_chat(medic, SPAN_DANGER("You need lungs for mouth-to-mouth resuscitation!"))
+		return FALSE
+	return TRUE
+
+/mob/living/carbon/human/proc/get_rescue_breath(mob/living/carbon/human/medic)
+	if(!need_breathe())
+		return
+	var/obj/item/organ/internal/lungs/lungs = internal_organs_by_name[species.breathing_organ]
+	if(!lungs || lungs.handle_breath(medic.get_breath_from_environment(), 1))
+		return
+	if(!lungs.is_bruised())
+		losebreath = 0
+	to_chat(src, SPAN_NOTICE("You feel a breath of fresh air enter your lungs. It feels good."))
 
 /mob/living/carbon/human/proc/afterattack(atom/target as mob|obj|turf|area, mob/living/user as mob|obj, inrange, params)
 	return
@@ -301,6 +351,7 @@
 	var/obj/item/organ/external/affecting = get_organ(ran_zone(dam_zone))
 	apply_damage(damage, damtype, affecting, dam_flags)
 	updatehealth()
+	ai_react_to_attack(user)
 	return 1
 
 //Breaks all grips and pulls that the mob currently has.

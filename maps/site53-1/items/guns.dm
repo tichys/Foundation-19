@@ -37,7 +37,7 @@
 /obj/item/gun/projectile/pistol/mk9/on_update_icon()
 	..()
 	if(ammo_magazine)
-		icon_state = "[initial(icon_state)][length(ammo_magazine.stored_ammo) ? "" : "_0"]"
+		icon_state = "[initial(icon_state)][ammo_magazine.get_stored_ammo_count() ? "" : "_0"]"
 	else
 		icon_state = "[initial(icon_state)]-e"
 

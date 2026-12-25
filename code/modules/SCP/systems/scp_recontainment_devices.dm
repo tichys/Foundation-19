@@ -205,3 +205,126 @@
 /obj/machinery/scp1128_drain_valve/proc/close_valve()
 	active = FALSE
 	visible_message(SPAN_NOTICE("[src] closes as the drainage completes."))
+
+// ============================================================================
+// SCP-017 PORTABLE LIGHT SUPPRESSOR
+
+/obj/item/scp017_light_suppressor
+	name = "Portable Light Suppressor"
+	desc = "A device that absorbs photons in a small radius, creating a zone of absolute darkness for SCP-017 recontainment."
+	icon = 'icons/obj/device.dmi'
+	icon_state = "locator"
+	w_class = ITEM_SIZE_SMALL
+	var/active = FALSE
+	var/range = 3
+	var/battery = 100
+	var/drain_rate = 2
+
+/obj/item/scp017_light_suppressor/Destroy()
+	STOP_PROCESSING(SSobj, src)
+	return ..()
+
+/obj/item/scp017_light_suppressor/attack_self(mob/user)
+	if(!ishuman(user))
+		return
+	active = !active
+	var/mob/living/carbon/human/H = user
+	if(active)
+		if(battery <= 0)
+			active = FALSE
+			to_chat(H, SPAN_WARNING("The light suppressor's battery is depleted."))
+			return
+		to_chat(H, SPAN_NOTICE("Light suppressor activated. Nearby light sources are being dampened."))
+		START_PROCESSING(SSobj, src)
+	else
+		to_chat(H, SPAN_NOTICE("Light suppressor deactivated."))
+		STOP_PROCESSING(SSobj, src)
+
+/obj/item/scp017_light_suppressor/Process()
+	if(!active || battery <= 0)
+		if(active)
+			var/mob/living/holder = istype(loc, /mob/living) ? loc : null
+			if(holder)
+				to_chat(holder, SPAN_WARNING("The light suppressor's battery dies."))
+		active = FALSE
+		STOP_PROCESSING(SSobj, src)
+		return
+	battery = max(0, battery - drain_rate)
+	var/turf/T = get_turf(src)
+	if(!T)
+		return
+	for(var/obj/machinery/light/L in range(range, T))
+		if(L.on && prob(60))
+			L.seton(FALSE)
+	for(var/mob/living/simple_animal/hostile/scp017/S in range(range, T))
+		var/turf/ST = get_turf(S)
+		if(ST && is_dark(ST, S.shadow_threshold))
+			if(S.SCP && S.SCP.research && S.SCP.research.containment_status == SCP_BREACHED)
+				S.SCP.research.set_containment_status(SCP_CONTAINED)
+				hook_scp_recontained("017", S)
+				visible_message(SPAN_NOTICE("The light suppressor forces SCP-017 back into the shadows."))
+				priority_announcement.Announce("SCP-017 has been recontained via light suppression protocol.", "Containment Protocol")
+			break
+
+// ============================================================================
+// SCP-939 PORTABLE SOUND LURE
+
+/obj/item/scp939_sound_lure
+	name = "SCP-939 Sonic Lure Device"
+	desc = "A device that emits frequencies designed to attract and disorient SCP-939 instances."
+	icon = 'icons/obj/device.dmi'
+	icon_state = "locator"
+	w_class = ITEM_SIZE_SMALL
+	var/active = FALSE
+	var/lure_range = 10
+	var/battery = 100
+	var/battery_drain = 5
+	var/cooldown = 0
+	var/cooldown_time = 30 SECONDS
+
+/obj/item/scp939_sound_lure/Destroy()
+	STOP_PROCESSING(SSobj, src)
+	return ..()
+
+/obj/item/scp939_sound_lure/attack_self(mob/user)
+	if(!ishuman(user))
+		return
+	if(world.time < cooldown)
+		to_chat(user, SPAN_WARNING("Device recharging."))
+		return
+	if(battery <= 0)
+		to_chat(user, SPAN_WARNING("Battery depleted."))
+		return
+	var/mob/living/carbon/human/H = user
+	active = !active
+	cooldown = world.time + cooldown_time
+	battery -= battery_drain
+	if(active)
+		to_chat(H, SPAN_NOTICE("You activate the sonic lure. It begins emitting a high-frequency pulse."))
+		START_PROCESSING(SSobj, src)
+	else
+		to_chat(H, SPAN_NOTICE("You deactivate the sonic lure."))
+		STOP_PROCESSING(SSobj, src)
+
+/obj/item/scp939_sound_lure/Process()
+	if(!active || battery <= 0)
+		active = FALSE
+		STOP_PROCESSING(SSobj, src)
+		return
+	var/turf/T = get_turf(src)
+	if(!T)
+		return
+	for(var/mob/living/simple_animal/hostile/scp939/S in range(lure_range, T))
+		if(S.stat == DEAD)
+			continue
+		step_towards(S, T)
+		if(get_dist(S, T) <= 1)
+			S.Stun(40)
+			S.visible_message(SPAN_WARNING("[S] staggers, disoriented by the sonic frequency!"))
+			if(S.SCP && S.SCP.research && S.SCP.research.containment_status == SCP_BREACHED)
+				S.SCP.research.set_containment_status(SCP_CONTAINED)
+				hook_scp_recontained("939", S)
+				priority_announcement.Announce("SCP-939 has been neutralized via sonic lure protocol.", "Containment Protocol")
+			active = FALSE
+			STOP_PROCESSING(SSobj, src)
+			break

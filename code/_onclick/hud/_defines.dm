@@ -155,6 +155,8 @@
 #define ui_ai_view_images "CENTER+1:24,BOTTOM:5"
 #define ui_ai_state_laws "CENTER+2:26,BOTTOM:5"
 #define ui_ai_call_shuttle "RIGHT-4:28,BOTTOM:5"
+#define ui_ai_multicam "RIGHT-3:30,BOTTOM:5"
+#define ui_ai_add_multicam "RIGHT-2:30,BOTTOM:5"
 
 #define ui_ai_up "RIGHT-1:30,BOTTOM+1:5"
 #define ui_ai_down "RIGHT-1:30,BOTTOM:5"

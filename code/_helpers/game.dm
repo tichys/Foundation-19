@@ -48,7 +48,24 @@
 	return FALSE //not in range and not telekinetic
 
 /proc/hear(range, atom/source)
-	return dview(range, source)
+	. = dview(range, source)
+	if(!source)
+		return
+	var/list/extra = list()
+	for(var/atom/movable/openspace/overlay/OO in .)
+		if(OO.associated_atom && !(OO.associated_atom in .))
+			extra += OO.associated_atom
+	for(var/turf/OT in get_multiz_overlay_turfs(source))
+		for(var/atom/A in dview(range, OT))
+			if(istype(A, /atom/movable/openspace/overlay))
+				var/atom/movable/openspace/overlay/OO = A
+				if(OO.associated_atom && !(OO.associated_atom in .) && !(OO.associated_atom in extra))
+					extra += OO.associated_atom
+			else if(!(A in .) && !(A in extra))
+				extra += A
+	if(length(extra))
+		. += extra
+	return .
 
 /proc/isStationLevel(level)
 	return level in GLOB.using_map.station_levels

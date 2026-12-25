@@ -139,6 +139,9 @@
 	/// determines if this ID has claimed a dorm already // TODO: delete this
 	var/dorm = 0
 
+	/// Mining points for redeeming at mining equipment vendors
+	var/mining_points = 0
+
 	/// Job type to acquire access rights from, if any
 	var/job_access_type
 
@@ -375,6 +378,34 @@ GLOBAL_LIST_EMPTY(conversion_cards)
 
 /obj/item/card/id/synthetic/New()
 	access = get_all_site_access() + ACCESS_SYNTH
+	..()
+
+/obj/item/card/id/platform
+	name = "\improper Support Platform ID"
+	desc = "Access module for support platforms."
+	icon_state = "robot_base"
+	item_state = "tdgreen"
+	assignment = "Synthetic"
+	detail_color = COLOR_AMBER
+
+/obj/item/card/id/platform/New()
+	access = list(
+		ACCESS_SYNTH,
+		ACCESS_MINING,
+		ACCESS_MINING_STATION,
+		ACCESS_MINING_OFFICE,
+		ACCESS_RESEARCH,
+		ACCESS_XENOARCH,
+		ACCESS_XENOBIOLOGY,
+		ACCESS_EXTERNAL_AIRLOCKS,
+		ACCESS_ROBOTICS,
+		ACCESS_TOX,
+		ACCESS_TOX_STORAGE,
+		ACCESS_MAINT_TUNNELS,
+		ACCESS_MAILSORTING,
+		ACCESS_CARGO,
+		ACCESS_CARGO_BOT
+	)
 	..()
 
 /obj/item/card/id/centcom

@@ -88,6 +88,11 @@
 	external_type = /obj/item/robot_parts/robot_component/armour/light
 	max_damage = 75
 
+/datum/robot_component/armour/platform
+	name = "platform armour plating"
+	external_type = /obj/item/robot_parts/robot_component/armour/platform
+	max_damage = 240
+
 /datum/robot_component/armour/accepts_component(obj/item/thing)
 	. = (!istype(thing, /obj/item/robot_parts/robot_component/armour/exosuit) && ..())
 
@@ -269,6 +274,12 @@
 	desc = "A pair of flexible, light armor plates, used to protect the internals of robots equipped with anti-gravity frames."
 	icon_state = "armor_l"
 	icon_state_broken = "armor_l_broken"
+
+/obj/item/robot_parts/robot_component/armour/platform
+	name = "platform armour plating"
+	desc = "Heavy armor plating designed for large support platforms."
+	icon_state = "armor"
+	icon_state_broken = "armor_broken"
 
 /obj/item/robot_parts/robot_component/camera
 	name = "camera"

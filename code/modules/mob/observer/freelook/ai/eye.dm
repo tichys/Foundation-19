@@ -78,7 +78,7 @@
 /atom/proc/move_camera_by_click()
 	if(istype(usr, /mob/living/silicon/ai))
 		var/mob/living/silicon/ai/AI = usr
-		if(AI.eyeobj && AI.client.eye == AI.eyeobj)
+		if(AI.eyeobj && AI.client && AI.client.eye == AI.eyeobj)
 			AI.eyeobj.setLoc(src)
 
 // Return to the Core.
@@ -89,6 +89,8 @@
 	view_core()
 
 /mob/living/silicon/ai/proc/view_core()
+	if(multicam_on)
+		end_multicam()
 	camera = null
 	unset_machine()
 

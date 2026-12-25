@@ -80,7 +80,8 @@
 		chambered = loaded[1] //load next casing.
 		if(handle_casings != HOLD_CASINGS)
 			loaded -= chambered
-	else if(ammo_magazine && ammo_magazine.stored_ammo.len)
+	else if(ammo_magazine && ammo_magazine.get_stored_ammo_count())
+		ammo_magazine.create_stored_ammo()
 		chambered = ammo_magazine.stored_ammo[ammo_magazine.stored_ammo.len]
 		if(handle_casings != HOLD_CASINGS)
 			ammo_magazine.stored_ammo -= chambered
@@ -121,6 +122,7 @@
 				playsound(loc, chambered.fall_sounds, 50, 1)
 		if(CYCLE_CASINGS) //cycle the casing back to the end.
 			if(ammo_magazine)
+				ammo_magazine.create_stored_ammo()
 				ammo_magazine.stored_ammo += chambered
 			else
 				loaded += chambered
@@ -191,6 +193,7 @@
 					balloon_alert(user, "full!")
 					return
 				var/count = 0
+				AM.create_stored_ammo()
 				for(var/obj/item/ammo_casing/C in AM.stored_ammo)
 					if(loaded.len >= max_shells)
 						break
@@ -280,7 +283,7 @@
 
 /obj/item/gun/projectile/afterattack(atom/A, mob/living/user)
 	..()
-	if(auto_eject && ammo_magazine && ammo_magazine.stored_ammo && !ammo_magazine.stored_ammo.len)
+	if(auto_eject && ammo_magazine && !ammo_magazine.get_stored_ammo_count())
 		ammo_magazine.dropInto(user.loc)
 		user.visible_message(
 			"[ammo_magazine] falls out and clatters on the floor!",
@@ -312,8 +315,8 @@
 	var/bullets = 0
 	if(loaded)
 		bullets += loaded.len
-	if(ammo_magazine && ammo_magazine.stored_ammo)
-		bullets += ammo_magazine.stored_ammo.len
+	if(ammo_magazine)
+		bullets += ammo_magazine.get_stored_ammo_count()
 	if(chambered)
 		bullets += 1
 	return bullets

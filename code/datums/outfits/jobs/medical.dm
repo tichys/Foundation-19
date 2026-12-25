@@ -13,6 +13,7 @@
 	shoes = /obj/item/clothing/shoes/laceup
 	gloves = /obj/item/clothing/gloves/latex/nitrile
 	id_type = /obj/item/card/id/chiefmedicalofficer
+	pda_type = /obj/item/modular_computer/pda/heads/cmo
 	l_pocket = /obj/item/device/radio
 	r_pocket = /obj/item/device/flashlight/pen
 	l_ear = /obj/item/device/radio/headset/heads/cmo
@@ -25,6 +26,7 @@
 	shoes = /obj/item/clothing/shoes/laceup
 	gloves = /obj/item/clothing/gloves/latex/nitrile
 	id_type = /obj/item/card/id/assistantmedicalofficer
+	pda_type = /obj/item/modular_computer/pda/heads/cmo
 	l_pocket = /obj/item/device/radio
 	r_pocket = /obj/item/device/flashlight/pen
 	l_ear = /obj/item/device/radio/headset/heads/cmo
@@ -35,6 +37,7 @@
 	shoes = /obj/item/clothing/shoes/laceup
 	suit = /obj/item/clothing/suit/storage/toggle/labcoat
 	id_type = /obj/item/card/id/psychiatrist
+	pda_type = /obj/item/modular_computer/pda/medical
 	l_pocket = /obj/item/device/radio
 	l_ear = /obj/item/device/radio/headset/headset_med
 
@@ -45,6 +48,7 @@
 	shoes = /obj/item/clothing/shoes/white
 	suit = /obj/item/clothing/suit/storage/toggle/labcoat
 	id_type = /obj/item/card/id/chemist
+	pda_type = /obj/item/modular_computer/pda/medical
 	l_pocket = /obj/item/device/radio
 	l_ear = /obj/item/device/radio/headset/headset_med
 
@@ -55,6 +59,7 @@
 	shoes = /obj/item/clothing/shoes/white
 	suit = /obj/item/clothing/suit/storage/toggle/labcoat
 	id_type = /obj/item/card/id/doctor
+	pda_type = /obj/item/modular_computer/pda/medical
 	l_pocket = /obj/item/device/radio
 	l_ear = /obj/item/device/radio/headset/headset_med
 
@@ -65,6 +70,7 @@
 	shoes = /obj/item/clothing/shoes/white
 	suit = /obj/item/clothing/suit/storage/toggle/labcoat
 	id_type = /obj/item/card/id/doctor
+	pda_type = /obj/item/modular_computer/pda/medical
 	l_pocket = /obj/item/device/radio
 	l_ear = /obj/item/device/radio/headset/headset_med
 
@@ -73,6 +79,7 @@
 	uniform = /obj/item/clothing/under/rank/medical/scrubs/black
 	shoes = /obj/item/clothing/shoes/white
 	id_type = /obj/item/card/id/emt
+	pda_type = /obj/item/modular_computer/pda/medical
 	l_pocket = /obj/item/device/radio
 	l_ear = /obj/item/device/radio/headset/headset_med
 
@@ -81,5 +88,6 @@
 	uniform = /obj/item/clothing/under/rank/orderly
 	shoes = /obj/item/clothing/shoes/laceup
 	id_type = /obj/item/card/id/medicintern
+	pda_type = /obj/item/modular_computer/pda/medical
 	l_pocket = /obj/item/device/radio
 	l_ear = /obj/item/device/radio/headset/headset_med

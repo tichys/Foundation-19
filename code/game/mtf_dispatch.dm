@@ -34,7 +34,7 @@ GLOBAL_LIST_INIT(mtf_task_forces, list(
 
 /datum/mtf_task_force/proc/get_outfit(is_leader)
 	var/type = is_leader ? (leader_outfit_type || outfit_type) : outfit_type
-	return outfits_decls_by_type_[type]
+	return outfit_by_type(type)
 
 /datum/mtf_task_force/proc/get_role(is_leader)
 	return is_leader ? role_text_leader : role_text

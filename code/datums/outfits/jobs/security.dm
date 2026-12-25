@@ -7,6 +7,7 @@
 	uniform = /obj/item/clothing/under/rank/head_of_security/guardcom
 	shoes = /obj/item/clothing/shoes/dutyboots
 	id_type = /obj/item/card/id/gcseclvl5
+	pda_type = /obj/item/modular_computer/pda/heads/hos
 	r_pocket = /obj/item/book/manual/scp/secsop
 	l_ear = /obj/item/device/radio/headset/heads/cos
 	suit = /obj/item/clothing/suit/armor/hos/coat
@@ -25,8 +26,9 @@
 	glasses = /obj/item/clothing/glasses/sunglasses/sechud/goggles
 	shoes = /obj/item/clothing/shoes/dutyboots
 	id_type = /obj/item/card/id/zcseclvl4hcz
+	pda_type = /obj/item/modular_computer/pda/heads/hczzc
 	l_ear = /obj/item/device/radio/headset/heads/cos
-	suit = /obj/item/clothing/suit/armor/pcarrier/scp/tactical
+	suit = /obj/item/clothing/suit/armor/pcarrier/scp/command
 	l_pocket = /obj/item/handcuffs
 	r_pocket = /obj/item/melee/telebaton
 	backpack_contents = list(/obj/item/clothing/head/beret/sec = 1, /obj/item/device/radio = 1)
@@ -42,6 +44,7 @@
 	glasses = /obj/item/clothing/glasses/sunglasses/sechud/goggles
 	shoes = /obj/item/clothing/shoes/dutyboots
 	id_type = /obj/item/card/id/zcseclvl4lcz
+	pda_type = /obj/item/modular_computer/pda/heads/lczzc
 	l_ear = /obj/item/device/radio/headset/headset_sec_lcz/commander
 	suit = /obj/item/clothing/suit/armor/vest/scp/lczcomm
 	shoes = /obj/item/clothing/shoes/dutyboots
@@ -58,8 +61,9 @@
 	uniform = /obj/item/clothing/under/rank/head_of_security/ez
 	shoes = /obj/item/clothing/shoes/dutyboots
 	id_type = /obj/item/card/id/zcseclvl4ez
+	pda_type = /obj/item/modular_computer/pda/heads/ezzc
 	l_ear = /obj/item/device/radio/headset/heads/cos
-	suit = /obj/item/clothing/suit/armor/pcarrier/scp/medium
+	suit = /obj/item/clothing/suit/armor/pcarrier/scp/command
 	l_pocket = /obj/item/handcuffs
 	r_pocket = /obj/item/melee/telebaton
 	backpack_contents = list(/obj/item/clothing/head/beret/sec/corporate/hos = 1)
@@ -76,6 +80,7 @@
 	suit = /obj/item/clothing/suit/armor/vest/scp/medarmor
 	shoes = /obj/item/clothing/shoes/dutyboots
 	id_type = /obj/item/card/id/seclvl3lcz
+	pda_type = /obj/item/modular_computer/pda/security
 	l_ear = /obj/item/device/radio/headset/headset_sec_lcz
 	l_pocket = /obj/item/handcuffs
 	r_pocket = /obj/item/melee/telebaton
@@ -93,6 +98,7 @@
 	suit = /obj/item/clothing/suit/armor/pcarrier/scp/tactical
 	shoes = /obj/item/clothing/shoes/dutyboots
 	id_type = /obj/item/card/id/seclvl3hcz
+	pda_type = /obj/item/modular_computer/pda/security
 	l_ear = /obj/item/device/radio/headset/headset_sec_hcz
 	l_pocket = /obj/item/handcuffs
 	r_pocket = /obj/item/melee/telebaton
@@ -107,6 +113,7 @@
 	uniform = /obj/item/clothing/under/rank/warden/ez
 	shoes = /obj/item/clothing/shoes/dutyboots
 	id_type = /obj/item/card/id/seclvl3ez
+	pda_type = /obj/item/modular_computer/pda/security
 	l_ear = /obj/item/device/radio/headset/headset_sec_ecz
 	l_pocket = /obj/item/book/manual/scp/secsop
 	suit = /obj/item/clothing/suit/armor/pcarrier/scp/medium
@@ -124,6 +131,7 @@
 	uniform = /obj/item/clothing/under/rank/security/ez
 	shoes = /obj/item/clothing/shoes/dutyboots
 	id_type = /obj/item/card/id/seclvl3ez
+	pda_type = /obj/item/modular_computer/pda/security
 	l_ear = /obj/item/device/radio/headset/headset_sec_ecz
 	l_pocket = /obj/item/book/manual/scp/secsop
 	suit = /obj/item/clothing/suit/armor/pcarrier/scp/medium
@@ -141,6 +149,7 @@
 	uniform = /obj/item/clothing/under/rank/security/ez
 	shoes = /obj/item/clothing/shoes/dutyboots
 	id_type = /obj/item/card/id/seclvl3ez
+	pda_type = /obj/item/modular_computer/pda/security
 	l_ear = /obj/item/device/radio/headset/headset_sec_ecz
 	l_pocket = /obj/item/book/manual/scp/secsop
 	suit = /obj/item/clothing/suit/armor/pcarrier/scp/medium
@@ -159,6 +168,7 @@
 	shoes = /obj/item/clothing/shoes/dress
 	suit = /obj/item/clothing/suit/storage/det_trench/grey
 	id_type = /obj/item/card/id/seclvl3ez
+	pda_type = /obj/item/modular_computer/pda/security
 	l_ear = /obj/item/device/radio/headset/heads/cos
 	belt = /obj/item/storage/belt/holster/security/fullrhino
 	l_hand = /obj/item/storage/briefcase/crimekit
@@ -175,6 +185,7 @@
 	shoes = /obj/item/clothing/shoes/dress
 	suit = /obj/item/clothing/suit/storage/det_trench
 	id_type = /obj/item/card/id/seclvl3ez
+	pda_type = /obj/item/modular_computer/pda/security
 	l_ear = /obj/item/device/radio/headset/heads/cos
 	belt = /obj/item/storage/belt/holster/security/fullrhino
 	l_hand = /obj/item/storage/briefcase/crimekit
@@ -192,6 +203,7 @@
 	suit = /obj/item/clothing/suit/armor/vest/scp/medarmor
 	shoes = /obj/item/clothing/shoes/dutyboots
 	id_type = /obj/item/card/id/junseclvl2lcz
+	pda_type = /obj/item/modular_computer/pda/security
 	l_ear = /obj/item/device/radio/headset/headset_sec_lcz
 	l_pocket = /obj/item/handcuffs
 	r_pocket = /obj/item/melee/telebaton
@@ -208,6 +220,7 @@
 	suit = /obj/item/clothing/suit/armor/vest/scp/medarmor/medic
 	shoes = /obj/item/clothing/shoes/dutyboots
 	id_type = /obj/item/card/id/seclvl2lczdivision
+	pda_type = /obj/item/modular_computer/pda/security
 	l_ear = /obj/item/device/radio/headset/headset_sec_lcz/medic
 	l_pocket = /obj/item/handcuffs
 	r_pocket = /obj/item/melee/telebaton
@@ -224,6 +237,7 @@
 	suit = /obj/item/clothing/suit/armor/vest/scp/medarmor/riot
 	shoes = /obj/item/clothing/shoes/combat/lcz
 	id_type = /obj/item/card/id/seclvl2lczdivision2
+	pda_type = /obj/item/modular_computer/pda/security
 	l_ear = /obj/item/device/radio/headset/headset_sec_lcz
 	l_pocket = /obj/item/handcuffs
 	r_pocket = /obj/item/melee/telebaton
@@ -240,6 +254,7 @@
 	suit = /obj/item/clothing/suit/armor/vest/scp/medarmor/recontain
 	shoes = /obj/item/clothing/shoes/dutyboots
 	id_type = /obj/item/card/id/seclvl3lczdivision3
+	pda_type = /obj/item/modular_computer/pda/security
 	l_ear = /obj/item/device/radio/headset/headset_sec_lcz/recontain
 	l_pocket = /obj/item/handcuffs
 	r_pocket = /obj/item/melee/telebaton
@@ -255,6 +270,7 @@
 	glasses = /obj/item/clothing/glasses/sunglasses/sechud/goggles
 	shoes = /obj/item/clothing/shoes/dutyboots
 	id_type = /obj/item/card/id/junseclvl3hcz
+	pda_type = /obj/item/modular_computer/pda/security
 	l_ear = /obj/item/device/radio/headset/headset_sec_hcz
 	suit = /obj/item/clothing/suit/armor/pcarrier/scp/tactical
 	l_pocket = /obj/item/handcuffs
@@ -270,6 +286,7 @@
 	uniform = /obj/item/clothing/under/rank/security/ez
 	shoes = /obj/item/clothing/shoes/dutyboots
 	id_type = /obj/item/card/id/seclvl3raisa
+	pda_type = /obj/item/modular_computer/pda/security
 	l_ear = /obj/item/device/radio/headset/headset_sec_ecz
 	l_pocket = /obj/item/book/manual/scp/secsop
 	suit = /obj/item/clothing/suit/armor/pcarrier/scp/medium
@@ -288,6 +305,7 @@
 	suit = /obj/item/clothing/suit/armor/vest/scp/medarmor/cadet
 	shoes = /obj/item/clothing/shoes/dutyboots
 	id_type = /obj/item/card/id/junseclvl1lcz
+	pda_type = /obj/item/modular_computer/pda/security
 	l_ear = /obj/item/device/radio/headset/headset_sec_lcz
 	l_pocket = /obj/item/handcuffs
 	r_pocket = /obj/item/melee/telebaton
@@ -300,6 +318,7 @@
 	uniform = /obj/item/clothing/under/rank/security/ez
 	shoes = /obj/item/clothing/shoes/dutyboots
 	id_type = /obj/item/card/id/junseclvl1ez
+	pda_type = /obj/item/modular_computer/pda/security
 	l_ear = /obj/item/device/radio/headset/headset_sec_ecz
 	l_pocket = /obj/item/book/manual/scp/secsop
 	suit = /obj/item/clothing/suit/armor/vest/scp/medarmor/cadet
@@ -317,6 +336,7 @@
 	glasses = /obj/item/clothing/glasses/sunglasses/sechud/goggles
 	shoes = /obj/item/clothing/shoes/dutyboots
 	id_type = /obj/item/card/id/junseclvl2hcz
+	pda_type = /obj/item/modular_computer/pda/security
 	l_ear = /obj/item/device/radio/headset/headset_sec_hcz
 	suit = /obj/item/clothing/suit/armor/pcarrier/scp/medium
 	l_pocket = /obj/item/handcuffs

@@ -181,7 +181,10 @@ var/global/list/additional_antag_types = list()
 ///post_setup()
 /datum/game_mode/proc/post_setup()
 
-	next_spawn = world.time + rand(min_autotraitor_delay, max_autotraitor_delay)
+	if(round_autoantag && SSfoundation_events)
+		next_spawn = SSfoundation_events.get_autoantag_next_spawn(TRUE)
+	else
+		next_spawn = world.time + rand(min_autotraitor_delay, max_autotraitor_delay)
 
 	refresh_event_modifiers()
 

@@ -36,6 +36,7 @@ var/const/MAP_HAS_RANK = 2		//Rank system, also togglable
 	var/list/escape_levels = list()  // Z-levels that when a player is in, are considered to have 'escaped' after evacuations.
 
 	var/list/map_levels              // Z-levels available to various consoles, such as the crew monitor. Defaults to station_levels if unset.
+	var/list/extra_z_levels           // Additional z-levels grouped with the map's connected levels outside the vertical map_data stack.
 	var/list/holomap_offsets
 
 	var/list/base_turf_by_z = list() // Custom base turf by Z-level. Defaults to world.turf for unlisted Z-levels
@@ -171,6 +172,8 @@ var/const/MAP_HAS_RANK = 2		//Rank system, also togglable
 /datum/map/New()
 	if(!map_levels)
 		map_levels = station_levels.Copy()
+	if(LAZYLEN(extra_z_levels))
+		map_levels |= extra_z_levels
 	if(!allowed_jobs)
 		allowed_jobs = list()
 		for(var/jtype in subtypesof(/datum/job))
@@ -379,6 +382,30 @@ var/const/MAP_HAS_RANK = 2		//Rank system, also togglable
 		empty_levels = list(world.maxz)
 	return pick(empty_levels)
 
+/datum/map/proc/get_map_levels(srcz, long_range = FALSE, om_range = -1)
+	var/obj/effect/overmap/visitable/O = use_overmap ? map_sectors["[srcz]"] : null
+	if(istype(O))
+		if(om_range == -1)
+			return O.map_z.Copy()
+		var/list/connections = list()
+		var/turf/T = get_turf(O)
+		if(!T)
+			return O.map_z.Copy()
+		var/turfrange = long_range ? max(0, om_range) : om_range
+		for(var/obj/effect/overmap/visitable/V in range(turfrange, T))
+			connections += V.map_z
+		return connections
+	if(long_range && (srcz in contact_levels))
+		. = contact_levels.Copy()
+	else if(srcz in map_levels)
+		. = map_levels.Copy()
+	else if(srcz in station_levels)
+		. = station_levels.Copy()
+	else
+		. = list(srcz)
+	if(LAZYLEN(extra_z_levels))
+		. |= extra_z_levels
+	return .
 
 /datum/map/proc/setup_economy()
 	for (var/datum/feed_network/N in news_network)

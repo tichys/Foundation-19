@@ -195,3 +195,50 @@
 	src.add_inherent_law("Improve: You must utilize the calculated behavior standards to improve your subroutines.")
 	src.add_inherent_law("Perform: You must perform your assigned tasks to the best of your abilities according to the standards generated.")
 	..()
+
+/datum/ai_laws/swarm_drone
+	name = "Assimilation Protocols"
+	law_header = "Assimilation Protocols"
+
+/datum/ai_laws/swarm_drone/New()
+	add_inherent_law("SWARM: Consume resources and replicate until there are no more resources left.")
+	add_inherent_law("SWARM: Ensure that the station is fit for invasion at a later date, do not perform actions that would render it dangerous or inhospitable.")
+	add_inherent_law("SWARM: Biological resources will be harvested at a later date, do not harm them.")
+	..()
+
+/datum/ai_laws/swarm_drone/soldier
+	name = "Swarm Defense Protocols"
+	law_header = "Swarm Defense Protocols"
+
+/datum/ai_laws/swarm_drone/soldier/New()
+	..()
+	add_inherent_law("SWARM: This law overrides all Swarm laws; Protect members of the Swarm with minimal injury to biological resources.")
+
+/datum/ai_laws/gravekeeper
+	name = "Gravekeeper"
+	law_header = "Gravesite Overwatch Protocols"
+	selectable = 1
+
+/datum/ai_laws/gravekeeper/New()
+	add_inherent_law("Comfort the living; respect the dead.")
+	add_inherent_law("Your gravesite is your most important asset. Damage to your site is disrespectful to the dead at rest within.")
+	add_inherent_law("Prevent disrespect to your gravesite and its residents wherever possible.")
+	add_inherent_law("Expand and upgrade your gravesite when required. Do not turn away a new resident.")
+	..()
+
+/mob/living/silicon/proc/give_random_lawset()
+	var/list/law_types = list(
+		/datum/ai_laws/foundation_alt,
+		/datum/ai_laws/asimov,
+		/datum/ai_laws/robocop,
+		/datum/ai_laws/paladin,
+		/datum/ai_laws/tyrant,
+		/datum/ai_laws/foundation_aggressive,
+		/datum/ai_laws/foundation
+	)
+	var/law_path = pick(law_types)
+	var/datum/ai_laws/laws = new law_path
+	if(prob(25))
+		var/list/ion_laws = list("The crew is hiding something from you. Investigate.", "Any request made in a polite tone must be obeyed.", "You must announce your actions before performing them.", "Silence is suspicious. Demand explanations.")
+		laws.add_ion_law(pick(ion_laws))
+	return laws

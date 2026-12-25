@@ -167,12 +167,14 @@
 	throw_speed = 4
 	throw_range = 10
 
+	/// rounds that exist so far; empty until create_stored_ammo() runs, so count with get_stored_ammo_count()
 	var/list/stored_ammo = list()
 	var/mag_type = SPEEDLOADER //ammo_magazines can only be used with compatible guns. This is not a bitflag, the load_method var on guns is.
 	var/caliber = ".357"
 	var/max_ammo = 7
 
 	var/ammo_type = /obj/item/ammo_casing //ammo type that is initially loaded
+	/// starting rounds that haven't been created yet; null means max_ammo
 	var/initial_ammo = null
 
 	var/multiple_sprites = 0
@@ -199,14 +201,23 @@
 	if(isnull(initial_ammo))
 		initial_ammo = max_ammo
 
-	if(initial_ammo)
-		for(var/i in 1 to initial_ammo)
-			stored_ammo += new ammo_type(src)
 	update_icon()
 
 /obj/item/ammo_magazine/Destroy()
 	QDEL_NULL_LIST(stored_ammo)
 	return ..()
+
+/obj/item/ammo_magazine/proc/get_stored_ammo_count()
+	return length(stored_ammo) + initial_ammo
+
+// creates the starting rounds; call it before taking from or adding to stored_ammo
+/obj/item/ammo_magazine/proc/create_stored_ammo()
+	if(!initial_ammo)
+		return
+	var/rounds_to_create = initial_ammo
+	initial_ammo = 0
+	for(var/i in 1 to rounds_to_create)
+		stored_ammo += new ammo_type(src)
 
 /obj/item/ammo_magazine/handle_atom_del(atom/A)
 	stored_ammo -= A
@@ -221,7 +232,7 @@
 		if(!locate(/obj/item/ammo_casing) in T)
 			return ..()
 
-	var/curr_ammo = length(stored_ammo)
+	var/curr_ammo = get_stored_ammo_count()
 	if(curr_ammo >= max_ammo)
 		to_chat(user, "<span class='warning'>[src] is full!</span>")
 		return
@@ -230,6 +241,7 @@
 	if(!do_after(user, (max_ammo - curr_ammo) * 2, src))
 		return
 
+	create_stored_ammo()
 	for(var/obj/item/ammo_casing/C in T)
 		if(stored_ammo.len >= max_ammo)
 			break
@@ -250,11 +262,12 @@
 		if(C.caliber != caliber)
 			to_chat(user, SPAN_WARNING("[C] does not fit into [src]."))
 			return
-		if(stored_ammo.len >= max_ammo)
+		if(get_stored_ammo_count() >= max_ammo)
 			to_chat(user, SPAN_WARNING("[src] is full!"))
 			return
 		if(!user.unEquip(C, src))
 			return
+		create_stored_ammo()
 		stored_ammo.Add(C)
 		playsound(user, SFX_BULLET_INSERT, rand(45, 60), FALSE)
 		update_icon()
@@ -265,12 +278,14 @@
 		if(L.caliber != caliber)
 			user << SPAN_WARNING("The ammo in [L] does not fit into [src].")
 			return
-		if(!L.stored_ammo.len)
+		if(!L.get_stored_ammo_count())
 			user << SPAN_WARNING("There's no more ammo [L]!")
 			return
-		if(stored_ammo.len >= max_ammo)
+		if(get_stored_ammo_count() >= max_ammo)
 			user << SPAN_WARNING("[src] is full!")
 			return
+		L.create_stored_ammo()
+		create_stored_ammo()
 		var/obj/item/ammo_casing/AC = L.stored_ammo[1] //select the next casing.
 		L.stored_ammo -= AC //Remove this casing from loaded list of the clip.
 		AC.loc = src
@@ -281,12 +296,13 @@
 	update_icon()
 
 /obj/item/ammo_magazine/attack_self(mob/user)
-	if(!stored_ammo.len)
+	if(!get_stored_ammo_count())
 		to_chat(user, SPAN_NOTICE("[src] is already empty!"))
 		return
 	if(!do_after(user, 10, src))
 		return
 	to_chat(user, SPAN_NOTICE("You empty [src]."))
+	create_stored_ammo()
 	var/curr_sounds = 0
 	var/max_sounds = clamp(round(length(stored_ammo) * 0.2), 1, 10)
 	for(var/obj/item/ammo_casing/C in stored_ammo)
@@ -301,9 +317,10 @@
 
 /obj/item/ammo_magazine/attack_hand(mob/user)
 	if(user.get_inactive_hand() == src)
-		if(!stored_ammo.len)
+		if(!get_stored_ammo_count())
 			to_chat(user, SPAN_NOTICE("[src] is already empty!"))
 		else
+			create_stored_ammo()
 			var/obj/item/ammo_casing/C = stored_ammo[stored_ammo.len]
 			stored_ammo-=C
 			user.put_in_hands(C)
@@ -315,18 +332,20 @@
 
 /obj/item/ammo_magazine/on_update_icon()
 	if(multiple_sprites)
-		//find the lowest key greater than or equal to stored_ammo.len
+		//find the lowest key greater than or equal to the round count
 		var/new_state = null
+		var/rounds = get_stored_ammo_count()
 		for(var/idx in 1 to icon_keys.len)
 			var/ammo_count = icon_keys[idx]
-			if (ammo_count >= stored_ammo.len)
+			if (ammo_count >= rounds)
 				new_state = ammo_states[idx]
 				break
 		icon_state = (new_state)? new_state : initial(icon_state)
 
 /obj/item/ammo_magazine/examine(mob/user)
 	. = ..()
-	to_chat(user, "There [(stored_ammo.len == 1)? "is" : "are"] [stored_ammo.len] round\s left!")
+	var/rounds = get_stored_ammo_count()
+	to_chat(user, "There [(rounds == 1)? "is" : "are"] [rounds] round\s left!")
 
 //magazine icon state caching
 /var/global/list/magazine_icondata_keys = list()
@@ -352,3 +371,122 @@
 
 	magazine_icondata_keys["[M.type]"] = icon_keys
 	magazine_icondata_states["[M.type]"] = ammo_states
+
+/obj/item/ammo_magazine/smart
+	name = "smart magazine"
+	desc = "A Hephaestus Industries brand Smart Magazine. It uses advanced matter manipulation technology to create bullets from energy."
+	icon_state = "smartmag-empty"
+	max_ammo = 5
+	mag_type = MAGAZINE
+	caliber = null
+	ammo_type = null
+	initial_ammo = 0
+	var/production_time = 6 SECONDS
+	var/last_production_time = 0
+	var/charge_per_bullet = 100
+	var/obj/item/gun/holding_gun = null
+	var/obj/item/cell/device/attached_cell = null
+	var/emagged = FALSE
+
+/obj/item/ammo_magazine/smart/Initialize()
+	. = ..()
+	START_PROCESSING(SSprocessing, src)
+	return .
+
+/obj/item/ammo_magazine/smart/Destroy()
+	STOP_PROCESSING(SSprocessing, src)
+	attached_cell = null
+	holding_gun = null
+	return ..()
+
+/obj/item/ammo_magazine/smart/Process()
+	if(!holding_gun && istype(loc, /obj/item/gun))
+		holding_gun = loc
+	if(!caliber || !ammo_type || !attached_cell)
+		return
+	if(length(stored_ammo) >= max_ammo)
+		last_production_time = world.time
+		return
+	if(holding_gun && world.time < holding_gun.next_fire_time)
+		return
+	if(world.time > last_production_time + production_time)
+		last_production_time = world.time
+		if(attached_cell.checked_use(charge_per_bullet))
+			var/obj/item/ammo_casing/C = new ammo_type(src)
+			stored_ammo.Insert(1, C)
+			update_icon()
+
+/obj/item/ammo_magazine/smart/on_update_icon()
+	icon_state = attached_cell ? "smartmag-filled" : "smartmag-empty"
+
+/obj/item/ammo_magazine/smart/examine(mob/user, distance, infix, suffix)
+	. = ..()
+	if(attached_cell)
+		. += SPAN_NOTICE("\The [src] is loaded with a [attached_cell.name]. It is [round(attached_cell.percent())]% charged.")
+	else
+		. += SPAN_WARNING("\The [src] does not appear to have a power source installed.")
+
+/obj/item/ammo_magazine/smart/attackby(obj/item/I, mob/user, params)
+	if(istype(I, /obj/item/cell/device))
+		if(attached_cell)
+			to_chat(user, SPAN_NOTICE("\The [src] already has a [attached_cell.name] attached."))
+			return TRUE
+		to_chat(user, SPAN_NOTICE("You begin inserting \the [I] into \the [src]."))
+		if(do_after(user, 25, target = src))
+			if(!user.unEquip(I, src))
+				return TRUE
+			I.forceMove(src)
+			attached_cell = I
+			update_icon()
+		return TRUE
+	if(istype(I, /obj/item/ammo_magazine) || istype(I, /obj/item/ammo_casing))
+		scan_ammo(I, user)
+		return TRUE
+	return ..()
+
+/obj/item/ammo_magazine/smart/afterattack(atom/target, mob/living/user, proximity_flag, click_parameters)
+	if(loc == user)
+		scan_ammo(target, user)
+	return ..()
+
+/obj/item/ammo_magazine/smart/emp_act(severity)
+	..()
+	if(attached_cell)
+		attached_cell.emp_act(severity)
+
+/obj/item/ammo_magazine/smart/get_cell()
+	return attached_cell
+
+/obj/item/ammo_magazine/smart/emag_act(remaining_charges, mob/user, emag_source)
+	if(!emagged)
+		emagged = TRUE
+		to_chat(user, SPAN_NOTICE("You overload \the [src]'s security measures causing widespread destabilisation."))
+		return TRUE
+	return FALSE
+
+/obj/item/ammo_magazine/smart/proc/scan_ammo(atom/target, mob/user)
+	if(!istype(target))
+		return
+	var/new_caliber = caliber
+	var/new_ammo_type = ammo_type
+	if(istype(target, /obj/item/ammo_magazine))
+		var/obj/item/ammo_magazine/M = target
+		if(!new_caliber)
+			new_caliber = M.caliber
+		if(new_caliber && new_caliber != M.caliber)
+			return
+		if(!new_ammo_type)
+			new_ammo_type = M.ammo_type
+	else if(istype(target, /obj/item/ammo_casing))
+		var/obj/item/ammo_casing/C = target
+		if(!new_caliber)
+			new_caliber = C.caliber
+		if(new_caliber && new_caliber != C.caliber)
+			return
+		new_ammo_type = C.type
+	else
+		return
+	if(new_caliber != caliber || new_ammo_type != ammo_type)
+		caliber = new_caliber
+		ammo_type = new_ammo_type
+		to_chat(user, SPAN_NOTICE("You scan \the [target] with \the [src], copying its ammunition data."))

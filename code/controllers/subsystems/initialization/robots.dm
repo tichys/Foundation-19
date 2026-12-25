@@ -12,7 +12,8 @@ SUBSYSTEM_DEF(robots)
 	var/list/mob_types_by_title = list(
 		"robot, flying"  = /mob/living/silicon/robot/flying,
 		"drone, flying"  = /mob/living/silicon/robot/flying,
-		"cyborg, flying" = /mob/living/silicon/robot/flying
+		"cyborg, flying" = /mob/living/silicon/robot/flying,
+		"platform"       = /mob/living/silicon/robot/platform
 	)
 
 	var/list/mmi_types_by_title = list(
@@ -21,7 +22,8 @@ SUBSYSTEM_DEF(robots)
 		"drone"          = /obj/item/device/mmi/digital/robot,
 		"cyborg, flying" = /obj/item/device/mmi,
 		"robot, flying"  = /obj/item/organ/internal/posibrain,
-		"drone, flying"  = /obj/item/device/mmi/digital/robot
+		"drone, flying"  = /obj/item/device/mmi/digital/robot,
+		"platform"       = /obj/item/device/mmi/digital/robot
 	)
 
 /datum/controller/subsystem/robots/Initialize()

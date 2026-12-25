@@ -12,16 +12,21 @@
 		to_chat(src, SPAN_WARNING("You are unable to mentorhelp (muted)."))
 		return
 
+	if(SSmentor)
+		SSmentor.submit_request(src.ckey, src.key, msg)
 	var/mentormsg = SPAN_MENTOR(SPAN_BOLD("MENTORHELP: [key_name_mentor(src)]: ") + msg)
 
 	log_mentor("MENTORHELP: [key_name_mentor(src)]: [msg]")
 
-	for(var/client/C in GLOB.admins)
-		if(is_mentor(C))
+	var/list/online_mentors = SSmentor ? SSmentor.get_online_mentors() : GLOB.admins
+	for(var/client/C in online_mentors)
+		if(is_mentor(C) && C != src)
 			sound_to(C, 'sounds/items/bikehorn.ogg')
 			to_chat(C, mentormsg)
 
-	to_chat(src, SPAN_MENTOR(SPAN_BOLD("PM to mentors: ") + msg))
+	if(SSmentor)
+		SSmentor.update_mentor_ui()
+	to_chat(src, SPAN_MENTOR(SPAN_BOLD("PM to mentors: ") + msg + " " + SPAN_NOTICE("(Use 'Mentor Help Inbox' under Staff Help to reread replies.)")))
 
 /proc/key_name_mentor(asker)
 	var/mob/M
@@ -46,8 +51,8 @@
 
 	return "<a href='byond://?mentorreply=[ckey]'>[ckey][!C ? "(DC)" : ""]</a>"
 
-/proc/is_mentor(client/C)
-	return check_rights(R_MENTOR, 1, C)
+/proc/is_mentor(target)
+	return get_mentor_rank(target) > MENTOR_RANK_NONE
 
 /client/proc/mentorpm_mob(mob/M as mob in SSmobs.mob_list)
 	set name = "Mentor PM Mob"
@@ -87,47 +92,45 @@
 	if(isclient(target))
 		C = target
 	else if(istext(target))
-		C = GLOB.ckey_directory[target]
+		C = GLOB.ckey_directory[mentor_normalize_ckey(target)]
 	else if(ismob(target))
 		M = target
 		C = M.client
-	if(!C) //If our target has disconnected or does not exist
+	if(!C)
 		if(is_mentor(src))
 			to_chat(src, SPAN_WARNING("Cannot reply: Client not found."))
 		else
-			mentorhelp(msg) //Our mentor has disconnected, send the line back out into the water
+			mentorhelp(msg)
 		return
 
+	var/list/mentor_recipients = SSmentor ? SSmentor.get_online_mentors() : GLOB.admins
 	if(!msg)
-		for(var/client/L in GLOB.admins)
+		for(var/client/L in mentor_recipients)
 			if(is_mentor(L))
 				to_chat(L, SPAN_NOTICE("[src] has started replying to [target]'s mentorhelp."))
 
 		msg = input(src, "Message:", "Mentor message") as text|null
 
 		if(!msg)
-			for(var/client/L in GLOB.admins)
+			for(var/client/L in mentor_recipients)
 				if(is_mentor(L))
 					to_chat(L, SPAN_NOTICE("[src] has stopped replying to [target]'s mentorhelp."))
-					return
-
-		if(!C)
-			if(is_mentor(src))
-				to_chat(src, SPAN_WARNING("Cannot reply: Client not found."))
-			else
-				mentorhelp(msg)
 			return
 
-		msg = sanitize(copytext(msg, 1, MAX_MESSAGE_LEN))
-		if(!msg)
-			return
+	msg = sanitize(copytext(msg, 1, MAX_MESSAGE_LEN))
+	if(!msg)
+		return
 
-		log_mentor("Mentor PM: [SPAN_BOLD(key_name_mentor(src))] -> [SPAN_BOLD(key_name_mentor(C))]: [msg]")
+	log_mentor("Mentor PM: [SPAN_BOLD(key_name_mentor(src))] -> [SPAN_BOLD(key_name_mentor(C))]: [msg]")
 
-		sound_to(C, 'sounds/items/bikehorn.ogg')
-		to_chat(C, SPAN_NOTICE("Mentor PM from " + SPAN_BOLD(key_name_mentor(src)) + ": [msg]"))
-		to_chat(src, SPAN_NOTICE("Mentor PM to " + SPAN_BOLD(key_name_mentor(C)) + ": [msg]"))
+	sound_to(C, 'sounds/items/bikehorn.ogg')
+	to_chat(C, SPAN_NOTICE("Mentor PM from " + SPAN_BOLD(key_name_mentor(src)) + ": [msg]"))
+	to_chat(src, SPAN_NOTICE("Mentor PM to " + SPAN_BOLD(key_name_mentor(C)) + ": [msg]"))
 
-		for(var/client/L in GLOB.admins)
-			if(is_mentor(L) && L.ckey != ckey && L.ckey != C.ckey) //no duplicate notifs
-				to_chat(L, SPAN_MENTOR("Mentor PM: [SPAN_BOLD(key_name_mentor(src))] -> [SPAN_BOLD(key_name_mentor(C))]: [msg]"))
+	if(is_mentor(src) && SSmentor)
+		SSmentor.record_reply(src.ckey, C.ckey, msg)
+		SSmentor.update_mentor_ui()
+
+	for(var/client/L in mentor_recipients)
+		if(is_mentor(L) && L.ckey != ckey && L.ckey != C.ckey)
+			to_chat(L, SPAN_MENTOR("Mentor PM: [SPAN_BOLD(key_name_mentor(src))] -> [SPAN_BOLD(key_name_mentor(C))]: [msg]"))

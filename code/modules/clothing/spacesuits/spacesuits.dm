@@ -4,6 +4,7 @@
 
 /obj/item/clothing/head/helmet/space
 	name = "Space helmet"
+	armor_integrity = 0 // space suits do not wear out, neither do their helmets
 	icon_state = "space"
 	desc = "A special helmet designed for work in a hazardous, low-pressure environment."
 	item_flags = ITEM_FLAG_THICKMATERIAL | ITEM_FLAG_AIRTIGHT

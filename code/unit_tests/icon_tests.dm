@@ -6,7 +6,9 @@
 	name = "ICON STATE - Robot shall have eyes for each icon state"
 	var/list/excepted_icon_states_ = list(
 		"droid-combat-roll",
-		"droid-combat-shield"
+		"droid-combat-shield",
+		"drone-lost-shield",
+		"sleek-gravekeeper-shield"
 	)
 
 /datum/unit_test/icon_test/robots_shall_have_eyes_for_each_state/start_test()

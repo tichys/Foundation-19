@@ -12,6 +12,7 @@
 	suit = /obj/item/clothing/suit/armor/overseer
 	glasses = /obj/item/clothing/glasses/sunglasses
 	id_type = /obj/item/card/id/adminlvl5
+	pda_type = /obj/item/modular_computer/pda/captain
 	l_ear = /obj/item/device/radio/headset/heads/captain
 	backpack_contents = list(/obj/item/ammo_magazine/scp/m1911 = 1, /obj/item/modular_computer/laptop/preset/o5 = 1)
 	belt = /obj/item/gun/projectile/scp/pistol/m1911/gold
@@ -22,6 +23,7 @@
 	shoes = /obj/item/clothing/shoes/dress
 	suit = /obj/item/clothing/suit/storage/toggle/suit/black
 	id_type = /obj/item/card/id/adminlvl4
+	pda_type = /obj/item/modular_computer/pda/heads/hop
 	l_ear = /obj/item/device/radio/headset/heads/hop
 	backpack_contents = list(/obj/item/ammo_magazine/scp/m1911 = 1)
 	belt = /obj/item/gun/projectile/scp/pistol/m1911/gold
@@ -33,6 +35,7 @@
 	gloves = /obj/item/clothing/gloves/foundation_service
 	shoes = /obj/item/clothing/shoes/jackboots
 	id_type = /obj/item/card/id/commslvl4
+	pda_type = /obj/item/modular_computer/pda/heads/hop
 	l_ear = /obj/item/device/radio/headset/heads/commsofficer
 
 /decl/hierarchy/outfit/job/command/commstech
@@ -40,6 +43,7 @@
 	uniform = /obj/item/clothing/under/rank/engineer/comms
 	shoes = /obj/item/clothing/shoes/jackboots
 	id_type = /obj/item/card/id/commslvl1
+	pda_type = /obj/item/modular_computer/pda/heads
 	belt = /obj/item/storage/belt/utility/full
 	l_ear = /obj/item/device/radio/headset/commsdispatcher
 

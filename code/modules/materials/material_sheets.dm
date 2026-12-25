@@ -364,6 +364,37 @@
 	max_icon_state = "sheet-reinf-max"
 	default_type = MATERIAL_PLASTEEL
 
+/obj/item/stack/material/telekill
+	name = "telekill alloy"
+	icon_state = "sheet-reinf"
+	item_state = "sheet-metal"
+	plural_icon_state = "sheet-reinf-mult"
+	max_icon_state = "sheet-reinf-max"
+	default_type = MATERIAL_TELEKILL
+	var/memetic_shield_radius = 3
+	var/active_shielding = TRUE
+
+/obj/item/stack/material/telekill/Initialize(mapload, amount)
+	. = ..()
+	if(active_shielding && !QDELETED(src))
+		START_PROCESSING(SSobj, src)
+
+/obj/item/stack/material/telekill/Destroy()
+	STOP_PROCESSING(SSobj, src)
+	return ..()
+
+/obj/item/stack/material/telekill/Process()
+	if(!active_shielding || QDELETED(src))
+		return
+	for(var/mob/living/carbon/human/H in range(memetic_shield_radius, src))
+		H.apply_status_effect(/datum/status_effect/telekill_shield)
+
+/obj/item/stack/material/telekill/ten
+	amount = 10
+
+/obj/item/stack/material/telekill/fifty
+	amount = 50
+
 /obj/item/stack/material/plasteel/ten
 	amount = 10
 

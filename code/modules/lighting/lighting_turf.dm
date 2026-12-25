@@ -68,6 +68,8 @@
 
 // Used to get a scaled lumcount.
 /turf/proc/get_lumcount(minlum = 0, maxlum = 1)
+	if(!lighting_corners_initialised)
+		generate_missing_corners()
 	if(!lighting_overlay)
 		var/area/A = loc
 		if(A.dynamic_lighting && dynamic_lighting)

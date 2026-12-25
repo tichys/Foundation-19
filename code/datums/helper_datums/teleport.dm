@@ -4,15 +4,14 @@
 /decl/teleport/proc/teleport(atom/target, atom/destination, precision = 0)
 	if(!can_teleport(target,destination))
 		target.visible_message(SPAN_WARNING("\The [target] bounces off the teleporter!"))
-		return
-
-	teleport_target(target, destination, precision)
+		return FALSE
+	return teleport_target(target, destination, precision)
 
 /decl/teleport/proc/teleport_target(atom/movable/target, atom/destination, precision)
 	var/list/possible_turfs = circlerangeturfs(destination, precision)
 	destination = DEFAULTPICK(possible_turfs, null)
 	if (!destination)
-		return
+		return FALSE
 
 	target.forceMove(destination)
 	if(isliving(target))
@@ -20,6 +19,7 @@
 		if(L.buckled)
 			var/atom/movable/buckled = L.buckled
 			buckled.forceMove(destination)
+	return TRUE
 
 
 /decl/teleport/proc/can_teleport(atom/movable/target, atom/destination)
@@ -32,6 +32,8 @@
 	for(var/type in teleport_blacklist)
 		if(length(target.search_contents_for(type)))
 			return 0
+	if(is_teleport_jammed(target, destination))
+		return 0
 	return 1
 
 /decl/teleport/sparks
@@ -47,9 +49,10 @@
 
 /decl/teleport/sparks/teleport_target(atom/target, atom/destination, precision)
 	do_spark(target)
-	..()
+	var/result = ..()
 	do_spark(target)
+	return result
 
 /proc/do_teleport(atom/movable/target, atom/destination, precision = 0, type = /decl/teleport/sparks)
 	var/decl/teleport/tele = decls_repository.get_decl(type)
-	tele.teleport(target, destination, precision)
+	return tele.teleport(target, destination, precision)

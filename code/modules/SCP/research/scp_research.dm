@@ -64,6 +64,11 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 			breaches += list(research.get_data())
 	return breaches
 
+/datum/scp_research_tracker/proc/reset_round_state()
+	total_breaches_this_round = 0
+	breach_log = list()
+	test_log = list()
+
 /datum/scp_research
 	var/datum/scp/parent
 	var/designation
@@ -72,8 +77,6 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 	var/containment_status = SCP_UNKNOWN
 	var/times_breached = 0
 	var/last_breach_time = 0
-	var/last_test_time = 0
-	var/test_cooldown = 2 MINUTES
 	var/containment_rating = SCP_RATING_A
 	var/list/containment_history = list()
 	var/list/discovered_interactions = list()
@@ -83,8 +86,6 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 	/// Set after the first breach->recontain cycle pays out, so repeated
 	/// recontainments of the same SCP award no further research points.
 	var/breach_resolution_awarded = FALSE
-	/// Per-ckey D-Class test count this round - feeds the dclass_empathy insight.
-	var/static/list/dclass_tests_this_round = list()
 
 /datum/scp_research/New(datum/scp/scp_datum)
 	if(!scp_datum)
@@ -100,44 +101,39 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 	parent = null
 	return ..()
 
-/datum/scp_research/proc/add_research_points(amount, source)
-	if(research_level >= SCP_RESEARCH_FULL)
-		return
-	research_points += amount
-	check_tier_upgrade()
+/datum/scp_research/proc/add_research_points(amount, source, mob/actor = null)
+	if(research_level < SCP_RESEARCH_FULL)
+		research_points += amount
+		check_tier_upgrade()
 	// Site research overhaul: all point earnings also feed the site pool
 	// and any active research projects targeting this SCP.
+	var/credited = 0
 	if(GLOB.scp_research_director)
-		GLOB.scp_research_director.on_points_earned(src, amount, source)
+		credited = GLOB.scp_research_director.on_points_earned(src, amount, source, actor)
 		// Research web: insight triggers keyed on point sources.
 		switch(source)
-			if("scanner_observation")
-				scanner_observation_count++
-				if(scanner_observation_count >= 15)
-					GLOB.scp_research_director.observe_event("anomaly_residual_charge", designation, null)
 			if("cross_interaction_discovery")
-				GLOB.scp_research_director.observe_event("cross_anomaly_discovery", designation, null)
+				GLOB.scp_research_director.observe_event("cross_anomaly_discovery", designation, actor)
+	return credited
 
 /datum/scp_research
 	var/scanner_observation_count = 0
 
 /datum/scp_research/proc/check_tier_upgrade()
-	var/next_tier = research_level + 1
-	if(next_tier > SCP_RESEARCH_FULL)
-		return
-	var/threshold = SCP_RESEARCH_THRESHOLDS[next_tier]
-	if(research_points >= threshold)
+	while(research_level < SCP_RESEARCH_FULL)
+		var/next_tier = research_level + 1
+		var/threshold = SCP_RESEARCH_THRESHOLDS[next_tier]
+		if(research_points < threshold)
+			break
 		research_level = next_tier
 		SEND_SIGNAL(parent, COMSIG_SCP_RESEARCH_UPDATE, src)
+		goi_notify("scp_research_tier_up", list("designation" = designation, "research_level" = research_level))
 		if(parent && parent.parent)
 			log_and_message_staff("SCP-[designation] research has advanced to [SCP_RESEARCH_TIER_NAME(research_level)] tier!")
 			for(var/mob/living/carbon/human/H in GLOB.human_mob_list)
 				var/datum/job/job = SSjobs.get_by_title(H.job)
 				if(job && (job.department_flag & SCI))
-					to_chat(H, SPAN_NOTICE("<b>Research Alert:</b> SCP-[designation] research has advanced to [SCP_RESEARCH_TIER_NAME(research_level)] tier."))
-
-/datum/scp_research/proc/can_test()
-	return world.time >= (last_test_time + test_cooldown)
+					to_chat(H, SPAN_NOTICE("<b>Research Alert:</b> SCP-[designation] research has advanced to [SCP_RESEARCH_TIER_NAME(research_level)] tier!"))
 
 /proc/scp_test_range_ok(mob/tester, atom/scp_atom)
 	if(!tester || !scp_atom || QDELETED(scp_atom))
@@ -156,95 +152,12 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 		return TRUE
 	return FALSE
 
-/datum/scp_research/proc/perform_test(mob/tester, test_type, risk_level)
-	if(!can_test())
-		return FALSE
-	var/atom/scp_atom = parent?.parent
-	if(!scp_atom || QDELETED(scp_atom))
-		return FALSE
-	if(!scp_test_range_ok(tester, scp_atom))
-		to_chat(tester, SPAN_WARNING("You must be at SCP-[designation]'s containment chamber to conduct a test."))
-		return FALSE
-	if(SSethics && SSethics.manager && (risk_level == "high" || risk_level == "extreme") && !SSethics.manager.can_research_non_safe(tester.ckey))
-		to_chat(tester, SPAN_WARNING("Your ethics clearance is too low to authorize [risk_level]-risk testing."))
-		return FALSE
-	// D-class tests consume a request whose subject has actually arrived.
-	if(test_type == "dclass")
-		var/datum/dclass_request/request = null
-		for(var/datum/dclass_request/R in GLOB.dclass_requests)
-			if(R.scp_designation == designation && R.status == DCLASS_REQUEST_ARRIVED)
-				request = R
-				break
-		if(!request)
-			to_chat(tester, SPAN_WARNING("No Class-D subject is present in the chamber. File a request and wait for security to escort one before running a D-Class test."))
-			return FALSE
-		request.complete(tester)
-		if(QDELETED(tester) || tester.stat == DEAD)
-			return FALSE
-	last_test_time = world.time
-	var/point_multiplier = 1
-	switch(test_type)
-		if("observation")
-			point_multiplier = 0.5
-		if("passive")
-			point_multiplier = 1
-		if("interaction")
-			point_multiplier = 2
-		if("dclass")
-			point_multiplier = 3
-		if("crosstest")
-			point_multiplier = 4
-	switch(risk_level)
-		if("low")
-			point_multiplier *= 1
-		if("medium")
-			point_multiplier *= 1.5
-		if("high")
-			point_multiplier *= 2
-		if("extreme")
-			point_multiplier *= 3
-	var/progression_mult = SSresearcher_progression ? SSresearcher_progression.get_test_multiplier(tester?.ckey, test_type) : 1
-	var/points = round(25 * point_multiplier * progression_mult)
-	if(SSresearcher_progression)
-		SSresearcher_progression.register_test(tester, designation, test_type, points)
-	if(SSethics && SSethics.manager)
-		var/datum/ethics_manager/ethics = SSethics.manager
-		var/project_name = "SCP-[designation] [test_type] test ([risk_level] risk)"
-		if(risk_level == "extreme" || risk_level == "high" || test_type == "crosstest")
-			var/violation = (risk_level == "extreme") ? "major" : "moderate"
-			var/penalty = (risk_level == "extreme") ? 20 : 10
-			ethics.record_unethical_research(tester, project_name, violation, penalty)
-			if(SSfacility_morale)
-				SSfacility_morale.add_morale_modifier("unethical_test_[world.time]", -3, "all", 4 MINUTES, 0)
-			if(SSdepartment_reputation)
-				SSdepartment_reputation.adjust_reputation("Science", -2, "unethical_test")
-		else
-			ethics.record_ethical_research(tester, project_name, 3)
-			if(SSfacility_morale)
-				SSfacility_morale.add_morale_modifier("ethical_test_[world.time]", 1, "all", 2 MINUTES, 0)
-			if(SSdepartment_reputation)
-				SSdepartment_reputation.adjust_reputation("Science", 1, "ethical_test")
-	add_research_points(points, "test_[test_type]")
-	var/area/test_area = get_area(scp_atom)
-	var/test_area_name = test_area ? test_area.name : "Unknown"
-	GLOB.scp_research_tracker.log_test(parent, tester, test_type, "+[points] points ([risk_level] risk) in [test_area_name]")
-	// Codex: tests advance personal knowledge to detailed.
-	codex_on_test(designation, tester, CODEX_DETAILED)
-	// Research web: insight triggers fired by test activities.
-	if(GLOB.scp_research_director)
-		if(risk_level == "extreme")
-			GLOB.scp_research_director.observe_event("extreme_stress", designation, tester)
-		if(test_type == "dclass")
-			dclass_tests_this_round[tester.ckey] = (dclass_tests_this_round[tester.ckey] || 0) + 1
-			if(dclass_tests_this_round[tester.ckey] >= 5)
-				GLOB.scp_research_director.observe_event("dclass_empathy", designation, tester)
-	// Cross-SCP interactions: testing an SCP may discover a hidden pairing.
-	if(SSscp_cross_interactions && SSscp_cross_interactions.setup_complete && tester)
-		SSscp_cross_interactions.try_discover_interaction(designation, tester.ckey)
-	// Safety: extreme-risk tests damage the site safety rating.
-	if(risk_level == "extreme" && GLOB.scp_research_director)
-		GLOB.scp_research_director.on_extreme_test(designation)
-	return points
+/proc/scp_research_grant_codex(designation, mob/researcher, datum/scp_research/research)
+	if(!designation || !researcher)
+		return
+	codex_on_test(designation, researcher, CODEX_DETAILED)
+	if(research && research.research_level >= SCP_RESEARCH_BASIC)
+		codex_on_test(designation, researcher, CODEX_FULL)
 
 /datum/scp_research/proc/set_containment_status(new_status)
 	var/old_status = containment_status
@@ -284,7 +197,7 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 		if(GLOB.scp_research_director && (world.time - last_breach_time) < 5 MINUTES)
 			GLOB.scp_research_director.observe_event("breach_psychology", designation, null)
 		SEND_SIGNAL(parent, COMSIG_CONTAINMENT_RECONTAINED, src, parent)
-		hook_scp_recontained(designation, parent)
+		hook_scp_recontained(designation, parent?.parent)
 		update_containment_rating()
 
 /datum/scp_research/proc/update_containment_rating()
@@ -318,9 +231,7 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 		"next_threshold" = (research_level < SCP_RESEARCH_FULL) ? SCP_RESEARCH_THRESHOLDS[research_level + 1] : 0,
 		"containment_status" = containment_status,
 		"times_breached" = times_breached,
-		"containment_rating" = containment_rating,
-		"can_test" = can_test(),
-		"test_cooldown_remaining" = max(0, (last_test_time + test_cooldown) - world.time)
+		"containment_rating" = containment_rating
 	)
 
 /datum/scp_research/proc/get_tier_name()

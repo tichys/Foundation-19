@@ -5,6 +5,15 @@
 	if (HAS_TRANSFORMATION_MOVEMENT_HANDLER(src))
 		return
 
+	if(shell && deployed)
+		if(!mainframe || QDELETED(mainframe))
+			deployed = FALSE
+			connected_ai = null
+			mainframe = null
+			updatename()
+		else if(mainframe.stat == DEAD)
+			undeploy("Primary control loop failure.")
+
 	//Status updates, death etc.
 	clamp_values()
 	handle_regular_status_updates()

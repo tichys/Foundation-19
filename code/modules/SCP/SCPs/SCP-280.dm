@@ -55,6 +55,8 @@
 	var/turf/our_turf = get_turf(src)
 	if(!our_turf)
 		return
+	if(!client && !scp_can_run_autonomous_ai(src))
+		return
 	var/lumcount = our_turf.get_lumcount()
 	if(!is_dark(our_turf))
 		adjustBruteLoss(10 * lumcount)

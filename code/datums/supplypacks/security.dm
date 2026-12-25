@@ -43,6 +43,14 @@
 	containername = "tactical armor crate"
 	access = ACCESS_ARMORY
 
+/decl/hierarchy/supply_pack/security/plates
+	name = "Armor - Replacement plates"
+	contains = list(/obj/item/clothing/accessory/armorplate/medium = 4)
+	cost = 20
+	containertype = /obj/structure/closet/crate/secure
+	containername = "armor plate crate"
+	access = ACCESS_ARMORY
+
 /decl/hierarchy/supply_pack/security/blackguards
 	name = "Armor - Arm and leg guards, black"
 	contains = list(/obj/item/clothing/accessory/armguards = 2,

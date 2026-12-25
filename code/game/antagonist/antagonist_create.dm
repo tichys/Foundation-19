@@ -26,7 +26,14 @@
 	else
 		M = new /mob/living/carbon/human(get_turf(source))
 	M.ckey = source.ckey
-	add_antagonist(M.mind, 1, 0, 1) // Equip them and move them to spawn.
+	if(!M.mind)
+		M.mind_initialize()
+	if(!add_antagonist(M.mind, 1, 0, 1)) // Equip them and move them to spawn.
+		var/restore_key = M.ckey || M.key
+		if(source && !QDELETED(source) && restore_key)
+			source.ckey = restore_key
+		qdel(M)
+		return null
 	return M
 
 /datum/antagonist/proc/create_id(assignment, mob/living/carbon/human/player, equip = 1)

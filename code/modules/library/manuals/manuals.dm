@@ -59,9 +59,65 @@
 			<h3>Don't Poison People:</h3>
 			Burned food comes out as a burned mess. Undercooked raw meat will make people sick. When in doubt, cook it longer, not shorter - and watch for smoke.
 
+				</body>
+			</html>
+			"}
+
+/obj/item/book/manual/foundation_onboarding
+	name = "Foundation Orientation Manual"
+	icon_state = "foundation"
+	author = "Site Command"
+	title = "Foundation Orientation Manual"
+
+	dat = {"<html>
+			<head>
+			<style>
+			h1 {font-size: 20px; margin: 15px 0px 5px;}
+			h2 {font-size: 15px; margin: 15px 0px 5px;}
+			li {margin: 2px 0px 2px 15px;}
+			body {font-size: 13px; font-family: Verdana;}
+			</style>
+			</head>
+			<body>
+			<h1>Foundation Orientation Manual</h1>
+
+			<p>Welcome to the Foundation. Your ID card gives you access and your job determines your duties. Follow site alerts, listen to your department head, and ask staff or mentors if you are unsure.</p>
+
+			<h2>Basic Controls</h2>
+			<ul>
+			<li>Use <b>Help</b> or <b>Ahelp</b> for staff help; <b>Mentor Help Inbox</b> for mentor questions.</li>
+			<li>Your ID card goes in the ID slot. Click-drag items to move them, or use your hands and belt slots.</li>
+			<li>Check the map and your department radio channel; the radio headset has your department keys.</li>
+			<li>Read signs, consoles, and manual books like this one before touching unfamiliar machinery.</li>
+			</ul>
+
+			<h2>Containment</h2>
+			<ul>
+			<li>SCPs are contained in designated chambers. Do not open containment doors or enter test chambers without authorization.</li>
+			<li>If you hear a breach siren or an announcement, follow lockdown instructions and report to your supervisor.</li>
+			<li>Recontainment devices are operated by trained security and containment staff.</li>
+			</ul>
+
+			<h2>Safety</h2>
+			<ul>
+			<li>Wear the protective gear your job provides, especially around biohazards, anomalies, and hostile entities.</li>
+			<li>Never disable or bypass safety locks on containment equipment.</li>
+			<li>If you are injured, call for a medic on the medical channel or use the nearest medical bay.</li>
+			</ul>
+
+			<h2>Department Basics</h2>
+			<ul>
+			<li><b>Security:</b> protect personnel, guard containment, respond to breaches.</li>
+			<li><b>Science:</b> run experiments safely and follow research approval procedures.</li>
+			<li><b>Medical:</b> treat injuries, handle pathogens carefully, and support quarantine.</li>
+			<li><b>Engineering:</b> keep the site powered, supplied, and sealed.</li>
+			<li><b>Logistics:</b> order supplies, manage cargo, and keep the site stocked.</li>
+			</ul>
+
+			<p>Stay calm, stay alive, and follow Foundation protocol.</p>
 			</body>
-		</html>
-		"}
+			</html>
+			"}
 
 
 /obj/item/book/manual/barman_recipes

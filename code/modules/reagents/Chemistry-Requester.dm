@@ -96,6 +96,7 @@ GLOBAL_VAR_INIT(chem_request_serial, 0)
 		R.status = "fulfilled"
 		R.handled_by = key_name(user)
 		R.handled_at = world.time
+		goi_notify("chem_request_fulfilled", list("user" = user))
 		playsound(src, 'sounds/machines/button4.ogg', 30, 0)
 		to_chat(user, SPAN_NOTICE("Request #[R.id] marked as fulfilled."))
 		log_game("[key_name(user)] fulfilled chemistry request #[R.id]: [R.volume]u [R.reagent_name]")

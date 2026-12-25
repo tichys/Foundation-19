@@ -27,5 +27,5 @@
 	// their own channels) -- submitting to network [1] indexed an empty
 	// list. Only submit when a network exists.
 	if(LAZYLEN(news_network))
-		var/datum/feed_network/torch_network = news_network[1]
+		var/datum/feed_network/torch_network = get_news_network()
 		torch_network.SubmitArticle(body, author, channel, null, 1)

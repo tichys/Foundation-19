@@ -232,6 +232,8 @@
 	if(holder)
 		add_admin_verbs()
 		admin_memo_show()
+	if(SSmentor)
+		SSmentor.on_client_login(src)
 
 	// Forcibly enable hardware-accelerated graphics, as we need them for the lighting overlays.
 	// (but turn them off first, since sometimes BYOND doesn't turn them on properly otherwise)
@@ -295,6 +297,8 @@
 //DISCONNECT//
 //////////////
 /client/Del()
+	if(SSmentor)
+		SSmentor.on_client_logout(src)
 	ticket_panels -= src
 	if(src && watched_variables_window)
 		STOP_PROCESSING(SSprocessing, watched_variables_window)
@@ -339,19 +343,27 @@
 	stoplag(2 SECONDS)
 	if(!src)
 		return
-	var/datum/asset/simple/tgui_v25 = get_asset_datum(/datum/asset/simple/tgui_v25)
-	tgui_v25.send(src)
+	var/datum/asset/simple/tgui_v70 = get_asset_datum(/datum/asset/simple/tgui_v70)
+	tgui_v70.send(src)
 	var/datum/asset/simple/tgui_panel = get_asset_datum(/datum/asset/simple/tgui_panel)
 	tgui_panel.send(src)
 
 /// compiles a full list of verbs and sends it to the browser
 /client/proc/init_verbs()
+	if(QDELETED(src))
+		return
 	var/list/verblist = list()
-	var/list/verbstoprocess = verbs.Copy()
+	var/list/verbstoprocess = list()
+	if(islist(verbs))
+		verbstoprocess += verbs
 	if(mob)
-		verbstoprocess += mob.verbs
+		if(islist(mob.verbs))
+			verbstoprocess += mob.verbs
 		for(var/atom/movable/thing as anything in mob.contents)
-			verbstoprocess += thing.verbs
+			if(islist(thing.verbs))
+				verbstoprocess += thing.verbs
+	if(!islist(panel_tabs))
+		panel_tabs = list()
 	panel_tabs.Cut() // panel_tabs get reset in init_verbs on JS side anyway
 	for(var/procpath/verb_to_init as anything in verbstoprocess)
 		if(!verb_to_init)
@@ -362,7 +374,8 @@
 			continue
 		panel_tabs |= verb_to_init.category
 		verblist[++verblist.len] = list(verb_to_init.category, verb_to_init.name)
-	src.stat_panel.send_message("init_verbs", list(panel_tabs = panel_tabs, verblist = verblist))
+	if(src.stat_panel)
+		src.stat_panel.send_message("init_verbs", list(panel_tabs = panel_tabs, verblist = verblist))
 
 /client/proc/check_panel_loaded()
 	if(stat_panel.is_ready())
@@ -711,6 +724,8 @@
 	movement_keys = list()
 	var/list/communication_hotkeys = list()
 	for(var/key in D.key_bindings)
+		if(!D.hotkeys && SSinput.is_printable(key))
+			continue
 		for(var/kb_name in D.key_bindings[key])
 			switch(kb_name)
 				if("North")
@@ -722,16 +737,16 @@
 				if("South")
 					movement_keys[key] = SOUTH
 				if("Say")
-					winset(src, "default-\ref[key]", "parent=default;name=[key];command=.say")
+					winset(src, "default-\ref[key]", list("parent" = "default", "name" = SSinput.get_macro_name(key), "command" = ".say"))
 					communication_hotkeys += key
 				if("OOC")
-					winset(src, "default-\ref[key]", "parent=default;name=[key];command=ooc")
+					winset(src, "default-\ref[key]", list("parent" = "default", "name" = SSinput.get_macro_name(key), "command" = "ooc"))
 					communication_hotkeys += key
 				if("LOOC")
-					winset(src, "default-\ref[key]", "parent=default;name=[key];command=looc")
+					winset(src, "default-\ref[key]", list("parent" = "default", "name" = SSinput.get_macro_name(key), "command" = "looc"))
 					communication_hotkeys += key
 				if("Me")
-					winset(src, "default-\ref[key]", "parent=default;name=[key];command=.me")
+					winset(src, "default-\ref[key]", list("parent" = "default", "name" = SSinput.get_macro_name(key), "command" = ".me"))
 					communication_hotkeys += key
 		calculate_move_dir()
 	// winget() does not work for F1 and F2

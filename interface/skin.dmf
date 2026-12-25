@@ -1,12 +1,10 @@
 macro "default"
-	elem ".winset :map.right-click=true"
-		name = "CTRL+Ctrl"
-	elem "Ctrl"
+	elem "PROTECTED-Ctrl"
 		name = "CTRL"
-		command = ".winset :map.right-click=true"
-	elem "CtrlUp"
+		command = ".winset :map.right-click=true\nKeyDown Ctrl"
+	elem "PROTECTED-CtrlUp"
 		name = "CTRL+UP"
-		command = ".winset :map.right-click=false"
+		command = ".winset :map.right-click=false\nKeyUp Ctrl"
 
 
 menu "menu"

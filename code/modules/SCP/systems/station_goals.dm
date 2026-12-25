@@ -15,6 +15,12 @@ SUBSYSTEM_DEF(station_goals)
 		new /datum/station_goal/orbital_uplink,
 		new /datum/station_goal/genome_archive,
 		new /datum/station_goal/kinetic_barrier,
+		new /datum/station_goal/cross_anomaly_archive,
+		new /datum/station_goal/research_tech_initiative,
+		new /datum/station_goal/project_delivery,
+		new /datum/station_goal/insight_discovery,
+		new /datum/station_goal/countermeasure_program,
+		new /datum/station_goal/containment_verification,
 	)
 
 /datum/controller/subsystem/station_goals/proc/ensure_goal()
@@ -122,6 +128,7 @@ SUBSYSTEM_DEF(station_goals)
 	SS.announce("SITE OBJECTIVE COMPLETE", "[name] has been achieved by the crew. [reward_text]")
 	SS.add_research_log_line("OBJECTIVE", "Site objective complete: [name].")
 	log_game("Station Goals: '[name]' ([id]) completed.")
+	goi_notify("station_goal_completed", list("id" = id, "name" = name))
 	on_complete(SS)
 
 /datum/station_goal/proc/on_complete(datum/controller/subsystem/station_goals/SS)
@@ -203,3 +210,164 @@ SUBSYSTEM_DEF(station_goals)
 	if(SScontainment_integrity.overall_integrity < 80)
 		return
 	add_progress(SS, SS.wait / (1 SECONDS))
+
+/datum/station_goal/cross_anomaly_archive
+	id = "cross_anomaly_archive"
+	name = "Cross-Anomaly Archive"
+	description = "Document hidden relationships between anomalies by discovering several cross-anomaly interactions."
+	department = "Science"
+	target = 5
+	reward_text = "The cross-anomaly archive is complete; interaction data is now available to all research staff."
+
+/datum/station_goal/cross_anomaly_archive/get_progress_hint()
+	return "Discover [target] cross-anomaly interactions this shift."
+
+/datum/station_goal/cross_anomaly_archive/poll(datum/controller/subsystem/station_goals/SS)
+	if(!SSscp_cross_interactions || !SSscp_cross_interactions.setup_complete)
+		return
+	var/discovered = 0
+	for(var/interaction_id in SSscp_cross_interactions.interactions)
+		var/datum/cross_scp_interaction/I = SSscp_cross_interactions.interactions[interaction_id]
+		if(I && I.discovered)
+			discovered++
+	set_progress(SS, discovered)
+
+/datum/station_goal/cross_anomaly_archive/on_complete(datum/controller/subsystem/station_goals/SS)
+	if(SSfacility_morale)
+		SSfacility_morale.add_morale_modifier("station_goal_[id]", 8, "all", 10 MINUTES, 0)
+	if(SSdepartment_reputation)
+		SSdepartment_reputation.adjust_reputation("Science", 15, "station_goal_[id]")
+
+/datum/station_goal/research_tech_initiative
+	id = "research_tech_initiative"
+	name = "Applied Research Initiative"
+	description = "Expand the site's technology web by unlocking new research nodes this shift."
+	department = "Science"
+	target = 3
+	reward_text = "The applied research initiative is complete; the site's research capability has expanded."
+	var/starting_unlocked = 0
+
+/datum/station_goal/research_tech_initiative/get_progress_hint()
+	return "Unlock [target] new Research Web nodes this shift."
+
+/datum/station_goal/research_tech_initiative/on_start(datum/controller/subsystem/station_goals/SS)
+	if(GLOB.scp_research_director && GLOB.scp_research_director.tech_tree)
+		starting_unlocked = length(GLOB.scp_research_director.tech_tree.unlocked_nodes)
+
+/datum/station_goal/research_tech_initiative/poll(datum/controller/subsystem/station_goals/SS)
+	if(!GLOB.scp_research_director || !GLOB.scp_research_director.tech_tree)
+		return
+	var/delta = length(GLOB.scp_research_director.tech_tree.unlocked_nodes) - starting_unlocked
+	set_progress(SS, max(0, delta))
+
+/datum/station_goal/research_tech_initiative/on_complete(datum/controller/subsystem/station_goals/SS)
+	if(SSfacility_morale)
+		SSfacility_morale.add_morale_modifier("station_goal_[id]", 8, "all", 10 MINUTES, 0)
+	if(SSdepartment_reputation)
+		SSdepartment_reputation.adjust_reputation("Science", 15, "station_goal_[id]")
+
+/datum/station_goal/project_delivery
+	id = "project_delivery"
+	name = "Research Project Delivery"
+	description = "Complete several authorized site research projects this shift."
+	department = "Science"
+	target = 2
+	reward_text = "Research project delivery targets met; the science division's output is recognized."
+
+/datum/station_goal/project_delivery/get_progress_hint()
+	return "Complete [target] research projects this shift."
+
+/datum/station_goal/project_delivery/poll(datum/controller/subsystem/station_goals/SS)
+	if(!GLOB.scp_research_director)
+		return
+	var/completed = 0
+	for(var/datum/scp_research_project/project in GLOB.scp_research_director.projects)
+		if(project && project.status == "completed")
+			completed++
+	set_progress(SS, completed)
+
+/datum/station_goal/project_delivery/on_complete(datum/controller/subsystem/station_goals/SS)
+	if(SSfacility_morale)
+		SSfacility_morale.add_morale_modifier("station_goal_[id]", 8, "all", 10 MINUTES, 0)
+	if(SSdepartment_reputation)
+		SSdepartment_reputation.adjust_reputation("Science", 15, "station_goal_[id]")
+
+/datum/station_goal/insight_discovery
+	id = "insight_discovery"
+	name = "Insight Discovery Initiative"
+	description = "Expand understanding of anomalous phenomena by unlocking new insight nodes in the Research Web."
+	department = "Science"
+	target = 2
+	reward_text = "The insight discovery initiative is complete; anomalous phenomena are better understood."
+	var/starting_insights = 0
+
+/datum/station_goal/insight_discovery/get_progress_hint()
+	return "Unlock [target] new insight nodes in the Research Web this shift."
+
+/datum/station_goal/insight_discovery/on_start(datum/controller/subsystem/station_goals/SS)
+	starting_insights = 0
+	if(GLOB.scp_research_director && GLOB.scp_research_director.tech_tree)
+		for(var/node_id in GLOB.scp_research_director.tech_tree.unlocked_nodes)
+			var/datum/scp_tech_node/node = GLOB.scp_research_director.tech_tree.unlocked_nodes[node_id]
+			if(node && node.node_type == TECH_TYPE_INSIGHT)
+				starting_insights++
+
+/datum/station_goal/insight_discovery/poll(datum/controller/subsystem/station_goals/SS)
+	if(!GLOB.scp_research_director || !GLOB.scp_research_director.tech_tree)
+		return
+	var/current = 0
+	for(var/node_id in GLOB.scp_research_director.tech_tree.unlocked_nodes)
+		var/datum/scp_tech_node/node = GLOB.scp_research_director.tech_tree.unlocked_nodes[node_id]
+		if(node && node.node_type == TECH_TYPE_INSIGHT)
+			current++
+	set_progress(SS, max(0, current - starting_insights))
+
+/datum/station_goal/insight_discovery/on_complete(datum/controller/subsystem/station_goals/SS)
+	if(SSfacility_morale)
+		SSfacility_morale.add_morale_modifier("station_goal_[id]", 8, "all", 10 MINUTES, 0)
+	if(SSdepartment_reputation)
+		SSdepartment_reputation.adjust_reputation("Science", 15, "station_goal_[id]")
+
+/datum/station_goal/countermeasure_program
+	id = "countermeasure_program"
+	name = "Countermeasure Program"
+	description = "Fabricate countermeasure equipment from the research console to field-test containment hardware."
+	department = "Science"
+	target = 2
+	reward_text = "The countermeasure program is complete; containment hardware is ready for field use."
+
+/datum/station_goal/countermeasure_program/get_progress_hint()
+	return "Fabricate [target] countermeasure item(s) this shift."
+
+/datum/station_goal/countermeasure_program/poll(datum/controller/subsystem/station_goals/SS)
+	if(!GLOB.scp_research_director)
+		return
+	set_progress(SS, GLOB.scp_research_director.countermeasures_fabricated)
+
+/datum/station_goal/countermeasure_program/on_complete(datum/controller/subsystem/station_goals/SS)
+	if(SSfacility_morale)
+		SSfacility_morale.add_morale_modifier("station_goal_[id]", 8, "all", 10 MINUTES, 0)
+	if(SSdepartment_reputation)
+		SSdepartment_reputation.adjust_reputation("Science", 15, "station_goal_[id]")
+
+/datum/station_goal/containment_verification
+	id = "containment_verification"
+	name = "Containment Verification Sweep"
+	description = "Run containment verification scans across anomaly containment zones to validate site integrity."
+	department = "Science"
+	target = 3
+	reward_text = "The containment verification sweep is complete; zone integrity is confirmed."
+
+/datum/station_goal/containment_verification/get_progress_hint()
+	return "Run [target] containment verification scan(s) this shift."
+
+/datum/station_goal/containment_verification/poll(datum/controller/subsystem/station_goals/SS)
+	if(!GLOB.scp_research_director)
+		return
+	set_progress(SS, GLOB.scp_research_director.verification_scans)
+
+/datum/station_goal/containment_verification/on_complete(datum/controller/subsystem/station_goals/SS)
+	if(SSfacility_morale)
+		SSfacility_morale.add_morale_modifier("station_goal_[id]", 8, "all", 10 MINUTES, 0)
+	if(SSdepartment_reputation)
+		SSdepartment_reputation.adjust_reputation("Science", 15, "station_goal_[id]")

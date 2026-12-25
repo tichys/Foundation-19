@@ -19,10 +19,19 @@ var/list/admin_verbs_admin = list(
 	/client/proc/set_storyteller_policy,
 	/client/proc/force_storyteller_event,
 	/client/proc/force_foundation_event,
+	/client/proc/event_controller,
+	/client/proc/spawn_artifact,
+	/client/proc/artifact_controller,
 	/client/proc/goi_adjust_relations,
 	/client/proc/goi_force_interference,
 	/client/proc/goi_force_incursion,
+	/client/proc/goi_grant_favour,
+	/client/proc/goi_assign_objective,
+	/client/proc/goi_complete_objective,
+	/client/proc/goi_reset_operations,
+	/client/proc/goi_force_asset,
 	/client/proc/spawn_pocket_dimension,
+	/client/proc/admin_minimap,
 	/client/proc/invisimin,				//allows our mob to go invisible/visible,
 //	/datum/admins/proc/show_traitor_panel,	//interface which shows a mob's mind, -Removed due to rare practical use. Moved to debug verbs ~Errorage,
 	/datum/admins/proc/show_game_mode,  //Configuration window for the current game mode.,
@@ -68,6 +77,7 @@ var/list/admin_verbs_admin = list(
 	/client/proc/check_antagonists,
 	/client/proc/admin_memo,			//admin memo system. show/delete/write. +SERVER needed to delete admin memos of others,
 	/client/proc/mentor_memo,			//Ditto but for mentors,
+	/client/proc/mentor_panel,			//mentor roster and help panel,
 	/client/proc/dsay,					//talk in deadchat using our ckey
 //	/client/proc/toggle_hear_deadcast,	//toggles whether we hear deadchat,
 	/client/proc/investigate_show,		//various admintools for investigation. Such as a singulo grief-log,
@@ -344,9 +354,8 @@ var/list/admin_verbs_mod = list(
 )
 var/list/admin_verbs_mentors = list(
 	/client/proc/cmd_mentor_say,
-	/client/proc/mentorpm_mob,
-	/client/proc/mentorpm_panel,
 	/client/proc/mentor_memo,
+	/client/proc/mentor_panel,
 	/client/proc/deadmin_self
 )
 

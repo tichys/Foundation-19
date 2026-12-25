@@ -7,6 +7,8 @@
 
 	var/contained = FALSE
 	var/obj/structure/scp_soundproof_locker/containing_locker
+	/// Refined by SCP-914 on Rough: memetic properties destroyed.
+	var/memetic_disabled = FALSE
 
 	//Config
 
@@ -58,6 +60,8 @@
 //Mechanics
 
 /obj/item/scp513/proc/ring(mob/living/user)
+	if(memetic_disabled)
+		return
 	visible_message(SPAN_DANGER(SPAN_ITALIC("\The [src] rings, sending chills to your very bone.")))
 	playsound(src, pick('sounds/scp/513/Bell1.ogg', 'sounds/scp/513/Bell2.ogg'), 50, TRUE)
 	if(containing_locker && containing_locker.soundproof)
@@ -74,6 +78,8 @@
 						to_chat(sec, SPAN_DANGER("<b>CONTAINMENT ALERT:</b> SCP-513 has been rung outside containment!"))
 
 /obj/item/scp513/proc/effect(mob/living/carbon/human/H)
+	if(memetic_disabled)
+		return
 	if(wearing_scp_acoustic_dampener(H))
 		return
 	if(!H.humanStageHandler.getStage("513_victim"))
@@ -111,6 +117,9 @@
 	return ..()
 
 /obj/item/scp513/Process()
+	if(memetic_disabled)
+		STOP_PROCESSING(SSobj, src)
+		return
 	SCP.meme_comp.activate_memetic_effects()
 
 // SCP 513-1
@@ -122,6 +131,8 @@
 
 	icon_state = "invisible"
 	density = FALSE
+
+	ai_controller_type = /datum/ai_controller/scp513_1
 
 	//Config
 
@@ -174,24 +185,20 @@
 	victim.humanStageHandler.setStage("513_hallucinating", 0)
 	qdel_self()
 
-//Overrides
-
-/mob/living/scp513_1/Life()
-	. = ..()
+/mob/living/scp513_1/proc/ai_think(datum/ai_controller/controller)
 	if(!victim)
 		return
-
 	if(get_dist(src, victim) > max_distance)
 		stop_hallucination()
-
+		return
 	if(victim.stat == UNCONSCIOUS)
 		if(get_dist(src, victim) > 1)
-			step_towards(src, victim)
-			return
+			var/turf/next = get_step_towards(src, victim)
+			if(next && controller)
+				controller.move_to_turf(next)
 		else
 			UnarmedAttack(victim)
-			return
-
+		return
 	if(!was_seen)
 		if(victim.can_see(src))
 			was_seen = TRUE
@@ -200,11 +207,43 @@
 				to_chat(victim, SPAN_NOTICE(pick(paranoia_messages)))
 				message_cooldown_track = world.time
 			return
-
-	step_away(src, victim)
-
+	if(controller)
+		controller.move_away(victim)
+	else
+		step_away(src, victim)
 	if(((victim.stat != UNCONSCIOUS) && !victim.can_see(src)) || (victim.stat == DEAD) || (get_dist(src, victim) <= min_distance))
 		stop_hallucination()
+
+//Overrides
+
+/mob/living/scp513_1/Life()
+	return ..()
+
+/datum/ai_controller/scp513_1
+	process_interval = 2
+	idle_process_interval = 2
+
+/datum/ai_controller/scp513_1/process()
+	if(!pawn || QDELETED(pawn) || pawn.stat == DEAD)
+		paused = TRUE
+		SSai_controllers.active -= src
+		return
+	if(world.time < next_process)
+		return
+	next_process = world.time + process_interval
+	if(!behavior)
+		return
+	ai_status = behavior.tick(src)
+
+/datum/ai_controller/scp513_1/setup_behavior()
+	behavior = new /datum/bt_node/action/scp513_1_think
+
+/datum/bt_node/action/scp513_1_think/tick(datum/ai_controller/controller)
+	var/mob/living/scp513_1/stalker = controller.get_pawn()
+	if(!istype(stalker))
+		return BT_FAILURE
+	stalker.ai_think(controller)
+	return BT_RUNNING
 
 /mob/living/scp513_1/UnarmedAttack(mob/living/carbon/human/H, proximity)
 	if(!istype(H) || (victim != H) || ((world.time - attack_cooldown_track) < attack_cooldown))

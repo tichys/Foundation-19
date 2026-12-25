@@ -174,3 +174,16 @@
 		BP_CHEST = /obj/item/robot_parts/chest,
 		BP_HEAD  = /obj/item/robot_parts/head
 	)
+
+/obj/item/robot_parts/robot_suit/platform
+	name = "large robot frame"
+	icon = 'icons/obj/robot_parts_platform.dmi'
+	product = /mob/living/silicon/robot/platform
+	required_parts = list(
+		BP_L_ARM = /obj/item/robot_parts/l_arm,
+		BP_R_ARM = /obj/item/robot_parts/r_arm,
+		BP_L_LEG = /obj/item/robot_parts/l_leg,
+		BP_R_LEG = /obj/item/robot_parts/r_leg,
+		BP_CHEST = /obj/item/robot_parts/chest,
+		BP_HEAD  = /obj/item/robot_parts/head
+	)

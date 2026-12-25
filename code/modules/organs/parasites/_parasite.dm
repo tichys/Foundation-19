@@ -101,3 +101,129 @@
 	new_par.parent_organ = organ.organ_tag
 	new_par.replaced(src, organ)
 	return TRUE
+
+
+/obj/item/organ/internal/parasite/nerveworm
+	name = "bundle of nerve flukes"
+	icon = 'icons/obj/organs/organs.dmi'
+	icon_state = "helminth"
+	dead_icon = "helminth_dead"
+	organ_tag = "nerveworm"
+	parent_organ = BP_L_ARM
+	subtle = TRUE
+
+/obj/item/organ/internal/parasite/nerveworm/parasite_life_effect()
+	if(!owner)
+		return
+	if(stage >= 2 && prob(5))
+		to_chat(owner, SPAN_WARNING(pick("You feel a tingly sensation in your fingers.", "Is that pins and needles?", "An electric sensation jolts its way up your left arm.")))
+	if(stage >= 3)
+		if(prob(3))
+			owner.emote(pick("twitch", "shiver"))
+		if(prob(2))
+			owner.adjustHalLoss(10)
+	if(stage >= 4 && prob(1))
+		owner.seizure()
+		owner.adjustHalLoss(15)
+		to_chat(owner, SPAN_WARNING("An <b>extreme</b>, nauseating pain erupts from deep within your left arm!"))
+
+/obj/item/organ/internal/parasite/heartworm
+	name = "bundle of heart flukes"
+	icon = 'icons/obj/organs/organs.dmi'
+	icon_state = "helminth"
+	dead_icon = "helminth_dead"
+	organ_tag = "heartworm"
+	parent_organ = BP_CHEST
+	subtle = TRUE
+	stage_interval = 450
+
+/obj/item/organ/internal/parasite/heartworm/parasite_life_effect()
+	if(!owner)
+		return
+	var/obj/item/organ/internal/heart/heart = owner.internal_organs_by_name[BP_HEART]
+	if(!heart)
+		return
+	if(BP_IS_ROBOTIC(heart))
+		recession = max(recession, 10)
+		return
+	if(stage >= 2 && prob(2))
+		owner.emote("cough")
+	if(stage >= 3)
+		if(prob(7))
+			heart.take_internal_damage(rand(2, 5))
+		if(prob(5))
+			to_chat(owner, SPAN_WARNING(pick("Your chest feels tight.", "Your chest is aching.", "You feel a stabbing pain in your chest!")))
+			owner.adjustHalLoss(15)
+
+
+/obj/item/organ/internal/parasite/kois
+	name = "k'ois mycosis"
+	icon = 'icons/obj/organs/organs.dmi'
+	icon_state = "kois-on"
+	dead_icon = "kois-off"
+	organ_tag = "kois"
+	parent_organ = BP_CHEST
+	stage_interval = 150
+	drug_resistance = TRUE
+
+/obj/item/organ/internal/parasite/kois/parasite_life_effect()
+	if(!owner)
+		return
+	if(prob(8))
+		to_chat(owner, SPAN_WARNING("You feel a stinging pain in your abdomen!"))
+		owner.adjustHalLoss(5)
+	else if(prob(8))
+		owner.emote("cough")
+	if(stage >= 2 && prob(8))
+		owner.emote("gasp")
+	if(stage >= 3 && prob(6))
+		to_chat(owner, SPAN_WARNING("You feel something squirming inside of you!"))
+		owner.adjustToxLoss(1)
+	if(stage >= 4 && prob(4))
+		to_chat(owner, SPAN_DANGER("You feel something alien coming up your throat!"))
+		owner.emote("cough")
+		owner.adjustHalLoss(10)
+		owner.vomit()
+
+
+/obj/item/organ/internal/parasite/benign_tumour
+	name = "benign tumour"
+	icon = 'icons/obj/organs/organs.dmi'
+	icon_state = "tumour"
+	dead_icon = "tumour"
+	organ_tag = "benign_tumour"
+	parent_organ = BP_CHEST
+	subtle = TRUE
+	max_stage = 3
+	stage_interval = 300
+
+/obj/item/organ/internal/parasite/benign_tumour/parasite_life_effect()
+	if(!owner)
+		return
+	if(stage >= 2 && prob(3))
+		owner.adjustHalLoss(5 * stage)
+
+/obj/item/organ/internal/parasite/malignant_tumour
+	name = "malignant tumour"
+	icon = 'icons/obj/organs/organs.dmi'
+	icon_state = "black_tumour"
+	dead_icon = "black_tumour"
+	organ_tag = "malignant_tumour"
+	parent_organ = BP_CHEST
+	subtle = TRUE
+	max_stage = 4
+	stage_interval = 300
+
+/obj/item/organ/internal/parasite/malignant_tumour/parasite_life_effect()
+	if(!owner)
+		return
+	if(prob(2))
+		owner.adjustHalLoss(5)
+	if(stage >= 2 && prob(3))
+		to_chat(owner, SPAN_WARNING(pick("You feel a tightness in your chest.", "You feel a little lightheaded.", "You feel very lethargic.")))
+	if(stage >= 3)
+		for(var/obj/item/organ/internal/O in owner.internal_organs)
+			if(O == src || O.parent_organ != parent_organ || BP_IS_ROBOTIC(O))
+				continue
+			if(prob(2))
+				O.take_internal_damage(stage)

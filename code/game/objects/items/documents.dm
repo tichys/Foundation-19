@@ -7,7 +7,6 @@
 	throwforce = 0
 	w_class = ITEM_SIZE_TINY
 	throw_range = 1
-	var/description_antag
 
 /obj/item/documents/examine(mob/user)
 	. = ..()

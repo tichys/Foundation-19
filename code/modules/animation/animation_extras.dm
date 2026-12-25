@@ -385,27 +385,7 @@ var/global/list/default_muzzle_flash_colors = list(
 )
 
 /proc/muzzle_flash_any(atom/movable/A, firing_angle, muzzle_anim, muzzle_light_color = null, offset = 25, horizontal_offset = 0)
-	if(!A || firing_angle == null || !muzzle_anim)
-		return
-	var/obj/particle/attack/muzzleflash/muzzleflash = new /obj/particle/attack/muzzleflash
-	if(isnull(muzzle_light_color))
-		muzzle_light_color = default_muzzle_flash_colors[muzzle_anim]
-	muzzleflash.color = muzzle_light_color || "#FFEE99"
-	muzzleflash.appearance_flags = TILE_BOUND | PIXEL_SCALE
-	var/matrix/mat = matrix()
-	mat.Translate(horizontal_offset, offset)
-	mat.Turn(firing_angle)
-	muzzleflash.transform = mat
-	muzzleflash.layer = A.layer
-	A.vis_contents += muzzleflash
-	animate(muzzleflash, time = 4)
-	animate(alpha = 0, easing = SINE_EASING, time = 2)
-	spawn(6)
-		if(A)
-			A.vis_contents -= muzzleflash
-		qdel(muzzleflash)
+	return
 
 /proc/muzzle_flash_attack_particle(mob/M, turf/origin, turf/target, muzzle_anim, muzzle_light_color = null, offset = 25)
-	if(!M || !origin || !target || !muzzle_anim)
-		return
-	muzzle_flash_any(M, Get_Angle(origin, target), muzzle_anim, muzzle_light_color, offset)
+	return

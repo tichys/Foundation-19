@@ -17,7 +17,12 @@
 
 	if(reagents.total_volume)
 
-		if(!target.reagents.get_free_space())
+		var/datum/reagents/target_holder = target.reagents
+		if(istype(target, /obj/item/clothing/mask/smokable/cigarette))
+			var/obj/item/clothing/mask/smokable/cigarette/cig = target
+			target_holder = cig.soaked
+
+		if(!target_holder.get_free_space())
 			to_chat(user, SPAN_NOTICE("[target] is full."))
 			return
 
@@ -67,6 +72,10 @@
 
 
 			return
+
+		else if(target_holder != target.reagents)
+			trans = reagents.trans_to_holder(target_holder, amount_per_transfer_from_this)
+			to_chat(user, SPAN_NOTICE("You transfer [trans] units of the solution."))
 
 		else
 			trans = reagents.splash(target, amount_per_transfer_from_this, max_spill=0) //sprinkling reagents on generic non-mobs. Droppers are very precise

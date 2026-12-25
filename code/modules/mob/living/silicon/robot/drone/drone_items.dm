@@ -448,3 +448,238 @@
 			window += "<br>[module.emag]: [activated(module.emag) ? "<b>Activated</b>" : "<a href='byond://?src=\ref[src];act=\ref[module.emag]'>Activate</a>"]"
 	window = strip_improper("<head><title>Drone modules</title></head><tt>[JOINTEXT(window)]</tt>")
 	show_browser(src, window, "window=robotmod")
+
+/obj/item/matter_decompiler/swarm
+	name = "matter assimilator"
+	desc = "Used to eat some forms of simple machinery; and large, wall-shaped blocks of metal with energetic fields."
+	var/field_cooldown = 1 MINUTE
+	var/last_field = 0
+
+/obj/item/matter_decompiler/swarm/afterattack(atom/target, mob/living/user, proximity, params)
+	if(!proximity)
+		return
+	var/turf/T = get_turf(target)
+	if(!istype(T))
+		return
+	var/grabbed_something = FALSE
+	for(var/mob/M in T)
+		if(istype(M, /mob/living/simple_animal))
+			visible_message(SPAN_DANGER("[src.loc] sucks [M] into its decompiler. There's a horrible crunching noise."), SPAN_DANGER("It's a bit of a struggle, but you manage to suck [M] into your decompiler. It makes a series of visceral crunching noises."))
+			new /obj/effect/decal/cleanable/blood/splatter(get_turf(src))
+			qdel(M)
+			if(wood)
+				wood.add_charge(2000)
+			if(plastic)
+				plastic.add_charge(2000)
+			return
+		else if(istype(M, /mob/living/silicon/robot/drone) && !M.client)
+			var/mob/living/silicon/robot/D = src.loc
+			if(!istype(D))
+				return
+			to_chat(D, SPAN_DANGER("You begin decompiling [M]."))
+			if(!do_after(D, 5 SECONDS))
+				to_chat(D, SPAN_DANGER("You need to remain still while decompiling such a large object."))
+				return
+			if(!M || !D)
+				return
+			to_chat(D, SPAN_DANGER("You carefully and thoroughly decompile [M], storing as much of its resources as you can within yourself."))
+			qdel(M)
+			new /obj/effect/decal/cleanable/blood/oil(get_turf(src))
+			if(metal)
+				metal.add_charge(15000)
+			if(glass)
+				glass.add_charge(15000)
+			if(wood)
+				wood.add_charge(2000)
+			if(plastic)
+				plastic.add_charge(1000)
+			return
+	for(var/obj/W in T)
+		if(istype(W, /obj/structure/girder))
+			if(metal)
+				metal.add_charge(500)
+		else if(istype(W, /obj/machinery/power/emitter))
+			if(metal)
+				metal.add_charge(3000)
+			if(plastic)
+				plastic.add_charge(1000)
+		else if(istype(W, /obj/machinery/space_heater))
+			if(metal)
+				metal.add_charge(1500)
+			if(plastic)
+				plastic.add_charge(750)
+		else if(istype(W, /obj/structure/closet))
+			var/obj/structure/closet/C = W
+			if(!C.opened)
+				continue
+			if(metal)
+				metal.add_charge(1000)
+		else
+			continue
+		qdel(W)
+		grabbed_something = TRUE
+
+	if(istype(T, /turf/simulated/wall) && (last_field + field_cooldown <= world.time))
+		if(!(locate(/obj/effect/temporary_effect/pulse/disintegrate)))
+			last_field = world.time
+			to_chat(user, SPAN_NOTICE("You deploy an energetic field through \the [T], beginning its deconstruction."))
+			to_chat(user, SPAN_WARNING("You should stand back."))
+			new /obj/effect/temporary_effect/pulse/disintegrate(T)
+		else
+			to_chat(user, SPAN_NOTICE("There is already a disintegration field affecting \the [T]."))
+
+	if(grabbed_something)
+		to_chat(user, SPAN_NOTICE("You deploy your decompiler and clear out the contents of \the [T]."))
+	else
+		to_chat(user, SPAN_DANGER("Nothing on \the [T] is useful to you."))
+	return
+
+/obj/item/gun/energy/xray/swarm
+	name = "spectral projector"
+	desc = "A high-power laser gun capable of expelling concentrated gamma blasts, which are able to penetrate matter easier than standard xray beams, resulting in an effective anti-everything energy weapon."
+	icon = 'icons/obj/guns/xray.dmi'
+	icon_state = "xray"
+	item_state = "xray"
+	origin_tech = list(TECH_COMBAT = 5, TECH_MATERIAL = 3, TECH_MAGNET = 2)
+	projectile_type = /obj/item/projectile/beam/stun/shock
+	charge_cost = 175
+	self_recharge = TRUE
+	use_external_power = TRUE
+	firemodes = list(
+		list(mode_name = "kill", projectile_type = /obj/item/projectile/beam/xray/midlaser, charge_cost = 300),
+		list(mode_name = "deter", projectile_type = /obj/item/projectile/beam/stun/shock, charge_cost = 175)
+	)
+
+/obj/effect/forcefield/swarm
+	name = "Null-Field"
+	desc = "A pocket of strange energy."
+	icon = 'icons/effects/effects.dmi'
+	icon_state = "shield-old"
+	invisibility = 0
+
+/obj/effect/temporary_effect/pulse
+	name = "pulse effect"
+	icon = 'icons/mob/swarmbot.dmi'
+	icon_state = "disintegrate_pulse"
+	light_color = "#00B4D9"
+	var/pulses_remaining = 5
+	var/pulse_delay = 2 SECONDS
+	var/next_pulse = 0
+
+/obj/effect/temporary_effect/pulse/Initialize()
+	. = ..()
+	next_pulse = world.time + pulse_delay
+	START_PROCESSING(SSobj, src)
+
+/obj/effect/temporary_effect/pulse/Process()
+	if(world.time < next_pulse)
+		return
+	next_pulse = world.time + pulse_delay
+	pulses_remaining--
+	on_pulse()
+	if(pulses_remaining <= 0 && !QDELETED(src))
+		qdel(src)
+
+/obj/effect/temporary_effect/pulse/proc/on_pulse()
+	return
+
+/obj/effect/temporary_effect/pulse/Destroy()
+	STOP_PROCESSING(SSobj, src)
+	return ..()
+
+/obj/effect/temporary_effect/pulse/disintegrate
+	name = "molecular debonding field"
+	desc = "This is something you do not want to near."
+	icon = 'icons/mob/swarmbot.dmi'
+	icon_state = "disintegrate_pulse"
+	light_max_bright = 0.8
+	light_inner_range = 1
+	light_outer_range = 4
+	light_color = "#00B4D9"
+	pulses_remaining = 5
+	pulse_delay = 2 SECONDS
+
+/obj/effect/temporary_effect/pulse/disintegrate/emp_act(severity)
+	visible_message(SPAN_WARNING("\The [src] flickers, before dispersing energetically."))
+	qdel(src)
+
+/obj/effect/temporary_effect/pulse/disintegrate/on_pulse()
+	var/turf/T = get_turf(src)
+	if(istype(T, /turf/simulated/wall))
+		T.damage_health(rand(20, 50), BRUTE)
+	else
+		qdel(src)
+
+/obj/effect/temporary_effect/pulse/disintegrate/Destroy()
+	if(istype(get_turf(src), /turf/simulated/wall))
+		explosion(get_turf(src), -1, 1, 2, 5)
+	return ..()
+
+/obj/structure/cult/pylon/swarm
+	name = "Swarm Construct"
+	desc = "A small pod."
+	icon = 'icons/mob/swarmbot.dmi'
+	icon_state = "pod"
+	light_color = "#00B2B2"
+	light_max_bright = 0.5
+	light_inner_range = 1
+	light_outer_range = 5
+	health_max = 80
+	health_min_damage = 4
+	var/list/active_beams = list()
+
+/obj/structure/cult/pylon/swarm/Initialize()
+	. = ..()
+	active_beams = list()
+
+/obj/structure/cult/pylon/swarm/CanPass(atom/movable/mover, turf/target)
+	if(istype(mover, /mob/living))
+		var/mob/living/L = mover
+		if(L.faction == "swarmer")
+			return TRUE
+	else if(istype(mover, /obj/item/projectile))
+		var/obj/item/projectile/P = mover
+		if(istype(P.firer) && P.firer.faction == "swarmer")
+			return TRUE
+	return ..()
+
+/obj/structure/cult/pylon/swarm/Destroy()
+	STOP_PROCESSING(SSobj, src)
+	if(active_beams)
+		for(var/datum/beam/B in active_beams)
+			QDEL_NULL(B)
+	active_beams = null
+	return ..()
+
+/obj/structure/cult/pylon/swarm/zp_well
+	name = "Zero Point Well"
+	desc = "Infinite cosmic power, itty bitty usability."
+	icon_state = "trap"
+
+/obj/structure/cult/pylon/swarm/zp_well/Initialize()
+	. = ..()
+	START_PROCESSING(SSobj, src)
+
+/obj/structure/cult/pylon/swarm/zp_well/Process()
+	if(QDELETED(src))
+		return
+	for(var/datum/beam/B in active_beams.Copy())
+		if(QDELETED(B))
+			active_beams -= B
+	for(var/mob/living/silicon/robot/drone/swarm/S in view(3, src))
+		var/has_beam = FALSE
+		for(var/datum/beam/B in active_beams)
+			if(B.target == S)
+				has_beam = TRUE
+				break
+		if(!has_beam)
+			var/datum/beam/B = Beam(S, time = 3 SECONDS, maxdistance = 3, beam_type = /obj/effect/ebeam)
+			if(istype(B))
+				active_beams |= B
+		if(S.cell)
+			S.cell.give(rand(30, 120))
+
+/obj/structure/cult/pylon/swarm/defender
+	name = "Zero Point Wall"
+	desc = "Infinite cosmic power, itty bitty passability."
+	icon_state = "barricade"

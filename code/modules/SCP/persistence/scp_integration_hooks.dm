@@ -26,6 +26,9 @@ var/list/scp_breach_cooldown = list()
 	if(scp_atom)
 		var/area/A = get_area(scp_atom)
 		breach_zone = A ? A.name : "unknown"
+		var/zone_tag = scp_zone_of(A)
+		if(zone_tag)
+			trigger_zone_breach_lighting(zone_tag)
 
 	log_game("SCP Breach: [designation] at [scp_atom ? get_area_name(scp_atom) : "unknown"]")
 	if(SSfacility_morale)
@@ -80,7 +83,8 @@ var/list/scp_breach_cooldown = list()
 	if(istype(scp_atom, /mob/living))
 		var/mob/living/scp_mob = scp_atom
 		scp_mob.scp_set_agitated(2 MINUTES)
-
+	hook_story_arc_breach(designation, scp_atom)
+	goi_notify("scp_breach", list("designation" = designation))
 	return TRUE
 
 /proc/hook_scp_recontained(designation, atom/scp_atom)
@@ -97,6 +101,10 @@ var/list/scp_breach_cooldown = list()
 			SSscp_persistence.manager.calculate_global_metrics()
 			SSscp_persistence.manager.save_scp_data()
 	log_game("SCP Recontained: [designation]")
+	if(scp_atom)
+		var/zone_tag = scp_zone_of(get_area(scp_atom))
+		if(zone_tag)
+			conditional_restore_zone_lighting(zone_tag)
 	if(SSfacility_morale)
 		SSfacility_morale.add_morale_modifier("recontained_[designation]", 10, "all", 3 MINUTES, 0)
 	if(SSdepartment_reputation)
@@ -123,6 +131,8 @@ var/list/scp_breach_cooldown = list()
 			base_scp.containment_integrity = 50
 	if(SScontainment_integrity)
 		SScontainment_integrity.reset_generic_pressure(designation)
+	hook_story_arc_recontained(designation, scp_atom)
+	goi_notify("scp_recontained", list("designation" = designation))
 	return TRUE
 
 /proc/hook_scp_interaction(a, b, c, list/data = null)
@@ -139,6 +149,7 @@ var/list/scp_breach_cooldown = list()
 		summary = c
 	if(!designation)
 		return FALSE
+	goi_notify("scp_interaction", list("designation" = designation, "actor" = actor, "summary" = summary))
 	if(SSscp_persistence && SSscp_persistence.manager)
 		var/datum/scp_instance/instance = SSscp_persistence.manager.get_instance(designation)
 		if(instance && actor)
@@ -171,6 +182,7 @@ var/list/scp_breach_cooldown = list()
 		"SCP-[designation] has been terminated. Site command has been notified for contingency review.",
 		"SCP-[designation] Termination Report"
 	)
+	goi_notify("scp_terminated", list("designation" = designation))
 	return TRUE
 
 /proc/hook_scp_recontainment(scp_id, list/participants)
@@ -179,6 +191,7 @@ var/list/scp_breach_cooldown = list()
 	scp_award_research(scp_id, 15, "recontainment")
 	if(SSfacility_morale)
 		SSfacility_morale.add_morale_modifier("recontainment_[scp_id]", 8, "all", 3 MINUTES, 0)
+	goi_notify("scp_recontainment", list("designation" = scp_id, "participants" = participants))
 	return TRUE
 
 /proc/hook_scp_combat(mob/living/carbon/human/fighter, scp_id, damage_dealt = 0, damage_taken = 0)
@@ -186,42 +199,51 @@ var/list/scp_breach_cooldown = list()
 		return FALSE
 	var/points = round((damage_dealt + damage_taken) / 10)
 	scp_award_research(scp_id, max(1, points), "combat")
+	hook_story_arc_combat(fighter, scp_id, damage_dealt, damage_taken)
+	goi_notify("scp_combat", list("designation" = scp_id, "actor" = fighter, "damage" = damage_dealt + damage_taken))
 	return TRUE
 
 /proc/hook_scp_care(mob/living/carbon/human/caregiver, scp_id, care_type = "standard")
 	if(!scp_id)
 		return FALSE
 	scp_award_research(scp_id, 5, "care")
+	goi_notify("scp_care", list("designation" = scp_id, "actor" = caregiver))
 	return TRUE
 
 /proc/hook_scp_research(mob/living/carbon/human/researcher, scp_id, research_type = "general")
 	if(!scp_id)
 		return FALSE
 	scp_award_research(scp_id, 10, "research")
+	hook_story_arc_research(researcher?.ckey, research_type, scp_id, 10)
+	goi_notify("scp_research", list("designation" = scp_id, "actor" = researcher))
 	return TRUE
 
 /proc/hook_scp_experiment(mob/living/carbon/human/researcher, scp_id, experiment_type)
 	if(!scp_id)
 		return FALSE
 	scp_award_research(scp_id, 20, "experiment")
+	goi_notify("scp_experiment", list("designation" = scp_id, "actor" = researcher))
 	return TRUE
 
 /proc/hook_scp_observation(mob/living/carbon/human/observer, scp_id)
 	if(!scp_id)
 		return FALSE
 	scp_award_research(scp_id, 2, "observation")
+	goi_notify("scp_observation", list("designation" = scp_id, "actor" = observer))
 	return TRUE
 
 /proc/hook_scp_communication(mob/living/carbon/human/speaker, scp_id, message = "")
 	if(!scp_id)
 		return FALSE
 	scp_award_research(scp_id, 3, "communication")
+	goi_notify("scp_communication", list("designation" = scp_id, "actor" = speaker))
 	return TRUE
 
 /proc/hook_scp_exploration(mob/living/carbon/human/explorer, scp_id, depth = 0, duration = 0)
 	if(!scp_id)
 		return FALSE
 	scp_award_research(scp_id, max(1, round(depth)), "exploration")
+	goi_notify("scp_exploration", list("designation" = scp_id, "actor" = explorer, "depth" = depth, "duration" = duration))
 	return TRUE
 
 /proc/hook_scp_damage(scp_id, damage_percent)

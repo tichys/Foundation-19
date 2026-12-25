@@ -293,3 +293,56 @@
 /obj/item/gun/launcher/crossbow/rapidcrossbowdevice/examine(mob/user)
 	. = ..()
 	to_chat(user, "It currently holds [stored_matter]/[max_stored_matter] matter-units.")
+
+
+/obj/item/arrow/wood
+	name = "wooden arrow"
+	desc = "A wooden arrow with a simple tip. Quiet and deadly."
+	icon_state = "bolt"
+	item_state = "bolt"
+	throwforce = 7
+
+/obj/item/arrow/energy
+	name = "hardlight arrow"
+	desc = "An arrow made out of energy."
+	icon_state = "bolt"
+	item_state = "bolt"
+	throwforce = 6
+	sharp = TRUE
+
+/obj/item/arrow/energy/throw_impact(atom/hit_atom)
+	. = ..()
+	qdel(src)
+
+/obj/item/arrow/energy/equipped(mob/user, slot)
+	. = ..()
+	if(istype(loc, /mob/living))
+		var/mob/living/L = loc
+		L.drop_from_inventory(src)
+	qdel(src)
+
+/obj/item/gun/launcher/crossbow/bow
+	name = "shortbow"
+	desc = "A common shortbow, capable of firing arrows at high speed towards a target."
+	icon = 'icons/obj/guns/crossbow.dmi'
+	icon_state = "crossbow"
+	item_state = "crossbow-solid"
+	fire_sound = 'sounds/weapons/punchmiss.ogg'
+	fire_sound_text = "a light swoosh of air"
+	fire_delay = 25
+	slot_flags = SLOT_BACK
+	has_safety = FALSE
+	max_tension = 1
+	release_speed = 15
+	draw_time = 2.5 SECONDS
+
+/obj/item/gun/launcher/crossbow/bow/attackby(obj/item/W, mob/user)
+	if(!bolt && istype(W, /obj/item/arrow) && user.unEquip(W, src))
+		bolt = W
+		user.visible_message("[user] nocks [bolt] in [src].", "You nock [bolt] in [src].")
+		update_icon()
+		return TRUE
+	return ..()
+
+/obj/item/gun/launcher/crossbow/bow/handle_click_empty(mob/user)
+	return

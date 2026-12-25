@@ -80,6 +80,7 @@ SUBSYSTEM_DEF(supply_contracts)
 	var/c_supplier = contract["supplier"]
 	var/c_good = contract["good"]
 	var/c_qty = contract["quantity"]
+	goi_notify("supply_contract_signed", list("signer" = signer))
 	to_chat(signer, SPAN_NOTICE("Contract signed with [c_supplier] for [c_qty]x [c_good]."))
 	return TRUE
 

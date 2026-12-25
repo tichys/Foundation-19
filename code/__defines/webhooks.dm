@@ -3,3 +3,5 @@
 #define WEBHOOK_ROUNDSTART        "webhook_roundstart"
 #define WEBHOOK_SUBMAP_LOADED     "webhook_submap_loaded"
 #define WEBHOOK_CUSTOM_EVENT      "webhook_custom_event"
+#define WEBHOOK_AHELP_SENT        "webhook_ahelp_sent"
+#define WEBHOOK_FAX_SENT          "webhook_fax_sent"

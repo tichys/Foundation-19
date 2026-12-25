@@ -198,6 +198,10 @@
 				for(var/mob/living/L in all_codes[num2text(current_code, 7)])
 					L.forceMove(get_turf(src))
 					visible_message(SPAN_DANGER("[L] falls out of \the [src]!"))
+			if(open && SSscp_cross_interactions && SSscp_cross_interactions.setup_complete)
+				var/atom/panacea = find_scp_atom("500")
+				if(panacea)
+					SSscp_cross_interactions.trigger_cross_interaction("216_vault_500", src, panacea)
 			return TRUE
 
 		if("change_code")

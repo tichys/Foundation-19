@@ -79,7 +79,8 @@
 
 	var/dir = get_dir(src, newloc)
 
-	if (!checkMoveCooldown())
+	var/datum/movement_handler/mob/delay/delay_handler = GetMovementHandler(/datum/movement_handler/mob/delay)
+	if(delay_handler && world.time < delay_handler.next_move)
 		return MOVEMENT_ON_COOLDOWN
 
 	// Check to make sure moving to newloc won't actually kill us. e.g. we're a slime and trying to walk onto water.
@@ -99,9 +100,12 @@
 	if (!old_T.Adjacent(newloc))
 		return MOVEMENT_FAILED
 
-	if(DoMove(dir, src) == MOVEMENT_HANDLED)
+	var/do_result = DoMove(dir, src)
+	if(do_result & MOVEMENT_HANDLED)
 		// Apply movement delay.
 		// Player movement has more factors but its all in the client and fixing that would be its own project.
 		SetMoveCooldown(movement_delay())
 		return MOVEMENT_SUCCESSFUL
-	return
+	if(do_result & MOVEMENT_STOP)
+		return MOVEMENT_ON_COOLDOWN
+	return MOVEMENT_FAILED

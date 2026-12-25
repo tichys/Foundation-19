@@ -66,3 +66,26 @@
 #define  ARMOR_ENERGY_RESISTANT 40
 #define  ARMOR_ENERGY_STRONG 75
 #define  ARMOR_ENERGY_SHIELDED 100
+
+// wear an armored item takes before it breaks, a rifle round costs 60, a shotgun shell costs 150
+#define ARMOR_INTEGRITY_LIGHT 300
+#define ARMOR_INTEGRITY_GUARD 600 // limb guards and helmets
+#define ARMOR_INTEGRITY_STANDARD 800
+#define ARMOR_INTEGRITY_HEAVY 1000 // heavy plates and MTF vests
+#define ARMOR_INTEGRITY_ELITE 1200 // Alpha-1 and Omega-1
+#define ARMOR_INTEGRITY_ASSAULT 1600 // Nu-7 assault suit
+
+// share of its value that broken armor keeps
+#define ARMOR_INTEGRITY_FLOOR 0.5
+
+// percent the armor value can swing either way from one hit to the next
+#define ARMOR_HIT_SPREAD 10
+// percent chance to hit a crack once the armor is nearly gone, scales with wear
+#define ARMOR_CRACK_CHANCE 20
+// share of the armor that still works on a crack
+#define ARMOR_CRACK_MULT 0.6
+
+// picks the impact sounds
+#define ARMOR_MATERIAL_SOFT "soft"
+#define ARMOR_MATERIAL_METAL "metal"
+#define ARMOR_MATERIAL_CERAMIC "ceramic"

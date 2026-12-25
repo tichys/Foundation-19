@@ -270,6 +270,8 @@
 	var/obj/item/clothing/glasses/goggles = target.glasses
 	if(istype(goggles) && goggles.visual_insulation >= V_INSL_PERFECT)
 		resistance += 1.5
+	if(istype(target, /mob/living/carbon/human/scp912))
+		resistance += 1.5
 	// Job hardening mirrors the sanity-system resistances.
 	var/role = target.mind?.assigned_role
 	if(role && (role in list("Guard Commander", "HCZ Guard", "HCZ Sergeant", "HCZ Zone Senior Lieutenant", "LCZ Guard", "LCZ Sergeant", "EZ Agent", "EZ Senior Agent", "RAISA Agent", "Mobile Task Force Operative")))
@@ -282,7 +284,12 @@
 	// Same access pattern as the sanity system (GLOB datum, set in New).
 	var/datum/scp_research_director/director = GLOB.scp_research_director
 	if(director?.tech_tree)
-		resistance += director.tech_tree.get_sanity_resist() * 3
+		resistance += director.get_sanity_resist_total() * 3
+	var/obj/item/rig/harness = target.back
+	if(istype(harness, /obj/item/rig/light/stealth/scp5000) && harness.wearer == target)
+		resistance += 5
+		if(SSscp_cross_interactions && SSscp_cross_interactions.setup_complete)
+			SSscp_cross_interactions.trigger_cross_interaction("5000_suit_035", harness, src)
 	return resistance
 
 /// Whisper effects scale with influence level.

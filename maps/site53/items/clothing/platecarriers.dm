@@ -1,10 +1,4 @@
 //MTF
-/obj/item/clothing/accessory/armorplate/medium
-	name = "medium armor plate"
-	desc = "A plasteel-reinforced synthetic armor plate, providing good protection. Attaches to a plate carrier."
-	icon_state = "armor_medium"
-	armor = list(melee = ARMOR_MELEE_VVRESISTANT, bullet = ARMOR_BALLISTIC_PISTOL, laser = ARMOR_LASER_HANDGUNS, energy = ARMOR_ENERGY_SMALL, bomb = ARMOR_BOMB_PADDED, bio = 0, rad = 0)
-
 /obj/item/clothing/head/helmet/mtfheavy //BULLDOZER IN THE HOUSE
 	name = "combined heavy assault helmet"
 	desc = "A quad-layered heavy composite helmet with titanium strut supports made solely so it doesn't crush one's heavy with the weight."
@@ -19,6 +13,7 @@
 	body_parts_covered = HEAD|FACE|EYES
 	siemens_coefficient = 0.5
 	permeability_coefficient = 0
+	armor_integrity = ARMOR_INTEGRITY_STANDARD
 
 /obj/item/clothing/head/helmet/scp/security/mtftactical
 	name = "tactical helmet"
@@ -54,6 +49,7 @@
 	cold_protection = HEAD
 	item_flags = ITEM_FLAG_THICKMATERIAL|ITEM_FLAG_PHORONGUARD|ITEM_FLAG_AIRTIGHT
 	armor = list(melee = ARMOR_MELEE_SHIELDED, bullet = ARMOR_BALLISTIC_HEAVY, laser = ARMOR_LASER_HEAVY, energy = ARMOR_ENERGY_SHIELDED, bomb = ARMOR_BOMB_SHIELDED, bio = ARMOR_BIO_SHIELDED, rad = ARMOR_RAD_SHIELDED)
+	armor_integrity = ARMOR_INTEGRITY_ASSAULT
 
 /obj/item/clothing/suit/armor/mtftactical
 	name = "tactical vest"
@@ -62,6 +58,7 @@
 	item_state = "mtf-tactical"
 	body_parts_covered = UPPER_TORSO|LOWER_TORSO|ARMS
 	armor = list(melee = ARMOR_MELEE_SMALL_HIGH, bullet = ARMOR_BALLISTIC_RIFLE, laser = ARMOR_LASER_RIFLES, energy = ARMOR_ENERGY_MINOR, bomb = ARMOR_BOMB_RESISTANT, bio = ARMOR_BIO_SMALL, rad = ARMOR_RAD_MINOR)
+	armor_integrity = ARMOR_INTEGRITY_HEAVY
 
 /obj/item/clothing/suit/armor/mtfmedic
 	name = "tactical medical vest"
@@ -70,6 +67,7 @@
 	item_state = "mtf-medic"
 	body_parts_covered = UPPER_TORSO|LOWER_TORSO|ARMS
 	armor = list(melee = ARMOR_MELEE_MAJOR, bullet = ARMOR_BALLISTIC_VRESISTANT, laser = ARMOR_LASER_RIFLES, energy = ARMOR_ENERGY_SMALL, bomb = ARMOR_BOMB_RESISTANT, bio = ARMOR_BIO_SMALL, rad = ARMOR_RAD_MINOR)
+	armor_integrity = ARMOR_INTEGRITY_HEAVY
 
 /obj/item/clothing/suit/armor/mtfmedium
 	name = "heavy tactical vest"
@@ -78,6 +76,7 @@
 	item_state = "mtf-medium"
 	body_parts_covered = UPPER_TORSO|LOWER_TORSO|ARMS|LEGS|HANDS
 	armor = list(melee = ARMOR_MELEE_VERY_HIGH, bullet = ARMOR_BALLISTIC_RIFLE, laser = ARMOR_LASER_RIFLES, energy = ARMOR_ENERGY_MINOR, bomb = ARMOR_BOMB_RESISTANT, bio = ARMOR_BIO_SMALL, rad = ARMOR_RAD_MINOR)
+	armor_integrity = ARMOR_INTEGRITY_HEAVY
 
 /obj/item/clothing/suit/armor/mtfscout
 	name = "compact scout vest"
@@ -94,6 +93,7 @@
 	item_state = "mtf-alpha1"
 	body_parts_covered = UPPER_TORSO|LOWER_TORSO|ARMS
 	armor = list(melee = ARMOR_MELEE_VERY_VERY_HIGH, bullet = ARMOR_BALLISTIC_AP, laser = ARMOR_LASER_RIFLES, energy = ARMOR_ENERGY_SMALL, bomb = ARMOR_BOMB_RESISTANT, bio = ARMOR_BIO_SMALL, rad = ARMOR_RAD_MINOR)
+	armor_integrity = ARMOR_INTEGRITY_ELITE
 
 /obj/item/clothing/suit/armor/mtfomega1
 	name = "'Laws Left Hand' heavy compact vest"
@@ -102,6 +102,7 @@
 	item_state = "mtf-omega1"
 	body_parts_covered = UPPER_TORSO|LOWER_TORSO|ARMS
 	armor = list(melee = ARMOR_MELEE_VERY_VERY_HIGH, bullet = ARMOR_BALLISTIC_AP, laser = ARMOR_LASER_RIFLES, energy = ARMOR_ENERGY_SMALL, bomb = ARMOR_BOMB_RESISTANT, bio = ARMOR_BIO_SMALL, rad = ARMOR_RAD_MINOR)
+	armor_integrity = ARMOR_INTEGRITY_ELITE
 
 //GOC
 /obj/item/clothing/suit/armor/goc
@@ -120,3 +121,4 @@
 	item_state = "goc_heavy_vest"
 	body_parts_covered = UPPER_TORSO|LOWER_TORSO|ARMS|LEGS
 	armor = list(melee = ARMOR_MELEE_SHIELDED, bullet = ARMOR_BALLISTIC_HEAVY, laser = ARMOR_LASER_RIFLES, energy = ARMOR_ENERGY_MINOR, bomb = ARMOR_ENERGY_SHIELDED)
+	armor_integrity = ARMOR_INTEGRITY_ELITE

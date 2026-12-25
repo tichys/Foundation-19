@@ -100,6 +100,7 @@
 
 	// Apply cuffs.
 	target.equip_to_slot(cuffs,slot_handcuffed)
+	dclass_on_handcuffed(H, user)
 	return 1
 
 var/last_chew = 0

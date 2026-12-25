@@ -10,6 +10,8 @@
 	throw_speed = 3
 
 	var/list/victims = list()
+	/// Refined by SCP-914: far lower rejection risk, never converts to an abomination.
+	var/safe_variant = FALSE
 
 /obj/item/scp113/Initialize()
 	. = ..()
@@ -80,15 +82,16 @@
 	if(H.get_covered_body_parts() & hand_covered)
 		return ..()
 
-	if(H.humanStageHandler.getStage("113_conversions") >= 4)
+	if(H.humanStageHandler.getStage("113_conversions") >= 4 && !safe_variant)
 		convertatom2type(H, /mob/living/simple_animal/hostile/meat/abomination)
 		return
 
 	if(H.humanStageHandler.getStage("113_conversions") >= 1)
-		if(prob(5 * H.humanStageHandler.getStage("113_conversions")))
+		var/rejection_mult = safe_variant ? 0.25 : 1
+		if(prob(5 * H.humanStageHandler.getStage("113_conversions") * rejection_mult))
 			H.gib()
 			return
-		if(prob(20 * H.humanStageHandler.getStage("113_conversions")))
+		if(prob(20 * H.humanStageHandler.getStage("113_conversions") * rejection_mult))
 			H.apply_damage(100, BRUTE, BP_GROIN)
 			H.visible_message(SPAN_WARNING("[H]'s groin suddenly and violently explodes!"), SPAN_DANGER("You feel a horrible pain in your groin area!"))
 			return

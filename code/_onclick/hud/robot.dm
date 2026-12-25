@@ -148,6 +148,8 @@ var/atom/movable/screen/robot_inventory
 	R.client.screen = list()
 	R.client.screen += list(R.throw_icon, R.zone_sel, R.oxygen, R.fire, R.hands, R.healths, mymob:cells, R.pullin, robot_inventory, R.gun_setting_icon)
 	R.client.screen += adding + other
+	if(R.ability_master && !(R.ability_master in R.client.screen))
+		R.client.screen += R.ability_master
 
 /datum/hud/proc/toggle_show_robot_modules()
 	if(!isrobot(mymob))

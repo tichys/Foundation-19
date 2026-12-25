@@ -76,6 +76,8 @@ var/list/gamemode_cache = list()
 	var/max_maint_drones = 5				//This many drones can spawn,
 	var/allow_drone_spawn = 1				//assuming the admin allow them to.
 	var/drone_build_time = 1200				//A drone will become available every X ticks since last drone spawn. Default is 2 minutes.
+	var/allow_ai_shells = 0
+	var/give_free_ai_shell = 0
 
 	var/disable_player_mice = 0
 	var/uneducated_mice = 0 //Set to 1 to prevent newly-spawned mice from understanding human speech
@@ -228,6 +230,7 @@ var/list/gamemode_cache = list()
 	var/act_interval = 0.1 SECONDS //Interval for spam prevention.
 
 	var/max_explosion_range = 14
+	var/multi_z_explosion_scalar = 0.5
 	var/hub_visible = FALSE
 
 	var/motd = ""
@@ -681,6 +684,12 @@ var/list/gamemode_cache = list()
 				if("max_maint_drones")
 					config.max_maint_drones = text2num(value)
 
+				if("allow_ai_shells")
+					config.allow_ai_shells = text2num(value)
+
+				if("give_free_ai_shell")
+					config.give_free_ai_shell = text2num(value)
+
 				if("expected_round_length")
 					config.expected_round_length = MinutesToTicks(text2num(value))
 
@@ -817,6 +826,9 @@ var/list/gamemode_cache = list()
 
 				if ("max_explosion_range")
 					config.max_explosion_range = text2num_or_default(value, config.max_explosion_range)
+
+				if ("multi_z_explosion_scalar")
+					config.multi_z_explosion_scalar = text2num_or_default(value, config.multi_z_explosion_scalar)
 
 				if ("game_version")
 					config.game_version = value

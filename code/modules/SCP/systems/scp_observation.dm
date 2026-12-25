@@ -97,11 +97,25 @@ SUBSYSTEM_DEF(scp_observation)
 	var/list/obs = active_observations[obs_id]
 	obs["completed"] = TRUE
 	var/mob/living/carbon/human/H = find_mob(obs["researcher_ckey"])
+	var/scp_id = obs["scp_id"]
+	var/duration_seconds = round(obs["duration"] / 10)
+	var/datum/scp_research/research = GLOB.scp_research_tracker ? GLOB.scp_research_tracker.get_research(scp_id) : null
+	var/progression_mult = SSresearcher_progression ? SSresearcher_progression.get_test_multiplier(H?.ckey, "observation") : 1
+	var/points = round(30 * progression_mult)
+	var/pool_gain = 0
+	var/xp_gain = 0
+	if(research)
+		pool_gain = research.add_research_points(points, "observation_program", H)
+	if(SSresearcher_progression)
+		xp_gain = SSresearcher_progression.register_test(H, scp_id, "observation", points)
 	if(H)
-		var/scp_id = obs["scp_id"]
-		var/duration_seconds = round(obs["duration"] / 10)
-		to_chat(H, SPAN_NOTICE("Observation of SCP-[scp_id] complete ([duration_seconds]s)."))
-	log_observation(obs_id, "completed", obs["scp_id"], obs["researcher"])
+		scp_research_grant_codex(scp_id, H, research)
+		if(research && GLOB.scp_research_tracker)
+			GLOB.scp_research_tracker.log_test(research.parent, H, "observation", "Observation program completed: +[points] points (+[pool_gain] site pool, +[xp_gain] XP).")
+		if(GLOB.scp_research_director)
+			GLOB.scp_research_director.restore_safety(1)
+		to_chat(H, SPAN_NOTICE("Observation of SCP-[scp_id] complete ([duration_seconds]s): SCP points +[points] | Site pool +[pool_gain] | XP +[xp_gain]."))
+	log_observation(obs_id, "completed", scp_id, obs["researcher"])
 	active_observations -= obs_id
 
 /datum/controller/subsystem/scp_observation/proc/log_observation(obs_id, event, scp_id, researcher)

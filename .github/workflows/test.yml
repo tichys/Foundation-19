@@ -28,6 +28,8 @@ jobs:
           tools/bootstrap/python -c ''
       - name: Run Dreamchecker
         run: ~/dreamchecker 2>&1 | bash tools/ci/annotate_dm.sh
+      - name: Run Define Sanity
+        run: python tools/define_sanity/check.py
       - name: Run Failure Webhook
         env:
           JOB_STATUS: ${{ job.status }}

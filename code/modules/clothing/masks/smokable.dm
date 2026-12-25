@@ -17,6 +17,8 @@
 	var/ignitermes = "USER lights NAME with FLAME"
 	var/brand
 	var/gas_consumption = 0.04
+	/// Reagents soaked in from outside, held apart from the filling and chem_volume
+	var/datum/reagents/soaked
 	hidden_from_codex = TRUE
 
 	// Visual effect variables
@@ -38,20 +40,37 @@
 
 /obj/item/clothing/mask/smokable/proc/smoke(amount, manual)
 	smoketime -= amount
-	if(reagents && reagents.total_volume) // check if it has any reagents at all
+	if(reagents?.total_volume || soaked?.total_volume) // check if it has any reagents at all
 		var/smoke_loc = loc
+		var/puff = ++smoke_effect >= 4 || manual
+		var/soak_dose = puff ? max(soaked?.total_volume * 0.05, 0.125) : 0 // Tapers off as it empties; the floor keeps doses big enough to metabolize
+		var/mob/living/carbon/human/smoker
 		if(ishuman(loc))
 			var/mob/living/carbon/human/C = loc
 			smoke_loc = C.loc
 			if((src == C.wear_mask || manual) && C.check_has_mouth()) // if it's in the human/monkey mouth, transfer reagents to the mob
-				reagents.trans_to_mob(C, smoke_amount * amount, CHEM_INGEST, 0.2)
+				smoker = C
 				add_trace_DNA(C)
+
+		if(smoker)
+			if(reagents?.total_volume)
+				reagents.trans_to_mob(smoker, smoke_amount * amount, CHEM_INGEST, 0.2)
 		else // else just remove some of the reagents
-			reagents.remove_any(smoke_amount * amount)
+			reagents?.remove_any(smoke_amount * amount)
 
-		smoke_effect++
+		if(puff && soaked?.total_volume)
+			if(smoker?.need_breathe())
+				var/obj/item/organ/internal/lungs/lungs = smoker.internal_organs_by_name[BP_LUNGS]
+				var/inhaled_share = min(soak_dose / soaked.total_volume, 1) * 0.4
+				if(lungs)
+					for(var/datum/reagent/acid/acid in soaked.reagent_list)
+						lungs.take_internal_damage(acid.volume * inhaled_share * acid.acid_power) // Lungs first, then the blood burns the limbs
+				smoker.ingest(soaked, smoker.reagents, soak_dose, 0.4) // Tasted, but goes through the lungs into the blood
+			else
+				soaked.remove_any(soak_dose)
 
-		if(smoke_effect >= 4 || manual)
+
+		if(puff)
 			smoke_effect = 0
 			new /obj/effect/temp_visual/cig_smoke(smoke_loc)
 	var/turf/T = get_turf(src)
@@ -114,20 +133,24 @@
 			return
 		lit = 1
 		damtype = "fire"
-		if(reagents.get_reagent_amount(/datum/reagent/toxin/phoron)) // the phoron explodes when exposed to fire
+		var/phoron_amount = reagents.get_reagent_amount(/datum/reagent/toxin/phoron) + soaked?.get_reagent_amount(/datum/reagent/toxin/phoron)
+		if(phoron_amount) // the phoron explodes when exposed to fire
 			var/datum/effect/effect/system/reagents_explosion/e = new()
-			e.set_up(round(reagents.get_reagent_amount(/datum/reagent/toxin/phoron) / 2.5, 1), get_turf(src), 0, 0)
+			e.set_up(round(phoron_amount / 2.5, 1), get_turf(src), 0, 0)
 			e.start()
 			qdel(src)
 			return
-		if(reagents.get_reagent_amount(/datum/reagent/fuel)) // the fuel explodes, too, but much less violently
+		var/fuel_amount = reagents.get_reagent_amount(/datum/reagent/fuel) + soaked?.get_reagent_amount(/datum/reagent/fuel)
+		if(fuel_amount) // the fuel explodes, too, but much less violently
 			var/datum/effect/effect/system/reagents_explosion/e = new()
-			e.set_up(round(reagents.get_reagent_amount(/datum/reagent/fuel) / 5, 1), get_turf(src), 0, 0)
+			e.set_up(round(fuel_amount / 5, 1), get_turf(src), 0, 0)
 			e.start()
 			qdel(src)
 			return
 		atom_flags &= ~ATOM_FLAG_NO_REACT // allowing reagents to react after being lit
 		HANDLE_REACTIONS(reagents)
+		if(soaked)
+			HANDLE_REACTIONS(soaked)
 		update_icon()
 		if(flavor_text)
 			var/turf/T = get_turf(src)
@@ -194,8 +217,23 @@
 
 /obj/item/clothing/mask/smokable/cigarette/New()
 	..()
+	soaked = new /datum/reagents(5, src)
 	for(var/R in filling)
 		reagents.add_reagent(R, filling[R])
+
+/obj/item/clothing/mask/smokable/cigarette/Destroy()
+	QDEL_NULL(soaked)
+	return ..()
+
+/obj/item/clothing/mask/smokable/cigarette/examine(mob/user)
+	. = ..()
+	var/unburnt = smoketime / initial(smoketime)
+	if(unburnt <= 0.2)
+		to_chat(user, SPAN_NOTICE("It's smoked down to the roach."))
+	else if(unburnt <= 0.5)
+		to_chat(user, SPAN_NOTICE("It's half-smoked."))
+	else if(unburnt < 1)
+		to_chat(user, SPAN_NOTICE("It's partially smoked."))
 
 /obj/item/clothing/mask/smokable/cigarette/light(flavor_text = "[usr] lights the [name].")
 	..()
@@ -358,7 +396,7 @@
 		if(!glass.is_open_container())
 			to_chat(user, SPAN_NOTICE("You need to take the lid off first."))
 			return
-		var/transfered = glass.reagents.trans_to_obj(src, chem_volume)
+		var/transfered = glass.reagents.trans_to_holder(soaked, soaked.get_free_space())
 		if(transfered)	//if reagents were transfered, show the message
 			to_chat(user, SPAN_NOTICE("You dip \the [src] into \the [glass]."))
 		else			//if not, either the beaker was empty, or the cigarette was full
@@ -397,7 +435,7 @@
 	throw_speed = 0.5
 	item_state = "cigaroff"
 	smoketime = 1500
-	chem_volume = 15
+	chem_volume = 20
 	matchmes = "<span class='notice'>USER lights their NAME with their FLAME.</span>"
 	lightermes = "<span class='notice'>USER manages to offend their NAME by lighting it with FLAME.</span>"
 	zippomes = "<span class=\"rose\">With a flick of their wrist, USER lights their NAME with their FLAME.</span>"

@@ -179,5 +179,19 @@
 			TYPE_PROC_REF(/mob/living/silicon/ai, show_crew_records)
 			)
 
+	adding += new /atom/movable/screen/ai_button(null,
+			ui_ai_multicam,
+			"Multicamera Mode",
+			"multicam",
+			TYPE_PROC_REF(/mob/living/silicon/ai, toggle_multicam_verb)
+			)
+
+	adding += new /atom/movable/screen/ai_button(null,
+			ui_ai_add_multicam,
+			"New Camera",
+			"new_cam",
+			TYPE_PROC_REF(/mob/living/silicon/ai, add_multicam_verb)
+			)
+
 	A.client.screen = list()
 	A.client.screen.Add(adding)

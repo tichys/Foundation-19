@@ -34,6 +34,7 @@
 
 	// SCP exposure tracking
 	var/list/scp_exposures = list()
+	var/list/scp_observation_cooldowns = list()
 	var/scp_exposure_multiplier = 1.0
 	var/list/seen_creatures = list()
 	var/max_seen_creatures = 30
@@ -233,9 +234,10 @@
 	update_seen_creatures(visible)
 	update_environmental_factors(visible)
 	update_sanity()
+	check_sanity_state_change()
+	update_recovery()
 	update_hallucinations()
 	update_insanity_effects()
-	check_sanity_state_change()
 	apply_behavioral_effects()
 	update_episode()
 
@@ -309,7 +311,7 @@
 				scp_exposures[desg] = 0
 	if(breach_pressure > 0)
 		if(GLOB.scp_research_director && GLOB.scp_research_director.tech_tree)
-			breach_pressure *= max(0, 1 - GLOB.scp_research_director.tech_tree.get_sanity_resist())
+			breach_pressure *= max(0, 1 - GLOB.scp_research_director.get_sanity_resist_total())
 		if(breach_pressure > 0)
 			adjust_sanity(-min(breach_pressure, 1.0), "breach_exposure")
 	if(SSweather)
@@ -318,7 +320,7 @@
 			var/dread = ambient.ambient_dread()
 			if(dread > 0)
 				if(GLOB.scp_research_director && GLOB.scp_research_director.tech_tree)
-					dread *= max(0, 1 - GLOB.scp_research_director.tech_tree.get_sanity_resist())
+					dread *= max(0, 1 - GLOB.scp_research_director.get_sanity_resist_total())
 				if(dread > 0)
 					hallucination_level = clamp(hallucination_level + dread, 0, 100)
 					adjust_sanity(-dread, "weather")
@@ -365,7 +367,9 @@
 		trauma_throttle += (severity / 100) * 0.5 * resist
 		// Time heals: traumas fade slowly on their own now that they no
 		// longer drain sanity per-tick. ~1 point per 20 seconds.
-		traumas[trauma_type] = max(0, severity - 0.1)
+		var/trauma_loss = min(severity, 0.1)
+		traumas[trauma_type] = max(0, severity - trauma_loss)
+		insanity_level = max(0, insanity_level - trauma_loss * 0.3)
 		if(traumas[trauma_type] == 0)
 			traumas -= trauma_type
 	sanity_change = max(sanity_change - min(trauma_throttle, sanity_change * 0.9), 0)
@@ -390,7 +394,23 @@
 				sanity_change -= 0.2
 
 	sanity_change = max(sanity_change, 0)
+	if(sanity_change > 0 && GLOB.scp_research_director)
+		var/recovery_bonus = clamp(GLOB.scp_research_director.get_tech_effect("sanity_recovery"), 0, 1)
+		if(recovery_bonus > 0)
+			sanity_change *= (1 + recovery_bonus)
 	adjust_sanity(sanity_change)
+
+/datum/sanity/proc/update_recovery()
+	if(!owner || owner.stat == DEAD)
+		return
+	var/decay = 0
+	if(sanity_level >= 85)
+		decay = 3
+	else if(sanity_level >= 65)
+		decay = 1
+	if(decay > 0)
+		insanity_level = max(0, insanity_level - decay)
+		hallucination_level = max(0, hallucination_level - decay)
 
 /datum/sanity/proc/adjust_sanity(amount, source)
 	if(amount < 0 && owner && HAS_TRAIT(owner, TRAIT_DESENSITIZED))
@@ -428,11 +448,11 @@
 
 /datum/sanity/proc/remove_trauma(trauma_type, amount)
 	if(traumas[trauma_type])
+		var/removed = min(traumas[trauma_type], amount)
 		traumas[trauma_type] = max(0, traumas[trauma_type] - amount)
 		if(traumas[trauma_type] == 0)
 			traumas -= trauma_type
-	// Therapy/medication also heals insanity slowly.
-	insanity_level = clamp(insanity_level - amount * 0.2, 0, 100)
+		insanity_level = clamp(insanity_level - removed * 0.3, 0, 100)
 
 // Public entry points used by SCP interactions and events.
 /datum/sanity/proc/on_scp_exposure(designation, severity = 10)
@@ -440,7 +460,7 @@
 		return
 	// Site tech tree (Cognitive branch) reduces SCP exposure severity.
 	if(GLOB.scp_research_director)
-		severity = round(severity * (1 - GLOB.scp_research_director.tech_tree.get_sanity_resist()), 1)
+		severity = round(severity * (1 - GLOB.scp_research_director.get_sanity_resist_total()), 1)
 		if(severity <= 0)
 			return
 	// A contained anomaly examined through its window is part of the daily
@@ -452,6 +472,22 @@
 	add_trauma(TRAUMA_SCP_EXPOSURE, severity)
 	hallucination_level = clamp(hallucination_level + severity, 0, 100)
 	adjust_sanity(-severity * scp_exposure_multiplier)
+
+/datum/sanity/proc/on_scp_observed(designation, severity = 10)
+	if(!owner || owner.SCP)
+		return
+	if(owner && HAS_TRAIT(owner, TRAIT_DESENSITIZED))
+		return
+	if(!designation)
+		designation = "unknown"
+	if(world.time < (scp_observation_cooldowns[designation] || 0))
+		return
+	scp_observation_cooldowns[designation] = world.time + 60 SECONDS
+	var/datum/scp_research/research = GLOB.scp_research_tracker.get_research(designation)
+	if(research && research.containment_status == SCP_BREACHED)
+		on_scp_exposure(designation, severity)
+	else
+		adjust_sanity(-max(0.5, round(severity * 0.1, 1)), "scp_observation")
 
 /datum/sanity/proc/on_witness_death(severity = 15)
 	add_trauma(TRAUMA_DEATH, severity)
@@ -470,17 +506,22 @@
 /datum/sanity/proc/apply_medication(med_name, ticks)
 	active_medications[med_name] = max(active_medications[med_name] || 0, ticks)
 	// Amnestics and mood stabilizers also clear some trauma.
-	remove_trauma(TRAUMA_PSYCHOLOGICAL, 10)
+	var/relief = max(1, round(ticks / 5))
+	for(var/trauma_type in traumas.Copy())
+		var/amount = (trauma_type == TRAUMA_PSYCHOLOGICAL) ? relief : relief * 0.5
+		remove_trauma(trauma_type, amount)
+	insanity_level = max(0, insanity_level - relief)
+	hallucination_level = max(0, hallucination_level - relief)
 
 /datum/sanity/proc/update_hallucinations()
-	// High hallucination pressure bleeds into F19's native hallucination system.
-	if(hallucination_level > 40 && world.time > hallucination_cooldown)
+	// High hallucination pressure bleeds into F19's native hallucination system
+	// only while sanity is actually low.
+	if(sanity_level < 65 && hallucination_level > 40 && world.time > hallucination_cooldown)
 		if(owner.stat == CONSCIOUS)
 			owner.adjust_hallucination(20 SECONDS, hallucination_level / 10)
+			if(owner.client && prob(35))
+				spawn_crew_apparition(owner, pick(list("watcher", "walker", "chatter")), rand(20, 35) SECONDS)
 			hallucination_cooldown = world.time + 30 SECONDS
-	// Pressure decays as sanity recovers.
-	if(sanity_level > 70)
-		hallucination_level = max(0, hallucination_level - 0.5)
 
 /datum/sanity/proc/update_insanity_effects()
 	active_insanity_effects.Cut()

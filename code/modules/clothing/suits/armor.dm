@@ -11,6 +11,7 @@
 	siemens_coefficient = 0.6
 	time_to_equip = 1.2 SECONDS // straps and plates take a moment to put on or off~
 	time_to_unequip = 1.2 SECONDS
+	armor_integrity = ARMOR_INTEGRITY_STANDARD
 
 
 /obj/item/clothing/suit/armor/vest/old //just realized these had never been removed
@@ -178,6 +179,7 @@
 		bomb = ARMOR_BOMB_PADDED
 		)
 	valid_accessory_slots = list(ACCESSORY_SLOT_INSIGNIA)
+	armor_material = ARMOR_MATERIAL_SOFT
 
 /obj/item/clothing/suit/armor/vest/nt
 	name = "corporate armored vest"
@@ -219,6 +221,7 @@
 	heat_protection = UPPER_TORSO|LOWER_TORSO
 	max_heat_protection_temperature = ARMOR_MAX_HEAT_PROTECTION_TEMPERATURE
 	siemens_coefficient = 0.6
+	armor_integrity = ARMOR_INTEGRITY_STANDARD
 
 /obj/item/clothing/suit/storage/vest/nt
 	name = "corporate security heavy armored vest"
@@ -271,6 +274,7 @@
 	body_parts_covered = UPPER_TORSO|LOWER_TORSO|LEGS //now covers legs with new sprite
 	cold_protection = UPPER_TORSO|LOWER_TORSO|LEGS
 	heat_protection = UPPER_TORSO|LOWER_TORSO|LEGS
+	armor_integrity = ARMOR_INTEGRITY_HEAVY
 
 //Modular plate carriers
 /obj/item/clothing/suit/armor/pcarrier
@@ -313,7 +317,7 @@
 
 /obj/item/clothing/suit/armor/pcarrier/tan/tactical
 	name = "tactical plate carrier"
-	starting_accessories = list(/obj/item/clothing/accessory/armorplate/tactical, /obj/item/clothing/accessory/storage/pouches/large/tan)
+	starting_accessories = list(/obj/item/clothing/accessory/armorplate/medium, /obj/item/clothing/accessory/storage/pouches/large/tan)
 
 /obj/item/clothing/suit/armor/pcarrier/merc
 	starting_accessories = list(/obj/item/clothing/accessory/armorplate/merc, /obj/item/clothing/accessory/armguards/merc, /obj/item/clothing/accessory/legguards/merc, /obj/item/clothing/accessory/storage/pouches/large)

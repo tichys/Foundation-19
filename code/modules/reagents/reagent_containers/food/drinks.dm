@@ -244,6 +244,14 @@
 
 	icon_state = "294_cup_e"
 	acid_resistance = -1
+	var/datum/scp294_custom_effect/custom_effect
+	var/custom_effect_applied = FALSE
+
+/obj/item/reagent_containers/food/drinks/sillycup/scp294cup/standard_feed_mob(mob/user, mob/target)
+	. = ..()
+	if(. && custom_effect && !custom_effect_applied && ishuman(target))
+		custom_effect_applied = TRUE
+		custom_effect.apply_effect(target)
 
 /obj/item/reagent_containers/food/drinks/sillycup/scp294cup/on_reagent_change()
 	. = ..()

@@ -104,3 +104,8 @@
 /obj/item/device/scp_containment_meter/dropped(mob/user)
 	. = ..()
 	STOP_PROCESSING(SSobj, src)
+
+/obj/item/device/scp_containment_meter/advanced
+	name = "advanced containment status meter"
+	desc = "An upgraded containment monitor with detailed research-tier, containment-rating and breach-history overlays."
+	show_detailed = TRUE

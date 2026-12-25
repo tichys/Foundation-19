@@ -144,7 +144,7 @@
 	if(!T)
 		return
 
-	playsound(T, 'sounds/effects/extinguish.ogg', 50, TRUE, 3)
+	playsound(T, 'sounds/effects/extinguish.ogg', 50, TRUE, -5)
 
 	// Wet every floor in coverage - wets block 457's trail and double quench.
 	for(var/turf/simulated/ST in range(coverage_radius, T))

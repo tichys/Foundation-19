@@ -140,10 +140,13 @@ GLOBAL_DATUM_INIT(ticket_tgui_state, /datum/tgui_state/ticket_state, new)
 	var/list/ticket_list = list()
 	for(var/id = tickets.len, id >= 1, id--)
 		var/datum/ticket/ticket = tickets[id]
-		if(!(is_admin || ticket.owner.ckey == C.ckey))
+		if(!ticket)
 			continue
-		var/client/owner_client = client_by_ckey(ticket.owner.ckey)
-		var/status
+		var/owner_ckey = ticket.owner ? ticket.owner.ckey : null
+		if(!(is_admin || owner_ckey == C.ckey))
+			continue
+		var/client/owner_client = owner_ckey ? client_by_ckey(owner_ckey) : null
+		var/status = "Unknown"
 		switch(ticket.status)
 			if(TICKET_OPEN)
 				status = "Opened [round((world.time - ticket.opened_time) / (1 MINUTE))] minute\s ago, unassigned"
@@ -154,10 +157,10 @@ GLOBAL_DATUM_INIT(ticket_tgui_state, /datum/tgui_state/ticket_state, new)
 					status = "Closed by timeout"
 				else
 					status = "Closed by [ticket.closed_by ? ticket.closed_by.key : "Unknown"]"
-		ticket_list += list(
+		ticket_list += list(list(
 			"id" = id,
 			"ref" = "\ref[ticket]",
-			"owner" = ticket.owner.key_name(0),
+			"owner" = ticket.owner ? ticket.owner.key_name(0) : "Unknown",
 			"connected" = owner_client ? TRUE : FALSE,
 			"status" = status,
 			"state" = ticket.status,
@@ -166,17 +169,20 @@ GLOBAL_DATUM_INIT(ticket_tgui_state, /datum/tgui_state/ticket_state, new)
 			"can_take" = is_admin && ticket.status != TICKET_CLOSED,
 			"take_label" = (ticket.status == TICKET_OPEN) ? "TAKE" : "JOIN",
 			"can_close" = (ticket.status != TICKET_CLOSED && (is_admin || ticket.status == TICKET_OPEN))
-		)
+		))
 	data["tickets"] = ticket_list
 	if(open_ticket)
 		var/list/msgs = list()
 		for(var/datum/ticket_msg/msg in open_ticket.msgs)
-			msgs += list(
+			if(!msg)
+				continue
+			var/msg_text = msg.msg || ""
+			msgs += list(list(
 				"from" = msg.msg_from,
 				"to" = msg.msg_to ? msg.msg_to : "Adminhelp",
 				"time" = msg.time_stamp,
-				"msg" = C.holder ? generate_ahelp_key_words(user, msg.msg) : msg.msg
-			)
+				"msg" = C.holder ? generate_ahelp_key_words(user, msg_text) : msg_text
+			))
 		data["open"] = list("id" = open_ticket.id, "messages" = msgs)
 	else
 		data["open"] = null

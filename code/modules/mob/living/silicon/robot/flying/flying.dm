@@ -52,3 +52,12 @@
 
 /mob/living/silicon/robot/flying/can_overcome_gravity()
 	return Allow_Spacemove()
+
+/mob/living/silicon/robot/flying/ai_shell
+	name = "flying AI shell"
+	desc = "A remote-controlled flying robotic chassis awaiting an artificial intelligence."
+	shell = TRUE
+
+/mob/living/silicon/robot/flying/ai_shell/Initialize()
+	. = ..()
+	setup_ai_shell()

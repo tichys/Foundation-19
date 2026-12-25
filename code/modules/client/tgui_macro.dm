@@ -60,13 +60,10 @@ GLOBAL_LIST_INIT(ui_data_keybindings, generate_keybind_ui_data())
 
 			var/old_key = params["old_key"]
 
-			var/mods = sortList(params["key_mods"]).Join("+")
+			var/new_key = params["key"]
 
-			var/full_key = params["key"]
-			if(mods)
-				full_key = "[mods]+[full_key]"
-
-			if(!params["key"])
+			if(!new_key)
+				owner.reset_held_keys() // release with the old bindings; the new ones may not know what to undo.
 				if(kbinds[old_key])
 					kbinds[old_key] -= kb_name
 					if(!length(kbinds[old_key]))
@@ -75,13 +72,24 @@ GLOBAL_LIST_INIT(ui_data_keybindings, generate_keybind_ui_data())
 				prefs.save_preferences()
 				return
 
-			var/list/tempList = list()
-			for(var/i in splittext(full_key, "+"))
-				if(GLOB._kbMap[i])
-					tempList += GLOB._kbMap[i]
-				else
-					tempList += i
-			full_key = tempList.Join("+")
+			new_key = GLOB._kbMap[new_key] || new_key
+			if(SSinput.blacklisted_keys[new_key])
+				tgui_alert(owner, "[new_key] can't be bound. [SSinput.blacklisted_keys[new_key]]", "Keybind Error")
+				return TRUE
+			if(SSinput.warn_keys[new_key] && tgui_alert(owner, "Binding [new_key] can cause problems. [SSinput.warn_keys[new_key]]", "Keybind Warning", list("Bind", "Cancel")) != "Bind")
+				return TRUE
+			if(!prefs.hotkeys && SSinput.is_printable(new_key) && tgui_alert(owner, "[new_key] will do nothing in Focus Chat mode.", "Keybind Warning", list("Bind", "Cancel")) != "Bind")
+				return TRUE
+			if(!owner) // they may have left while the alert was open.
+				return TRUE
+			owner.reset_held_keys()
+			kbinds = prefs.key_bindings
+
+			// no separator; keyDown() looks combinations up as CtrlShiftW.
+			var/full_key = ""
+			for(var/modifier in sortList(params["key_mods"]))
+				full_key += GLOB._kbMap[modifier] || modifier
+			full_key += new_key
 
 			if(kb_name in kbinds[full_key]) //We pressed the same key combination that was already bound here, so let's remove to re-add and re-sort.
 				kbinds[full_key] -= kb_name
@@ -105,6 +113,7 @@ GLOBAL_LIST_INIT(ui_data_keybindings, generate_keybind_ui_data())
 			if(!islist(keys))
 				return
 
+			owner.reset_held_keys()
 			for(var/key in keys)
 				if(kbinds[key])
 					kbinds[key] -= kb_name
@@ -112,14 +121,17 @@ GLOBAL_LIST_INIT(ui_data_keybindings, generate_keybind_ui_data())
 						kbinds -= key
 
 			prefs.save_preferences()
+			INVOKE_ASYNC(owner, TYPE_PROC_REF(/client, set_macros))
 			return TRUE
 
 		if("clear_all_keybinds")
 			var/choice = tgui_alert(owner, "Would you prefer 'hotkey' or 'classic' defaults?", "Setup keybindings", list("Hotkey", "Classic", "Cancel"))
-			if(choice == "Cancel")
+			if(!owner || !choice || choice == "Cancel")
 				return TRUE
-			prefs.hotkeys = (choice == "Hotkey")
-			prefs.key_bindings = (prefs.hotkeys) ? deepCopyList(GLOB.hotkey_keybinding_list_by_key) : deepCopyList(GLOB.classic_keybinding_list_by_key)
-			INVOKE_ASYNC(owner, TYPE_PROC_REF(/client, set_macros))
+			owner.reset_held_keys()
+			prefs.key_bindings = (choice == "Hotkey") ? deepCopyList(GLOB.hotkey_keybinding_list_by_key) : deepCopyList(GLOB.classic_keybinding_list_by_key)
+			// changing the mode already rebuilds the macros; staying in the same mode doesn't.
+			if(!owner.set_preference(/datum/client_preference/hotkey_mode, choice == "Hotkey" ? GLOB.PREF_HOTKEY : GLOB.PREF_FOCUS_CHAT))
+				INVOKE_ASYNC(owner, TYPE_PROC_REF(/client, set_macros))
 			prefs.save_preferences()
 			return TRUE

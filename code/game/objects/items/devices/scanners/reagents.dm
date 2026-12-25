@@ -19,11 +19,19 @@
 /proc/reagent_scan_results(obj/O, details = 0)
 	if(isnull(O.reagents))
 		return list("No significant chemical agents found in [O].")
-	if(O.reagents.reagent_list.len == 0)
+
+	var/list/found = O.reagents.reagent_list.Copy()
+	var/found_volume = O.reagents.total_volume
+	if(istype(O, /obj/item/clothing/mask/smokable/cigarette))
+		var/obj/item/clothing/mask/smokable/cigarette/cig = O
+		found += cig.soaked.reagent_list
+		found_volume += cig.soaked.total_volume
+
+	if(!length(found))
 		return list("No active chemical agents found in [O].")
 	. = list("Chemicals found in [O]:")
-	var/one_percent = O.reagents.total_volume / 100
-	for (var/datum/reagent/R in O.reagents.reagent_list)
+	var/one_percent = found_volume / 100
+	for (var/datum/reagent/R in found)
 		. += "[R][details ? ": [R.volume / one_percent]%" : ""]"
 
 /obj/item/device/scanner/reagent/adv

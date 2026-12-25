@@ -5,6 +5,17 @@
 	machine_name = "mineral processing console"
 	machine_desc = "Used to configure and operate a linked ore processor, and capable of processing minerals in a variety of fashions."
 	var/obj/machinery/mineral/connected
+	var/obj/item/card/id/inserted_id
+
+/obj/machinery/computer/mining/attackby(obj/item/I, mob/user, params)
+	if(istype(I, /obj/item/card/id) && connected && istype(connected, /obj/machinery/mineral/processing_unit))
+		if(!inserted_id && user.unEquip(I))
+			I.forceMove(src)
+			inserted_id = I
+			to_chat(user, SPAN_NOTICE("You insert the ID into [src]'s card slot."))
+			tgui_interact(user)
+		return TRUE
+	return ..()
 
 /obj/machinery/computer/mining/interface_interact(mob/user)
 	tgui_interact(user)
@@ -29,6 +40,9 @@
 		data["kind"] = "processor"
 		data["active"] = P.active ? TRUE : FALSE
 		data["report_all"] = P.report_all_ores ? TRUE : FALSE
+		data["points"] = P.points
+		data["has_id"] = inserted_id ? TRUE : FALSE
+		data["id_points"] = inserted_id ? inserted_id.mining_points : 0
 		var/list/ores = list()
 		for(var/ore in P.ores_processing)
 			if(!P.ores_stored[ore] && !P.report_all_ores)
@@ -110,9 +124,36 @@
 			if(connected)
 				connected.Topic(list("release_stack" = params["stack"]), list("release_stack" = params["stack"]))
 			return TRUE
+		if("insert_id")
+			if(!inserted_id && connected && istype(connected, /obj/machinery/mineral/processing_unit))
+				var/obj/item/card/id/I = usr.get_active_hand()
+				if(istype(I) && usr.unEquip(I))
+					I.forceMove(src)
+					inserted_id = I
+			return TRUE
+		if("eject_id")
+			if(inserted_id)
+				if(ishuman(usr) || isrobot(usr))
+					usr.put_in_hands(inserted_id)
+				else
+					inserted_id.forceMove(get_turf(src))
+				inserted_id = null
+			return TRUE
+		if("claim_points")
+			if(inserted_id && connected && istype(connected, /obj/machinery/mineral/processing_unit))
+				var/obj/machinery/mineral/processing_unit/P = connected
+				if(ACCESS_MINING in inserted_id.access)
+					inserted_id.mining_points += P.points
+					P.points = 0
+				else
+					to_chat(usr, SPAN_WARNING("Required access not found."))
+			return TRUE
 	return FALSE
 
 /obj/machinery/computer/mining/Destroy()
+	if(inserted_id)
+		inserted_id.forceMove(get_turf(src))
+		inserted_id = null
 	if(connected)
 		if(connected.console == src)
 			connected.console = initial(connected.console)

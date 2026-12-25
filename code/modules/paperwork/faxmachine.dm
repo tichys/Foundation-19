@@ -238,4 +238,26 @@ GLOBAL_LIST_EMPTY(adminfaxes)	//cache for faxes that have been sent to admins
 		if(fax.can_receive_fax())
 			success = TRUE
 			fax.recievefax(copyitem, origin)
+	if(success)
+		var/fax_body = "fax"
+		var/fax_name = "fax"
+		if(istype(copyitem, /obj/item/paper))
+			var/obj/item/paper/P = copyitem
+			fax_name = P.name
+			fax_body = strip_html_properly(P.info)
+		else if(istype(copyitem, /obj/item/photo))
+			var/obj/item/photo/PH = copyitem
+			fax_name = PH.name
+			fax_body = PH.desc ? PH.desc : PH.name
+		else if(istype(copyitem, /obj/item/paper_bundle))
+			var/obj/item/paper_bundle/B = copyitem
+			fax_name = B.name
+			fax_body = B.name
+		if(length(fax_body) > 1900)
+			fax_body = copytext(fax_body, 1, 1901) + "\n\[Truncated\]"
+		SSwebhooks.send(WEBHOOK_FAX_SENT, list(
+			"name" = "[origin] fax '[fax_name]' sent to [department]",
+			"body" = fax_body,
+			"color" = COLOR_WEBHOOK_DEFAULT
+		))
 	return success

@@ -89,6 +89,18 @@
 	icon_state = "pda-hos"
 	icon_state_unpowered = "pda-hos"
 
+/obj/item/modular_computer/pda/heads/hczzc
+	icon_state = "pda-hos"
+	icon_state_unpowered = "pda-hos"
+
+/obj/item/modular_computer/pda/heads/lczzc
+	icon_state = "pda-ce"
+	icon_state_unpowered = "pda-ce"
+
+/obj/item/modular_computer/pda/heads/ezzc
+	icon_state = "pda-h"
+	icon_state_unpowered = "pda-h"
+
 /obj/item/modular_computer/pda/heads/ce
 	icon_state = "pda-ce"
 	icon_state_unpowered = "pda-ce"

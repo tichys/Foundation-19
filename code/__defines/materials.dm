@@ -49,6 +49,7 @@
 #define MATERIAL_NULLGLASS               "nullglass"
 #define MATERIAL_GROWTH                  "growth"
 #define MATERIAL_BORON                   "boron"
+#define MATERIAL_TELEKILL                "telekill"
 
 //woods
 #define MATERIAL_WOOD                    "wood"

@@ -14,6 +14,8 @@
 
 /datum/spell/contract/New(mob/M)
 	..()
+	if(!M)
+		return
 	subject = M
 	name += " ([M.real_name])"
 

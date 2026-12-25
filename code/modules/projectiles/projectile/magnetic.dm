@@ -3,6 +3,7 @@
 	name = "rod"
 	icon_state = "rod"
 	damage = 65
+	armor_damage = 100
 	penetrating = 5
 	armor_penetration = 85
 	penetration_modifier = 1.1

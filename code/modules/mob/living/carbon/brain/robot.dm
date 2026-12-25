@@ -16,3 +16,10 @@
 		brainmob.mind.assigned_role = "Robotic Intelligence"
 	to_chat(brainmob, SPAN_CLASS("notify","You feel slightly disoriented. That's normal when you're little more than a complex circuit."))
 	return
+
+/obj/item/device/mmi/inert/ai_remote
+	name = "AI remote interface"
+	desc = "A control interface for remote artificial intelligence shells. It contains no intelligence of its own."
+	icon_state = "mmi_empty"
+	origin_tech = list(TECH_ENGINEERING = 4, TECH_DATA = 4)
+	locked = 1

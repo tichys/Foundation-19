@@ -1,3 +1,31 @@
+/obj/item/stock_parts/circuitboard/mining_equipment_vendor
+	name = T_BOARD("mining equipment vendor")
+	build_path = /obj/machinery/mineral/equipment_vendor
+	board_type = "machine"
+	origin_tech = list(TECH_DATA = 1, TECH_ENGINEERING = 3)
+	req_components = list(
+		/obj/item/stock_parts/console_screen = 1,
+		/obj/item/stock_parts/matter_bin = 3
+		)
+	additional_spawn_components = list(
+		/obj/item/stock_parts/keyboard = 1,
+		/obj/item/stock_parts/power/apc/buildable = 1
+	)
+
+/obj/item/stock_parts/circuitboard/exploration_equipment_vendor
+	name = T_BOARD("exploration equipment vendor")
+	build_path = /obj/machinery/mineral/equipment_vendor/survey
+	board_type = "machine"
+	origin_tech = list(TECH_DATA = 1, TECH_ENGINEERING = 2)
+	req_components = list(
+		/obj/item/stock_parts/console_screen = 1,
+		/obj/item/stock_parts/matter_bin = 3
+		)
+	additional_spawn_components = list(
+		/obj/item/stock_parts/keyboard = 1,
+		/obj/item/stock_parts/power/apc/buildable = 1
+	)
+
 /obj/item/stock_parts/circuitboard/mineral_processing
 	name = T_BOARD("mineral processing console")
 	build_path = /obj/machinery/computer/mining

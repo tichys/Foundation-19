@@ -25,6 +25,8 @@ GLOBAL_VAR_CONST(PREF_SHORTHAND, "Shorthand")
 GLOBAL_VAR_CONST(PREF_NEVER, "Never")
 GLOBAL_VAR_CONST(PREF_NON_ANTAG, "Non-Antag Only")
 GLOBAL_VAR_CONST(PREF_ALWAYS, "Always")
+GLOBAL_VAR_CONST(PREF_HOTKEY, "Hotkey")
+GLOBAL_VAR_CONST(PREF_FOCUS_CHAT, "Focus Chat")
 
 var/list/_client_preferences
 var/list/_client_preferences_by_key
@@ -299,6 +301,22 @@ var/list/_client_preferences_by_type
 /datum/client_preference/widescreen/changed(mob/preference_mob, new_value)
 	var/new_view = getScreenSize(new_value == GLOB.PREF_YES)
 	preference_mob.client.change_view(new_view)
+
+/datum/client_preference/hotkey_mode
+	description = "Keyboard mode"
+	key = "HOTKEY_MODE"
+	options = list(GLOB.PREF_HOTKEY, GLOB.PREF_FOCUS_CHAT)
+
+/datum/client_preference/hotkey_mode/changed(mob/preference_mob, new_value)
+	var/client/user = preference_mob?.client
+	if(!user?.prefs)
+		return
+	user.prefs.hotkeys = (new_value == GLOB.PREF_HOTKEY)
+	user.set_macros()
+
+/datum/client_preference/focus_chat_warning
+	description = "Warn about unusable Focus Chat keys"
+	key = "FOCUS_CHAT_WARNING"
 
 /********************
 * General Staff Preferences *

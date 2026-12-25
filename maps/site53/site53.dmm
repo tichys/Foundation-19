@@ -704,6 +704,12 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/medical/exam_room)
+"agS" = (
+/obj/machinery/door/airlock/medical{
+	name = "Emergency Washing Station"
+	},
+/turf/simulated/floor/tiled/freezer,
+/area/site53/llcz/entrance_checkpoint)
 "agU" = (
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/ulcz/scp151)
@@ -1496,6 +1502,10 @@
 	dir = 4
 	},
 /area/site53/upper_surface/commstower)
+"aoN" = (
+/obj/machinery/light,
+/turf/simulated/floor/tiled/freezer,
+/area/site53/ulcz/hallways)
 "aoP" = (
 /obj/machinery/door/airlock/security{
 	name = "Class-D Preperations";
@@ -6663,7 +6673,7 @@
 /area/site53/llcz/dclass/checkcryo)
 "boD" = (
 /obj/structure/table/woodentable_reinforced/walnut,
-/obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
+/obj/item/modular_computer/tablet/lease/preset/command,
 /turf/simulated/floor/carpet/purple,
 /area/site53/uez/repoffice/internaltribunal)
 "boH" = (
@@ -6687,7 +6697,7 @@
 "boX" = (
 /obj/structure/table/reinforced,
 /obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
-/obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
+/obj/item/modular_computer/tablet/lease/preset/command,
 /turf/simulated/floor/carpet/blue3,
 /area/site53/uez/medicaldirector)
 "bpa" = (
@@ -7481,6 +7491,12 @@
 "bwf" = (
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/sitedirector)
+"bwm" = (
+/obj/machinery/light{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/freezer,
+/area/site53/uhcz/hallways)
 "bwv" = (
 /obj/effect/floor_decal/corner/orange/mono,
 /obj/structure/bed/chair/armchair/brown{
@@ -11826,6 +11842,12 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/surface/bunker)
+"ckR" = (
+/obj/machinery/door/airlock/medical{
+	name = "Emergency Washing Station"
+	},
+/turf/simulated/floor/tiled/freezer,
+/area/site53/ulcz/hallways)
 "clb" = (
 /obj/machinery/light{
 	dir = 1
@@ -11931,6 +11953,13 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/uhcz/securitypost)
+"cmo" = (
+/obj/structure/hygiene/shower{
+	dir = 4
+	},
+/obj/structure/curtain/open/shower,
+/turf/simulated/floor/tiled/freezer,
+/area/site53/uhcz/hallways)
 "cmp" = (
 /obj/effect/floor_decal/corner/beige/border{
 	dir = 5
@@ -33830,7 +33859,7 @@
 /area/site53/logistics/Lowercommstower)
 "goZ" = (
 /obj/structure/table/woodentable_reinforced/walnut,
-/obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
+/obj/item/modular_computer/tablet/lease/preset/command,
 /obj/machinery/light{
 	dir = 8
 	},
@@ -37178,6 +37207,15 @@
 	},
 /turf/simulated/floor/plating,
 /area/site53/uhcz/securitypost)
+"gVy" = (
+/obj/effect/floor_decal/corner/green/border{
+	dir = 8
+	},
+/obj/machinery/atmospherics/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white/vertical,
+/area/site53/medical/mentalhealth/isolation)
 "gVB" = (
 /obj/structure/cable{
 	d1 = 1;
@@ -40476,6 +40514,9 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/scp263research)
+"hza" = (
+/turf/simulated/floor/tiled/freezer,
+/area/site53/uhcz/securitypost)
 "hzb" = (
 /obj/effect/paint_stripe/yellow,
 /turf/simulated/wall/prepainted,
@@ -47157,6 +47198,12 @@
 /obj/item/device/radio,
 /turf/simulated/floor/tiled/techfloor,
 /area/site53/engineering/controlroom)
+"iPa" = (
+/obj/machinery/door/airlock/medical{
+	name = "Emergency Washing Station"
+	},
+/turf/simulated/floor/tiled/freezer,
+/area/site53/uhcz/securitypost)
 "iPc" = (
 /obj/structure/cable{
 	d1 = 4;
@@ -49662,6 +49709,13 @@
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/secstorage)
+"jnz" = (
+/obj/structure/curtain/open/shower,
+/obj/structure/hygiene/shower{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/freezer,
+/area/site53/llcz/entrance_checkpoint)
 "jnC" = (
 /obj/effect/floor_decal/corner/grey/border{
 	dir = 1
@@ -51880,7 +51934,7 @@
 /area/site53/upper_surface/commstower)
 "jHH" = (
 /obj/structure/table/woodentable_reinforced/mahogany,
-/obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
+/obj/item/modular_computer/tablet/lease/preset/command,
 /turf/simulated/floor/wood/mahogany,
 /area/site53/uez/sitemanager)
 "jHI" = (
@@ -53321,7 +53375,7 @@
 "jVv" = (
 /obj/structure/table/reinforced,
 /obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
-/obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
+/obj/item/modular_computer/tablet/lease/preset/command,
 /turf/simulated/floor/carpet/purple,
 /area/site53/uez/researchdirector)
 "jVx" = (
@@ -63593,6 +63647,12 @@
 /obj/machinery/light,
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/medical/infirmary)
+"lQX" = (
+/obj/structure/hygiene/sink{
+	pixel_y = -13
+	},
+/turf/simulated/floor/tiled/freezer,
+/area/site53/ulcz/hallways)
 "lRe" = (
 /obj/effect/catwalk_plated/dark,
 /obj/machinery/light{
@@ -64163,7 +64223,7 @@
 /area/site53/engineering/primaryhallway)
 "lWx" = (
 /obj/structure/table/woodentable_reinforced/mahogany,
-/obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
+/obj/item/modular_computer/tablet/lease/preset/command,
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/sitedirector)
 "lWy" = (
@@ -65166,6 +65226,12 @@
 	},
 /turf/simulated/floor/reinforced,
 /area/site53/reswing/robotics)
+"mgO" = (
+/obj/machinery/light{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/freezer,
+/area/site53/llcz/entrance_checkpoint)
 "mgT" = (
 /obj/structure/disposalpipe/trunk{
 	dir = 8
@@ -66144,6 +66210,12 @@
 	dir = 8
 	},
 /area/site53/medical/chemistry)
+"mqg" = (
+/obj/structure/hygiene/sink{
+	pixel_y = -13
+	},
+/turf/simulated/floor/tiled/freezer,
+/area/site53/uhcz/hallways)
 "mqh" = (
 /obj/structure/bed/chair/office/light{
 	dir = 4
@@ -74516,7 +74588,7 @@
 /area/site53/uez/uiurepoffice)
 "nVw" = (
 /obj/structure/table/woodentable_reinforced/walnut,
-/obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
+/obj/item/modular_computer/tablet/lease/preset/command,
 /turf/simulated/floor/carpet/purple,
 /area/site53/reswing/researchwing)
 "nVy" = (
@@ -80997,6 +81069,12 @@
 /obj/effect/decal/cleanable/blood/oil,
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/uhcz/scp106parts)
+"phz" = (
+/obj/machinery/door/airlock/medical{
+	name = "Emergency Washing Station"
+	},
+/turf/simulated/floor/tiled/freezer,
+/area/site53/uhcz/hallways)
 "phB" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 9
@@ -82404,8 +82482,8 @@
 /area/site53/entrancezone/hallway)
 "pwF" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/yellow,
-/obj/machinery/atmospherics/unary/vent_pump/on{
-	dir = 1
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 9
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/medical/mentalhealth/isolation)
@@ -88653,6 +88731,7 @@
 	dir = 1
 	},
 /obj/effect/floor_decal/corner/b_green/border,
+/obj/item/reagent_containers/glass/bucket,
 /turf/simulated/floor/tiled/techmaint,
 /turf/simulated/floor/plating,
 /area/site53/lowertrams/janitoroffice)
@@ -89646,6 +89725,13 @@
 	},
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/uez/reppanicbunker)
+"qNC" = (
+/obj/structure/hygiene/shower{
+	dir = 4
+	},
+/obj/structure/curtain/open/shower,
+/turf/simulated/floor/tiled/freezer,
+/area/site53/uhcz/securitypost)
 "qNF" = (
 /obj/machinery/status_display{
 	pixel_y = -32
@@ -91631,6 +91717,15 @@
 	},
 /turf/simulated/floor/tiled/nullglass,
 /area/site53/reswing/psionic)
+"reu" = (
+/obj/structure/hygiene/sink{
+	pixel_y = -13
+	},
+/obj/machinery/light{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/freezer,
+/area/site53/uhcz/securitypost)
 "reD" = (
 /obj/machinery/door/airlock/medical{
 	name = "CDCZ Medical Office";
@@ -97282,7 +97377,7 @@
 /area/site53/llcz/entrance_checkpoint)
 "sdt" = (
 /obj/structure/table/woodentable_reinforced/walnut,
-/obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
+/obj/item/modular_computer/tablet/lease/preset/command,
 /turf/simulated/floor/carpet/green,
 /area/site53/uez/repoffice/ethics)
 "sdv" = (
@@ -105578,6 +105673,13 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/ulcz/hallways)
+"tEz" = (
+/obj/structure/table/glass,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/medical/mentalhealth/isolation)
 "tED" = (
 /obj/structure/cable{
 	d1 = 4;
@@ -108674,6 +108776,13 @@
 /obj/machinery/stove,
 /turf/simulated/floor/tiled/white,
 /area/site53/ulcz/scp082/kitchen)
+"ugQ" = (
+/obj/structure/hygiene/sink{
+	dir = 4;
+	pixel_x = 11
+	},
+/turf/simulated/floor/tiled/freezer,
+/area/site53/llcz/entrance_checkpoint)
 "ugR" = (
 /turf/simulated/floor/exoplanet/desert,
 /area/site53/llcz/mine/unexplored)
@@ -120631,7 +120740,6 @@
 /obj/effect/floor_decal/corner/beige/border{
 	dir = 9
 	},
-/obj/structure/flora/pottedplant/floorleaf,
 /turf/simulated/floor/tiled/white/corner{
 	dir = 8
 	},
@@ -121339,7 +121447,7 @@
 /area/site53/science/aicobservation)
 "wEw" = (
 /obj/structure/table/woodentable_reinforced/walnut,
-/obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
+/obj/item/modular_computer/tablet/lease/preset/command,
 /obj/machinery/vending/wallmed1{
 	dir = 8;
 	pixel_x = 22
@@ -122888,6 +122996,13 @@
 /obj/effect/paint_stripe/brown,
 /turf/simulated/wall/r_wall/prepainted,
 /area/site53/logistics/logistics)
+"wUn" = (
+/obj/structure/hygiene/shower{
+	dir = 4
+	},
+/obj/structure/curtain/open/shower,
+/turf/simulated/floor/tiled/freezer,
+/area/site53/ulcz/hallways)
 "wUr" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -123991,7 +124106,7 @@
 "xef" = (
 /obj/structure/table/reinforced,
 /obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
-/obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
+/obj/item/modular_computer/tablet/lease/preset/command,
 /turf/simulated/floor/carpet/orange,
 /area/site53/uez/engineerdirector)
 "xeB" = (
@@ -199982,8 +200097,8 @@ qxY
 pIE
 jQd
 gqd
-mpg
-mpg
+wUn
+gqd
 mpg
 mpg
 mpg
@@ -200238,9 +200353,9 @@ gqd
 qxY
 pIE
 jQd
+ckR
+aoN
 gqd
-mpg
-mpg
 mpg
 mpg
 mpg
@@ -200496,8 +200611,8 @@ oYK
 pIE
 qis
 gqd
-mpg
-mpg
+lQX
+gqd
 mpg
 mpg
 mpg
@@ -200754,7 +200869,7 @@ iSv
 gqd
 gqd
 gqd
-mpg
+gqd
 mpg
 mpg
 mpg
@@ -215626,8 +215741,8 @@ mpg
 mpg
 mpg
 mpg
-mpg
-mpg
+qId
+qId
 qId
 wCj
 bAg
@@ -215883,8 +215998,8 @@ mpg
 mpg
 mpg
 mpg
-mpg
-mpg
+qId
+jnz
 qId
 qTg
 nwr
@@ -216140,10 +216255,10 @@ mpg
 mpg
 mpg
 mpg
-mpg
-mpg
 qId
-mzG
+mgO
+agS
+qws
 nwr
 xWn
 xWn
@@ -216397,8 +216512,8 @@ mpg
 mpg
 mpg
 mpg
-mpg
-mpg
+qId
+ugQ
 qId
 utH
 nwr
@@ -216654,8 +216769,8 @@ mpg
 mpg
 mpg
 mpg
-mpg
-mpg
+qId
+qId
 qId
 mzG
 lsB
@@ -235932,10 +236047,10 @@ vNA
 dAK
 dDj
 utK
+iPa
+hza
+qNC
 uPn
-mpg
-mpg
-mpg
 mpg
 mpg
 mpg
@@ -236190,9 +236305,9 @@ dBC
 fij
 wro
 uPn
-mpg
-mpg
-mpg
+reu
+uPn
+uPn
 mpg
 mpg
 mpg
@@ -236447,8 +236562,8 @@ xAK
 uru
 xAK
 uPn
-mpg
-mpg
+uPn
+uPn
 mpg
 mpg
 mpg
@@ -248521,7 +248636,7 @@ ppy
 fEw
 jIA
 kOp
-kOp
+phz
 kOp
 kOp
 kOp
@@ -248778,9 +248893,9 @@ cuz
 fEw
 pBh
 kOp
-mpg
-mpg
-mpg
+bwm
+cmo
+kOp
 mpg
 mpg
 mpg
@@ -249035,9 +249150,9 @@ ppy
 xTo
 tNd
 kOp
-mpg
-mpg
-mpg
+mqg
+kOp
+kOp
 mpg
 mpg
 mpg
@@ -249292,8 +249407,8 @@ ppy
 fEw
 tNd
 kOp
-mpg
-mpg
+kOp
+kOp
 mpg
 mpg
 mpg
@@ -284462,7 +284577,7 @@ hhn
 rxb
 rxb
 kFx
-rxb
+gVy
 rxb
 rha
 jwo
@@ -284719,7 +284834,7 @@ jlb
 mSM
 mSM
 mSM
-mSM
+tEz
 hTF
 lRn
 jwo

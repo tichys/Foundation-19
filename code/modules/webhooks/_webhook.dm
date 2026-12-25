@@ -6,6 +6,9 @@
 /decl/webhook/proc/get_message(list/data)
 	. = list()
 
+/decl/webhook/proc/get_mentions(list/data)
+	. = mentions
+
 /decl/webhook/proc/http_post(target_url, payload)
 	if (!target_url)
 		return -1
@@ -25,11 +28,12 @@
 /decl/webhook/proc/send(list/data)
 	var/message = get_message(data)
 	if(message)
-		if(mentions)
+		var/mention_text = get_mentions(data)
+		if(mention_text)
 			if(message["content"])
-				message["content"] = "[mentions]: [message["content"]]"
+				message["content"] = "[mention_text]: [message["content"]]"
 			else
-				message["content"] = "[mentions]"
+				message["content"] = "[mention_text]"
 		message = json_encode(message)
 		. = TRUE
 		for(var/target_url in urls)
@@ -45,3 +49,30 @@
 				else
 					log_debug("Webhooks: unknown HTTP code while sending to '[target_url]': [httpresponse["status_code"]]. Data: [httpresponse["body"]].")
 			. = FALSE
+
+/decl/webhook/ahelp_sent
+	id = WEBHOOK_AHELP_SENT
+
+/decl/webhook/ahelp_sent/get_message(list/data)
+	. = ..()
+	.["embeds"] = list(list(
+		"title" = data["name"],
+		"description" = data["body"],
+		"color" = data["color"] || COLOR_WEBHOOK_DEFAULT
+	))
+
+/decl/webhook/ahelp_sent/get_mentions(list/data)
+	if(length(GLOB.admins))
+		return null
+	. = ..()
+
+/decl/webhook/fax_sent
+	id = WEBHOOK_FAX_SENT
+
+/decl/webhook/fax_sent/get_message(list/data)
+	. = ..()
+	.["embeds"] = list(list(
+		"title" = data["name"],
+		"description" = data["body"],
+		"color" = COLOR_WEBHOOK_DEFAULT
+	))

@@ -146,6 +146,10 @@
 #define COMSIG_ATOM_ATTACKBY "atom_attackby"
 /// Called from `/obj/item/proc/attack` once a hit is confirmed: (/mob/living/target, /mob/living/user, hit_zone)
 #define COMSIG_ITEM_HIT_MOB "item_hit_mob"
+// sent on the item by /datum/extension/armor/ablative/integrity/proc/wear_down when the armor takes a hit and holds, (/mob/living/victim, amount)
+#define COMSIG_ITEM_ARMOR_HIT "item_armor_hit"
+// sent on the item by /datum/extension/armor/ablative/integrity/proc/wear_down when a hit breaks the armor, (/mob/living/victim)
+#define COMSIG_ITEM_ARMOR_BROKEN "item_armor_broken"
 /// Called from `/atom/movable/Bump`: (/atom/bumped_into)
 #define COMSIG_MOVABLE_BUMP "movable_bump"
 /// Called from `/mob/living/simple_animal/hostile/proc/AttackingTarget` after a successful attack: (/atom/target, succeeded)

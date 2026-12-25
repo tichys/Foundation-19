@@ -239,9 +239,18 @@
 		for(var/new_trait in trait_or_traits)
 			REMOVE_CLOTHING_TRAIT(wearer, new_trait)
 
+// how worn its armor looks, null when untouched or when it never wears out
+/obj/item/clothing/proc/get_armor_condition()
+	var/datum/extension/armor/ablative/integrity/armor_datum = get_extension(src, /datum/extension/armor)
+	if(istype(armor_datum))
+		return armor_datum.get_condition_text()
+
 /obj/item/clothing/examine(mob/user)
 	. = ..()
-	var/datum/extension/armor/ablative/armor_datum = get_extension(src, /datum/extension/armor/ablative)
+	var/condition = get_armor_condition()
+	if(condition)
+		to_chat(user, "Its armor is [condition].")
+	var/datum/extension/armor/ablative/armor_datum = get_extension(src, /datum/extension/armor)
 	if(istype(armor_datum) && LAZYLEN(armor_datum.get_visible_damage()))
 		to_chat(user, SPAN_WARNING("It has some <a href='byond://?src=\ref[src];list_armor_damage=1'>damage</a>."))
 
@@ -259,7 +268,9 @@
 			to_chat(user, "Attached to \the [src] are [english_list(display)].")
 		return TOPIC_HANDLED
 	if(href_list["list_armor_damage"])
-		var/datum/extension/armor/ablative/armor_datum = get_extension(src, /datum/extension/armor/ablative)
+		var/datum/extension/armor/ablative/armor_datum = get_extension(src, /datum/extension/armor)
+		if(!istype(armor_datum))
+			return TOPIC_HANDLED
 		var/list/damages = armor_datum.get_visible_damage()
 		to_chat(user, "\The [src] [icon2html(src, user)] has some damage:")
 		for(var/key in damages)

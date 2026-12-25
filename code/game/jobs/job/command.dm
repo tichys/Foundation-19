@@ -176,8 +176,8 @@ var/global/datum/announcement/minor/captain_announcement = new(do_newscast = 1)
 	department = "Civilian"
 	selection_color = "#2f2f7f"
 	department_flag = COM|BUR
-	total_positions = 1
-	spawn_positions = 1
+	total_positions = 0
+	spawn_positions = 0
 	supervisors = "The Tribunal Department"
 	economic_power = 4
 	minimal_player_age = 5
@@ -223,8 +223,8 @@ var/global/datum/announcement/minor/captain_announcement = new(do_newscast = 1)
 	department = "Civilian"
 	selection_color = "#2f2f7f"
 	department_flag = COM|BUR
-	total_positions = 1
-	spawn_positions = 1
+	total_positions = 0
+	spawn_positions = 0
 	supervisors = "the Ethics Committee"
 	economic_power = 4
 	minimal_player_age = 5
@@ -310,6 +310,17 @@ var/global/datum/announcement/minor/captain_announcement = new(do_newscast = 1)
 	if(!.)
 		. = locate("start*Global Occult Coalition Representative")
 	return .
+
+/datum/job/goirep/equip(mob/living/carbon/human/H, alt_title)
+	. = ..()
+	if(H)
+		H.verbs |= /mob/living/carbon/human/verb/goi_operations
+	return .
+
+/datum/job/goirep/post_equip_rank(mob/person, alt_title)
+	. = ..()
+	if(ishuman(person) && SSgoi_operations)
+		SSgoi_operations.on_rep_equipped(person)
 
 /datum/job/goirep/uiu
 	title = "Unusual Incidents Unit Liaison"

@@ -365,3 +365,46 @@
 	cost = 80
 	containertype = /obj/structure/largecrate
 	containername = "tesla engine crate"
+
+/decl/hierarchy/supply_pack/nonessent/breach_sirens
+	name = "Containment - Breach Siren Kit"
+	contains = list(/obj/machinery/breach_siren = 2)
+	cost = 45
+	containertype = /obj/structure/largecrate
+	containername = "breach siren crate"
+
+/decl/hierarchy/supply_pack/nonessent/decon_equipment
+	name = "Containment - Decontamination Equipment"
+	contains = list(/obj/machinery/decontamination_chamber,
+					/obj/machinery/decon_shower = 2,
+					/obj/machinery/autoclave)
+	cost = 55
+	containertype = /obj/structure/largecrate
+	containername = "decontamination equipment crate"
+
+/decl/hierarchy/supply_pack/nonessent/biohazard_suite
+	name = "Medical - Biohazard Containment Kit"
+	contains = list(/obj/item/biohazard_scanner = 2,
+					/obj/item/biohazard_sample = 2,
+					/obj/item/scp_scanner = 2)
+	cost = 35
+	containername = "biohazard containment crate"
+
+/decl/hierarchy/supply_pack/nonessent/scp3008_crate
+	name = "Anomaly - SCP-3008 Flatpack"
+	contains = list(/obj/structure/scp3008)
+	cost = 100
+	containertype = /obj/structure/largecrate
+	containername = "SCP-3008 containment crate"
+
+/decl/hierarchy/supply_pack/nonessent/dna_lock_chips
+	name = "Security - DNA Lock Chips"
+	contains = list(/obj/item/dnalockingchip = 2)
+	cost = 40
+	containername = "DNA lock chip crate"
+
+/decl/hierarchy/supply_pack/nonessent/onboarding_manual
+	name = "Reference - Foundation Orientation Manual"
+	contains = list(/obj/item/book/manual/foundation_onboarding = 2)
+	cost = 10
+	containername = "orientation manual crate"

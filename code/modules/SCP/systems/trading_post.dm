@@ -41,6 +41,7 @@ SUBSYSTEM_DEF(supply_trading)
 			var/i_offer_item = o["offer_item"]
 			var/i_request = o["request_quantity"]
 			var/i_request_item = o["request_item"]
+			goi_notify("trading_offer_accepted", list("user" = mobile))
 			if(ishuman(mobile))
 				to_chat(mobile, SPAN_NOTICE("You accepted a trade: [i_offer]x [i_offer_item] for [i_request]x [i_request_item]."))
 			return TRUE

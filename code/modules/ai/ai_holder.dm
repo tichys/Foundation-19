@@ -142,12 +142,16 @@
 /datum/ai_holder/proc/handle_tactics()
 	if (holder.key && !autopilot)
 		return
+	if (holder.SCP && !scp_can_run_autonomous_ai(holder))
+		return
 	handle_special_tactic()
 	handle_stance_tactical()
 
 /// 'Strategical' processes that are more expensive on the CPU and so don't get run as often as the above proc, such as A* pathfinding or robust targeting.
 /datum/ai_holder/proc/handle_strategicals()
 	if (holder.key && !autopilot)
+		return
+	if (holder.SCP && !scp_can_run_autonomous_ai(holder))
 		return
 	handle_special_strategical()
 	handle_stance_strategical()

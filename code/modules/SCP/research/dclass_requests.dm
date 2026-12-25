@@ -38,7 +38,12 @@ var/next_dclass_request_id = 1
 		requested_by_key = requester.ckey
 		request_location = get_area_name(get_turf(requester))
 	time_requested = world.time
-	time_expires = world.time + DCLASS_REQUEST_DURATION
+	var/request_duration = DCLASS_REQUEST_DURATION
+	if(requested_by_key && SSresearcher_progression)
+		request_duration *= SSresearcher_progression.get_dclass_duration_mult(requested_by_key)
+	if(GLOB.scp_research_director)
+		request_duration *= 1 + GLOB.scp_research_director.get_buff_bonus("dclass_duration")
+	time_expires = world.time + request_duration
 	if(research && research.parent)
 		var/atom/scp_atom = research.parent.parent
 		zone_area = get_area(scp_atom)
@@ -103,9 +108,9 @@ var/next_dclass_request_id = 1
 		return FALSE
 	status = DCLASS_REQUEST_COMPLETED
 	if(linked_research)
-		linked_research.add_research_points(DCLASS_REQUEST_BONUS, "dclass_request")
+		linked_research.add_research_points(DCLASS_REQUEST_BONUS, "dclass_request", tester)
 		if(tester)
-			to_chat(tester, SPAN_NOTICE("D-Class request #[id] fulfilled. +[DCLASS_REQUEST_BONUS] research points."))
+			to_chat(tester, SPAN_NOTICE("D-Class request #[id] fulfilled. +[DCLASS_REQUEST_BONUS] SCP points."))
 	log_and_message_staff("D-Class request #[id] for SCP-[scp_designation] completed.")
 	qdel(src)
 	return TRUE

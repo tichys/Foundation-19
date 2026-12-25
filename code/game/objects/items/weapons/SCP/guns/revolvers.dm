@@ -175,8 +175,9 @@
 		var/obj/item/ammo_casing/C = loaded[i]
 		if(C)
 			continue
-		if(!length(AM.stored_ammo))
+		if(!AM.get_stored_ammo_count())
 			break
+		AM.create_stored_ammo()
 		C = AM.stored_ammo[1]
 		if(C.caliber != caliber)
 			to_chat(user, SPAN_WARNING("Calibers don't match!"))
@@ -190,7 +191,7 @@
 		playsound(src.loc, mag_insert_sound, 80, 1)
 		AM.update_icon()
 		return
-	if(length(AM.stored_ammo))
+	if(AM.get_stored_ammo_count())
 		balloon_alert(user, "full!")
 
 /obj/item/gun/projectile/scp/revolver/unload_ammo(mob/user, allow_dump)

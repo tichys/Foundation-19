@@ -27,6 +27,13 @@
 	time = 50
 	materials = list(MATERIAL_STEEL = 50000)
 
+/datum/design/item/mechfab/robot/exoskeleton_platform
+	name = "Robot frame, platform"
+	id = "robot_exoskeleton_platform"
+	build_path = /obj/item/robot_parts/robot_suit/platform
+	time = 80
+	materials = list(MATERIAL_STEEL = 80000)
+
 /datum/design/item/mechfab/robot/torso
 	name = "Robot torso"
 	id = "robot_torso"
@@ -110,6 +117,13 @@
 	// Half the armor, half the cost
 	time = 10
 	materials = list(MATERIAL_STEEL = 2500)
+
+/datum/design/item/mechfab/robot/component/armour/platform
+	name = "Platform armour plating"
+	id = "platform_armour"
+	build_path = /obj/item/robot_parts/robot_component/armour/platform
+	time = 30
+	materials = list(MATERIAL_STEEL = 7500)
 
 /datum/design/item/mechfab/exosuit
 	name = "exosuit frame"

@@ -90,3 +90,66 @@
 	else
 		pass("All areas had accurate power use values.")
 	return 1
+
+/datum/unit_test/power_monitor_data
+	name = "POWER: Power monitor console reports sensors and APC readings"
+
+/datum/unit_test/power_monitor_data/start_test()
+	var/datum/tgui_module/power_monitor/PM = new(null)
+	var/list/data = PM.tgui_data(null)
+	var/list/sensors = data["all_sensors"]
+	if(!islist(sensors) || !length(sensors))
+		fail("Power monitor did not return any sensors.")
+		qdel(PM)
+		return 1
+	var/found_primary = FALSE
+	for(var/list/entry in sensors)
+		if(entry["name"] == "#PRIMARY POWER GRID#")
+			found_primary = TRUE
+			break
+	if(!found_primary)
+		fail("Power monitor did not list the primary power grid sensor.")
+		qdel(PM)
+		return 1
+	var/obj/machinery/power_sensor/primary_sensor
+	for(var/obj/machinery/power_sensor/S in PM.grid_sensors)
+		if(!S.get_powernet())
+			fail("[S.name_tag] is not connected to a powernet.")
+			qdel(PM)
+			return 1
+		if(S.name_tag == "#PRIMARY POWER GRID#")
+			primary_sensor = S
+	var/list/grid_apcs = primary_sensor.find_apcs(primary_sensor.get_powernet())
+	if(!length(grid_apcs))
+		fail("Primary grid sensor did not find any APCs.")
+		qdel(PM)
+		return 1
+	var/obj/machinery/apc/test_apc = grid_apcs[1]
+	var/old_lighting = test_apc.lighting
+	if(!test_apc.cycle_power_channel("lgt") || test_apc.lighting == old_lighting)
+		fail("APC channel cycling did not change the lighting channel.")
+		qdel(PM)
+		return 1
+	test_apc.lighting = old_lighting
+	test_apc.force_update_channels()
+	PM.active_sensor = "#PRIMARY POWER GRID#"
+	data = PM.tgui_data(null)
+	var/list/focus = data["focus"]
+	if(!islist(focus) || !islist(focus["areas"]) || !length(focus["areas"]))
+		fail("Power monitor focus did not include APC/area data.")
+		qdel(PM)
+		return 1
+	for(var/obj/machinery/computer/power_monitor/C in world)
+		if(!C.power_monitor)
+			continue
+		C.power_monitor.active_sensor = "#PRIMARY POWER GRID#"
+		var/list/console_data = C.power_monitor.tgui_data(null)
+		var/list/console_focus = console_data["focus"]
+		if(!islist(console_focus) || !islist(console_focus["areas"]) || !length(console_focus["areas"]))
+			fail("Mapped power monitor console did not populate its sensor data.")
+			qdel(PM)
+			return 1
+		break
+	pass("Power monitor reports sensors and APC area readings.")
+	qdel(PM)
+	return 1

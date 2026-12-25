@@ -109,6 +109,14 @@ var/list/adminhelp_ignored_words = list("unknown","the","a","an","of","monkey","
 
 	ticket.msgs += new /datum/ticket_msg(src.ckey, null, original_msg)
 	update_ticket_panels()
+	var/webhook_msg = original_msg
+	if(length(webhook_msg) > 1900)
+		webhook_msg = copytext(webhook_msg, 1, 1901) + "\n\[Truncated\]"
+	SSwebhooks.send(WEBHOOK_AHELP_SENT, list(
+		"name" = "Ticket opened (Game ID: [game_id])",
+		"body" = "[key_name(src)] has opened a ticket.\n[webhook_msg]",
+		"color" = COLOR_WEBHOOK_DEFAULT
+	))
 
 
 	//Options bar:  mob, details ( admin = 2, dev = 3, character name (0 = just ckey, 1 = ckey and character name), link? (0 no don't make it a link, 1 do so),

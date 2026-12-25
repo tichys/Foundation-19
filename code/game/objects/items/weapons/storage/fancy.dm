@@ -159,7 +159,7 @@
 	// Don't try to transfer reagents to lighters
 	if(istype(W, /obj/item/clothing/mask/smokable/cigarette))
 		var/obj/item/clothing/mask/smokable/cigarette/C = W
-		reagents.trans_to_obj(C, (reagents.total_volume/contents.len))
+		reagents.trans_to_holder(C.soaked, (reagents.total_volume/contents.len))
 	..()
 
 /obj/item/storage/fancy/cigarettes/attack(mob/living/carbon/M as mob, mob/living/carbon/user as mob)
@@ -307,7 +307,7 @@
 /obj/item/storage/fancy/cigar/remove_from_storage(obj/item/W as obj, atom/new_location)
 	var/obj/item/clothing/mask/smokable/cigarette/cigar/C = W
 	if(!istype(C)) return
-	reagents.trans_to_obj(C, (reagents.total_volume/contents.len))
+	reagents.trans_to_holder(C.soaked, (reagents.total_volume/contents.len))
 	..()
 
 /*

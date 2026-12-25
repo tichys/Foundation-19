@@ -18,9 +18,12 @@
 	layer = SCP_082_LAYER
 	stamina = 25
 	max_stamina = 25
+	ai_controller_type = /datum/ai_controller/scp082
 
 	/// Door force open cooldown
 	var/door_cooldown = 10 SECONDS
+	/// Door currently being pried open
+	var/obj/machinery/door/prying_door = null
 	/// Last speech heard up close
 	var/last_interaction_time = 0
 	/// How much time should pass without interactions to be able to get up and leave
@@ -162,25 +165,31 @@
 	priority_announcement.Announce("Motion sensors triggered in the containment chamber of SCP-082, on-site security personnel are to investigate the issue.", "Motion Sensors")
 	last_interaction_time = world.time + 5 MINUTES
 
-/mob/living/carbon/human/scp082/proc/open_door(obj/machinery/door/door) // this should probably be a component honestly
-	if(!COOLDOWN_FINISHED(src, door_cooldown_track))
-		to_chat(src, SPAN_WARNING("You can't open another door just yet!"))
-		return
-
+/mob/living/carbon/human/scp082/proc/open_door(obj/machinery/door/door)
 	if(!istype(door))
 		return
-
-	if(!door.density)
+	if(prying_door && prying_door != door)
+		to_chat(src, SPAN_WARNING("You can't open another door just yet!"))
 		return
-
+	if(!prying_door && !COOLDOWN_FINISHED(src, door_cooldown_track))
+		to_chat(src, SPAN_WARNING("You can't open another door just yet!"))
+		return
+	if(!door.density)
+		if(prying_door == door)
+			prying_door = null
+		return
 	if(!door.Adjacent(src))
 		to_chat(src, SPAN_WARNING("[door] is too far away."))
+		if(prying_door == door)
+			prying_door = null
 		return
 
 	var/open_time = 6 SECONDS
 	if(istype(door, /obj/machinery/door/blast))
 		if(get_area(src) == home_area && world.time <= last_interaction_time + patience_limit)
 			to_chat(src, SPAN_WARNING("You don't feel like leaving just yet."))
+			if(prying_door == door)
+				prying_door = null
 			return
 		open_time += 10 SECONDS
 
@@ -199,12 +208,15 @@
 	if(hungering)
 		open_time *= hungering_door_open_mult
 
+	prying_door = door
+	COOLDOWN_START(src, door_cooldown_track, max(door_cooldown, open_time + 2 SECONDS))
 	door.visible_message(SPAN_WARNING("[src] begins to pry open [door]!"))
 	playsound(get_turf(door), 'sounds/machines/airlock_creaking.ogg', 35, 1)
-	COOLDOWN_START(src, door_cooldown_track, door_cooldown)
 
-	if(!do_after(src, open_time, door) || !door.Adjacent(src))
-		COOLDOWN_RESET(src, door_cooldown_track)
+	var/pry_success = do_after(src, open_time, door) && !QDELETED(door) && door.Adjacent(src)
+	prying_door = null
+	if(!pry_success)
+		COOLDOWN_START(src, door_cooldown_track, 2 SECONDS)
 		return
 
 	if(istype(door, /obj/machinery/door/blast))
@@ -812,3 +824,339 @@ All the creature could do was exclaim.
 For he was again alone, with nothing to do.
 Then, a voice from above said, "Hello, 082."
 	"}
+
+// ---------------------------------------------------------------------------
+// SCP-082 AI
+// ---------------------------------------------------------------------------
+
+/mob/living/carbon/human/grab_attack(obj/item/grab/grab)
+	if(istype(grab.assailant, /mob/living/carbon/human/scp082))
+		return grab.assailant.grab_attack(grab)
+	return ..()
+
+/mob/living/carbon/human/scp082/is_valid_ai_target(mob/living/target)
+	if(!ishuman(target) || target == src || target.SCP)
+		return FALSE
+	return target.stat != DEAD
+
+/mob/living/carbon/human/scp082/proc/scp082_is_abandoned()
+	return world.time > last_interaction_time + patience_limit
+
+/mob/living/carbon/human/scp082/proc/scp082_can_pry_door(obj/machinery/door/door)
+	if(!istype(door) || !door.density || !door.Adjacent(src))
+		return FALSE
+	if(!COOLDOWN_FINISHED(src, door_cooldown_track))
+		return FALSE
+	if(istype(door, /obj/machinery/door/blast) && get_area(src) == home_area && world.time <= last_interaction_time + patience_limit)
+		return FALSE
+	return TRUE
+
+/mob/living/carbon/human/scp082/proc/scp082_pry_door(obj/machinery/door/door)
+	if(prying_door)
+		return prying_door == door
+	if(!scp082_can_pry_door(door))
+		return FALSE
+	prying_door = door
+	INVOKE_ASYNC(src, TYPE_PROC_REF(/mob/living/carbon/human/scp082, open_door), door)
+	return TRUE
+
+/mob/living/carbon/human/scp082/proc/scp082_find_adjacent_pryable_door()
+	for(var/direction in GLOB.cardinal)
+		var/turf/T = get_step(src, direction)
+		if(!T)
+			continue
+		var/obj/machinery/door/door = locate() in T
+		if(door && scp082_can_pry_door(door))
+			return door
+	return null
+
+/mob/living/carbon/human/scp082/proc/scp082_get_blocking_door_toward(atom/target)
+	if(!target)
+		return null
+	var/direction = get_dir(src, target)
+	if(!direction)
+		return null
+	var/turf/next = get_step(src, direction)
+	if(!next)
+		return null
+	var/obj/machinery/door/door = locate() in next
+	if(door && scp082_can_pry_door(door))
+		return door
+	return null
+
+/mob/living/carbon/human/scp082/proc/scp082_choose_feast_zone(mob/living/carbon/human/target)
+	for(var/zone in list(BP_L_ARM, BP_R_ARM, BP_L_LEG, BP_R_LEG, BP_HEAD))
+		var/obj/item/organ/external/E = target.organs_by_name[zone]
+		if(E && !istype(E, /obj/item/organ/external/stump))
+			return zone
+	var/obj/item/organ/external/chest = target.organs_by_name[BP_CHEST]
+	if(chest && !istype(chest, /obj/item/organ/external/stump))
+		return BP_CHEST
+	return null
+
+/mob/living/carbon/human/scp082/proc/scp082_try_feast_on(mob/living/carbon/human/target)
+	if(!istype(target) || target == src || !hungering || target.SCP || !Adjacent(target))
+		return FALSE
+	if(!zone_sel)
+		zone_sel = new /atom/movable/screen/zone_sel(null)
+	var/feast_zone = scp082_choose_feast_zone(target)
+	if(!feast_zone)
+		return FALSE
+	zone_sel.selecting = feast_zone
+	var/obj/item/grab/G = get_active_hand()
+	if(G)
+		if(!istype(G) || G.affecting != target)
+			return FALSE
+	else
+		if(!make_grab(src, target))
+			return FALSE
+		G = get_active_hand()
+		if(!istype(G) || G.affecting != target)
+			return FALSE
+	grab_attack(G)
+	return TRUE
+
+/mob/living/carbon/human/scp082/proc/scp082_find_isolated_guest(max_range = 3)
+	var/mob/living/carbon/human/best
+	var/best_dist = max_range + 1
+	for(var/mob/living/carbon/human/H in range(max_range, src))
+		if(!is_valid_ai_target(H) || !is_isolated(H))
+			continue
+		var/dist = get_dist(src, H)
+		if(dist < best_dist)
+			best_dist = dist
+			best = H
+	return best
+
+/mob/living/carbon/human/scp082/proc/scp082_find_prey(max_range = 14)
+	var/mob/living/carbon/human/best
+	var/best_score = -1
+	for(var/mob/living/carbon/human/H in range(max_range, src))
+		if(!is_valid_ai_target(H))
+			continue
+		var/score = max_range - get_dist(src, H)
+		if(is_isolated(H))
+			score += 20
+		if(score > best_score)
+			best_score = score
+			best = H
+	return best
+
+/mob/living/carbon/human/scp082/proc/scp082_has_nearby_human(max_range = 5)
+	for(var/mob/living/carbon/human/H in range(max_range, src))
+		if(is_valid_ai_target(H))
+			return TRUE
+	return FALSE
+
+/datum/bt_node/action/scp082_hungry
+/datum/bt_node/action/scp082_hungry/tick(datum/ai_controller/controller)
+	var/mob/living/carbon/human/scp082/gourmand = controller.get_pawn()
+	if(istype(gourmand) && gourmand.hungering)
+		return BT_SUCCESS
+	return BT_FAILURE
+
+/datum/bt_node/action/scp082_abandoned
+/datum/bt_node/action/scp082_abandoned/tick(datum/ai_controller/controller)
+	var/mob/living/carbon/human/scp082/gourmand = controller.get_pawn()
+	if(istype(gourmand) && gourmand.scp082_is_abandoned())
+		return BT_SUCCESS
+	return BT_FAILURE
+
+/datum/bt_node/action/scp082_acquire_prey
+	var/scan_interval = 4
+	var/next_scan = 0
+
+/datum/bt_node/action/scp082_acquire_prey/tick(datum/ai_controller/controller)
+	var/mob/living/carbon/human/scp082/gourmand = controller.get_pawn()
+	if(!istype(gourmand))
+		return BT_FAILURE
+	var/mob/living/carbon/human/target = controller.get_blackboard_value(AI_BB_TARGET)
+	if(istype(target) && !QDELETED(target) && target.z == gourmand.z && get_dist(gourmand, target) <= 16 && gourmand.is_valid_ai_target(target))
+		controller.set_blackboard_key(AI_BB_LAST_SEEN, get_turf(target))
+		return BT_SUCCESS
+	if(target && (QDELETED(target) || !gourmand.is_valid_ai_target(target)))
+		controller.clear_blackboard_key(AI_BB_TARGET)
+	if(world.time < next_scan)
+		return BT_FAILURE
+	next_scan = world.time + scan_interval
+	var/mob/living/carbon/human/previous_target = controller.get_blackboard_value(AI_BB_TARGET)
+	target = gourmand.scp082_find_prey(14)
+	if(!target)
+		var/mob/living/heard = controller.find_heard_target(14)
+		if(ishuman(heard))
+			target = heard
+	if(target)
+		controller.set_blackboard_key(AI_BB_TARGET, target)
+		controller.set_blackboard_key(AI_BB_LAST_SEEN, get_turf(target))
+		if(previous_target != target)
+			controller.alert_allies(target)
+		return BT_SUCCESS
+	controller.clear_blackboard_key(AI_BB_TARGET)
+	return BT_FAILURE
+
+/datum/bt_node/action/scp082_skill_think
+/datum/bt_node/action/scp082_skill_think/tick(datum/ai_controller/controller)
+	var/mob/living/carbon/human/scp082/gourmand = controller.get_pawn()
+	var/datum/ai_controller/scp082/gourmand_ai = controller
+	if(!istype(gourmand) || !istype(gourmand_ai))
+		return BT_FAILURE
+	if(world.time < gourmand_ai.next_skill_time)
+		return BT_FAILURE
+	gourmand_ai.next_skill_time = world.time + 10
+	if(gourmand_ai.execute_best_skill(gourmand))
+		return BT_SUCCESS
+	return BT_FAILURE
+
+/datum/bt_node/action/scp082_hunt
+/datum/bt_node/action/scp082_hunt/tick(datum/ai_controller/controller)
+	var/mob/living/carbon/human/scp082/gourmand = controller.get_pawn()
+	if(!istype(gourmand) || !gourmand.hungering)
+		return BT_FAILURE
+	if(gourmand.prying_door)
+		return BT_RUNNING
+	var/mob/living/carbon/human/target = controller.get_blackboard_value(AI_BB_TARGET)
+	if(!istype(target) || QDELETED(target) || target.z != gourmand.z || !gourmand.is_valid_ai_target(target))
+		return BT_FAILURE
+	if(gourmand.Adjacent(target))
+		if(gourmand.scp082_try_feast_on(target))
+			return BT_SUCCESS
+		return BT_FAILURE
+	var/obj/machinery/door/door = gourmand.scp082_get_blocking_door_toward(target)
+	if(door && gourmand.scp082_pry_door(door))
+		return BT_RUNNING
+	if(controller.follow_path(target))
+		return BT_RUNNING
+	if(controller.path_pending)
+		return BT_RUNNING
+	if(controller.last_blocked_turf)
+		for(var/obj/machinery/door/blocked_door in controller.last_blocked_turf)
+			if(blocked_door.density && gourmand.scp082_pry_door(blocked_door))
+				return BT_RUNNING
+		if(controller.clear_obstacle(gourmand, controller.last_blocked_turf))
+			return BT_RUNNING
+	var/turf/next = get_step_towards(gourmand, target)
+	if(next)
+		var/obj/machinery/door/next_door = locate() in next
+		if(next_door && next_door.density && gourmand.scp082_pry_door(next_door))
+			return BT_RUNNING
+		var/move_result = controller.move_to_turf(next)
+		if(move_result == MOVEMENT_SUCCESSFUL || move_result == MOVEMENT_ON_COOLDOWN)
+			return BT_RUNNING
+		if(controller.clear_obstacle(gourmand, next))
+			return BT_RUNNING
+	return BT_RUNNING
+
+/datum/bt_node/action/scp082_roam
+	var/next_step = 0
+
+/datum/bt_node/action/scp082_roam/tick(datum/ai_controller/controller)
+	var/mob/living/carbon/human/scp082/gourmand = controller.get_pawn()
+	if(!istype(gourmand) || !gourmand.scp082_is_abandoned())
+		return BT_FAILURE
+	if(gourmand.prying_door)
+		return BT_RUNNING
+	var/obj/machinery/door/door = gourmand.scp082_find_adjacent_pryable_door()
+	if(door && gourmand.scp082_pry_door(door))
+		return BT_RUNNING
+	if(world.time < next_step)
+		return BT_RUNNING
+	next_step = world.time + 20
+	var/turf/roam_step = get_step(gourmand, pick(GLOB.cardinal))
+	if(roam_step)
+		controller.move_to_turf(roam_step)
+	return BT_RUNNING
+
+/datum/ai_controller/scp082
+	var/target_range = 14
+	var/list/last_skill_scores = list()
+	var/last_skill_used = null
+	var/next_skill_time = 0
+
+/datum/ai_controller/scp082/proc/score_skills(mob/living/carbon/human/scp082/gourmand)
+	var/list/scores = list()
+	if(istype(gourmand))
+		var/mob/living/carbon/human/target = get_blackboard_value(AI_BB_TARGET)
+		if(!istype(target) || QDELETED(target) || target.z != gourmand.z || !gourmand.is_valid_ai_target(target))
+			target = null
+		if(gourmand.hungering)
+			if(target && gourmand.Adjacent(target))
+				scores["feast"] = 100
+			var/obj/machinery/door/door = target ? gourmand.scp082_get_blocking_door_toward(target) : gourmand.scp082_find_adjacent_pryable_door()
+			if(door)
+				scores["pry_door"] = 60
+		else if(gourmand.scp082_is_abandoned())
+			var/obj/machinery/door/door = target ? gourmand.scp082_get_blocking_door_toward(target) : gourmand.scp082_find_adjacent_pryable_door()
+			if(door)
+				scores["pry_door"] = 50
+		else
+			if(COOLDOWN_FINISHED(gourmand, greet_cooldown_track) && gourmand.scp082_has_nearby_human(5))
+				scores["greet"] = 25
+			if(COOLDOWN_FINISHED(gourmand, offer_cooldown_track) && gourmand.scp082_find_isolated_guest(3))
+				scores["offer"] = 45
+	last_skill_scores = scores
+	return scores
+
+/datum/ai_controller/scp082/proc/execute_best_skill(mob/living/carbon/human/scp082/gourmand)
+	if(!istype(gourmand))
+		return FALSE
+	var/list/scores = score_skills(gourmand)
+	var/best_key = null
+	var/best_score = 0
+	for(var/key in scores)
+		if(scores[key] > best_score)
+			best_score = scores[key]
+			best_key = key
+	if(!best_key)
+		return FALSE
+	var/mob/living/carbon/human/target = get_blackboard_value(AI_BB_TARGET)
+	if(!istype(target) || QDELETED(target) || target.z != gourmand.z || !gourmand.is_valid_ai_target(target))
+		target = null
+	switch(best_key)
+		if("feast")
+			if(target && gourmand.scp082_try_feast_on(target))
+				last_skill_used = best_key
+				return TRUE
+		if("greet")
+			gourmand.greet_nearby()
+			last_skill_used = best_key
+			return TRUE
+		if("offer")
+			var/mob/living/carbon/human/guest = gourmand.scp082_find_isolated_guest(3)
+			if(guest)
+				gourmand.offer_hospitality(guest)
+				last_skill_used = best_key
+				return TRUE
+		if("pry_door")
+			var/obj/machinery/door/door = target ? gourmand.scp082_get_blocking_door_toward(target) : gourmand.scp082_find_adjacent_pryable_door()
+			if(door && gourmand.scp082_pry_door(door))
+				last_skill_used = best_key
+				return TRUE
+	return FALSE
+
+/datum/bt_node/action/scp082_prying
+/datum/bt_node/action/scp082_prying/tick(datum/ai_controller/controller)
+	var/mob/living/carbon/human/scp082/gourmand = controller.get_pawn()
+	if(istype(gourmand) && gourmand.prying_door)
+		return BT_SUCCESS
+	return BT_FAILURE
+
+/datum/ai_controller/scp082/setup_behavior()
+	var/datum/bt_node/selector/root = new
+	root.add_child(new /datum/bt_node/action/scp082_prying)
+	var/datum/bt_node/sequence/hunt_sequence = new
+	hunt_sequence.add_child(new /datum/bt_node/action/scp082_hungry)
+	hunt_sequence.add_child(new /datum/bt_node/action/scp082_acquire_prey)
+	var/datum/bt_node/selector/hunt_action = new
+	hunt_action.add_child(new /datum/bt_node/action/scp082_skill_think)
+	hunt_action.add_child(new /datum/bt_node/action/scp082_hunt)
+	hunt_sequence.add_child(hunt_action)
+	root.add_child(hunt_sequence)
+	var/datum/bt_node/sequence/abandoned_sequence = new
+	abandoned_sequence.add_child(new /datum/bt_node/action/scp082_abandoned)
+	abandoned_sequence.add_child(new /datum/bt_node/action/scp082_roam)
+	root.add_child(abandoned_sequence)
+	var/datum/bt_node/selector/idle = new
+	idle.add_child(new /datum/bt_node/action/scp082_skill_think)
+	idle.add_child(new /datum/bt_node/action/wander)
+	root.add_child(idle)
+	behavior = root

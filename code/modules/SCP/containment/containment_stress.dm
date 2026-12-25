@@ -158,6 +158,73 @@
 				"critical" = "sporulation",
 				"breach" = "breach_escape",
 			)
+		if("347")
+			stress_rate = 0.08
+			stress_decay_rate = 0.12
+			work_responses = list(
+				WORK_TYPE_OBSERVATION = list("effect" = -10, "risk" = 15),
+				WORK_TYPE_INTERACTION = list("effect" = -15, "risk" = 25),
+				WORK_TYPE_REPRESSION = list("effect" = -10, "risk" = 20),
+			)
+			escape_events = list("breach" = "breach_escape")
+		if("966")
+			stress_rate = 0.12
+			stress_decay_rate = 0.1
+			work_responses = list(
+				WORK_TYPE_OBSERVATION = list("effect" = -10, "risk" = 10),
+				WORK_TYPE_INTERACTION = list("effect" = -20, "risk" = 25),
+				WORK_TYPE_INSTINCT = list("effect" = -15, "risk" = 20),
+			)
+			escape_events = list("breach" = "breach_escape")
+		if("082")
+			stress_rate = 0.06
+			stress_decay_rate = 0.15
+			work_responses = list(
+				WORK_TYPE_OBSERVATION = list("effect" = -10, "risk" = 5),
+				WORK_TYPE_INTERACTION = list("effect" = -20, "risk" = 15),
+				WORK_TYPE_ATTACHMENT = list("effect" = -25, "risk" = 20),
+			)
+			escape_events = list("breach" = "breach_escape")
+		if("3199")
+			stress_rate = 0.2
+			stress_decay_rate = 0.05
+			work_responses = list(
+				WORK_TYPE_OBSERVATION = list("effect" = -5, "risk" = 15),
+				WORK_TYPE_INTERACTION = list("effect" = -15, "risk" = 35),
+				WORK_TYPE_REPRESSION = list("effect" = -20, "risk" = 25),
+			)
+			escape_events = list("high" = "sporulation", "breach" = "breach_escape")
+		if("1048")
+			stress_rate = 0.1
+			stress_decay_rate = 0.1
+			work_responses = list(
+				WORK_TYPE_OBSERVATION = list("effect" = -10, "risk" = 5),
+				WORK_TYPE_INTERACTION = list("effect" = -20, "risk" = 15),
+				WORK_TYPE_ATTACHMENT = list("effect" = -25, "risk" = 20),
+			)
+			escape_events = list("breach" = "breach_escape")
+		if("1507")
+			stress_rate = 0.12
+			stress_decay_rate = 0.1
+			work_responses = list(
+				WORK_TYPE_OBSERVATION = list("effect" = -10, "risk" = 10),
+				WORK_TYPE_INTERACTION = list("effect" = -20, "risk" = 20),
+				WORK_TYPE_INSTINCT = list("effect" = -15, "risk" = 25),
+			)
+			escape_events = list("breach" = "breach_escape")
+		if("2427-3")
+			stress_rate = 0.15
+			stress_decay_rate = 0.05
+			work_responses = list(
+				WORK_TYPE_OBSERVATION = list("effect" = -10, "risk" = 15),
+				WORK_TYPE_INTERACTION = list("effect" = -20, "risk" = 30),
+				WORK_TYPE_REPRESSION = list("effect" = -25, "risk" = 20),
+			)
+			escape_events = list(
+				"high" = "hack_cameras",
+				"critical" = "override_doors",
+				"breach" = "breach_escape",
+			)
 		if("076")
 			stress_rate = 0.2
 			stress_decay_rate = 0.06
@@ -205,7 +272,10 @@
 	if(contained)
 		stress_level = max(0, stress_level - stress_decay_rate)
 	else
-		stress_level = min(max_stress, stress_level + stress_rate * breach_pressure)
+		var/stress_mult = 1
+		if(GLOB.scp_research_director)
+			stress_mult = 1 - clamp(GLOB.scp_research_director.get_tech_effect("containment_stress"), 0, 0.75)
+		stress_level = min(max_stress, stress_level + stress_rate * breach_pressure * stress_mult)
 	var/area/A = get_area(get_turf(owner))
 	if(A && A.requires_power)
 		var/obj/machinery/apc/apc = A.apc

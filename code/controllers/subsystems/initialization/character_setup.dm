@@ -17,6 +17,7 @@ SUBSYSTEM_DEF(character_setup)
 		var/datum/preferences/prefs = prefs_awaiting_setup[prefs_awaiting_setup.len]
 		prefs_awaiting_setup.len--
 		prefs.setup()
+		prefs.client?.set_macros() // SSinput ran first; it only had the default keys to work with.
 	// Do NOT flush newplayers_requiring_init here. Clients that connected
 	// during world startup re-login mid-initialization; a deferred_login
 	// issued now lands on a client whose browse channel isn't live yet and

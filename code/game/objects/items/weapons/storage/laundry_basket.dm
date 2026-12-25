@@ -65,7 +65,11 @@
 		return ..()
 
 /obj/item/storage/laundry_basket/dropped(mob/user as mob)
-	qdel(linked)
+	var/obj/item/storage/laundry_basket/other = linked
+	linked = null
+	if(other)
+		other.linked = null
+		qdel(other)
 	return ..()
 
 /obj/item/storage/laundry_basket/show_to(mob/user as mob)
@@ -82,7 +86,11 @@
 	use_to_pickup = 0
 
 /obj/item/storage/laundry_basket/offhand/dropped(mob/user as mob)
-	..()
-	user.drop_from_inventory(linked)
-	return
+	var/obj/item/storage/laundry_basket/other = linked
+	linked = null
+	if(other)
+		other.linked = null
+		if(user && other.loc == user)
+			user.drop_from_inventory(other)
+	return ..()
 

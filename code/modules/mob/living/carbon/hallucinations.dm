@@ -8,22 +8,32 @@
 
 /mob/living/carbon/var/hallucination_power = 0
 /mob/living/carbon/var/hallucination_duration = 0
+/mob/living/carbon/var/tmp/last_hallucination_tick = 0
 /mob/living/carbon/var/next_hallucination
 /mob/living/carbon/var/list/hallucinations = list()
 
 /mob/living/carbon/proc/hallucination(duration, power)
 	hallucination_duration = max(hallucination_duration, duration)
 	hallucination_power = max(hallucination_power, power)
+	if(hallucination_power > 0)
+		last_hallucination_tick = 0
 
 /mob/living/carbon/proc/adjust_hallucination(duration, power)
+	var/was_inactive = !hallucination_power
 	hallucination_duration = max(0, hallucination_duration + duration)
 	hallucination_power = max(0, hallucination_power + power)
+	if(was_inactive && hallucination_power > 0)
+		last_hallucination_tick = 0
 
 /mob/living/carbon/proc/handle_hallucinations()
-	//Tick down the duration
-	hallucination_duration = max(0, hallucination_duration - 1)
+	//Tick down the duration by elapsed deciseconds
+	var/tick_delta = SSmobs.wait
+	if(last_hallucination_tick && world.time > last_hallucination_tick)
+		tick_delta = min(world.time - last_hallucination_tick, 10 SECONDS)
+	last_hallucination_tick = world.time
+	hallucination_duration = max(0, hallucination_duration - tick_delta)
 	if(chem_effects[CE_HALLUCINATION] > 0)
-		hallucination_duration = max(0, hallucination_duration - 1)
+		hallucination_duration = max(0, hallucination_duration - tick_delta)
 
 	//Adjust power if we have some chems that affect it
 	if(chem_effects[CE_HALLUCINATION] < 0)
@@ -36,9 +46,11 @@
 	//See if hallucination is gone
 	if(!hallucination_power)
 		hallucination_duration = 0
+		last_hallucination_tick = 0
 		return
 	if(!hallucination_duration)
 		hallucination_power = 0
+		last_hallucination_tick = 0
 		return
 
 	if(!client || stat || world.time < next_hallucination)
@@ -624,12 +636,20 @@
 
 /datum/hallucination/apparition/proc/pick_source()
 	var/mob/living/carbon/human/H = holder
-	if(!istype(H) || !H.sanity)
+	if(!istype(H))
 		return null
-	var/list/seen = H.sanity.seen_creatures
-	if(!length(seen))
-		return null
-	return seen[pick(seen)]
+	var/list/nearby = list()
+	for(var/mob/living/carbon/human/other in GLOB.human_mob_list)
+		if(other == H || other.stat == DEAD || QDELETED(other))
+			continue
+		if(get_dist(H, other) <= 12)
+			nearby += other
+	if(length(nearby))
+		var/mob/living/carbon/human/borrowed = pick(nearby)
+		return list("icon" = getFlatIcon(borrowed), "name" = borrowed.real_name || borrowed.name)
+	if(H.sanity && length(H.sanity.seen_creatures))
+		return H.sanity.seen_creatures[pick(H.sanity.seen_creatures)]
+	return null
 
 /datum/hallucination/apparition/proc/pick_spawn_turf()
 	var/list/candidates = list()
@@ -646,18 +666,34 @@
 
 /datum/hallucination/apparition/proc/run_actor()
 	set waitfor = FALSE
-	for(var/i in 1 to 10)
+	var/list/path = get_path_to(holder, ghost_turf, 12, min_target_dist = 1)
+	if(length(path) > 1)
+		reverseRange(path)
+	var/path_index = 2
+	for(var/i in 1 to 14)
 		if(!ghost || !holder || !holder.client)
 			return
-		var/turf/dest = get_step_towards(ghost_turf, get_turf(holder))
-		if(!dest || dest == ghost_turf)
+		var/turf/holder_turf = get_turf(holder)
+		if(!holder_turf)
+			break
+		var/turf/dest
+		if(length(path) && path_index <= length(path))
+			dest = path[path_index]
+			path_index++
+		else
+			dest = get_step_towards(ghost_turf, holder_turf)
+		if(!dest || dest == ghost_turf || dest.density)
 			break
 		ghost_turf = dest
 		ghost.loc = ghost_turf
+		if(i >= 2 && is_observed())
+			break
 		if((i == 3 || i == 6) && prob(75) && !holder_is_deaf())
 			speak_line()
 			sleep(12)
-		if(get_dist(ghost_turf, get_turf(holder)) <= 1)
+			if(!ghost)
+				return
+		if(get_dist(ghost_turf, holder_turf) <= 1)
 			break
 		sleep(7)
 	if(!ghost)
@@ -666,6 +702,14 @@
 	if(holder && holder.client)
 		to_chat(holder, SPAN_USERDANGER("[ghost_name] is gone the instant you look straight at it."))
 	remove_ghost()
+
+/datum/hallucination/apparition/proc/is_observed()
+	if(!holder || !ghost_turf)
+		return FALSE
+	var/turf/holder_turf = get_turf(holder)
+	if(!holder_turf || get_dist(holder_turf, ghost_turf) > 4)
+		return FALSE
+	return get_dir(holder_turf, ghost_turf) == holder.dir
 
 /datum/hallucination/apparition/proc/speak_line()
 	if(!holder || !holder.client || !ghost_turf)

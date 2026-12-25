@@ -215,7 +215,13 @@
 	if(!target.is_open_container() && !ismob(target) && !istype(target, /obj/item/reagent_containers/food) && !istype(target, /obj/item/slime_extract) && !istype(target, /obj/item/clothing/mask/smokable/cigarette) && !istype(target, /obj/item/storage/fancy/cigarettes))
 		to_chat(user, SPAN_NOTICE("You cannot directly fill this object."))
 		return
-	if(!target.reagents.get_free_space())
+
+	var/datum/reagents/target_holder = target.reagents
+	if(istype(target, /obj/item/clothing/mask/smokable/cigarette))
+		var/obj/item/clothing/mask/smokable/cigarette/cig = target
+		target_holder = cig.soaked
+
+	if(!target_holder.get_free_space())
 		to_chat(user, SPAN_NOTICE("[target] is full."))
 		return
 
@@ -223,7 +229,7 @@
 		injectMob(target, user)
 		return
 
-	var/trans = reagents.trans_to(target, amount_per_transfer_from_this)
+	var/trans = target_holder == target.reagents ? reagents.trans_to(target, amount_per_transfer_from_this) : reagents.trans_to_holder(target_holder, amount_per_transfer_from_this)
 	to_chat(user, SPAN_NOTICE("You inject \the [target] with [trans] units of the solution. \The [src] now contains [src.reagents.total_volume] units."))
 	if(reagents.total_volume <= 0 && mode == SYRINGE_INJECT)
 		mode = SYRINGE_DRAW

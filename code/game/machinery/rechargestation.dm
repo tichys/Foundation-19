@@ -211,6 +211,10 @@
 	if(occupant)
 		return
 
+	if(istype(M, /mob/living/silicon/robot/platform))
+		to_chat(M, SPAN_WARNING("You are too large to fit into \the [src]."))
+		return
+
 	if(!hascell(M))
 		playsound(src.loc, 'sounds/machines/buzz-sigh.ogg', 50, 1)
 		show_sound_effect(src.loc, soundicon = SFX_ICON_SMALL)

@@ -11,7 +11,13 @@
 /datum/tgui_module/alarm_monitor/all
 /datum/tgui_module/alarm_monitor/all/New()
 	..()
-	alarm_handlers = SSalarm.handlers
+	alarm_handlers = list(
+		GLOB.atmosphere_alarm,
+		GLOB.camera_alarm,
+		GLOB.fire_alarm,
+		GLOB.motion_alarm,
+		GLOB.power_alarm
+	)
 
 /datum/tgui_module/alarm_monitor/all/robot
 /datum/tgui_module/alarm_monitor/all/robot/tgui_state(mob/user)

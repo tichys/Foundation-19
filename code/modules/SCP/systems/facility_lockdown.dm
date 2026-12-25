@@ -7,15 +7,16 @@ SUBSYSTEM_DEF(facility_lockdown)
 	var/lockdown_start_time = 0
 	var/saved_security_tag = ""
 
-/datum/controller/subsystem/facility_lockdown/proc/initiate_lockdown(level, reason, mob/initiator)
+/datum/controller/subsystem/facility_lockdown/proc/initiate_lockdown(level, reason, mob/initiator, affect_alert = TRUE)
 	if(lockdown_state != "none")
 		return FALSE
 	lockdown_state = level
 	lockdown_reason = reason
 	lockdown_start_time = world.time
-	saved_security_tag = scp_current_security_tag()
+	saved_security_tag = affect_alert ? scp_current_security_tag() : ""
 	set_doors_locked(TRUE, level)
-	scp_set_security_level(SEC_LEVEL_RED)
+	if(affect_alert)
+		scp_set_security_level(SEC_LEVEL_RED)
 	log_game("Facility lockdown initiated by [initiator ? key_name(initiator) : "automated system"]: [uppertext(level)] - [reason]")
 	priority_announcement.Announce("ATTENTION: [uppertext(level)] FACILITY LOCKDOWN INITIATED. Reason: [reason]. All personnel remain at current posts. Bulkheads secured.", "FACILITY LOCKDOWN")
 	return TRUE

@@ -201,11 +201,12 @@
 	forceMove(master.loc)
 
 /atom/movable/overlay/Destroy()
-	if(istype(master, /atom/movable))
-		UnregisterSignal(master, COMSIG_MOVED)
-	UnregisterSignal(master, COMSIG_PARENT_QDELETING)
-	UnregisterSignal(master, COMSIG_ATOM_DIR_CHANGE)
-	master = null
+	if(master)
+		if(istype(master, /atom/movable))
+			UnregisterSignal(master, COMSIG_MOVED)
+		UnregisterSignal(master, COMSIG_PARENT_QDELETING)
+		UnregisterSignal(master, COMSIG_ATOM_DIR_CHANGE)
+		master = null
 	. = ..()
 
 /atom/movable/overlay/attackby(obj/item/I, mob/user)

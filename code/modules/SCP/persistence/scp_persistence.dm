@@ -11,6 +11,8 @@ SUBSYSTEM_DEF(scp_persistence)
 /datum/controller/subsystem/scp_persistence/Initialize()
 	manager = new
 	manager.load_scp_data()
+	if(manager)
+		manager.reset_round_state()
 	log_game("SCP Persistence Subsystem: Initialized")
 	return ..()
 
@@ -44,6 +46,18 @@ SUBSYSTEM_DEF(scp_persistence)
 	var/list/disabled_scps = list()
 	var/global_scp_management_mode = "standard" // standard, lockdown, research, emergency
 	var/management_override = FALSE
+
+/datum/scp_persistence_manager/proc/reset_round_state()
+	for(var/desg in scp_instances)
+		var/datum/scp_instance/I = scp_instances[desg]
+		if(!I)
+			continue
+		I.containment_status = "contained"
+		I.containment_health = 100
+		I.current_state = "normal"
+		I.last_breach = 0
+	active_breaches = 0
+	global_containment_stability = 100
 
 /datum/scp_persistence_manager/proc/process_round(list/cached_atoms)
 	update_scp_instances(cached_atoms)

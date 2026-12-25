@@ -227,7 +227,12 @@
 	if(world.time < charge_cooldown)
 		return
 	charge_cooldown = world.time + charge_cooldown_time
-	step_towards(owner, target)
+	var/turf/next = get_step_towards(owner, target)
+	if(next)
+		if(owner.ai_controller)
+			owner.ai_controller.move_to_turf(next)
+		else
+			step_towards(owner, target)
 	var/damage = SCP682_BASE_ATTACK_DAMAGE * 1.5
 	apply_damage_type(target, damage, DAMAGE_ABSTRACT_ANOMALOUS)
 	owner.visible_message(SPAN_DANGER("[owner] charges at [target] with incredible speed!"))
@@ -236,7 +241,12 @@
 		owner.threat_system.remember_threat(target, "brute", damage)
 
 /datum/scp682_combat_system/proc/move_towards_target(target)
-	step_towards(owner, target)
+	if(owner.ai_controller)
+		var/turf/next = get_step_towards(owner, target)
+		if(next)
+			owner.ai_controller.move_to_turf(next)
+	else
+		step_towards(owner, target)
 
 /datum/scp682_combat_system/proc/try_breach_containment(target)
 	return

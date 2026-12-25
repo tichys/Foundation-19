@@ -1,15 +1,12 @@
 /datum/keybinding
+	/// Default keys in Hotkey mode
 	var/list/hotkey_keys
+	/// Default keys in Focus Chat mode; only keys that type nothing, or "Unbound"
 	var/list/classic_keys
 	var/name
 	var/full_name
 	var/description = ""
 	var/category = CATEGORY_MISC
-
-/datum/keybinding/New()
-	// Default keys to the master "hotkey_keys"
-	if(LAZYLEN(hotkey_keys) && !LAZYLEN(classic_keys))
-		classic_keys = hotkey_keys.Copy()
 
 /datum/keybinding/proc/down(client/user)
 	return FALSE

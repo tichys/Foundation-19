@@ -255,7 +255,7 @@
 	name = "eggplant"
 	seed_name = "eggplant"
 	display_name = "eggplants"
-	mutants = list("realeggplant")
+	mutants = list("realeggplant","egg-plant")
 	chems = list(/datum/reagent/nutriment = list(1,10))
 	kitchen_tag = "eggplant"
 
@@ -271,6 +271,14 @@
 	set_trait(TRAIT_PLANT_ICON,"bush4")
 	set_trait(TRAIT_IDEAL_HEAT, 298)
 	set_trait(TRAIT_IDEAL_LIGHT, 7)
+
+/datum/seed/eggplant/egg
+	name = "egg-plant"
+	seed_name = "egg-plant"
+	display_name = "egg-plants"
+	kitchen_tag = "egg-plant"
+	mutants = null
+	chems = list(/datum/reagent/nutriment = list(1,5), /datum/reagent/nutriment/protein/egg = list(3,12))
 
 //Apples/varieties.
 /datum/seed/apple
@@ -341,7 +349,7 @@
 	name = "ambrosiadeus"
 	seed_name = "ambrosia deus"
 	display_name = "ambrosia deus"
-	mutants = null
+	mutants = list("ambrosiainfernus")
 	chems = list(/datum/reagent/nutriment = list(1), /datum/reagent/medicine/bicaridine = list(1,8), /datum/reagent/medicine/stimulant/synaptizine = list(1,8,1), /datum/reagent/medicine/stimulant/hyperzine = list(1,10,1), /datum/reagent/space_drugs = list(1,10))
 	kitchen_tag = "ambrosiadeus"
 
@@ -349,6 +357,19 @@
 	..()
 	set_trait(TRAIT_PRODUCT_COLOUR,"#a3f0ad")
 	set_trait(TRAIT_PLANT_COLOUR,"#2a9c61")
+
+/datum/seed/ambrosia/infernus
+	name = "ambrosiainfernus"
+	seed_name = "ambrosia infernus"
+	display_name = "ambrosia infernus"
+	kitchen_tag = "ambrosiainfernus"
+	mutants = null
+	chems = list(/datum/reagent/nutriment = list(1,3), /datum/reagent/medicine/painkiller/tramadol/oxycodone = list(1,8), /datum/reagent/impedrezene = list(1,10), /datum/reagent/mindbreaker_toxin = list(1,10), /datum/reagent/space_drugs = list(1,10))
+
+/datum/seed/ambrosia/infernus/New()
+	..()
+	set_trait(TRAIT_PRODUCT_COLOUR,"#dc143c")
+	set_trait(TRAIT_PLANT_COLOUR,"#b22222")
 
 //Mushrooms/varieties.
 /datum/seed/mushroom
@@ -500,7 +521,7 @@
 	seed_name = "tower cap"
 	display_name = "tower caps"
 	chems = list(/datum/reagent/woodpulp = list(10,1))
-	mutants = null
+	mutants = list("redcap")
 	fruit_size = ITEM_SIZE_NORMAL
 
 /datum/seed/mushroom/towercap/New()
@@ -510,6 +531,17 @@
 	set_trait(TRAIT_PRODUCT_COLOUR,"#79a36d")
 	set_trait(TRAIT_PLANT_COLOUR,"#857f41")
 	set_trait(TRAIT_PLANT_ICON,"mushroom8")
+
+/datum/seed/mushroom/towercap/red
+	name = "redcap"
+	seed_name = "red cap"
+	display_name = "red caps"
+	chems = list(/datum/reagent/woodpulp = list(10,1), /datum/reagent/toxin/fertilizer/tannin = list(1,10))
+	mutants = null
+
+/datum/seed/mushroom/towercap/red/New()
+	..()
+	set_trait(TRAIT_PRODUCT_COLOUR,"#b81414")
 
 /datum/seed/mushroom/glowshroom
 	name = "glowshroom"
@@ -548,6 +580,24 @@
 	set_trait(TRAIT_PRODUCT_COLOUR,"#e6e6e6")
 	set_trait(TRAIT_PLANT_COLOUR,"#e6e6e6")
 	set_trait(TRAIT_PLANT_ICON,"mushroom10")
+
+/datum/seed/mushroom/spore
+	name = "sporeshroom"
+	seed_name = "corpellian"
+	display_name = "corpellian"
+	mutants = null
+	chems = list(/datum/reagent/serotrotium = list(5,10), /datum/reagent/toxin/mold = list(1,10))
+
+/datum/seed/mushroom/spore/New()
+	..()
+	set_trait(TRAIT_MATURATION,15)
+	set_trait(TRAIT_PRODUCTION,5)
+	set_trait(TRAIT_YIELD,4)
+	set_trait(TRAIT_POTENCY,20)
+	set_trait(TRAIT_PRODUCT_ICON,"mushroom5")
+	set_trait(TRAIT_PRODUCT_COLOUR,"#e29cd2")
+	set_trait(TRAIT_PLANT_COLOUR,"#f8e6f4")
+	set_trait(TRAIT_PLANT_ICON,"mushroom9")
 
 //Flowers/varieties
 /datum/seed/flower
@@ -602,6 +652,20 @@
 	set_trait(TRAIT_WATER_CONSUMPTION, 6)
 	set_trait(TRAIT_NUTRIENT_CONSUMPTION, 0.15)
 
+/datum/seed/flower/sunflower/cavebulbs
+	name = "cavebulbs"
+	seed_name = "cavebulbs"
+	display_name = "cavebulbs"
+	kitchen_tag = null
+	chems = list(/datum/reagent/nutriment = list(1,10), /datum/reagent/spacespice = list(1,10))
+
+/datum/seed/flower/sunflower/cavebulbs/New()
+	..()
+	set_trait(TRAIT_BIOLUM,1)
+	set_trait(TRAIT_BIOLUM_COLOUR,"#ff9900")
+	set_trait(TRAIT_PRODUCT_COLOUR,"#c78a30")
+	set_trait(TRAIT_PLANT_COLOUR,"#82602e")
+
 /datum/seed/flower/lavender
 	name = "lavender"
 	seed_name = "lavender"
@@ -621,6 +685,40 @@
 	set_trait(TRAIT_IDEAL_LIGHT, 7)
 	set_trait(TRAIT_NUTRIENT_CONSUMPTION, 0.05)
 	set_trait(TRAIT_WATER_CONSUMPTION, 0.5)
+
+/datum/seed/flower/rose
+	name = "rose"
+	seed_name = "rose"
+	display_name = "rose"
+	kitchen_tag = "rose"
+	mutants = list("bloodrose")
+	chems = list(/datum/reagent/nutriment = list(1,5), /datum/reagent/soporific = list(0,2))
+
+/datum/seed/flower/rose/New()
+	..()
+	set_trait(TRAIT_MATURATION,7)
+	set_trait(TRAIT_PRODUCTION,5)
+	set_trait(TRAIT_YIELD,3)
+	set_trait(TRAIT_PRODUCT_ICON,"flowers")
+	set_trait(TRAIT_PRODUCT_COLOUR,"#ce0e0e")
+	set_trait(TRAIT_PLANT_COLOUR,"#6b8c5e")
+	set_trait(TRAIT_PLANT_ICON,"bush5")
+	set_trait(TRAIT_IDEAL_LIGHT, 7)
+	set_trait(TRAIT_NUTRIENT_CONSUMPTION, 0.1)
+	set_trait(TRAIT_WATER_CONSUMPTION, 0.5)
+	set_trait(TRAIT_STINGS,1)
+
+/datum/seed/flower/rose/blood
+	name = "bloodrose"
+	display_name = "bleeding rose"
+	mutants = null
+	chems = list(/datum/reagent/nutriment = list(1,5), /datum/reagent/soporific = list(1,5), /datum/reagent/blood = list(0,2))
+
+/datum/seed/flower/rose/blood/New()
+	..()
+	set_trait(TRAIT_IDEAL_LIGHT, 1)
+	set_trait(TRAIT_PLANT_COLOUR,"#5e0303")
+	set_trait(TRAIT_CARNIVOROUS,1)
 
 //Grapes/varieties
 /datum/seed/grapes
@@ -654,6 +752,19 @@
 /datum/seed/grapes/green/New()
 	..()
 	set_trait(TRAIT_PRODUCT_COLOUR,"42ed2f")
+
+/datum/seed/grapes/eyebulbs
+	name = "eyebulbs"
+	seed_name = "eyebulb"
+	display_name = "eyebulbs"
+	kitchen_tag = "eyebulbs"
+	mutants = null
+	chems = list(/datum/reagent/nutriment = list(1,3), /datum/reagent/medicine/imidazoline = list(3,5))
+
+/datum/seed/grapes/eyebulbs/New()
+	..()
+	set_trait(TRAIT_PLANT_COLOUR,"#471a73")
+	set_trait(TRAIT_PRODUCT_COLOUR,"#131217")
 
 //Everything else
 /datum/seed/peanuts
@@ -1190,7 +1301,7 @@
 	name = "tobacco"
 	seed_name = "tobacco"
 	display_name = "tobacco leaves"
-	mutants = list("finetobacco", "puretobacco", "badtobacco")
+	mutants = list("finetobacco", "puretobacco", "badtobacco", "stimbush")
 	chems = list(/datum/reagent/medicine/fluff/tobacco = list(1,10))
 	fruit_size = ITEM_SIZE_TINY
 
@@ -1241,6 +1352,18 @@
 	display_name = "low-grade tobacco leaves"
 	mutants = list("tobacco")
 	chems = list(/datum/reagent/medicine/fluff/tobacco/bad = list(1,10))
+
+/datum/seed/tobacco/stimbush
+	name = "stimbush"
+	seed_name = "stim-bush"
+	display_name = "stim-bush"
+	chems = list(/datum/reagent/nutriment = list(1,10), /datum/reagent/medicine/stimulant/hyperzine = list(1,10), /datum/reagent/medicine/stimulant/synaptizine = list(1,5))
+
+/datum/seed/tobacco/stimbush/New()
+	..()
+	set_trait(TRAIT_PRODUCT_ICON,"tobacco")
+	set_trait(TRAIT_PRODUCT_COLOUR,"#e08a1e")
+	set_trait(TRAIT_IDEAL_LIGHT, 10)
 
 /datum/seed/algae
 	name = "algae"
@@ -1696,3 +1819,530 @@
 	set_trait(TRAIT_PLANT_ICON,"bush")
 	set_trait(TRAIT_WATER_CONSUMPTION, 6)
 	set_trait(TRAIT_NUTRIENT_CONSUMPTION, 0.15)
+
+//Sif and alien plants/varieties.
+/datum/seed/apple/sif
+	name = "sifbulb"
+	seed_name = "sivian pod"
+	display_name = "sivian pod"
+	kitchen_tag = "sifpod"
+	chems = list(/datum/reagent/nutriment = list(1,5), /datum/reagent/toxin/sifsap = list(10,20))
+
+/datum/seed/apple/sif/New()
+	..()
+	set_trait(TRAIT_HARVEST_REPEAT,1)
+	set_trait(TRAIT_MATURATION,3)
+	set_trait(TRAIT_PRODUCTION,10)
+	set_trait(TRAIT_YIELD,3)
+	set_trait(TRAIT_POTENCY,12)
+	set_trait(TRAIT_PRODUCT_ICON,"alien3")
+	set_trait(TRAIT_PRODUCT_COLOUR,"#0720c3")
+	set_trait(TRAIT_PLANT_ICON,"tree5")
+	set_trait(TRAIT_FLESH_COLOUR,"#05157d")
+	set_trait(TRAIT_IDEAL_LIGHT, 1)
+
+/datum/seed/amauri
+	name = "amauri"
+	seed_name = "amauri"
+	display_name = "amauri plant"
+	kitchen_tag = "amauri"
+	chems = list(/datum/reagent/toxin/zombie_powder = list(1,10), /datum/reagent/capsaicin/condensed = list(1,5), /datum/reagent/nutriment = list(1,5))
+
+/datum/seed/amauri/New()
+	..()
+	set_trait(TRAIT_PRODUCT_ICON,"berry")
+	set_trait(TRAIT_PLANT_ICON,"bush4")
+	set_trait(TRAIT_ENDURANCE,10)
+	set_trait(TRAIT_MATURATION,8)
+	set_trait(TRAIT_PRODUCTION,9)
+	set_trait(TRAIT_YIELD,4)
+	set_trait(TRAIT_POTENCY,10)
+
+/datum/seed/celery
+	name = "celery"
+	seed_name = "celery"
+	display_name = "celery"
+	kitchen_tag = "celery"
+	chems = list(/datum/reagent/nutriment = list(5,20))
+
+/datum/seed/celery/New()
+	..()
+	set_trait(TRAIT_HARVEST_REPEAT,1)
+	set_trait(TRAIT_MATURATION,6)
+	set_trait(TRAIT_PRODUCTION,4)
+	set_trait(TRAIT_YIELD,3)
+	set_trait(TRAIT_POTENCY,8)
+	set_trait(TRAIT_PRODUCT_ICON,"stalk")
+	set_trait(TRAIT_PRODUCT_COLOUR,"#56fd56")
+	set_trait(TRAIT_PLANT_ICON,"stalk3")
+
+/datum/seed/durian
+	name = "durian"
+	seed_name = "durian"
+	seed_noun = SEED_NOUN_PITS
+	display_name = "durian"
+	kitchen_tag = "durian"
+	chems = list(/datum/reagent/nutriment = list(1,5), /datum/reagent/nutriment/durian = list(1,20))
+
+/datum/seed/durian/New()
+	..()
+	set_trait(TRAIT_HARVEST_REPEAT,1)
+	set_trait(TRAIT_MATURATION,6)
+	set_trait(TRAIT_PRODUCTION,5)
+	set_trait(TRAIT_YIELD,3)
+	set_trait(TRAIT_POTENCY,10)
+	set_trait(TRAIT_PRODUCT_ICON,"pod")
+	set_trait(TRAIT_PRODUCT_COLOUR,"#757631")
+	set_trait(TRAIT_PLANT_COLOUR,"#87c969")
+	set_trait(TRAIT_PLANT_ICON,"tree")
+	set_trait(TRAIT_IDEAL_LIGHT, 8)
+	set_trait(TRAIT_WATER_CONSUMPTION, 8)
+
+/datum/seed/dyn
+	name = "dyn"
+	seed_name = "dyn"
+	display_name = "dyn bush"
+	mutants = null
+	chems = list(/datum/reagent/nutriment = list(1,10), /datum/reagent/drink/juice/dyn = list(10,10))
+	kitchen_tag = "dyn leaf"
+
+/datum/seed/dyn/New()
+	..()
+	set_trait(TRAIT_MATURATION, 10)
+	set_trait(TRAIT_PRODUCTION, 10)
+	set_trait(TRAIT_YIELD, 3)
+	set_trait(TRAIT_POTENCY, 10)
+	set_trait(TRAIT_PRODUCT_ICON,"nettles")
+	set_trait(TRAIT_PRODUCT_COLOUR,"#00e0e0")
+	set_trait(TRAIT_PLANT_ICON,"bush7")
+
+/datum/seed/eki
+	name = "eki"
+	seed_name = "eki"
+	display_name = "eki"
+	mutants = null
+	chems = list(/datum/reagent/nutriment = list(7,11))
+	kitchen_tag = "eki"
+
+/datum/seed/eki/New()
+	..()
+	set_trait(TRAIT_SPREAD, 1)
+	set_trait(TRAIT_MATURATION, 10)
+	set_trait(TRAIT_PRODUCTION, 5)
+	set_trait(TRAIT_YIELD, 4)
+	set_trait(TRAIT_POTENCY, 15)
+	set_trait(TRAIT_PRODUCT_ICON,"mushroom11")
+	set_trait(TRAIT_BIOLUM_COLOUR,"#f0eee9")
+	set_trait(TRAIT_PRODUCT_COLOUR,"#f1ead9")
+	set_trait(TRAIT_PLANT_COLOUR,"#f1ead9")
+	set_trait(TRAIT_PLANT_ICON,"mushroom6")
+
+/datum/seed/gauli
+	name = "gauli"
+	seed_name = "ga'uli"
+	display_name = "ga'uli plant"
+	kitchen_tag = "gauli"
+	mutants = null
+	chems = list(/datum/reagent/nutriment = list(1,10), /datum/reagent/drink/gauli_juice = list(10,20))
+
+/datum/seed/gauli/New()
+	..()
+	set_trait(TRAIT_MATURATION,6)
+	set_trait(TRAIT_PRODUCTION,6)
+	set_trait(TRAIT_YIELD,5)
+	set_trait(TRAIT_POTENCY,10)
+	set_trait(TRAIT_PRODUCT_ICON,"pod")
+	set_trait(TRAIT_PLANT_ICON,"alien1")
+	set_trait(TRAIT_IDEAL_LIGHT, 4)
+
+/datum/seed/gelthi
+	name = "gelthi"
+	seed_name = "gelthi"
+	display_name = "gelthi plant"
+	kitchen_tag = "gelthi"
+	chems = list(/datum/reagent/soporific = list(1,5), /datum/reagent/capsaicin = list(1,5), /datum/reagent/nutriment = list(1,5))
+
+/datum/seed/gelthi/New()
+	..()
+	set_trait(TRAIT_PRODUCT_ICON,"pod")
+	set_trait(TRAIT_PLANT_ICON,"mushroom3")
+	set_trait(TRAIT_ENDURANCE,15)
+	set_trait(TRAIT_MATURATION,6)
+	set_trait(TRAIT_PRODUCTION,6)
+	set_trait(TRAIT_YIELD,2)
+	set_trait(TRAIT_POTENCY,1)
+
+/datum/seed/guami
+	name = "guami"
+	seed_name = "guami fruit"
+	display_name = "guami vine"
+	mutants = null
+	chems = list(/datum/reagent/nutriment = list(5,9))
+	kitchen_tag = "guami"
+
+/datum/seed/guami/New()
+	..()
+	set_trait(TRAIT_MATURATION,15)
+	set_trait(TRAIT_YIELD,3)
+	set_trait(TRAIT_POTENCY,30)
+	set_trait(TRAIT_BIOLUM,1)
+	set_trait(TRAIT_BIOLUM_COLOUR,"#1f8dba")
+	set_trait(TRAIT_FLESH_COLOUR,"#1f8dba")
+	set_trait(TRAIT_PRODUCT_ICON,"alien1")
+	set_trait(TRAIT_PRODUCT_COLOUR,"#e8f1fa")
+	set_trait(TRAIT_PLANT_COLOUR,"#4790da")
+	set_trait(TRAIT_PLANT_ICON,"alien1")
+	set_trait(TRAIT_WATER_CONSUMPTION,10)
+
+/datum/seed/jurlmah
+	name = "jurlmah"
+	seed_name = "jurl'mah"
+	display_name = "jurl'mah reeds"
+	kitchen_tag = "jurlmah"
+	chems = list(/datum/reagent/serotrotium = list(1,5), /datum/reagent/nutriment = list(1,5))
+
+/datum/seed/jurlmah/New()
+	..()
+	set_trait(TRAIT_PRODUCT_ICON,"mushroom")
+	set_trait(TRAIT_PLANT_ICON,"mushroom9")
+	set_trait(TRAIT_ENDURANCE,12)
+	set_trait(TRAIT_MATURATION,8)
+	set_trait(TRAIT_PRODUCTION,9)
+	set_trait(TRAIT_YIELD,3)
+	set_trait(TRAIT_POTENCY,10)
+
+/datum/seed/kirani
+	name = "kirani"
+	seed_name = "kirani"
+	display_name = "kirani plant"
+	kitchen_tag = "kirani"
+	mutants = null
+	chems = list(/datum/reagent/nutriment = list(1,10), /datum/reagent/nutriment/kirani_jelly = list(10,20))
+
+/datum/seed/kirani/New()
+	..()
+	set_trait(TRAIT_MATURATION,6)
+	set_trait(TRAIT_PRODUCTION,6)
+	set_trait(TRAIT_YIELD,5)
+	set_trait(TRAIT_POTENCY,10)
+	set_trait(TRAIT_PRODUCT_ICON,"pod")
+	set_trait(TRAIT_PLANT_ICON,"alien2")
+	set_trait(TRAIT_IDEAL_LIGHT, 4)
+
+/datum/seed/lettuce
+	name = "lettuce"
+	seed_name = "lettuce"
+	display_name = "lettuce"
+	kitchen_tag = "lettuce"
+	chems = list(/datum/reagent/nutriment = list(1,15))
+
+/datum/seed/lettuce/New()
+	..()
+	set_trait(TRAIT_HARVEST_REPEAT,1)
+	set_trait(TRAIT_MATURATION,4)
+	set_trait(TRAIT_PRODUCTION,5)
+	set_trait(TRAIT_YIELD,6)
+	set_trait(TRAIT_POTENCY,8)
+	set_trait(TRAIT_PRODUCT_ICON,"cabbage")
+	set_trait(TRAIT_PRODUCT_COLOUR,"#a8d0a7")
+	set_trait(TRAIT_PLANT_COLOUR,"#6d9c6b")
+	set_trait(TRAIT_PLANT_ICON,"vine2")
+	set_trait(TRAIT_IDEAL_LIGHT, 6)
+	set_trait(TRAIT_WATER_CONSUMPTION, 8)
+	set_trait(TRAIT_NUTRIENT_CONSUMPTION, 0.13)
+
+/datum/seed/lettuce/ice
+	name = "siflettuce"
+	seed_name = "glacial lettuce"
+	display_name = "glacial lettuce"
+	kitchen_tag = "icelettuce"
+	chems = list(/datum/reagent/nutriment = list(1,5), /datum/reagent/medicine/painkiller/paracetamol = list(0,2))
+
+/datum/seed/lettuce/ice/New()
+	..()
+	set_trait(TRAIT_ALTER_TEMP, -5)
+	set_trait(TRAIT_PRODUCT_COLOUR,"#9abcc9")
+
+/datum/seed/nutmeg
+	name = "nutmeg"
+	seed_name = "nutmeg"
+	display_name = "nutmeg"
+	kitchen_tag = "nutmeg"
+	chems = list(/datum/reagent/nutriment = list(1,15), /datum/reagent/space_drugs/dmt = list(1,2))
+
+/datum/seed/nutmeg/New()
+	..()
+	set_trait(TRAIT_HARVEST_REPEAT,1)
+	set_trait(TRAIT_MATURATION,6)
+	set_trait(TRAIT_PRODUCTION,5)
+	set_trait(TRAIT_YIELD,3)
+	set_trait(TRAIT_POTENCY,8)
+	set_trait(TRAIT_PRODUCT_ICON,"nuts")
+	set_trait(TRAIT_PRODUCT_COLOUR,"#5a382f")
+	set_trait(TRAIT_PLANT_COLOUR,"#397437")
+	set_trait(TRAIT_PLANT_ICON,"bush2")
+	set_trait(TRAIT_IDEAL_LIGHT, 6)
+	set_trait(TRAIT_WATER_CONSUMPTION, 6)
+
+/datum/seed/qalozyn
+	name = "qalozyn"
+	seed_name = "qa'lozyn"
+	display_name = "qa'lozyn"
+	mutants = null
+	chems = list(/datum/reagent/nutriment = list(3,5), /datum/reagent/toxin = list(2,3))
+	kitchen_tag = "qalozyn"
+
+/datum/seed/qalozyn/New()
+	..()
+	set_trait(TRAIT_MATURATION, 8)
+	set_trait(TRAIT_PRODUCTION, 3)
+	set_trait(TRAIT_POTENCY, 5)
+	set_trait(TRAIT_PRODUCT_ICON,"berry")
+	set_trait(TRAIT_PRODUCT_COLOUR,"#990000")
+	set_trait(TRAIT_PLANT_COLOUR,"#993333")
+	set_trait(TRAIT_PLANT_ICON,"vine2")
+	set_trait(TRAIT_YIELD, 6)
+	set_trait(TRAIT_BIOLUM,1)
+	set_trait(TRAIT_BIOLUM_COLOUR,"#990033")
+	set_trait(TRAIT_SPREAD,1)
+	set_trait(TRAIT_WATER_CONSUMPTION, 10)
+
+/datum/seed/qazal
+	name = "qazal"
+	seed_name = "qa'zal"
+	display_name = "qa'zal plant"
+	mutants = null
+	chems = list(/datum/reagent/nutriment = list(1,25), /datum/reagent/nutriment/qazal_flour = list(10,30))
+	kitchen_tag = "qazal"
+
+/datum/seed/qazal/New()
+	..()
+	set_trait(TRAIT_MATURATION, 10)
+	set_trait(TRAIT_PRODUCTION, 5)
+	set_trait(TRAIT_YIELD, 4)
+	set_trait(TRAIT_POTENCY, 15)
+	set_trait(TRAIT_PRODUCT_ICON,"wheat")
+	set_trait(TRAIT_PLANT_ICON,"bush4")
+
+/datum/seed/qlort
+	name = "qlort"
+	seed_name = "q'lort bulb"
+	display_name = "q'lort"
+	mutants = null
+	chems = list(/datum/reagent/nutriment = list(3,5))
+	kitchen_tag = "qlort"
+
+/datum/seed/qlort/New()
+	..()
+	set_trait(TRAIT_MATURATION, 10)
+	set_trait(TRAIT_PRODUCTION, 1)
+	set_trait(TRAIT_YIELD, 5)
+	set_trait(TRAIT_POTENCY, 10)
+	set_trait(TRAIT_PRODUCT_ICON,"mushroom9")
+	set_trait(TRAIT_PRODUCT_COLOUR,"#b1e4be")
+	set_trait(TRAIT_FLESH_COLOUR,"#9fe4b0")
+	set_trait(TRAIT_PLANT_ICON,"mushroom9")
+	set_trait(TRAIT_WATER_CONSUMPTION, 6)
+
+/datum/seed/rhubarb
+	name = "rhubarb"
+	seed_name = "rhubarb"
+	display_name = "rhubarb"
+	kitchen_tag = "rhubarb"
+	chems = list(/datum/reagent/nutriment = list(1,15))
+
+/datum/seed/rhubarb/New()
+	..()
+	set_trait(TRAIT_HARVEST_REPEAT,1)
+	set_trait(TRAIT_MATURATION,3)
+	set_trait(TRAIT_PRODUCTION,5)
+	set_trait(TRAIT_YIELD,5)
+	set_trait(TRAIT_POTENCY,6)
+	set_trait(TRAIT_PRODUCT_ICON,"stalk")
+	set_trait(TRAIT_PRODUCT_COLOUR,"#fd5656")
+	set_trait(TRAIT_PLANT_ICON,"stalk3")
+
+/datum/seed/spineapple
+	name = "spineapple"
+	seed_name = "spineapple"
+	display_name = "spineapple"
+	kitchen_tag = "spineapple"
+	chems = list(/datum/reagent/nutriment = list(1,5), /datum/reagent/enzyme = list(1,5), /datum/reagent/drink/juice/pineapple = list(1,20))
+
+/datum/seed/spineapple/New()
+	..()
+	set_trait(TRAIT_HARVEST_REPEAT,1)
+	set_trait(TRAIT_MATURATION,10)
+	set_trait(TRAIT_PRODUCTION,6)
+	set_trait(TRAIT_YIELD,1)
+	set_trait(TRAIT_POTENCY,13)
+	set_trait(TRAIT_PRODUCT_ICON,"pineapple")
+	set_trait(TRAIT_PRODUCT_COLOUR,"#fff23b")
+	set_trait(TRAIT_PLANT_COLOUR,"#87c969")
+	set_trait(TRAIT_PLANT_ICON,"corn")
+	set_trait(TRAIT_IDEAL_HEAT, 298)
+	set_trait(TRAIT_IDEAL_LIGHT, 4)
+	set_trait(TRAIT_WATER_CONSUMPTION, 6)
+	set_trait(TRAIT_STINGS,1)
+
+/datum/seed/surik
+	name = "surik"
+	seed_name = "surik"
+	display_name = "surik vine"
+	kitchen_tag = "surik"
+	chems = list(/datum/reagent/impedrezene = list(1,3), /datum/reagent/medicine/stimulant/synaptizine = list(1,2), /datum/reagent/nutriment = list(1,5))
+
+/datum/seed/surik/New()
+	..()
+	set_trait(TRAIT_PRODUCT_ICON,"berry")
+	set_trait(TRAIT_PLANT_ICON,"bush6")
+	set_trait(TRAIT_ENDURANCE,18)
+	set_trait(TRAIT_MATURATION,7)
+	set_trait(TRAIT_PRODUCTION,7)
+	set_trait(TRAIT_YIELD,3)
+	set_trait(TRAIT_POTENCY,3)
+
+/datum/seed/telriis
+	name = "telriis"
+	seed_name = "telriis"
+	display_name = "telriis grass"
+	kitchen_tag = "telriis"
+	chems = list(/datum/reagent/ethanol/pwine = list(1,5), /datum/reagent/nutriment = list(1,6))
+
+/datum/seed/telriis/New()
+	..()
+	set_trait(TRAIT_PLANT_ICON,"ambrosia")
+	set_trait(TRAIT_PRODUCT_ICON,"ambrosia")
+	set_trait(TRAIT_ENDURANCE,50)
+	set_trait(TRAIT_MATURATION,5)
+	set_trait(TRAIT_PRODUCTION,5)
+	set_trait(TRAIT_YIELD,4)
+	set_trait(TRAIT_POTENCY,5)
+
+/datum/seed/thaadra
+	name = "thaadra"
+	seed_name = "thaa'dra"
+	display_name = "thaa'dra lichen"
+	kitchen_tag = "thaadra"
+	chems = list(/datum/reagent/frostoil = list(1,5), /datum/reagent/nutriment = list(1,5))
+
+/datum/seed/thaadra/New()
+	..()
+	set_trait(TRAIT_PRODUCT_ICON,"grass")
+	set_trait(TRAIT_PLANT_ICON,"grass")
+	set_trait(TRAIT_PLANT_COLOUR,"#abc7d2")
+	set_trait(TRAIT_ENDURANCE,10)
+	set_trait(TRAIT_MATURATION,5)
+	set_trait(TRAIT_PRODUCTION,9)
+	set_trait(TRAIT_YIELD,2)
+	set_trait(TRAIT_POTENCY,5)
+
+/datum/seed/vale
+	name = "vale"
+	seed_name = "vale"
+	display_name = "vale bush"
+	kitchen_tag = "vale"
+	chems = list(/datum/reagent/medicine/painkiller/paracetamol = list(1,5), /datum/reagent/medicine/dexalin = list(1,2), /datum/reagent/nutriment = list(1,5))
+
+/datum/seed/vale/New()
+	..()
+	set_trait(TRAIT_PRODUCT_ICON,"flower4")
+	set_trait(TRAIT_PLANT_ICON,"flower4")
+	set_trait(TRAIT_ENDURANCE,15)
+	set_trait(TRAIT_MATURATION,8)
+	set_trait(TRAIT_PRODUCTION,10)
+	set_trait(TRAIT_YIELD,3)
+	set_trait(TRAIT_POTENCY,3)
+
+/datum/seed/wabback
+	name = "whitewabback"
+	seed_name = "white wabback"
+	seed_noun = SEED_NOUN_NODES
+	display_name = "white wabback"
+	chems = list(/datum/reagent/nutriment = list(1,10), /datum/reagent/nutriment/protein = list(1,5), /datum/reagent/enzyme = list(0,3))
+	kitchen_tag = "wabback"
+	mutants = list("blackwabback","wildwabback")
+
+/datum/seed/wabback/New()
+	..()
+	set_trait(TRAIT_IDEAL_LIGHT, 5)
+	set_trait(TRAIT_MATURATION,8)
+	set_trait(TRAIT_PRODUCTION,3)
+	set_trait(TRAIT_YIELD,2)
+	set_trait(TRAIT_POTENCY,5)
+	set_trait(TRAIT_PRODUCT_ICON,"carrot2")
+	set_trait(TRAIT_PRODUCT_COLOUR,"#e6edfa")
+	set_trait(TRAIT_PLANT_ICON,"vine2")
+	set_trait(TRAIT_PLANT_COLOUR,"#0650ce")
+	set_trait(TRAIT_WATER_CONSUMPTION, 10)
+	set_trait(TRAIT_ALTER_TEMP, -1)
+	set_trait(TRAIT_CARNIVOROUS,1)
+	set_trait(TRAIT_HARVEST_REPEAT,1)
+	set_trait(TRAIT_SPREAD,1)
+
+/datum/seed/wabback/vine
+	name = "blackwabback"
+	seed_name = "black wabback"
+	display_name = "black wabback"
+	mutants = null
+	chems = list(/datum/reagent/nutriment = list(1,3), /datum/reagent/nutriment/protein = list(1,10), /datum/reagent/serotrotium/venom = list(0,1))
+
+/datum/seed/wabback/vine/New()
+	..()
+	set_trait(TRAIT_PRODUCT_COLOUR,"#2e2f32")
+	set_trait(TRAIT_CARNIVOROUS,2)
+
+/datum/seed/wabback/wild
+	name = "wildwabback"
+	seed_name = "wild wabback"
+	display_name = "wild wabback"
+	mutants = list("whitewabback")
+	chems = list(/datum/reagent/nutriment = list(1,15), /datum/reagent/nutriment/protein = list(0,2), /datum/reagent/enzyme = list(0,1))
+
+/datum/seed/wabback/wild/New()
+	..()
+	set_trait(TRAIT_IDEAL_LIGHT, 3)
+	set_trait(TRAIT_WATER_CONSUMPTION, 7)
+	set_trait(TRAIT_NUTRIENT_CONSUMPTION, 0.1)
+	set_trait(TRAIT_YIELD,5)
+
+/datum/seed/wurmwoad
+	name = "wurmwoad"
+	seed_name = "wurmwoad"
+	display_name = "wurmwoad growth"
+	chems = list(/datum/reagent/nutriment = list(1,10), /datum/reagent/spacespice = list(5,15))
+	kitchen_tag = "wurmwoad"
+
+/datum/seed/wurmwoad/New()
+	..()
+	set_trait(TRAIT_HARVEST_REPEAT,1)
+	set_trait(TRAIT_MATURATION,7)
+	set_trait(TRAIT_PRODUCTION,6)
+	set_trait(TRAIT_YIELD,2)
+	set_trait(TRAIT_POTENCY,8)
+	set_trait(TRAIT_PRODUCT_ICON,"pod")
+	set_trait(TRAIT_PRODUCT_COLOUR,"#e08702")
+	set_trait(TRAIT_PLANT_COLOUR,"#f1d1d2")
+	set_trait(TRAIT_PLANT_ICON,"vine")
+	set_trait(TRAIT_IDEAL_LIGHT, 1)
+	set_trait(TRAIT_WATER_CONSUMPTION, 8)
+	set_trait(TRAIT_NUTRIENT_CONSUMPTION, 0.25)
+
+/datum/seed/xenomorph
+	name = "xenomorph"
+	seed_name = "alien weed"
+	display_name = "alien weeds"
+	force_layer = 3
+	chems = list(/datum/reagent/toxin/phoron = list(1,3))
+
+/datum/seed/xenomorph/New()
+	..()
+	set_trait(TRAIT_PLANT_ICON,"vine2")
+	set_trait(TRAIT_IMMUTABLE,1)
+	set_trait(TRAIT_PRODUCT_COLOUR,"#3d1934")
+	set_trait(TRAIT_FLESH_COLOUR,"#3d1934")
+	set_trait(TRAIT_PLANT_COLOUR,"#3d1934")
+	set_trait(TRAIT_PRODUCTION,1)
+	set_trait(TRAIT_YIELD,-1)
+	set_trait(TRAIT_SPREAD,2)
+	set_trait(TRAIT_POTENCY,50)

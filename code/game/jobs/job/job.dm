@@ -238,6 +238,9 @@
 
 /datum/job/proc/apply_fingerprints_to_item(mob/living/carbon/human/holder, obj/item/item)
 	item.add_fingerprint(holder,1)
+	if(istype(item, /obj/item/ammo_magazine)) // the rounds get the owner's prints too
+		var/obj/item/ammo_magazine/magazine = item
+		magazine.create_stored_ammo()
 	if(item.contents.len)
 		for(var/obj/item/sub_item in item.contents)
 			apply_fingerprints_to_item(holder, sub_item)

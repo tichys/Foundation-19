@@ -54,6 +54,11 @@
 	if(!istype(T))
 		return null
 	var/obj/structure/cable/node_cable = T.get_cable_node()
+	if(node_cable?.powernet)
+		return node_cable.powernet
+	for(var/obj/structure/cable/C in T)
+		if(C.powernet)
+			return C.powernet
 	return node_cable?.powernet
 
 // Proc: check_grid_warning()
@@ -227,8 +232,14 @@
 		if(demand.len > record_size)
 			demand.Cut(1, 2)
 
-/obj/machinery/power_sensor/tgui_data()
+/obj/machinery/power_sensor/tgui_data(mob/user = null)
 	var/list/data = list()
+	if(!history)
+		history = list()
+	if(!history["supply"])
+		history["supply"] = list()
+	if(!history["demand"])
+		history["demand"] = list()
 
 	data["name"] = name_tag
 	data["stored"] = record_size
@@ -240,8 +251,8 @@
 	data["areas"] = list()
 	if(net_to_check)
 		for(var/obj/machinery/power/terminal/term in net_to_check.nodes)
-			if(istype(term.master, /obj/machinery/apc))
-				var/obj/machinery/apc/A = term.master
+			var/obj/machinery/apc/A = term.master_machine()
+			if(istype(A))
 				if(istype(A))
 					var/obj/item/stock_parts/power/battery/bat = A.get_component_of_type(/obj/item/stock_parts/power/battery)
 					var/cell_charge
@@ -251,6 +262,7 @@
 						cell_charge = bat.cell.percent()
 					data["areas"] += list(list(
 						"name" = A.area.name,
+						"ref" = "\ref[A]",
 						"charge" = cell_charge,
 						"load" = DisplayPower(A.lastused_total),
 						"charging" = A.charging,

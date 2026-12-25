@@ -3,6 +3,7 @@
 
 /datum/keybinding/silicon/toggle_lights
 	hotkey_keys = list("V")
+	classic_keys = list("Unbound")
 	name = "toggle_lights"
 	full_name = "Toggle Lights"
 	description = "Toggle camera lights"
@@ -23,6 +24,7 @@
 
 /datum/keybinding/robot/moduleone
 	hotkey_keys = list("1")
+	classic_keys = list("Unbound")
 	name = "module_one"
 	full_name = "Toggle Module 1"
 	description = "Equips or unequips the first module"
@@ -34,6 +36,7 @@
 
 /datum/keybinding/robot/moduletwo
 	hotkey_keys = list("2")
+	classic_keys = list("Unbound")
 	name = "module_two"
 	full_name = "Toggle Module 2"
 	description = "Equips or unequips the second module"
@@ -45,6 +48,7 @@
 
 /datum/keybinding/robot/modulethree
 	hotkey_keys = list("3")
+	classic_keys = list("Unbound")
 	name = "module_three"
 	full_name = "Toggle Module 3"
 	description = "Equips or unequips the third module"
@@ -56,6 +60,7 @@
 
 /datum/keybinding/robot/intent_cycle
 	hotkey_keys = list("4")
+	classic_keys = list("Unbound")
 	name = "cycle_intent"
 	full_name = "Cycle Intent Left"
 	description = "Cycles the intent left"
@@ -67,6 +72,7 @@
 
 /datum/keybinding/robot/module_cycle
 	hotkey_keys = list("X")
+	classic_keys = list("Unbound")
 	name = "cycle_modules"
 	full_name = "Cycle Modules"
 	description = "Cycles your modules"
@@ -78,6 +84,7 @@
 
 /datum/keybinding/robot/unequip_module
 	hotkey_keys = list("Q")
+	classic_keys = list("Unbound")
 	name = "unequip_module"
 	full_name = "Unequip Module"
 	description = "Unequips the active module"

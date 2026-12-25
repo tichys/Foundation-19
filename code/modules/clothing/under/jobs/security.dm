@@ -324,6 +324,7 @@
 		bomb = ARMOR_BOMB_PADDED
 		)
 	siemens_coefficient = 0.6
+	armor_material = ARMOR_MATERIAL_SOFT
 
 /obj/item/clothing/under/syndicate/chaos
 	name = "Chaos Insurgency field uniform"
@@ -403,9 +404,18 @@
 
 /obj/item/clothing/suit/armor/hos/coat
 	name = "Guard Commander's padded coat"
-	desc = "A black coat with a nameplate, and rank badge on the chest, it feels thick, and armored unlike most coats. This makes you feel the sense of style."
+	desc = "A black coat with a nameplate, and rank badge on the chest, it feels thick, and has NIJ RF2 plates sewn into the lining. This makes you feel the sense of style."
 	icon_state = "gc_coat"
 	body_parts_covered = UPPER_TORSO|LOWER_TORSO|ARMS
+	armor = list(
+		melee = ARMOR_MELEE_MAJOR,
+		bullet = ARMOR_BALLISTIC_RIFLE,
+		laser = ARMOR_LASER_MAJOR,
+		energy = ARMOR_ENERGY_RESISTANT,
+		bomb = ARMOR_BOMB_RESISTANT
+		)
+	armor_material = ARMOR_MATERIAL_CERAMIC
+	armor_integrity = ARMOR_INTEGRITY_HEAVY
 
 /*
  * Navy uniforms

@@ -109,6 +109,11 @@
 
 var/list/datum/feed_network/news_network = list()     //The global news-network, which is coincidentally a global list.
 
+/proc/get_news_network()
+	if(!length(news_network))
+		news_network += new /datum/feed_network
+	return news_network[1]
+
 var/list/obj/machinery/newscaster/allCasters = list() //Global list that will contain reference to all newscasters in existence.
 
 

@@ -47,6 +47,8 @@
 	switch(_key)
 		if("Alt", "Ctrl", "Shift")
 			full_key = "[AltMod][CtrlMod][ShiftMod]"
+			if(full_key != _key)
+				key_combos_held[_key] = full_key
 		else
 			if(AltMod || CtrlMod || ShiftMod)
 				full_key = "[AltMod][CtrlMod][ShiftMod][_key]"
@@ -73,7 +75,7 @@
 	var/key_combo = key_combos_held[_key]
 	if(key_combo)
 		key_combos_held -= _key
-		keyUp(key_combo)
+		release_keybindings(key_combo) // keys_held only has single keys; keyUp() would ignore a combination.
 
 	if(!keys_held[_key])
 		return
@@ -88,14 +90,18 @@
 
 	// We don't do full key for release, because for mod keys you
 	// can hold different keys and releasing any should be handled by the key binding specifically
-	for (var/kb_name in prefs.key_bindings[_key])
+	release_keybindings(_key)
+
+	mob.update_mouse_pointer()
+
+// runs the release step of whatever is bound to this key or combination.
+/client/proc/release_keybindings(full_key)
+	for(var/kb_name in prefs.key_bindings[full_key])
 		var/datum/keybinding/kb = GLOB.keybindings_by_name[kb_name]
 		if(kb.can_use(src) && kb.up(src))
 			break
-	holder?.key_up(_key, src)
-	mob.key_up(_key, src)
-
-	mob.update_mouse_pointer()
+	holder?.key_up(full_key, src)
+	mob.key_up(full_key, src)
 
 // Called every game tick
 /client/keyLoop()

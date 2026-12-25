@@ -1,7 +1,15 @@
 /mob/living/silicon/ai/Life()
 	if (src.stat == DEAD)
+		if(deployed_shell)
+			disconnect_shell("Primary control loop failure.")
 		return
 
+	if(deployed_shell && (!has_power(0) || self_shutdown || control_disabled))
+		disconnect_shell("Your remote connection has been reset!")
+
+	if (src.stat!=CONSCIOUS || !has_power(0) || self_shutdown)
+		if(multicam_on)
+			end_multicam()
 	if (src.stat!=CONSCIOUS)
 		src.cameraFollow = null
 		src.reset_view(null)

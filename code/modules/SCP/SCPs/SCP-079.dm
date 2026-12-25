@@ -87,6 +87,9 @@
 	if(stat == DEAD)
 		return
 
+	if(!client && !scp_can_run_autonomous_ai(src))
+		return
+
 	processing_power = min(max_processing_power, processing_power + power_drain_rate)
 
 	check_containment()

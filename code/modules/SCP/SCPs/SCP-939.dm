@@ -135,6 +135,8 @@
 /mob/living/simple_animal/hostile/scp939/proc/on_heard_speech(mob/living/speaker, message)
 	if(speaker == src || speaker.stat == DEAD)
 		return
+	if(ishuman(speaker) && wearing_scp_mimic_scrambler(speaker))
+		return
 	add_perceived(speaker, "voice")
 
 // ---------------------------------------------------------------------------
@@ -154,6 +156,23 @@
 		return
 	perceived[L] = list("kind" = kind, "expires" = world.time + perceived_expiry)
 
+/mob/living/simple_animal/hostile/scp939/proc/hears_target(mob/living/target)
+	if(!istype(target) || target.stat == DEAD || QDELETED(target))
+		return FALSE
+	if(get_dist(src, target) <= 1)
+		return TRUE
+	if(ishuman(target) && wearing_scp_mimic_scrambler(target))
+		return FALSE
+	var/turf/here = get_turf(src)
+	if(!here)
+		return FALSE
+	if(target.noise_level > 0 && target.is_heard_from(here))
+		return TRUE
+	var/list/ping = perceived[target]
+	if(ping && ping["kind"] == "pack" && world.time < ping["expires"])
+		return TRUE
+	return FALSE
+
 /mob/living/simple_animal/hostile/scp939/proc/ProcessEcholocation()
 	// expire old pings
 	for(var/mob/living/L in perceived)
@@ -171,6 +190,8 @@
 			continue
 		if(L.alpha <= 20 || L.invisibility >= INVISIBILITY_LEVEL_ONE)
 			continue // hidden/phase-shifted prey is silent to us too
+		if(ishuman(L) && wearing_scp_mimic_scrambler(L))
+			continue
 		var/heard_dir = L.is_heard_from(here)
 		if(!heard_dir)
 			continue
@@ -415,8 +436,8 @@
 	if(SCP && SCP.research)
 		SCP.research.add_research_points(5, "voice_learned")
 		// Research web: three distinct voices is an insight trigger.
-		if(length(learned_voices) >= 3 && GLOB.scp_research_director)
-			GLOB.scp_research_director.observe_event("n939_vocal_cords", "939", null)
+		if(GLOB.scp_research_director)
+			GLOB.scp_research_director.observe_progress("n939_vocal_cords", length(learned_voices), 3, "939", null)
 
 /mob/living/simple_animal/hostile/scp939/proc/mimic_say(voice_name, message)
 	if(world.time < last_mimic_time + mimic_cooldown)
@@ -607,9 +628,12 @@
 	if(ishuman(user) && !(user.SCP))
 		to_chat(user, SPAN_NOTICE("Stay still and stay quiet -- walk, don't run, and it may pass you by."))
 
+/mob/living/simple_animal/hostile/scp939/attack_target(atom/A)
+	return UnarmedAttack(A)
+
 /mob/living/simple_animal/hostile/scp939/UnarmedAttack(atom/A, bypass_checks)
 	if(istype(A, /obj/machinery/door))
-		PryDoor(A)
+		INVOKE_ASYNC(src, TYPE_PROC_REF(/mob/living/simple_animal/hostile/scp939, PryDoor), A)
 		return
 	. = ..()
 	if(istype(A, /mob/living/carbon/human))
@@ -810,10 +834,94 @@
 		return BT_FAILURE
 	var/mob/living/simple_animal/hostile/scp939/hunter = pawn
 	var/mob/living/target = controller.get_blackboard_value(AI_BB_TARGET)
-	if(!target || QDELETED(target) || target.stat == DEAD || !(target in hunter.perceived))
+	if(!target || QDELETED(target) || target.stat == DEAD || !(target in hunter.perceived) || !hunter.hears_target(target))
 		controller.clear_blackboard_key(AI_BB_TARGET)
+		if(target)
+			hunter.perceived -= target
 		return BT_FAILURE
 	return BT_SUCCESS
+
+/datum/bt_node/action/scp939_move_to_sound
+	var/stuck_steps = 0
+	var/atom/last_target
+
+/datum/bt_node/action/scp939_move_to_sound/proc/has_dense_window(turf/next)
+	if(!next)
+		return FALSE
+	for(var/obj/structure/window/W in next)
+		if(W.density)
+			return TRUE
+	return FALSE
+
+/datum/bt_node/action/scp939_move_to_sound/proc/handle_door(mob/living/simple_animal/hostile/scp939/hunter, obj/machinery/door/door)
+	if(!door || !door.density)
+		return TRUE
+	if(door.allowed(hunter) && door.operable())
+		door.Bumped(hunter)
+		return TRUE
+	if(hunter.neglect_stage >= 2)
+		INVOKE_ASYNC(hunter, TYPE_PROC_REF(/mob/living/simple_animal/hostile/scp939, PryDoor), door)
+		return TRUE
+	return FALSE
+
+/datum/bt_node/action/scp939_move_to_sound/tick(datum/ai_controller/controller)
+	var/mob/living/simple_animal/hostile/scp939/hunter = controller.get_pawn()
+	if(!istype(hunter))
+		return BT_FAILURE
+	if(hunter.sleeping_until > world.time)
+		return BT_RUNNING
+	var/mob/living/target = controller.get_blackboard_value(AI_BB_TARGET)
+	if(!target || QDELETED(target) || target.stat == DEAD || !(target in hunter.perceived) || !hunter.hears_target(target))
+		controller.clear_blackboard_key(AI_BB_TARGET)
+		if(target)
+			hunter.perceived -= target
+		stuck_steps = 0
+		last_target = null
+		return BT_FAILURE
+	if(target != last_target)
+		last_target = target
+		stuck_steps = 0
+	if(hunter.loc == target.loc || get_dist(hunter, target) <= 1)
+		stuck_steps = 0
+		return BT_SUCCESS
+	if(controller.follow_path(target))
+		stuck_steps = 0
+		return BT_RUNNING
+	if(controller.path_pending)
+		return BT_RUNNING
+	var/direction = get_dir(hunter, target)
+	var/turf/next = controller.last_blocked_turf || get_step(hunter, direction)
+	if(has_dense_window(next))
+		controller.clear_blackboard_key(AI_BB_TARGET)
+		hunter.perceived -= target
+		stuck_steps = 0
+		last_target = null
+		return BT_FAILURE
+	if(next)
+		var/move_result = controller.move_to_turf(next)
+		if(move_result == MOVEMENT_SUCCESSFUL || move_result == MOVEMENT_ON_COOLDOWN)
+			stuck_steps = 0
+			return BT_RUNNING
+	for(var/obj/machinery/door/D in next)
+		if(!D.density)
+			continue
+		if(handle_door(hunter, D))
+			return BT_RUNNING
+		stuck_steps = 0
+		controller.clear_blackboard_key(AI_BB_TARGET)
+		hunter.perceived -= target
+		last_target = null
+		return BT_FAILURE
+	stuck_steps++
+	if(stuck_steps >= 2)
+		step(hunter, pick(turn(direction, 90), turn(direction, -90)))
+	if(stuck_steps >= 6)
+		stuck_steps = 0
+		controller.clear_blackboard_key(AI_BB_TARGET)
+		hunter.perceived -= target
+		last_target = null
+		return BT_FAILURE
+	return BT_RUNNING
 
 /datum/ai_controller/scp939/process()
 	var/mob/living/simple_animal/hostile/scp939/hunter = pawn
@@ -821,11 +929,20 @@
 		return
 	return ..()
 
+/datum/ai_controller/scp939/on_attacked(atom/movable/attacker)
+	. = ..()
+	var/mob/living/simple_animal/hostile/scp939/hunter = pawn
+	if(!istype(hunter) || !isliving(attacker))
+		return
+	var/mob/living/L = attacker
+	if(get_dist(hunter, L) <= 1 || (L.noise_level > 0 && L.is_heard_from(get_turf(hunter))))
+		hunter.add_perceived(L, "touch")
+
 /datum/ai_controller/scp939/setup_behavior()
 	var/datum/bt_node/selector/root = new
 	var/datum/bt_node/sequence/hunt = new
 	hunt.add_child(new /datum/bt_node/action/scp939_validate)
-	hunt.add_child(new /datum/bt_node/action/move_to_key)
+	hunt.add_child(new /datum/bt_node/action/scp939_move_to_sound)
 	hunt.add_child(new /datum/bt_node/action/attack_key)
 	root.add_child(hunt)
 	var/datum/bt_node/selector/idle = new

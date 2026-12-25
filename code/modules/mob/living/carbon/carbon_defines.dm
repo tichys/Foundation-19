@@ -16,7 +16,8 @@
 
 	var/coughedtime = null
 
-	var/cpr_time = 1.0
+	/// Who is giving this mob CPR right now; null while nobody is.
+	var/mob/living/carbon/human/cpr_performer
 	var/lastpuke = 0
 	var/nutrition = 400
 	var/hydration = 400

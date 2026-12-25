@@ -185,6 +185,7 @@
 		/decl/emote/visible/stare,
 		/decl/emote/visible/deathgasp_robot,
 		/decl/emote/visible/spin,
+		/decl/emote/visible/dance,
 		/decl/emote/audible/synth,
 		/decl/emote/audible/synth/ping,
 		/decl/emote/audible/synth/buzz,

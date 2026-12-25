@@ -69,6 +69,11 @@
 #define ORGAN_FLAG_HEALS_OVERKILL (1<<7) // The organ heals from overkill damage.
 #define ORGAN_FLAG_DEFORMED       (1<<8) // The organ is permanently disfigured.
 
+// Modular limb categories.
+#define MODULAR_BODYPART_INVALID 0
+#define MODULAR_BODYPART_PROSTHETIC 1
+#define MODULAR_BODYPART_CYBERNETIC 2
+
 // Droplimb types.
 #define DROPLIMB_EDGE 0
 #define DROPLIMB_BLUNT 1

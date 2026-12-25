@@ -1,4 +1,6 @@
 /mob/living/silicon/ai/Login()	//ThisIsDumb(TM) TODO: tidy this up ?_? ~Carn
+	if(multicam_on)
+		end_multicam()
 	..()
 	if(stat != DEAD)
 		for(var/obj/machinery/ai_status_display/O in SSmachines.machinery) //change status

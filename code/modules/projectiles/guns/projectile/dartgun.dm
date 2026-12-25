@@ -82,12 +82,12 @@
 		icon_state = "dartgun-empty"
 		return 1
 
-	if(!ammo_magazine.stored_ammo || ammo_magazine.stored_ammo.len)
+	if(ammo_magazine.get_stored_ammo_count())
 		icon_state = "dartgun-0"
-	else if(ammo_magazine.stored_ammo.len > 5)
+	else if(ammo_magazine.get_stored_ammo_count() > 5)
 		icon_state = "dartgun-5"
 	else
-		icon_state = "dartgun-[ammo_magazine.stored_ammo.len]"
+		icon_state = "dartgun-[ammo_magazine.get_stored_ammo_count()]"
 	return 1
 
 /obj/item/gun/projectile/dartgun/consume_next_projectile()
@@ -167,7 +167,7 @@
 	data["beakers"] = beaker_list
 	data["has_magazine"] = ammo_magazine ? TRUE : FALSE
 	if(ammo_magazine)
-		data["magazine_rounds"] = ammo_magazine.stored_ammo ? ammo_magazine.stored_ammo.len : 0
+		data["magazine_rounds"] = ammo_magazine.get_stored_ammo_count()
 	return data
 
 /obj/item/gun/projectile/dartgun/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)

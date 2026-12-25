@@ -402,3 +402,80 @@ var/list/mob_hat_cache = list()
 		if(D.key && D.client)
 			drones++
 	return drones >= config.max_maint_drones
+
+/mob/living/silicon/robot/drone/swarm
+	name = "swarm drone"
+	real_name = "drone"
+	icon = 'icons/mob/swarmbot.dmi'
+	icon_state = "swarmer"
+	faction = "swarmer"
+	maxHealth = 35
+	health = 35
+	cell_emp_mult = 0.5
+	universal_speak = FALSE
+	universal_understand = TRUE
+	gender = NEUTER
+	pass_flags = PASS_FLAG_TABLE
+	braintype = "Drone"
+	lawupdate = FALSE
+	density = TRUE
+	req_access = list()
+	integrated_light_max_bright = 0.5
+	local_transmit = FALSE
+	can_pull_size = ITEM_SIZE_NO_CONTAINER
+	can_pull_mobs = MOB_PULL_SMALLER
+	mob_always_swap = 1
+	speed = 3
+	mob_size = MOB_LARGE
+	laws = /datum/ai_laws/swarm_drone
+	module_type = /obj/item/robot_module/drone/swarm
+	scrambledcodes = TRUE
+	holder_type = /obj/item/holder/drone
+	var/list/spell_setup = list(
+		/datum/spell/aoe_turf/conjure/swarmer,
+		/datum/spell/aoe_turf/conjure/forcewall/swarm,
+		/datum/spell/aoe_turf/conjure/zeropointwell,
+		/datum/spell/aoe_turf/conjure/zeropointbarricade,
+		/datum/spell/aoe_turf/random_blink/swarm,
+		/datum/spell/aoe_turf/conjure/swarmer/gunner,
+		/datum/spell/aoe_turf/conjure/swarmer/melee
+	)
+
+/mob/living/silicon/robot/drone/swarm/init()
+	..()
+	flavor_text = "Some form of ancient machine."
+
+/mob/living/silicon/robot/drone/swarm/on_update_icon()
+	cut_overlays()
+
+/mob/living/silicon/robot/drone/swarm/gunner
+	name = "swarm gunner"
+	real_name = "drone"
+	icon_state = "swarmer_ranged"
+	faction = "swarmer"
+	maxHealth = 50
+	health = 50
+	speed = 4
+	laws = /datum/ai_laws/swarm_drone/soldier
+	module_type = /obj/item/robot_module/drone/swarm/ranged
+	spell_setup = list(
+		/datum/spell/aoe_turf/conjure/swarmer,
+		/datum/spell/aoe_turf/conjure/forcewall/swarm,
+		/datum/spell/aoe_turf/random_blink/swarm
+	)
+
+/mob/living/silicon/robot/drone/swarm/melee
+	name = "swarm melee"
+	real_name = "drone"
+	icon_state = "swarmer_melee"
+	faction = "swarmer"
+	maxHealth = 70
+	health = 70
+	speed = 2
+	laws = /datum/ai_laws/swarm_drone/soldier
+	module_type = /obj/item/robot_module/drone/swarm/melee
+	spell_setup = list(
+		/datum/spell/aoe_turf/conjure/swarmer,
+		/datum/spell/aoe_turf/conjure/forcewall/swarm,
+		/datum/spell/aoe_turf/random_blink/swarm
+	)

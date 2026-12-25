@@ -90,7 +90,7 @@
 			if(breaker.RCon_tag == params["toggle_breaker"])
 				toggle = breaker
 		if(toggle)
-			if(toggle.update_locked)
+			if(!COOLDOWN_FINISHED(toggle, update_lock))
 				to_chat(usr, "The breaker box was recently toggled. Please wait before toggling it again.")
 			else
 				toggle.auto_toggle()

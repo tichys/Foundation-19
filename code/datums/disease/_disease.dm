@@ -590,7 +590,8 @@
 	return name
 
 /datum/disease/proc/RemoveDisease()
-	LAZYREMOVE(affected_mob.diseases, src)	//remove the datum from the list
+	if(affected_mob?.diseases)
+		affected_mob.diseases -= src	//remove the datum from the list
 	BITSET(affected_mob.hud_updateflag, LIFE_HUD)
 	BITSET(affected_mob.hud_updateflag, STATUS_HUD)
 	affected_mob = null

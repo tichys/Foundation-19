@@ -57,5 +57,11 @@
 		return FALSE
 	for(var/decl/security_level/L in state.all_security_levels)
 		if(scp_security_tag(L) == tag)
-			return state.set_security_level(L, TRUE)
+			var/changed = state.set_security_level(L, TRUE)
+			if(changed && GLOB.using_map && GLOB.scp_research_director && GLOB.scp_research_director.has_tech_effect("saferoom_autonomy"))
+				if(tag in list("red", "black", "delta"))
+					GLOB.using_map.bolt_saferooms()
+				else
+					GLOB.using_map.unbolt_saferooms()
+			return changed
 	return FALSE

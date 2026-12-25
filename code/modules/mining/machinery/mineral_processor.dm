@@ -18,6 +18,31 @@
 	var/list/ores_stored
 	var/report_all_ores
 	var/active = FALSE
+	var/points = 0
+	var/static/list/ore_points = list(
+		MATERIAL_SAND = 1,
+		MATERIAL_HEMATITE = 1,
+		MATERIAL_GRAPHITE = 1,
+		MATERIAL_COPPER = 1,
+		MATERIAL_QUARTZ = 3,
+		MATERIAL_PYRITE = 3,
+		MATERIAL_SPODUMENE = 3,
+		MATERIAL_CINNABAR = 3,
+		MATERIAL_PHOSPHORITE = 3,
+		MATERIAL_ROCK_SALT = 3,
+		MATERIAL_POTASH = 3,
+		MATERIAL_BAUXITE = 5,
+		MATERIAL_PHORON = 15,
+		MATERIAL_SILVER = 16,
+		MATERIAL_GOLD = 18,
+		MATERIAL_MARBLE = 20,
+		MATERIAL_RUTILE = 20,
+		MATERIAL_PITCHBLENDE = 30,
+		MATERIAL_PLATINUM = 40,
+		MATERIAL_HYDROGEN = 40,
+		MATERIAL_OSMIUM = 40,
+		MATERIAL_DIAMOND = 50
+	)
 
 /obj/machinery/mineral/processing_unit/Initialize()
 	ores_processing = list()
@@ -40,6 +65,8 @@
 				for(var/o_material in I.matter)
 					if(!isnull(ores_stored[o_material]))
 						ores_stored[o_material] += I.matter[o_material]
+						if(!isnull(ore_points[o_material]))
+							points += max(1, round((I.matter[o_material] / SHEET_MATERIAL_AMOUNT) * ore_points[o_material]))
 						qdel(I)
 
 	//Process our stored ores and spit out sheets.

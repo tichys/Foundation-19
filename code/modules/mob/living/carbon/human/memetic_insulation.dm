@@ -43,6 +43,13 @@ Made by TheDarkElites
 		if(hearable_range > AUDIBLE_RANGE_DECREASED)
 			hearable_range = AUDIBLE_RANGE_DECREASED
 
+	var/turf/listener_turf = get_turf(src)
+	var/turf/origin_turf = get_turf(origin)
+	if(listener_turf && origin_turf && listener_turf.z != origin_turf.z)
+		var/cross_z_range = range_override ? range_override : hearable_range
+		if(hearable_range == AUDIBLE_RANGE_NONE || !can_hear_through_openspace(src, origin, cross_z_range))
+			return return_granulated ? 0 : FALSE
+
 	if(return_granulated)
 		var/cut_off = hearable_range //How far before we begin to drop off granulated amount based on distance
 		if(hearable_range == AUDIBLE_RANGE_FULL) //Adjusts cut-off to make results consistent with non-granulated checks.
@@ -104,6 +111,13 @@ Made by TheDarkElites
 
 	if(visual_insulation_calculated == V_INSL_PERFECT)
 		return FALSE
+
+	if(visual_memetic)
+		var/telekill_level = get_telekill_shield_level()
+		if(telekill_level >= TELEKILL_SHIELD_FULL)
+			return FALSE
+		if(telekill_level == TELEKILL_SHIELD_PARTIAL && prob(50))
+			return FALSE
 
 	return TRUE
 
