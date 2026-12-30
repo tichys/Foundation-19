@@ -110,6 +110,7 @@ var/global/list/camera_ctag_usage = list()
 
 /obj/machinery/camera/Destroy()
 	deactivate(null, 0) //kick anyone viewing out
+	cancelAlarm()
 	if(assembly)
 		qdel(assembly)
 		assembly = null

@@ -327,7 +327,8 @@
 	return ..()
 
 /atom/movable/screen/movable/ability_master/proc/add_spell(datum/spell/spell)
-	if(!spell) return
+	if(!spell)
+		return
 
 	if(spell.spell_flags & NO_BUTTON) //no button to add if we don't get one
 		return

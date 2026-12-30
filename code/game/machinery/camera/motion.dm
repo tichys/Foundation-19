@@ -7,9 +7,12 @@
 /obj/machinery/camera/proc/internal_process()
 	// motion camera event loop
 	if (stat & (EMPED|NOPOWER))
+		cancelAlarm()
 		return
 	if(!isMotion())
-		. = PROCESS_KILL
+		return PROCESS_KILL
+	if(!status)
+		cancelAlarm()
 		return
 	if (detectTime > 0)
 		var/elapsed = world.time - detectTime
@@ -39,8 +42,7 @@
 		cancelAlarm()
 
 /obj/machinery/camera/proc/cancelAlarm()
-	if (!status || (stat & NOPOWER))
-		return 0
+	motionTargets.Cut()
 	if (detectTime == -1)
 		GLOB.motion_alarm.clearAlarm(loc, src)
 	detectTime = 0
@@ -55,5 +57,5 @@
 	return 1
 
 /obj/machinery/camera/HasProximity(atom/movable/AM as mob|obj)
-	if(isliving(AM))
+	if(isMotion() && isliving(AM))
 		newTarget(AM)

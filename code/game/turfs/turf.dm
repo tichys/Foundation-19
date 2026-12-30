@@ -231,16 +231,18 @@
 	// overrides HasProximity(), remove this skip or that override will never run.
 	var/mover_is_mob = ismob(mover)
 	var/objects = 0
-	for(var/atom/movable/thing in range(1))
+	for(var/atom/movable/thing in range(1, src))
 		if(objects > ENTER_PROXIMITY_LOOP_SANITY)
 			break
-		objects++
+		if(thing == mover)
+			continue
 		if(mover_is_mob && !(thing.movable_flags & MOVABLE_FLAG_PROXMOVE))
 			continue
+		objects++
 		spawn(0)
-			if(mover)
+			if(!QDELETED(mover) && !QDELETED(thing))
 				mover.HasProximity(thing, 1)
-				if((thing && mover) && (thing.movable_flags & MOVABLE_FLAG_PROXMOVE))
+				if(!QDELETED(mover) && !QDELETED(thing) && (thing.movable_flags & MOVABLE_FLAG_PROXMOVE))
 					thing.HasProximity(mover, 1)
 #undef ENTER_PROXIMITY_LOOP_SANITY
 

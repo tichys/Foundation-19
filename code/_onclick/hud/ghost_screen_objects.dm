@@ -11,6 +11,26 @@
 		return
 	G.orbit_menu()
 
+/atom/movable/screen/ghost/move_down
+	name = "Move down"
+	icon_state = "move_down"
+
+/atom/movable/screen/ghost/move_down/Click()
+	var/mob/observer/ghost/G = usr
+	if(!istype(G))
+		return
+	G.down()
+
+/atom/movable/screen/ghost/move_up
+	name = "Move up"
+	icon_state = "move_up"
+
+/atom/movable/screen/ghost/move_up/Click()
+	var/mob/observer/ghost/G = usr
+	if(!istype(G))
+		return
+	G.up()
+
 /atom/movable/screen/ghost/become_scp
 	name = "Become an SCP"
 	icon_state = "become_scp"

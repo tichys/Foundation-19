@@ -15,6 +15,14 @@
 	using.screen_loc = ui_ghost_orbit
 	adding += using
 
+	using = new /atom/movable/screen/ghost/move_down()
+	using.screen_loc = ui_ghost_move_down
+	adding += using
+
+	using = new /atom/movable/screen/ghost/move_up()
+	using.screen_loc = ui_ghost_move_up
+	adding += using
+
 	using = new /atom/movable/screen/ghost/reenter_corpse()
 	using.screen_loc = ui_ghost_reenter_corpse
 	adding += using

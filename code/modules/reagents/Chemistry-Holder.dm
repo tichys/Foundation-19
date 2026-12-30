@@ -246,8 +246,6 @@ GLOBAL_DATUM_INIT(temp_reagents_holder, /obj, new)
 		if(current.type in check_reagents)
 			if(current.volume >= check_reagents[current.type])
 				return 1
-			else
-				return 0
 	return 0
 
 /datum/reagents/proc/has_all_reagents(list/check_reagents)
